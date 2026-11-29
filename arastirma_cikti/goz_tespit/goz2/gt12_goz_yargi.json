@@ -1,0 +1,37 @@
+{
+ "not": "Ana modelin mühürlü ön etiketi (29 Kas 2026; GT12; 24 sayfa, yalnız ABD; kol bilinmeden iki levhadan; ELEME YOK).",
+ "etiket": {
+  "EVET": [
+   1,
+   10,
+   15,
+   19,
+   22,
+   24
+  ],
+  "KISMEN": [
+   2,
+   7,
+   11,
+   12,
+   13,
+   16,
+   17,
+   18,
+   23
+  ],
+  "ERKEN": [
+   4,
+   8,
+   14,
+   20
+  ],
+  "HAYIR": [
+   3,
+   5,
+   6,
+   9,
+   21
+  ]
+ }
+}

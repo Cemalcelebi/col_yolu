@@ -1,14 +1,13 @@
 {
  "kaynak": "GT10_ONAY_cemal_isaretli.pdf (28 Kas 2026)",
- "okuma": "ink /Rect'inden mekanik (23 sayfa; alt şerit levhasıyla gözle doğrulandı) + s. 1 ana modelin gözüyle: '✓ çöl' ve 'K kısmen' kutularının İKİSİ de işaretli, yakın görünümün sağında yukarı kıvrılan iki yay (yukarı dönüş beklentisi); karalama yok",
- "belirsiz": {
-  "1": "✓ ve K ikisi de işaretli (ön izleme görüntüsünde ✓ çizmişti); sayımlara girmedi, Cemal'e soruldu"
- },
+ "okuma": "ink /Rect'inden mekanik (23 sayfa; alt şerit levhasıyla gözle doğrulandı) + s. 1 ana modelin gözüyle: '✓ çöl' ve 'K kısmen' kutularının İKİSİ de işaretli, yakın görünümün sağında yukarı kıvrılan iki yay (yukarı dönüş beklentisi); karalama yok DÜZELTME (29 Kas): s. 1 için Cemal 'kısmen' dedi (sohbet).",
+ "belirsiz": {},
  "cizim": {
   "1": "yakın görünümün sağında yukarı kıvrılan iki yay",
   "12": "kısmen kutusundan grafiğe uzanan halka"
  },
  "sinif4": {
+  "1": "KISMEN",
   "2": "EVET",
   "3": "EVET",
   "4": "ERKEN",

@@ -1,0 +1,247 @@
+{
+ "tohum": 2813,
+ "kural": "GT12: yalnız ABD; KURAL-3 olaylarından (k3_olay.pkl; 2016-22) rastgele ANA 20 + rastgele 4; daha önce gösterilmiş hisseler (GT11 dahil) dışarıda; t + 15 <= 2022-12-31",
+ "onkayit": "ÖN KAYIT (29 Kas 2026; PDF ve işaretlerden önce): yalnız ABD (Cemal, 29 Kas: BIST verisi ertelendi). İşaret biriktirme seti. (1) ANA (K3; 20 sayfa): ✓ payı >= %70 ve rastgele + 40 puan => 'KOD GÖZÜ TUTUYOR' (eşik aynı). (2) ERKEN AYIRICI: kodun seçtiği sayfalarda ✓ - erken ayrımı EGIM ve DIPTEN_BAR AUC >= 0,70 (yön büyük = ✓); en az 5 erken ve 5 ✓ yoksa ÖLÇÜLEMEDİ. (3) sonrası (Ç277 komutu) ve kırılım yönü tabloları işaretlerden sonra aynı tanımla.",
+ "sayfalar": [
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "PW",
+   "s": 186,
+   "t": 225,
+   "L": 40,
+   "sayfa": 1
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "DCOY",
+   "s": 746,
+   "t": 765,
+   "L": 20,
+   "sayfa": 2
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NX",
+   "s": 681,
+   "t": 760,
+   "L": 80,
+   "sayfa": 3
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "AMWL",
+   "s": 306,
+   "t": 325,
+   "L": 20,
+   "sayfa": 4
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "MUFG",
+   "s": 1631,
+   "t": 1650,
+   "L": 20,
+   "sayfa": 5
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "LYG",
+   "s": 1696,
+   "t": 1735,
+   "L": 40,
+   "sayfa": 6
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NOA",
+   "s": 1321,
+   "t": 1340,
+   "L": 20,
+   "sayfa": 7
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NXPL",
+   "s": 461,
+   "t": 480,
+   "L": 20,
+   "sayfa": 8
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "IMOS",
+   "s": 751,
+   "t": 790,
+   "L": 40,
+   "sayfa": 9
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "SCNI",
+   "s": 1346,
+   "t": 1365,
+   "L": 20,
+   "sayfa": 10
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "WATT",
+   "s": 1781,
+   "t": 1820,
+   "L": 40,
+   "sayfa": 11
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "AETR",
+   "s": 271,
+   "t": 290,
+   "L": 20,
+   "sayfa": 12
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "ANNX",
+   "s": 366,
+   "t": 385,
+   "L": 20,
+   "sayfa": 13
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "ASTC",
+   "s": 1196,
+   "t": 1215,
+   "L": 20,
+   "sayfa": 14
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "DXC",
+   "s": 1196,
+   "t": 1215,
+   "L": 20,
+   "sayfa": 15
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "IRD",
+   "s": 1466,
+   "t": 1485,
+   "L": 20,
+   "sayfa": 16
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "KOD",
+   "s": 856,
+   "t": 875,
+   "L": 20,
+   "sayfa": 17
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "IMVT",
+   "s": 391,
+   "t": 430,
+   "L": 40,
+   "sayfa": 18
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "MNKD",
+   "s": 751,
+   "t": 770,
+   "L": 20,
+   "sayfa": 19
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NCTY",
+   "s": 821,
+   "t": 840,
+   "L": 20,
+   "sayfa": 20
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "SBET",
+   "s": 806,
+   "t": 825,
+   "L": 20,
+   "sayfa": 21
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NEXA",
+   "s": 601,
+   "t": 620,
+   "L": 20,
+   "sayfa": 22
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "DNOW",
+   "s": 1316,
+   "t": 1335,
+   "L": 20,
+   "sayfa": 23
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "CNDT",
+   "s": 676,
+   "t": 695,
+   "L": 20,
+   "sayfa": 24
+  }
+ ]
+}
