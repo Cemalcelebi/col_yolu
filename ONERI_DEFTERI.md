@@ -43,6 +43,22 @@ Kaynak: 4.666 ABD hissesi, 2012-2026, üç dönem (Ç154, Ç155). Yalnız yaşay
 | Tarih | Pencere | Sonuç | Okuma |
 |---|---|---|---|
 | 11 Kas 2026 | Raporlardan beri 3-5 işlem günü; 76 ad (alınmayanlar dahil) | ABD: izleme 1-3 ortalama -%12,1, elenenler -%11,1, emsal sepeti -%10,5. BIST: izleme 1-3 +%5,3, izleme listesi +%2,9, elenenler +%8,9 (en çok çıkanlar lekeli adlar: ANELE, MANAS, IEYHO), XU100 +%1,6 | Erken karne, kanıt değil. Sıralama elenenleri geçmedi (fark şanstan ayrılmıyor). YEOTK ve DGXX'in artısı büyük ölçüde bilanço günü ve sektör tepkisi. Ayda 2 seçimle, aylık 10 puanlık gerçek bir üstünlüğü görmek için 16-25 ay gerekir. |
+| 29 Kas 2026 | Raporlardan beri 17-18 işlem günü (3-4 Kas -> 27 Kas); 76 ad | ABD: IWM -%2,1; emsal sepeti (7 ad) -%27,8; izleme 1-3 ortalama -%37,2 (endeksi geçen 0 / 3, sepeti geçen 1 / 3); elenen 12 ad ortalama +%0,5, medyan -%28,7; DGXX rapordan beri -%14,1 (sepete göre +13,7 puan), maliyete göre -%3,0; QMLS 6 Kas'tan beri -%36,4. BIST: XU100 -%4,4; izleme 1-3 -%6,4; elenen 26 ad +%4,7; YEOTK +%8,0 (endekse göre +12,3 puan) | Erken karne, kanıt değil. ABD'de sıralama elenenleri YİNE geçmedi; belirleyici olan sektör: yapay zekâ / veri merkezi mikro şirket sepeti üç buçuk haftada %28 düştü, endeks %2. Dosya ölçütleri iyiyi kötüden bu pencerede ayırmadı (Cemal'in 29 Kas gözlemi doğru); tek tek bakınca DGXX sepetten iyi, QMLS çok kötü. Ayrıntı: arastirma_cikti/oneri_karne/KARNE_29Kas.md |
+
+## Destek verisi (Cemal, 29 Kasım 2026: 'o 9 Kasım verilerini destekleyen veri eklemek gerekir; piyasa kötüye gidince DGXX de gidiyor; QMLS o verilerle kötü çıkmıştı ama grafiği DGXX ile aynı; demek ki veriler eksik, iyiyi kötüden ayırmıyor')
+
+Ölçüldü (17 Tem - 27 Kas 2026, 94 işlem günü; sektör sepeti = IREN, CIFR, WULF, HUT, APLD, CORZ eş ağırlık; bilgi, sinyal değil):
+- DGXX'in günlük hareketinin %73'ü sektör sepetiyle açıklanıyor (beta 0,73); IWM ile %33. QMLS'te sektörle açıklanan pay %11 (günlük oynaklığı %10; kendi gürültüsü büyük).
+- Sektörün %3 ve daha çok düştüğü 34 günde (94 günün üçte biri): sepet ortalama -%7,0, DGXX -%5,3, QMLS -%4,9. Sektörün %3 ve daha çok çıktığı 27 günde: sepet +%7,1, DGXX +%5,3, QMLS +%2,6.
+- DGXX - QMLS günlük getiri korelasyonu 0,38; sektör çıkarılınca 0,19. Grafiklerin aynı görünmesinin nedeni ortak sektör düşüşü; büyüklük farklı: 6 Kas -> 27 Kas DGXX -%6,5, QMLS -%36,4, sepet -%13,2, IWM %0,0.
+
+Bundan sonra her karne / tarama koşusunda (15 günde bir karne; yeni tarama yeni çeyrek bilançolarıyla) her adın kartına şu DESTEK SÜTUNLARI eklenir (bilgi; giriş kuralı değil):
+1. SEKTÖR BAĞIMLILIĞI: son 100 günde sektör sepetine beta ve açıklanan pay.
+2. SEKTÖR DURUMU: sepetin son 20 gün getirisi ve 50 günlük ortalamasına göre yeri (rüzgâr arkadan mı, karşıdan mı).
+3. GÖRELİ GÜÇ: adın sektör sepetine göre farkı (dosya gününden ve son bilançodan beri).
+4. PİYASA: IWM / XU100 aynı pencerede.
+Not: 'sektör düşerken alma' bir GİRİŞ KURALI olarak ölçülmedi; 'sektör ısısı' kapalı konular listesinde, Cemal'in açık sözüyle ölçülür. Dosya ölçütleri (K57 / K59) geçmişte de eşlerini güvenilir biçimde geçmedi (İZ DEĞİL); TARAMA kapısı hâlâ 'ölçülmüş sinyal yok'.
+Sonraki karne: 13 Aralık 2026 civarı (komut: arastirma_cikti/oneri_karne/karne.py). Açık pozisyon notu (27 Kas kapanışı): DGXX 1,95 $ (maliyet 2,01 $; 2x kuralı 4,02 $ değişmedi); QMLS 1,99 $ (kalan 83 adet için kural değişmedi: ekleme yok, en geç 8 Oca 2027).
 
 ## Kapanan pozisyonlar
 | İsim | Dönem | Sonuç | Ders |
