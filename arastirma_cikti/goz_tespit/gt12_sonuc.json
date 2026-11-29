@@ -1,0 +1,282 @@
+{
+ "cemal_say": {
+  "EVET": 15,
+  "HAYIR": 4,
+  "KISMEN": 1,
+  "ERKEN": 3
+ },
+ "isaretsiz": [
+  5
+ ],
+ "kol_x_cemal": {
+  "-": {
+   "D1+YER+ZAMAN": 0,
+   "RASTGELE": 1
+  },
+  "ERKEN": {
+   "D1+YER+ZAMAN": 3,
+   "RASTGELE": 0
+  },
+  "EVET": {
+   "D1+YER+ZAMAN": 15,
+   "RASTGELE": 0
+  },
+  "HAYIR": {
+   "D1+YER+ZAMAN": 1,
+   "RASTGELE": 3
+  },
+  "KISMEN": {
+   "D1+YER+ZAMAN": 1,
+   "RASTGELE": 0
+  }
+ },
+ "iki_goz": {
+  "n": 23,
+  "uyum2": 0.5217391304347826,
+  "kappa2": 0.16501650165016504,
+  "uyum4": 0.391304347826087,
+  "kappa4": 0.19900497512437818
+ },
+ "satir": [
+  {
+   "sayfa": 1,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "PW",
+   "L": 40,
+   "son": "2016-01-25",
+   "cemal": "EVET",
+   "model": "EVET",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 2,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "DCOY",
+   "L": 20,
+   "son": "2022-02-09",
+   "cemal": "EVET",
+   "model": "KISMEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 3,
+   "kol": "RASTGELE",
+   "sembol": "NX",
+   "L": 80,
+   "son": "2018-01-09",
+   "cemal": "HAYIR",
+   "model": "HAYIR",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 4,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "AMWL",
+   "L": 20,
+   "son": "2021-12-31",
+   "cemal": "KISMEN",
+   "model": "ERKEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 5,
+   "kol": "RASTGELE",
+   "sembol": "MUFG",
+   "L": 20,
+   "son": "2021-07-23",
+   "cemal": "-",
+   "model": "HAYIR",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 6,
+   "kol": "RASTGELE",
+   "sembol": "LYG",
+   "L": 40,
+   "son": "2021-11-22",
+   "cemal": "HAYIR",
+   "model": "HAYIR",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 7,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "NOA",
+   "L": 20,
+   "son": "2020-04-30",
+   "cemal": "EVET",
+   "model": "KISMEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 8,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "NXPL",
+   "L": 20,
+   "son": "2021-12-30",
+   "cemal": "EVET",
+   "model": "ERKEN",
+   "alim_notu": true
+  },
+  {
+   "sayfa": 9,
+   "kol": "RASTGELE",
+   "sembol": "IMOS",
+   "L": 40,
+   "son": "2018-02-23",
+   "cemal": "HAYIR",
+   "model": "HAYIR",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 10,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "SCNI",
+   "L": 20,
+   "son": "2022-10-31",
+   "cemal": "EVET",
+   "model": "EVET",
+   "alim_notu": true
+  },
+  {
+   "sayfa": 11,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "WATT",
+   "L": 40,
+   "son": "2022-03-25",
+   "cemal": "EVET",
+   "model": "KISMEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 12,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "AETR",
+   "L": 20,
+   "son": "2016-02-29",
+   "cemal": "EVET",
+   "model": "KISMEN",
+   "alim_notu": true
+  },
+  {
+   "sayfa": 13,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "ANNX",
+   "L": 20,
+   "son": "2022-02-02",
+   "cemal": "EVET",
+   "model": "KISMEN",
+   "alim_notu": true
+  },
+  {
+   "sayfa": 14,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "ASTC",
+   "L": 20,
+   "son": "2019-10-31",
+   "cemal": "ERKEN",
+   "model": "ERKEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 15,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "DXC",
+   "L": 20,
+   "son": "2019-10-30",
+   "cemal": "EVET",
+   "model": "EVET",
+   "alim_notu": true
+  },
+  {
+   "sayfa": 16,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "IRD",
+   "L": 20,
+   "son": "2020-12-14",
+   "cemal": "HAYIR",
+   "model": "KISMEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 17,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "KOD",
+   "L": 20,
+   "son": "2022-03-28",
+   "cemal": "EVET",
+   "model": "KISMEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 18,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "IMVT",
+   "L": 40,
+   "son": "2021-05-20",
+   "cemal": "EVET",
+   "model": "KISMEN",
+   "alim_notu": true
+  },
+  {
+   "sayfa": 19,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "MNKD",
+   "L": 20,
+   "son": "2018-01-24",
+   "cemal": "EVET",
+   "model": "EVET",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 20,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "NCTY",
+   "L": 20,
+   "son": "2018-06-18",
+   "cemal": "EVET",
+   "model": "ERKEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 21,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "SBET",
+   "L": 20,
+   "son": "2018-12-07",
+   "cemal": "EVET",
+   "model": "HAYIR",
+   "alim_notu": true
+  },
+  {
+   "sayfa": 22,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "NEXA",
+   "L": 20,
+   "son": "2020-04-17",
+   "cemal": "ERKEN",
+   "model": "EVET",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 23,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "DNOW",
+   "L": 20,
+   "son": "2020-04-23",
+   "cemal": "ERKEN",
+   "model": "KISMEN",
+   "alim_notu": false
+  },
+  {
+   "sayfa": 24,
+   "kol": "D1+YER+ZAMAN",
+   "sembol": "CNDT",
+   "L": 20,
+   "son": "2019-09-19",
+   "cemal": "EVET",
+   "model": "EVET",
+   "alim_notu": true
+  }
+ ]
+}

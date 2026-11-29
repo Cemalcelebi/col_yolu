@@ -1,0 +1,46 @@
+{
+ "kaynak": "GT12_ONAY_cemal_isaretli.pdf (29 Kas 2026)",
+ "okuma": "kutu işaretleri ve el yazısı notlar ana modelin gözüyle (iki levha + dört sayfa); s. 5 işaretsiz",
+ "isaretsiz": [
+  5
+ ],
+ "cizim": {
+  "1": "okunabilen: '... olursa fake break, düşer'",
+  "3": "'Tobo' (ters omuz baş omuz) çizilmiş",
+  "4": "bölge daire içinde; '... yok' (tamamı okunamadı)",
+  "8": "Alım mumu yok",
+  "10": "Alım mumu yok",
+  "12": "alım mumu yok",
+  "13": "Alım mumu yok",
+  "15": "Alım mumu yok",
+  "18": "'Alım ... bekle'; bölgenin üstüne ve altına birer çizgi (tavan / taban)",
+  "21": "Alım mumu yok",
+  "24": "Alım mumu ... (yok)"
+ },
+ "cemal_sozu": "Önce alım mumu gelmeli (üstüne yazdım). Alım mumu gelmeden stop olmuşsa kötü yönde sayılmaz; alım mumu gelip önce zarar yazıyorsa kötü; zarar yazan ile yazmayanın farkı araştırılmalı. Şimdiye kadarki bütün yapılar için bu kural geçerli.",
+ "sinif4": {
+  "1": "EVET",
+  "2": "EVET",
+  "3": "HAYIR",
+  "4": "KISMEN",
+  "6": "HAYIR",
+  "7": "EVET",
+  "8": "EVET",
+  "9": "HAYIR",
+  "10": "EVET",
+  "11": "EVET",
+  "12": "EVET",
+  "13": "EVET",
+  "14": "ERKEN",
+  "15": "EVET",
+  "16": "HAYIR",
+  "17": "EVET",
+  "18": "EVET",
+  "19": "EVET",
+  "20": "EVET",
+  "21": "EVET",
+  "22": "ERKEN",
+  "23": "ERKEN",
+  "24": "EVET"
+ }
+}
