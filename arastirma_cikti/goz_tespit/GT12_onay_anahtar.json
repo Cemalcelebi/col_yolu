@@ -1,0 +1,282 @@
+{
+ "not_": "MÜHÜRLÜ: sayfa -> kol / hisse / bölge; işaretler gelmeden açılmaz",
+ "pdf": "GT12_ONAY.pdf",
+ "pdf_sha": "bab71e352009dc720d95aaee1191c27ad3885510f9a0ddf3f51169406b8dbe8d",
+ "kutu": [
+  "✓  çöl",
+  "K  kısmen",
+  "E  erken",
+  "×  değil"
+ ],
+ "kural": "GT12: yalnız ABD; KURAL-3 olaylarından (k3_olay.pkl; 2016-22) rastgele ANA 20 + rastgele 4; daha önce gösterilmiş hisseler (GT11 dahil) dışarıda; t + 15 <= 2022-12-31",
+ "say": {
+  "D1+YER+ZAMAN": 20,
+  "RASTGELE": 4
+ },
+ "sayfalar": [
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "PW",
+   "s": 186,
+   "t": 225,
+   "L": 40,
+   "sayfa": 1,
+   "son": "2016-01-25"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "DCOY",
+   "s": 746,
+   "t": 765,
+   "L": 20,
+   "sayfa": 2,
+   "son": "2022-02-09"
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NX",
+   "s": 681,
+   "t": 760,
+   "L": 80,
+   "sayfa": 3,
+   "son": "2018-01-09"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "AMWL",
+   "s": 306,
+   "t": 325,
+   "L": 20,
+   "sayfa": 4,
+   "son": "2021-12-31"
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "MUFG",
+   "s": 1631,
+   "t": 1650,
+   "L": 20,
+   "sayfa": 5,
+   "son": "2021-07-23"
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "LYG",
+   "s": 1696,
+   "t": 1735,
+   "L": 40,
+   "sayfa": 6,
+   "son": "2021-11-22"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NOA",
+   "s": 1321,
+   "t": 1340,
+   "L": 20,
+   "sayfa": 7,
+   "son": "2020-04-30"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NXPL",
+   "s": 461,
+   "t": 480,
+   "L": 20,
+   "sayfa": 8,
+   "son": "2021-12-30"
+  },
+  {
+   "kol": "RASTGELE",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "IMOS",
+   "s": 751,
+   "t": 790,
+   "L": 40,
+   "sayfa": 9,
+   "son": "2018-02-23"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "SCNI",
+   "s": 1346,
+   "t": 1365,
+   "L": 20,
+   "sayfa": 10,
+   "son": "2022-10-31"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "WATT",
+   "s": 1781,
+   "t": 1820,
+   "L": 40,
+   "sayfa": 11,
+   "son": "2022-03-25"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "AETR",
+   "s": 271,
+   "t": 290,
+   "L": 20,
+   "sayfa": 12,
+   "son": "2016-02-29"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "ANNX",
+   "s": 366,
+   "t": 385,
+   "L": 20,
+   "sayfa": 13,
+   "son": "2022-02-02"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "ASTC",
+   "s": 1196,
+   "t": 1215,
+   "L": 20,
+   "sayfa": 14,
+   "son": "2019-10-31"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "DXC",
+   "s": 1196,
+   "t": 1215,
+   "L": 20,
+   "sayfa": 15,
+   "son": "2019-10-30"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "IRD",
+   "s": 1466,
+   "t": 1485,
+   "L": 20,
+   "sayfa": 16,
+   "son": "2020-12-14"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "KOD",
+   "s": 856,
+   "t": 875,
+   "L": 20,
+   "sayfa": 17,
+   "son": "2022-03-28"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "IMVT",
+   "s": 391,
+   "t": 430,
+   "L": 40,
+   "sayfa": 18,
+   "son": "2021-05-20"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "MNKD",
+   "s": 751,
+   "t": 770,
+   "L": 20,
+   "sayfa": 19,
+   "son": "2018-01-24"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NCTY",
+   "s": 821,
+   "t": 840,
+   "L": 20,
+   "sayfa": 20,
+   "son": "2018-06-18"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "SBET",
+   "s": 806,
+   "t": 825,
+   "L": 20,
+   "sayfa": 21,
+   "son": "2018-12-07"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "NEXA",
+   "s": 601,
+   "t": 620,
+   "L": 20,
+   "sayfa": 22,
+   "son": "2020-04-17"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "DNOW",
+   "s": 1316,
+   "t": 1335,
+   "L": 20,
+   "sayfa": 23,
+   "son": "2020-04-23"
+  },
+  {
+   "kol": "D1+YER+ZAMAN",
+   "kaynak": "acik",
+   "pazar": "ABD",
+   "sembol": "CNDT",
+   "s": 676,
+   "t": 695,
+   "L": 20,
+   "sayfa": 24,
+   "son": "2019-09-19"
+  }
+ ]
+}
