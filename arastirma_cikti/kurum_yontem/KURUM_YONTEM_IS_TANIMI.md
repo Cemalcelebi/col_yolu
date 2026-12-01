@@ -53,6 +53,11 @@ HAKEM KARARI: SINANACAK (kural var, en az iki bağımsız kaynak ya da kamu kayd
 - Her bulguya 'karşı görüş / şikâyet' sütunu doldurulur (yoksa 'aradım, bulamadım: sorgular ...').
 - DENETİM (ana model): her rapordan rastgele 3 adres yeniden açılır ve alıntı karşılaştırılır; biri bile uydurma ya da alıntı kaynağında yoksa rapor REDDEDİLİR ve iş aynı ajana geri verilir; reddedilen rapor sayısı Cemal'e yazılır.
 
+## 1d. ÜCRETLİ ADAY DENEMESİ İÇİN GİZLİLİK DÜZENİ (Cemal, 1 Ara: 'ad, soyad, e-posta istiyorlar; kapalı ya da uydurma bir şey mi yapsak; kullanmadığım bir hattım var')
+- Hiçbir hesap, hakem listesi çıkmadan açılmaz; hesabı yalnız Cemal açar. Ajanlar ve ana model hesap açmaz, giriş duvarı aşmaz, sahte kimlik üretmez; Cemal'in kişisel bilgisi hiçbir isteğe yazılmaz, sohbete kart / şifre yazılmaz.
+- UYDURMA KİMLİK ÖNERİLMEZ (hizmet şartlarına aykırı; hesap kapanırsa ödenen para ve itiraz hakkı gider; ödeme bilgisiyle uyuşmaz). Aynı korumayı yasal yoldan sağlayan düzen: (1) yalnız bu iş için ayrı e-posta adresi; (2) telefon zorunluysa Cemal'in kullanmadığı kendi hattı (sessize alınmış), zorunlu değilse boş; (3) ödeme gerekiyorsa limiti deneme tutarına indirilmiş sanal kart; (4) zorunlu olmayan alanlar boş, pazarlama izinleri kapalı; (5) deneme bitiş gününden önce iptal için takvim notu.
+- Deneme süresince sinyaller sonucu görülmeden kaydedilir (ileri test); Cemal ekran görüntüsü ya da dışa aktarılan listeyi iletir.
+
 ## 2. Tablo sütunları (her mercek aynı biçim)
 yöntem | kim kullanıyor / kim yayımladı | KURAL (ölçülebilir tanım) | veri (ücretsiz mi, nereden, hangi yıllar) | kanıt düzeyi (hakemli / kurum belgesi / iddia) | bildirilen etki ve dönem | projede ölçüldü mü (Ç no; L8 doldurur) | tek cetvelle sınanabilir mi | adres(ler) ve 'açıldı' işareti
 
