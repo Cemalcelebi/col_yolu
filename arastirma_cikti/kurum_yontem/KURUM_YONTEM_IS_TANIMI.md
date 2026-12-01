@@ -28,6 +28,7 @@ Yazan: ana model. Bu iş YENİ ÖLÇÜM DEĞİL, web araştırması ve envanterd
   - L6h BANKA ARAŞTIRMA NOTLARININ KAMUYA AÇIK İZLERİ: basın özetleri, bankaların kendi açık sayfaları, yöntem ekleri: göstergenin tanımı ve eşiği (belgenin kendisi kopyalanmaz).
   - L6i VİDEO / TELEGRAM / DISCORD / BÜLTEN 'KURUM YÖNTEMİ' ANLATILARI ('akıllı para', emir bloğu, likidite avı vb.): yaygın iddiaların ölçülebilir kuralı var mı, bağımsız sınaması yapılmış mı.
   - L6j TÜRKÇE KAYNAKLAR: Türkiye'de fon / kurum davranışı üzerine paylaşımlar ve anlatılar; projedeki fon izi çalışmasıyla örtüşme.
+  - L6l ŞİKÂYET VE KULLANICI DENEYİMİ (on ikinci ajan): öteki ajanların bulduğu her yöntem / hizmet ve L7'deki platformlar için: zarar edenlerin anlatıları, yorum siteleri, forum başlıkları, tüketici ve piyasa düzenleyicilerinin işlemleri, davalar, iade / iptal şikâyetleri; gerçek kullanıcı ile ortaklık bağlantılı övgüyü ayırır; her yöntem için 'şikâyetlerin ortak noktası' tek satır.
   - L6k ÖN SIRALAMA (yardımcı ajan): L6a-L6j bulgularını tek tabloda birleştirir, yinelenenleri tekilleştirir, aynı kuralın kaç BAĞIMSIZ kaynakta geçtiğini sayar. KARAR VERMEZ.
   - HAKEM = ANA MODEL (Cemal, 1 Ara: 'bu 11 içinde sen hakem ol; web'de bu tür şeylerin çoğu çöp; süzgeçten geçirerek topla'): on ajanın raporunu ve ön sıralamayı okur, aşağıdaki HAKEM SÜZGECİ ile her bulguya karar yazar.
 - L7 HAZIR FORMASYON PLATFORMLARI: Tickeron, TrendSpider, Trade Ideas, Autochartist: 'başarı oranı' nasıl tanımlanıyor (hedef / stop, simülasyon mu gerçek mi), bağımsız sınama, karşı kanıt (formasyon istatistikleri ve teknik analiz üzerine hakemli sınamalar); deneme sürümünde sinyal listesi dışarı alınabiliyor mu.
@@ -36,13 +37,21 @@ Yazan: ana model. Bu iş YENİ ÖLÇÜM DEĞİL, web araştırması ve envanterd
 ## 1b. HAKEM SÜZGECİ (sızıntı / sosyal medya / açık kaynak bulguları için; önceden yazılı, bulgular görülmeden)
 Her bulgu yedi soruda 0 / 1 / 2 puan alır; gerekçe tek satır yazılır:
 1. KURAL: girdi, eşik, işlem günü, tutma süresi yazılabiliyor mu (yazılamıyorsa doğrudan ÇÖP).
-2. KAYNAK: söyleyenin kimliği / kurum bağı doğrulanabiliyor mu; kamu kaydı mı; satacak ürünü (kurs, sinyal, abonelik) var mı (varsa puan düşer).
+2. KAYNAK: söyleyenin kimliği / kurum bağı doğrulanabiliyor mu; kamu kaydı mı. ÜCRETLİ OLMAK CEZA DEĞİLDİR (Cemal, 1 Ara: 'gerçekten işe yarayanı abonelikle satarlar, çöp olanı herkese açık bırakırlar'): ölçüt, iddianın SATICIDAN BAĞIMSIZ kanıtıdır; yalnız satıcının kendi beyanı 0, bağımsız doğrulanmış kayıt 2. Ücretli ve umut veren bulgu 'ÜCRETLİ ADAY' diye ayrı listelenir (ücreti, deneme süresi, denemede neyin ileri teste alınabileceği); abonelik kararı Cemal'indir.
 3. MEKANİZMA: neden işlesin (karşı tarafta kim, hangi zorunlu işlem / kısıt / bilgi farkı); mekanizmasız kalıp iddiası 0.
 4. KANIT: örneklem dışı sonuç, birden çok dönem, maliyet dahil, kaybedenler gösterilmiş mi; yalnız ekran görüntüsü ya da tek dönem 0.
 5. SÖNME: yıllardır herkesin yazdığı kural büyük olasılıkla sönmüştür; bağımsız yeniden sınaması varsa puan alır.
 6. UYGULANABİLİRLİK: ücretsiz günlük veriyle, bireysel hesapla, tek cetvelle sınanabilir mi.
 7. YENİLİK: projede ölçülmemiş mi (ölçülmüşse aday olmaz; yalnız eşlenir).
-HAKEM KARARI: SINANACAK (kural var, en az iki bağımsız kaynak ya da kamu kaydı, toplam >= 10) / İZLENECEK (kural var, kanıt zayıf) / ÇÖP (kural yok, satış amaçlı, mekanizmasız). Sayılar raporda verilir: kaç bulgu geldi, kaçı çöp, kaçı sınanacak. Hakemin 'sınanacak' demesi kanıt değildir; son söz ölçümündür.
+8. CANI YANANLAR (Cemal, 1 Ara: 'illaki canı yanan insanlar olmuş; bunların yorumları daha verimli bir süzgeç'): yöntemi / hizmeti kullanıp zarar edenlerin anlatıları, şikâyet kayıtları, düzenleyici işlemleri ve davalar ne diyor; uzun süre kullanıp sonucunu paylaşan bağımsız kullanıcı var mı. Yaygın ve tutarlı şikâyet 0; bağımsız uzun süreli olumlu kayıt 2. Satıcıya bağlı (ortaklık bağlantılı) övgü yorum sayılmaz.
+HAKEM KARARI: SINANACAK (kural var, en az iki bağımsız kaynak ya da kamu kaydı, sekiz soruda toplam >= 11) / İZLENECEK (kural var, kanıt zayıf) / ÇÖP (kural yok, satış amaçlı, mekanizmasız). Sayılar raporda verilir: kaç bulgu geldi, kaçı çöp, kaçı sınanacak. Hakemin 'sınanacak' demesi kanıt değildir; son söz ölçümündür.
+
+## 1c. İŞ KALİTESİ (Cemal, 1 Ara: 'görevlendirdiğin ajanlar gerçekten iş yapmalı')
+- Her ajan raporunda ARAMA GÜNLÜĞÜ verir: kullandığı sorgular ve AÇTIĞI adreslerin tam listesi (en az 25 açılmış kaynak; azsa nedenini yazar).
+- Her bulguda kuralın geçtiği cümle KAYNAKTAN AYNEN alıntılanır (çeviri ayrıca); özetle yetinilmez.
+- 'Bulunamadı' geçerli sonuçtur ama arama günlüğüyle kanıtlanır; boş ya da genel geçer rapor kabul edilmez.
+- Her bulguya 'karşı görüş / şikâyet' sütunu doldurulur (yoksa 'aradım, bulamadım: sorgular ...').
+- DENETİM (ana model): her rapordan rastgele 3 adres yeniden açılır ve alıntı karşılaştırılır; biri bile uydurma ya da alıntı kaynağında yoksa rapor REDDEDİLİR ve iş aynı ajana geri verilir; reddedilen rapor sayısı Cemal'e yazılır.
 
 ## 2. Tablo sütunları (her mercek aynı biçim)
 yöntem | kim kullanıyor / kim yayımladı | KURAL (ölçülebilir tanım) | veri (ücretsiz mi, nereden, hangi yıllar) | kanıt düzeyi (hakemli / kurum belgesi / iddia) | bildirilen etki ve dönem | projede ölçüldü mü (Ç no; L8 doldurur) | tek cetvelle sınanabilir mi | adres(ler) ve 'açıldı' işareti
