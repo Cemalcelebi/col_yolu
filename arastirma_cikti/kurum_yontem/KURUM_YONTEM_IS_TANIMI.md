@@ -1,0 +1,33 @@
+# KURUM YÖNTEMLERİ ARAŞTIRMASI — İŞ TANIMI (yazıldı 1 Aralık 2026; koşu 2 Aralık 2026 ve sonrası)
+
+Cemal (1 Ara 2026, "benim dediğim son bu"): "Bu tür şekil ve formasyonlar yıllardır var ama kimse uygulayıp sürdürülebilir gelir elde edemedi. Büyük fonların, BofA gibi kurumların, analistlerin birtakım yöntemleri illaki var; web'de arayarak ya da sosyal medyada sızmıştır; bulmayı dene; çok çeşitli ajanlarla ara." Hazır formasyon platformları (Tickeron vb.) için: "belki yalnız söz edilmiş ya da ters köşe."
+
+Yazan: ana model. Bu iş YENİ ÖLÇÜM DEĞİL, web araştırması ve envanterdir. Çıktısı: kurumların GERÇEKTEN kullandığı, kuralı yazılabilir, ücretsiz veriyle bizim cetvelle sınanabilir yöntemlerin doğrulanmış listesi ve ilk üç sınama adayı.
+
+## 0. Kesin kurallar (her ajan için)
+- Türkçe yaz. YASAK DOSYALAR (yalnız oku): IZ_DEFTERI.md, IZ_KARNE.py, CLAUDE.md, COL_OZET.md, ONERI_DEFTERI.md, arastirma_cikti/kural_defteri/, bütün modüller ve testleri. Yalnız kendi rapor dosyanı yaz (arastirma_cikti/kurum_yontem/L<no>_<ad>.md). `git add -A` / `commit -a` yasak; commit mesajının gövdesine model adı yazma. GT11 / GT12 anahtar ve seçim dosyalarını açma.
+- Her kaynak adresi WebFetch ile AÇILIR ve raporda 'açıldı: evet / hayır' diye işaretlenir; açılamayan adres kanıt sayılmaz. Hafızadan kaynak yazılmaz. Sosyal medya, forum, 'sızıntı' ve şirket tanıtım sayfaları İDDİA'dır; hakemli yayın ya da kurumun kendi yöntem belgesi KANIT'tır; ayrım her satırda yazılır.
+- Ücretli veri, abonelik, hesap açma YOK. İsteklerde Cemal'e ya da projeye ait bilgi yok.
+- Bulunan her yöntem için KURAL yazılabilir olmalı (girdi, eşik, işlem günü, tutma süresi). 'Yapay zekâ kullanıyorlar' gibi kuralsız anlatım envantere 'KURAL YOK' diye girer.
+- Raporda zorunlu başlıklar: ÖZET (5 satır, düz dil), TABLO, BULUNAMAYANLAR / YALNIZ İDDİA, HATA (kendi hataların ve bu iş tanımındaki kurgu hataları).
+
+## 1. Mercekler (her biri ayrı ajan; web araştırması: sonnet)
+- L1 BANKA GÖSTERGELERİ: BofA (Sell Side Indicator, Bull & Bear Indicator, Fon Yöneticileri Anketi nakit kuralı), Goldman (Sentiment Indicator, hedge fon VIP sepeti), Citi Panic / Euphoria, JPMorgan ve Morgan Stanley konumlanma göstergeleri: tanım, eşik, yayın sıklığı, verinin ücretsiz erişimi, kurumun kendi başarı iddiası ve bağımsız sınama.
+- L2 KURUMSAL KONUM VE AKIŞ VERİSİ: 13F (kalabalık pozisyon, klonlama), CFTC COT, fon akışları, ETF yaratma-itfa, açığa satış (iki haftalık açık pozisyon, günlük açığa satış hacmi), ödünç ücreti, borsa dışı / karanlık havuz verisi (FINRA ATS), opsiyon kaynaklı ölçüler (put / call, gamma konumu, DIX / GEX): hangi veri ücretsiz, hangi kural belgelenmiş.
+- L3 SİSTEMATİK FON KURALLARI: trend izleme (CTA), risk paritesi, oynaklık hedefleme, ay / çeyrek sonu dengeleme, geri alım pencereleri, endeks değişikliği / yeniden yapılandırma günleri: kural, takvim, hisse düzeyinde ölçülebilir etki.
+- L4 FAKTÖR BELGELERİ: kurumların kendi yayınları (AQR, Robeco, Man, Two Sigma, Alpha Architect) ve replikasyon çalışmaları (yayın sonrası sönme; 'hayatta kalan' sinyaller): bizim K59 / K60 kütüphanesinde (77 sinyal + 12 bileşik) OLMAYAN ve kuralı net olanlar.
+- L5 ANALİST İŞİ: tavsiye / hedef fiyat değişikliği, kazanç tahmini revizyonu, bankaların 'en iyi fikir' listeleri, derecelendirme sonrası sürüklenme; ücretsiz veri kaynağı var mı; projedeki BOFA_IZI ile örtüşme.
+- L6 SIZINTI / SOSYAL MEDYA / AÇIK KAYNAK: X, Reddit (r/quant, r/algotrading), QuantConnect / Kaggle / GitHub, eski çalışan anlatıları, mahkeme / düzenleyici belgelerinde açıklanmış stratejiler: hepsi İDDİA; doğrulanabilir kural içerenler ayrılır.
+- L7 HAZIR FORMASYON PLATFORMLARI: Tickeron, TrendSpider, Trade Ideas, Autochartist: 'başarı oranı' nasıl tanımlanıyor (hedef / stop, simülasyon mu gerçek mi), bağımsız sınama, karşı kanıt (formasyon istatistikleri ve teknik analiz üzerine hakemli sınamalar); deneme sürümünde sinyal listesi dışarı alınabiliyor mu.
+- L8 ÇÜRÜTME VE DEFTER EŞLEMESİ (opus): L1-L7 bulgularını okur; her yöntem için 'bireysel yatırımcı günlük veriyle uygulayabilir mi, maliyet sonrası ne kalır, yayın sonrası sönmüş mü' sorularını yanıtlar; IZ_DEFTERI.md'yi (yalnız OKU) tarayıp her yöntemin projede ölçülüp ölçülmediğini (Ç / K numarası, karar) eşler.
+
+## 2. Tablo sütunları (her mercek aynı biçim)
+yöntem | kim kullanıyor / kim yayımladı | KURAL (ölçülebilir tanım) | veri (ücretsiz mi, nereden, hangi yıllar) | kanıt düzeyi (hakemli / kurum belgesi / iddia) | bildirilen etki ve dönem | projede ölçüldü mü (Ç no; L8 doldurur) | tek cetvelle sınanabilir mi | adres(ler) ve 'açıldı' işareti
+
+## 3. Birleştirme (ana model denetler)
+- KURUM_YONTEM_ENVANTER.md: birleşik tablo; çelişen kaynaklar yan yana; 'KURAL YOK' ve 'YALNIZ İDDİA' ayrı bölüm.
+- İLK ÜÇ ADAY, şu sırayla seçilir (önceden yazılı): (1) birincil kaynak + net kural, (2) ücretsiz veri (ABD 2016-22; mümkünse Avrupa), (3) projede ölçülmemiş, (4) basit (en çok 3 koşul), (5) bireysel yatırımcı uygulayabilir. Her aday için ön kayıt taslağı (tanım, veri, tek cetvel, karar kuralı).
+- Denetim: her adayın birincil kaynağı ana modelce yeniden açılır; kural kaynaktaki metinle karşılaştırılır; en az iki mercek aynı yöntemi bağımsız bulduysa işaretlenir.
+
+## 4. Sonrası
+Adaylar TEK TEK, ön kayıtlı ve tek cetvelle sınanır (Cemal, 29 Kas: aynı anda tek konu). Beklenti dürüstçe yazılır: kurumların üstünlüğünün büyük kısmı hız, emir akışı bilgisi, ölçek ve özel veriden gelir; kamuya açık olanlar çoğunlukla belgelenmiş ve zayıf etkilerdir; 'gizli formül' bulunamayabilir ve bu da sonuçtur.
