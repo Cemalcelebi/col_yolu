@@ -28,9 +28,21 @@ Yazan: ana model. Bu iş YENİ ÖLÇÜM DEĞİL, web araştırması ve envanterd
   - L6h BANKA ARAŞTIRMA NOTLARININ KAMUYA AÇIK İZLERİ: basın özetleri, bankaların kendi açık sayfaları, yöntem ekleri: göstergenin tanımı ve eşiği (belgenin kendisi kopyalanmaz).
   - L6i VİDEO / TELEGRAM / DISCORD / BÜLTEN 'KURUM YÖNTEMİ' ANLATILARI ('akıllı para', emir bloğu, likidite avı vb.): yaygın iddiaların ölçülebilir kuralı var mı, bağımsız sınaması yapılmış mı.
   - L6j TÜRKÇE KAYNAKLAR: Türkiye'de fon / kurum davranışı üzerine paylaşımlar ve anlatılar; projedeki fon izi çalışmasıyla örtüşme.
-  - L6k ÇAPRAZ DOĞRULAMA: L6a-L6j bulgularını birleştirir; aynı kural en az iki BAĞIMSIZ kaynakta geçiyorsa 'sınanabilir kural' listesine alır, tek kaynaklıları 'yalnız iddia'da bırakır; yinelenenleri tekilleştirir.
+  - L6k ÖN SIRALAMA (yardımcı ajan): L6a-L6j bulgularını tek tabloda birleştirir, yinelenenleri tekilleştirir, aynı kuralın kaç BAĞIMSIZ kaynakta geçtiğini sayar. KARAR VERMEZ.
+  - HAKEM = ANA MODEL (Cemal, 1 Ara: 'bu 11 içinde sen hakem ol; web'de bu tür şeylerin çoğu çöp; süzgeçten geçirerek topla'): on ajanın raporunu ve ön sıralamayı okur, aşağıdaki HAKEM SÜZGECİ ile her bulguya karar yazar.
 - L7 HAZIR FORMASYON PLATFORMLARI: Tickeron, TrendSpider, Trade Ideas, Autochartist: 'başarı oranı' nasıl tanımlanıyor (hedef / stop, simülasyon mu gerçek mi), bağımsız sınama, karşı kanıt (formasyon istatistikleri ve teknik analiz üzerine hakemli sınamalar); deneme sürümünde sinyal listesi dışarı alınabiliyor mu.
 - L8 ÇÜRÜTME VE DEFTER EŞLEMESİ (opus): L1-L7 bulgularını okur; her yöntem için 'bireysel yatırımcı günlük veriyle uygulayabilir mi, maliyet sonrası ne kalır, yayın sonrası sönmüş mü' sorularını yanıtlar; IZ_DEFTERI.md'yi (yalnız OKU) tarayıp her yöntemin projede ölçülüp ölçülmediğini (Ç / K numarası, karar) eşler.
+
+## 1b. HAKEM SÜZGECİ (sızıntı / sosyal medya / açık kaynak bulguları için; önceden yazılı, bulgular görülmeden)
+Her bulgu yedi soruda 0 / 1 / 2 puan alır; gerekçe tek satır yazılır:
+1. KURAL: girdi, eşik, işlem günü, tutma süresi yazılabiliyor mu (yazılamıyorsa doğrudan ÇÖP).
+2. KAYNAK: söyleyenin kimliği / kurum bağı doğrulanabiliyor mu; kamu kaydı mı; satacak ürünü (kurs, sinyal, abonelik) var mı (varsa puan düşer).
+3. MEKANİZMA: neden işlesin (karşı tarafta kim, hangi zorunlu işlem / kısıt / bilgi farkı); mekanizmasız kalıp iddiası 0.
+4. KANIT: örneklem dışı sonuç, birden çok dönem, maliyet dahil, kaybedenler gösterilmiş mi; yalnız ekran görüntüsü ya da tek dönem 0.
+5. SÖNME: yıllardır herkesin yazdığı kural büyük olasılıkla sönmüştür; bağımsız yeniden sınaması varsa puan alır.
+6. UYGULANABİLİRLİK: ücretsiz günlük veriyle, bireysel hesapla, tek cetvelle sınanabilir mi.
+7. YENİLİK: projede ölçülmemiş mi (ölçülmüşse aday olmaz; yalnız eşlenir).
+HAKEM KARARI: SINANACAK (kural var, en az iki bağımsız kaynak ya da kamu kaydı, toplam >= 10) / İZLENECEK (kural var, kanıt zayıf) / ÇÖP (kural yok, satış amaçlı, mekanizmasız). Sayılar raporda verilir: kaç bulgu geldi, kaçı çöp, kaçı sınanacak. Hakemin 'sınanacak' demesi kanıt değildir; son söz ölçümündür.
 
 ## 2. Tablo sütunları (her mercek aynı biçim)
 yöntem | kim kullanıyor / kim yayımladı | KURAL (ölçülebilir tanım) | veri (ücretsiz mi, nereden, hangi yıllar) | kanıt düzeyi (hakemli / kurum belgesi / iddia) | bildirilen etki ve dönem | projede ölçüldü mü (Ç no; L8 doldurur) | tek cetvelle sınanabilir mi | adres(ler) ve 'açıldı' işareti
