@@ -58,6 +58,17 @@ HAKEM KARARI: SINANACAK (kural var, en az iki bağımsız kaynak ya da kamu kayd
 - UYDURMA KİMLİK ÖNERİLMEZ (hizmet şartlarına aykırı; hesap kapanırsa ödenen para ve itiraz hakkı gider; ödeme bilgisiyle uyuşmaz). Aynı korumayı yasal yoldan sağlayan düzen: (1) yalnız bu iş için ayrı e-posta adresi; (2) telefon zorunluysa Cemal'in kullanmadığı kendi hattı (sessize alınmış), zorunlu değilse boş; (3) ödeme gerekiyorsa limiti deneme tutarına indirilmiş sanal kart; (4) zorunlu olmayan alanlar boş, pazarlama izinleri kapalı; (5) deneme bitiş gününden önce iptal için takvim notu.
 - Deneme süresince sinyaller sonucu görülmeden kaydedilir (ileri test); Cemal ekran görüntüsü ya da dışa aktarılan listeyi iletir.
 
+## 1e. DOLANDIRICILIK DENETİMİ (Cemal, 1 Ara: 'ücretli olanın dolandırıcı olup olmadığını nasıl bileceğiz; kart verirsek para gider; bu konuda çok dolandırıcı var')
+Bir hizmet 'ücretli aday' listesine ancak şu yedi denetimden geçerse girer (L6l ajanı yapar, ana model sonucu yeniden açarak denetler):
+1. ŞİRKET: gerçek tüzel kişi, adres, kuruluş yılı; yatırım tavsiyesi veriyorsa düzenleyici kaydı, vermiyorsa bunu açıkça yazıyor mu.
+2. UYARI LİSTELERİ VE DAVALAR: piyasa ve tüketici düzenleyicilerinin uyarı listeleri, yaptırımlar, toplu davalar.
+3. VAAT DİLİ: 'garanti kazanç', 'risksiz', çok yüksek başarı yüzdesi, süre baskılı indirim = kırmızı bayrak.
+4. ÖDEME YOLU: yalnız tanınmış kart / ödeme aracısı / uygulama mağazası; kripto, havale, hediye kartı isteyen elenir.
+5. İPTAL VE İADE: koşullar açık mı; 'iptal edemedim / para çekmeye devam ettiler' şikâyeti yaygın mı.
+6. YORUMLAR VE GEÇMİŞ: alan adının yaşı, bağımsız yorumlar, sahte yorum izleri.
+7. KARTSIZ DENEME: varsa ödeme yapılmadan önce o kullanılır; sinyaller önce ücretsiz ileri teste girer.
+Geçen için bile ödeme kuralı: sanal kart, limit tek aylık ücret kadar, yıllık plan yok, iptal notu. NOT: 'dolandırıcı değil' sonucu 'işe yarar' demek değildir; işe yararlığı yalnız ileri test gösterir.
+
 ## 2. Tablo sütunları (her mercek aynı biçim)
 yöntem | kim kullanıyor / kim yayımladı | KURAL (ölçülebilir tanım) | veri (ücretsiz mi, nereden, hangi yıllar) | kanıt düzeyi (hakemli / kurum belgesi / iddia) | bildirilen etki ve dönem | projede ölçüldü mü (Ç no; L8 doldurur) | tek cetvelle sınanabilir mi | adres(ler) ve 'açıldı' işareti
 
