@@ -1,0 +1,540 @@
+{
+ "surum": "DIP_TEMEL_ILERI v1.0 (2026-12-02): DIP_TEMEL2 tanımı aynen; giriş 2023-01-01+, r60 penceresi <= 2026-08-31; hücreler 2023-24 / 2025-26",
+ "ayar_sha256": "c021f080616fe027be406e4043309ea2cd720207b8b3ebf70757093d92865bc7",
+ "dip_temel_sha256": "de96253e44e4118e727095d27ac12f1f537837f9f32d216d7232078f4913323f",
+ "fiyat": {
+  "kaynak": "/root/.kasa/ham/veri3/V_ABD2.pkl",
+  "kaynak_sha": "cd91b9991d3680157394144b95c4461cfcf2b57aa8843a8b5000655ff1dd8786",
+  "acik": "/tmp/veri/V_ABD.pkl",
+  "acik_sha": "82871d2c7c28ca939da3217a597864f11fcfa1fd1db7d85f7a8ccd609248d19e",
+  "acik_evren": 1411,
+  "kopya_hisse": 1401,
+  "v2de_yok": [
+   "ACHV",
+   "ACVA",
+   "ATKR",
+   "BKH",
+   "CBZ",
+   "INDV",
+   "KVUE",
+   "RAMP",
+   "ROKU",
+   "WEAV"
+  ],
+  "le2022_birebir": 654,
+  "le2022_sabit_olcek": 746,
+  "le2022_sabit_olcek_max_sapma": 0.6356589224712599,
+  "le2022_farkli": [
+   "SCCO"
+  ],
+  "acik_kopya_en_gec": "2026-10-22",
+  "en_gec": "2026-08-31",
+  "kopya_sha": "f79b76839ff12bd83109a6f08aefb4c9d43bcddb12dba06971f40ee15e6c26ef",
+  "sure_sn": 7.8,
+  "dp_pkl_fiyat": {
+   "sha256": "f79b76839ff12bd83109a6f08aefb4c9d43bcddb12dba06971f40ee15e6c26ef",
+   "hisse": 1401,
+   "evren_disi_cikan": [],
+   "atlanan": 0,
+   "ilk": "2015-06-01",
+   "son": "2026-08-31"
+  },
+  "yuklenen_hisse": 1401,
+  "yuklenen_en_gec": "2026-08-31"
+ },
+ "sec": {
+  "surum": "DIP_TEMEL_ILERI v1.0 (2026-12-02): DIP_TEMEL2 tanımı aynen; giriş 2023-01-01+, r60 penceresi <= 2026-08-31; hücreler 2023-24 / 2025-26",
+  "zaman": "2026-12-02 20:43:53.815554",
+  "evren_sembol": 1411,
+  "eslesen_sembol": 1410,
+  "cik": 1406,
+  "indirilemeyen_cik": [],
+  "veri_bos_cik": 13,
+  "olgu_satir": 1073596,
+  "en_gec_filed": "2026-12-02",
+  "en_erken_filed": "2009-04-15",
+  "filed_gt_kesik_satir": 22397,
+  "filed_gt_2022_satir": 343383,
+  "etiket_kapsama_cik": {
+   "CashAndCashEquivalentsAtCarryingValue": 1290,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 1249,
+   "CommonStockSharesOutstanding": 1111,
+   "EntityCommonStockSharesOutstanding": 1262,
+   "NetCashProvidedByUsedInOperatingActivities": 1318,
+   "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations": 588,
+   "RevenueFromContractWithCustomerExcludingAssessedTax": 957,
+   "RevenueFromContractWithCustomerIncludingAssessedTax": 248,
+   "Revenues": 872,
+   "SalesRevenueGoodsNet": 254,
+   "SalesRevenueNet": 381,
+   "WeightedAverageNumberOfSharesOutstandingBasic": 1299
+  },
+  "bu_kosu_sure_sn": 203.1,
+  "bu_kosu": {
+   "ok": 1404,
+   "yok": 2,
+   "hata": 0
+  },
+  "sha": "1a534bb242171f94d62a28811422fc55da26e8efe9275846681ce3e060eec390"
+ },
+ "sec_kullanilan_en_gec_filed": "2026-08-31",
+ "olay": 246,
+ "hisse": 114,
+ "bar_gecersiz": 2,
+ "kurulum_2022_giris_2023": 0,
+ "hucre": {
+  "2023-24": {
+   "olay": 141,
+   "hisse": 77,
+   "olculebilir": 141,
+   "sinif": {
+    "ZAYIF": 102,
+    "VERI_YOK": 15,
+    "SAGLAM": 14,
+    "EKSIK": 10
+   },
+   "sinif_olculebilir": {
+    "ZAYIF": 102,
+    "VERI_YOK": 15,
+    "SAGLAM": 14,
+    "EKSIK": 10
+   },
+   "sinif_olculebilir_hisse": {
+    "ZAYIF": 54,
+    "SAGLAM": 13,
+    "VERI_YOK": 8,
+    "EKSIK": 9
+   },
+   "T": {
+    "T1": {
+     "sag": 60,
+     "sagmaz": 47,
+     "yok": 34
+    },
+    "T2": {
+     "sag": 50,
+     "sagmaz": 75,
+     "yok": 16
+    },
+    "T3": {
+     "sag": 73,
+     "sagmaz": 41,
+     "yok": 27
+    }
+   },
+   "T1_etiket_karisik": 1,
+   "olculebilir_ozet": {
+    "n": 141,
+    "hisse": 77,
+    "ay": 24,
+    "en_kalabalik_ay": "2023-01",
+    "en_kalabalik_ay_pay": 0.0851063829787234,
+    "es_n_ortanca": 121.0,
+    "es_saglam_ortanca": 35.0
+   },
+   "saglam_olculebilir_ozet": {
+    "n": 14,
+    "hisse": 13,
+    "ay": 10,
+    "en_kalabalik_ay": "2023-01",
+    "en_kalabalik_ay_pay": 0.2857142857142857,
+    "es_n_ortanca": 112.0,
+    "es_saglam_ortanca": 36.5
+   },
+   "zayif_olculebilir_ozet": {
+    "n": 102,
+    "hisse": 54,
+    "ay": 24,
+    "en_kalabalik_ay": "2023-04",
+    "en_kalabalik_ay_pay": 0.09803921568627451,
+    "es_n_ortanca": 122.0,
+    "es_saglam_ortanca": 34.5
+   },
+   "saglam_olay_es_saglam_lt5": 0,
+   "olculemeyen_neden_pencere": 0
+  },
+  "2025-26": {
+   "olay": 105,
+   "hisse": 59,
+   "olculebilir": 86,
+   "sinif": {
+    "ZAYIF": 79,
+    "VERI_YOK": 11,
+    "SAGLAM": 11,
+    "EKSIK": 4
+   },
+   "sinif_olculebilir": {
+    "ZAYIF": 66,
+    "SAGLAM": 9,
+    "VERI_YOK": 8,
+    "EKSIK": 3
+   },
+   "sinif_olculebilir_hisse": {
+    "ZAYIF": 44,
+    "VERI_YOK": 4,
+    "SAGLAM": 9,
+    "EKSIK": 3
+   },
+   "T": {
+    "T1": {
+     "sag": 42,
+     "sagmaz": 39,
+     "yok": 24
+    },
+    "T2": {
+     "sag": 34,
+     "sagmaz": 59,
+     "yok": 12
+    },
+    "T3": {
+     "sag": 59,
+     "sagmaz": 31,
+     "yok": 15
+    }
+   },
+   "T1_etiket_karisik": 2,
+   "olculebilir_ozet": {
+    "n": 86,
+    "hisse": 54,
+    "ay": 18,
+    "en_kalabalik_ay": "2025-04",
+    "en_kalabalik_ay_pay": 0.13953488372093023,
+    "es_n_ortanca": 115.5,
+    "es_saglam_ortanca": 33.0
+   },
+   "saglam_olculebilir_ozet": {
+    "n": 9,
+    "hisse": 9,
+    "ay": 8,
+    "en_kalabalik_ay": "2026-04",
+    "en_kalabalik_ay_pay": 0.2222222222222222,
+    "es_n_ortanca": 117.0,
+    "es_saglam_ortanca": 36.0
+   },
+   "zayif_olculebilir_ozet": {
+    "n": 66,
+    "hisse": 44,
+    "ay": 16,
+    "en_kalabalik_ay": "2025-05",
+    "en_kalabalik_ay_pay": 0.16666666666666666,
+    "es_n_ortanca": 109.0,
+    "es_saglam_ortanca": 31.5
+   },
+   "saglam_olay_es_saglam_lt5": 0,
+   "olculemeyen_neden_pencere": 19
+  },
+  "toplam": {
+   "olay": 246,
+   "hisse": 114,
+   "olculebilir": 227,
+   "sinif": {
+    "ZAYIF": 181,
+    "VERI_YOK": 26,
+    "SAGLAM": 25,
+    "EKSIK": 14
+   },
+   "sinif_olculebilir": {
+    "ZAYIF": 168,
+    "SAGLAM": 23,
+    "VERI_YOK": 23,
+    "EKSIK": 13
+   },
+   "sinif_olculebilir_hisse": {
+    "ZAYIF": 82,
+    "SAGLAM": 22,
+    "VERI_YOK": 11,
+    "EKSIK": 12
+   },
+   "T": {
+    "T1": {
+     "sag": 102,
+     "sagmaz": 86,
+     "yok": 58
+    },
+    "T2": {
+     "sag": 84,
+     "sagmaz": 134,
+     "yok": 28
+    },
+    "T3": {
+     "sag": 132,
+     "sagmaz": 72,
+     "yok": 42
+    }
+   },
+   "T1_etiket_karisik": 3,
+   "olculebilir_ozet": {
+    "n": 227,
+    "hisse": 111,
+    "ay": 42,
+    "en_kalabalik_ay": "2023-01",
+    "en_kalabalik_ay_pay": 0.05286343612334802,
+    "es_n_ortanca": 120.0,
+    "es_saglam_ortanca": 34.0
+   },
+   "saglam_olculebilir_ozet": {
+    "n": 23,
+    "hisse": 22,
+    "ay": 18,
+    "en_kalabalik_ay": "2023-01",
+    "en_kalabalik_ay_pay": 0.17391304347826086,
+    "es_n_ortanca": 117.0,
+    "es_saglam_ortanca": 36.0
+   },
+   "zayif_olculebilir_ozet": {
+    "n": 168,
+    "hisse": 82,
+    "ay": 40,
+    "en_kalabalik_ay": "2025-05",
+    "en_kalabalik_ay_pay": 0.06547619047619048,
+    "es_n_ortanca": 120.0,
+    "es_saglam_ortanca": 33.0
+   },
+   "saglam_olay_es_saglam_lt5": 0,
+   "olculemeyen_neden_pencere": 19
+  }
+ },
+ "tutarlilik": {
+  "eski_sayim_olay": 508,
+  "yeni_olay_2016_2022": 490,
+  "eski_hucre_olay": {
+   "2016-2019": 145,
+   "2020-2022": 363
+  },
+  "yeni_hucre_olay": {
+   "2016-2019": 133,
+   "2020-2022": 357
+  },
+  "eski_sinif_butun": {
+   "ZAYIF": 292,
+   "SAGLAM": 84,
+   "EKSIK": 80,
+   "VERI_YOK": 52
+  },
+  "yeni_sinif_butun": {
+   "ZAYIF": 285,
+   "SAGLAM": 81,
+   "EKSIK": 76,
+   "VERI_YOK": 48
+  },
+  "eski_olculebilir": 437,
+  "eski_olculebilir_yenide_bulunan": 419,
+  "kurulum_gunu_esit": 419,
+  "sinif_esit": 419,
+  "T_esit": {
+   "T1": 419,
+   "T2": 419,
+   "T3": 419
+  },
+  "yenide_olculebilir": 419,
+  "es_n_esit": 154,
+  "es_saglam_esit": 247,
+  "sinif_farkli_ornek": [],
+  "bulunamayan": [
+   [
+    "ACHV",
+    "2016-03-29"
+   ],
+   [
+    "ACHV",
+    "2016-09-01"
+   ],
+   [
+    "ACHV",
+    "2016-11-28"
+   ],
+   [
+    "ACHV",
+    "2018-01-03"
+   ],
+   [
+    "ACHV",
+    "2018-07-05"
+   ],
+   [
+    "ACHV",
+    "2018-10-04"
+   ],
+   [
+    "INDV",
+    "2018-12-26"
+   ],
+   [
+    "ACHV",
+    "2019-01-09"
+   ],
+   [
+    "INDV",
+    "2019-03-26"
+   ],
+   [
+    "INDV",
+    "2019-06-20"
+   ],
+   [
+    "INDV",
+    "2019-09-16"
+   ],
+   [
+    "ACHV",
+    "2019-12-03"
+   ],
+   [
+    "ACHV",
+    "2020-03-31"
+   ],
+   [
+    "ACHV",
+    "2020-06-25"
+   ],
+   [
+    "BORR",
+    "2020-08-21"
+   ],
+   [
+    "BORR",
+    "2020-11-16"
+   ],
+   [
+    "ROKU",
+    "2022-05-26"
+   ],
+   [
+    "ROKU",
+    "2022-08-23"
+   ]
+  ],
+  "yalniz_yenide_olculebilir": 71,
+  "yalniz_yenide_olculebilir_giris_min": "2020-08-28",
+  "es_n_farkli_ornek": [
+   [
+    "LRMR",
+    "2016-03-17",
+    "101",
+    "99.0",
+    "17",
+    "17.0"
+   ],
+   [
+    "VRDN",
+    "2016-03-28",
+    "98",
+    "97.0",
+    "22",
+    "22.0"
+   ],
+   [
+    "PTCT",
+    "2016-04-01",
+    "97",
+    "95.0",
+    "18",
+    "18.0"
+   ],
+   [
+    "RLMD",
+    "2016-04-05",
+    "97",
+    "96.0",
+    "20",
+    "20.0"
+   ],
+   [
+    "VKTX",
+    "2016-05-04",
+    "87",
+    "85.0",
+    "16",
+    "15.0"
+   ],
+   [
+    "QMCO",
+    "2016-05-20",
+    "80",
+    "79.0",
+    "19",
+    "19.0"
+   ],
+   [
+    "LRMR",
+    "2016-06-13",
+    "55",
+    "54.0",
+    "10",
+    "9.0"
+   ],
+   [
+    "BHC",
+    "2016-10-07",
+    "69",
+    "68.0",
+    "23",
+    "22.0"
+   ],
+   [
+    "ZVRA",
+    "2016-10-18",
+    "84",
+    "83.0",
+    "11",
+    "11.0"
+   ],
+   [
+    "ARCT",
+    "2017-02-01",
+    "84",
+    "83.0",
+    "10",
+    "10.0"
+   ],
+   [
+    "FCEL",
+    "2017-02-27",
+    "90",
+    "91.0",
+    "15",
+    "16.0"
+   ],
+   [
+    "RLMD",
+    "2017-03-03",
+    "91",
+    "92.0",
+    "13",
+    "13.0"
+   ],
+   [
+    "SLS",
+    "2017-04-18",
+    "100",
+    "99.0",
+    "15",
+    "15.0"
+   ],
+   [
+    "RCAT",
+    "2017-04-20",
+    "96",
+    "94.0",
+    "11",
+    "11.0"
+   ],
+   [
+    "AVTX",
+    "2017-04-24",
+    "94",
+    "93.0",
+    "14",
+    "14.0"
+   ]
+  ]
+ },
+ "dur_sarti": {
+  "saglam_olculebilir": 23,
+  "dur": true,
+  "hucre_saglam_olculebilir": {
+   "2023-24": 14,
+   "2025-26": 9
+  }
+ }
+}
