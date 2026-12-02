@@ -1,0 +1,188 @@
+{
+ "zaman": "2026-12-02 19:19:26 UTC",
+ "kesik": "2022-12-31",
+ "esik": {
+  "kesik": "2022-12-31",
+  "giris_ilk": "2016-01-01",
+  "pencere": 20,
+  "olcum_bar": 20,
+  "donem": {
+   "2016-2019": [
+    "2016-01-01",
+    "2019-12-31"
+   ],
+   "2020-2022": [
+    "2020-01-01",
+    "2022-12-31"
+   ]
+  },
+  "T_once_bar": 20,
+  "oyn_gun": 20,
+  "oyn_bant": 0.05
+ },
+ "kasa": {
+  "en_gec": {
+   "V_ABD.pkl": "2022-12-30",
+   "V_AVR.pkl": "2022-12-30",
+   "k34_yahoo.pkl": "2022-12-30"
+  },
+  "kaynak_sha": {
+   "V_ABD.pkl": "82871d2c7c28ca939da3217a597864f11fcfa1fd1db7d85f7a8ccd609248d19e",
+   "V_AVR.pkl": "0b53f4aa20beca3f05f8c904919a2e104f76a18d41dce40342f6dd2bd30e98f2",
+   "k34_yahoo.pkl": "eab8e2147cd13ecc268b4c92148a4877e3a359f78d5bb3a30e76c9cda413636a"
+  }
+ },
+ "k45": {
+  "tum_2015_2026": {
+   "ABD": 317,
+   "AVR": 117
+  },
+  "dusen": {
+   "2015": 29,
+   "kesik_sonrasi": 102,
+   "pencere_tasar": 2,
+   "seri_yok": 0,
+   "giris_yok": 0
+  },
+  "n": 301,
+  "giris_kurali_tutan": 301,
+  "pay": {
+   "ABD": "220 / 317 = %69",
+   "AVR": "81 / 117 = %69"
+  }
+ },
+ "tablo": {
+  "ABD|2016-2019": {
+   "n": 111,
+   "hisse": 98,
+   "ay": 31,
+   "en_kalabalik_ay": "2018-12",
+   "en_kalabalik_ay_n": 14,
+   "en_kalabalik_ay_pay": 0.1261,
+   "T_var": 1,
+   "RÜZGÂR VAR": 9,
+   "RÜZGÂR YOK": 79,
+   "SEKTÖR BİLİNMİYOR": 23,
+   "c_ruzgar_ve_D9_degil": 9,
+   "ruzgar_ve_D9": 0,
+   "ruzgar_ve_T": 0,
+   "ruzgar_var_hisse": 9,
+   "ruzgar_var_ay": 9,
+   "ruzgar_var_en_kalabalik_ay": "2016-01",
+   "ruzgar_var_en_kalabalik_ay_pay": 0.1111,
+   "es_aday_min": 1602,
+   "es_aday_medyan": 3116.0,
+   "es_aday_10dan_az": 0
+  },
+  "ABD|2020-2022": {
+   "n": 109,
+   "hisse": 103,
+   "ay": 22,
+   "en_kalabalik_ay": "2021-12",
+   "en_kalabalik_ay_n": 18,
+   "en_kalabalik_ay_pay": 0.1651,
+   "T_var": 1,
+   "RÜZGÂR VAR": 11,
+   "RÜZGÂR YOK": 80,
+   "SEKTÖR BİLİNMİYOR": 18,
+   "c_ruzgar_ve_D9_degil": 11,
+   "ruzgar_ve_D9": 0,
+   "ruzgar_ve_T": 0,
+   "ruzgar_var_hisse": 11,
+   "ruzgar_var_ay": 7,
+   "ruzgar_var_en_kalabalik_ay": "2020-04",
+   "ruzgar_var_en_kalabalik_ay_pay": 0.2727,
+   "es_aday_min": 4099,
+   "es_aday_medyan": 6300.0,
+   "es_aday_10dan_az": 0
+  },
+  "ABD|2016-2022": {
+   "n": 220,
+   "hisse": 187,
+   "ay": 53,
+   "en_kalabalik_ay": "2021-12",
+   "en_kalabalik_ay_n": 18,
+   "en_kalabalik_ay_pay": 0.0818,
+   "T_var": 2,
+   "RÜZGÂR VAR": 20,
+   "RÜZGÂR YOK": 159,
+   "SEKTÖR BİLİNMİYOR": 41,
+   "c_ruzgar_ve_D9_degil": 20,
+   "ruzgar_ve_D9": 0,
+   "ruzgar_ve_T": 0,
+   "ruzgar_var_hisse": 20,
+   "ruzgar_var_ay": 16,
+   "ruzgar_var_en_kalabalik_ay": "2020-04",
+   "ruzgar_var_en_kalabalik_ay_pay": 0.15,
+   "es_aday_min": 1602,
+   "es_aday_medyan": 4253.5,
+   "es_aday_10dan_az": 0
+  },
+  "AVR|2016-2019": {
+   "n": 28,
+   "hisse": 25,
+   "ay": 14,
+   "en_kalabalik_ay": "2016-01",
+   "en_kalabalik_ay_n": 4,
+   "en_kalabalik_ay_pay": 0.1429,
+   "T_var": 2
+  },
+  "AVR|2020-2022": {
+   "n": 53,
+   "hisse": 43,
+   "ay": 20,
+   "en_kalabalik_ay": "2022-07",
+   "en_kalabalik_ay_n": 10,
+   "en_kalabalik_ay_pay": 0.1887,
+   "T_var": 2
+  },
+  "AVR|2016-2022": {
+   "n": 81,
+   "hisse": 63,
+   "ay": 34,
+   "en_kalabalik_ay": "2022-07",
+   "en_kalabalik_ay_n": 10,
+   "en_kalabalik_ay_pay": 0.1235,
+   "T_var": 4
+  }
+ },
+ "T_say": {
+  "ABD": {
+   "U1": 4716,
+   "T": 924,
+   "T_2016_22": 918
+  },
+  "AVR": {
+   "U1": 1798,
+   "T": 228,
+   "T_2016_22": 218
+  }
+ },
+ "bilinmiyor_neden": {
+  "sepet < 4 üye ya da 60 bar geçmiş yok": 41
+ },
+ "ruzgar_evren": {
+  "hisse": 2613,
+  "sektor_listesi": 1416,
+  "not": [
+   "k34_yahoo eklendi: 1271 hisse (evrene ilk_giris gününden itibaren; bugün işlem görenler, batan YOK)",
+   "evren dışı (fon / ETF) çıkarılan: 6 ['DBA', 'DBB', 'DBO', 'UNG', 'UNL', 'UUP']",
+   "hayatta kalma: evren bugün işlem gören hisseler; getiriler yukarı, -%50 olasılığı aşağı yanlı okunmalı"
+  ]
+ },
+ "olay_dosyasi": "/root/.kasa/ham/birlesik/k45_olay_bayrak.pkl",
+ "kaynak": [
+  "K45 olayları: FON_IZI.fon_izi_k45 girdisi ES = fon_izi_k44 eşleşmeleri (arastirma_cikti/fon_izi/k44_eslesme.csv), pencere 20; K45 ölçüm fonksiyonları (fi_k45_olc / fi_k45_kutu_cikis / fi_k45_ilk_hedef) ÇAĞRILMADI",
+  "Rüzgâr: D9_YENIDEN.d9_ruzgar_panel + d9_sektor('ABD') (sektor_ABD.csv 'endustri'), D9_PARAM (RUZ_GERI 60, RUZ_ESIK 0,10, RUZ_MIN_UYE 4, RUZ_MUTLAK 0, RUZ_BAYAT 5); evren OC.oc_veri('ABD') kesik veride (V_ABD + k34_yahoo evren_bas'tan, fon / ETF hariç); karar günü = bölge sonu (gun) kapanışı",
+  "c kolu: RÜZGÂR ∧ ¬D9, D9 = D9_YENIDEN.d9_uzun_seri (W 250 / 190 / 125) gun'de",
+  "K47 T: MACD_UYUM.mu_pazar U1 + MACD_UYUM_KASA.mk_zincir T (PFc <= -0,10, MRc >= 0,30); Vd = CETVEL2.c2_veri (panel / R15 kurulmadı); bayrak: T olay günü gun ve önceki 19 geçerli bar içinde",
+  "Eş adayı: FON_IZI.fi_k45_rastgele_oynak ondalık tanımı yeniden yazıldı (fonksiyon çağrılmadı; rüzgâr süzgeci eklemek için)"
+ ],
+ "belirsiz": [
+  "K2 sınırı: K44 eşleşmesi, sekiz ölçünün 2015-2026 HAVUZ yüzdeliğine göre (fon_izi_k44); havuz 2022 sonrası pencereleri de içerir, yani 2016-22 olay listesi gelecekteki dağılımı bilerek kurulmuş. Kesik veride yeniden eşleşme yapılmadı, çünkü fi_k44_havuz -> fi_k23_parmak her pencerede sonrası yon20 / yon60 hesaplar (kasa kuralı: sonrası hesaplanmaz). Olay listesi Ç124'ün ölçtüğü listedir (tanım AYNEN), ama 'yalnız o güne kadarki bilgi' ile birebir yeniden kurulmuş değildir.",
+  "Sektör listesi bugünkü (D9_YENIDEN'deki K2 sınırı aynen).",
+  "Rüzgâr evreni (OC.oc_veri: V_ABD + k34) ile K45 evreni (V_ABD) farklı; K45 olayı fon / ETF ise rüzgâr evreninde yoktur -> BİLİNMİYOR.",
+  "Rüzgâr bayrağı gun (bölge sonu) kapanışında; görevdeki 'giriş günü' ifadesi giriş açılışı öncesi bilgi diye yorumlandı (giriş kapanışı kullanılsaydı bir günlük geleceğe bakma olurdu).",
+  "AVR: K44 AVR pencere 20 band 0,125; AVR rüzgâr yok."
+ ]
+}
