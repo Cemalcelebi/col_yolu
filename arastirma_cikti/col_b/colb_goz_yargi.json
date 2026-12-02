@@ -1,0 +1,111 @@
+{
+ "set": "COLB_ONAY (tohum 2922; ÇÖL-B2; ikinci seçim)",
+ "tarih": "2026-12-02",
+ "bakan": "ana model; LEVHA_1 / LEVHA_2; anahtar AÇILMADAN",
+ "olcut": "Cemal'in tanımı: düşüş sonrası dipte aylarca süren sıkışma; dip savunulur, mumlar küçük; tepede oluşan sıkışma çöl değil",
+ "sayim": {
+  "KISMEN": 12,
+  "EVET": 10,
+  "HAYIR": 2
+ },
+ "kural_adayi": "bölge içinde yükselen / tümsek yapan tabanlar (s. 4, 10, 12, 14, 17, 21, 24): bölge içi eğim ya da 'bölge içi en yüksek kapanış dipten en çok şu kadar yukarıda' şartı; Cemal'in işaretleriyle sınanacak",
+ "not": "ana modelin gözü eleme yapamaz (soba setinde kappa 0,19; KISMEN dediklerinin çoğu Cemal'de ✓); set olduğu gibi gider",
+ "sayfa": {
+  "1": {
+   "etiket": "KISMEN",
+   "neden": "düşüş sonrası yatay ama oynak, şerit kalınca"
+  },
+  "2": {
+   "etiket": "EVET",
+   "neden": "büyük düşüş sonrası dipte ince yatay şerit"
+  },
+  "3": {
+   "etiket": "EVET",
+   "neden": "uzun düşüş sonrası dipte ince şerit, küçük mumlar"
+  },
+  "4": {
+   "etiket": "KISMEN",
+   "neden": "dip ve yavaş yükseliş (yuvarlak dip)"
+  },
+  "5": {
+   "etiket": "EVET",
+   "neden": "çöküş sonrası dipte ince yatay şerit"
+  },
+  "6": {
+   "etiket": "KISMEN",
+   "neden": "dipte yatay; ortada sıçrama"
+  },
+  "7": {
+   "etiket": "KISMEN",
+   "neden": "oynak yatay; sonda yükseliyor"
+  },
+  "8": {
+   "etiket": "EVET",
+   "neden": "çöküş sonrası dipte şerit; hafif dalgalı"
+  },
+  "9": {
+   "etiket": "EVET",
+   "neden": "çöküş sonrası dipte ince yatay şerit"
+  },
+  "10": {
+   "etiket": "KISMEN",
+   "neden": "bölge içinde yükselip geri gelen tümsek"
+  },
+  "11": {
+   "etiket": "KISMEN",
+   "neden": "oynak dip; tümsek ve geri dönüş"
+  },
+  "12": {
+   "etiket": "HAYIR",
+   "neden": "V dip ve güçlü yükseliş; sıkışma değil"
+  },
+  "13": {
+   "etiket": "EVET",
+   "neden": "düzenli düşüş sonrası dipte ince şerit"
+  },
+  "14": {
+   "etiket": "KISMEN",
+   "neden": "dip, sonra yükseliş (yuvarlak)"
+  },
+  "15": {
+   "etiket": "EVET",
+   "neden": "düşüş sonrası dipte ince yatay şerit"
+  },
+  "16": {
+   "etiket": "KISMEN",
+   "neden": "oynak şerit, aşağı kayıyor"
+  },
+  "17": {
+   "etiket": "KISMEN",
+   "neden": "çöküş sonrası yükselen toparlanma"
+  },
+  "18": {
+   "etiket": "KISMEN",
+   "neden": "hafif yükselen taban, sıçramalı"
+  },
+  "19": {
+   "etiket": "EVET",
+   "neden": "boşluklu çöküş sonrası dipte şerit"
+  },
+  "20": {
+   "etiket": "HAYIR",
+   "neden": "bölgede büyük sıçramalar; şerit değil"
+  },
+  "21": {
+   "etiket": "KISMEN",
+   "neden": "dip ve yükseliş"
+  },
+  "22": {
+   "etiket": "EVET",
+   "neden": "uzun düşüş sonrası dipte ince, hafif aşağı eğimli şerit"
+  },
+  "23": {
+   "etiket": "EVET",
+   "neden": "düşüş sonrası dipte yatay şerit"
+  },
+  "24": {
+   "etiket": "KISMEN",
+   "neden": "tümsek ve geri dönüş"
+  }
+ }
+}
