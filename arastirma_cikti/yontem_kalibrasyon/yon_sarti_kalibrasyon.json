@@ -1,0 +1,58 @@
+{
+ "sektör rüzgârı yapısı (3 hücre) | her hücrede gerçek üstünlük 0 puan": {
+  "A_her_hucre_arti": 1.9,
+  "B_anlamli_ters_yok": 2.5
+ },
+ "sektör rüzgârı yapısı (3 hücre) | her hücrede gerçek üstünlük 1 puan": {
+  "A_her_hucre_arti": 40.0,
+  "B_anlamli_ters_yok": 49.2
+ },
+ "sektör rüzgârı yapısı (3 hücre) | her hücrede gerçek üstünlük 2 puan": {
+  "A_her_hucre_arti": 87.7,
+  "B_anlamli_ters_yok": 97.3
+ },
+ "sektör rüzgârı yapısı (3 hücre) | her hücrede gerçek üstünlük 3 puan": {
+  "A_her_hucre_arti": 97.4,
+  "B_anlamli_ters_yok": 100.0
+ },
+ "dip yapısı (3 hücre) | her hücrede gerçek üstünlük 0 puan": {
+  "A_her_hucre_arti": 1.7,
+  "B_anlamli_ters_yok": 2.5
+ },
+ "dip yapısı (3 hücre) | her hücrede gerçek üstünlük 5 puan": {
+  "A_her_hucre_arti": 16.0,
+  "B_anlamli_ters_yok": 21.7
+ },
+ "dip yapısı (3 hücre) | her hücrede gerçek üstünlük 10 puan": {
+  "A_her_hucre_arti": 52.9,
+  "B_anlamli_ters_yok": 65.4
+ },
+ "dip yapısı (3 hücre) | her hücrede gerçek üstünlük 20 puan": {
+  "A_her_hucre_arti": 94.5,
+  "B_anlamli_ters_yok": 99.7
+ },
+ "dört eşit hücre | her hücrede gerçek üstünlük 0 puan": {
+  "A_her_hucre_arti": 1.6,
+  "B_anlamli_ters_yok": 2.5
+ },
+ "dört eşit hücre | her hücrede gerçek üstünlük 2 puan": {
+  "A_her_hucre_arti": 32.6,
+  "B_anlamli_ters_yok": 44.3
+ },
+ "dört eşit hücre | her hücrede gerçek üstünlük 3 puan": {
+  "A_her_hucre_arti": 63.0,
+  "B_anlamli_ters_yok": 77.8
+ },
+ "dört eşit hücre | her hücrede gerçek üstünlük 5 puan": {
+  "A_her_hucre_arti": 95.2,
+  "B_anlamli_ters_yok": 99.5
+ },
+ "sektör rüzgârı yapısı | üstünlük YALNIZ son iki dönemde 3 puan (ilk dönemde 0)": {
+  "A_her_hucre_arti": 47.0,
+  "B_anlamli_ters_yok": 82.1
+ },
+ "sektör rüzgârı yapısı | ilk dönemde -1, son iki dönemde +3 puan": {
+  "A_her_hucre_arti": 6.2,
+  "B_anlamli_ters_yok": 43.1
+ }
+}
