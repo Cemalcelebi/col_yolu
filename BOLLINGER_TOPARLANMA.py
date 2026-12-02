@@ -667,7 +667,7 @@ def bt_sayfa(fig, d: pd.DataFrame, r: Dict[str, Any]) -> Dict[str, Any]:
     return o
 
 
-BT_KAPAK = ("Cemal'in anlattığı kalıp (2 Aralık, DGXX aylık grafiği):\n"
+BT_KAPAK = ("Cemal'in anlattığı kalıp (2 Aralık, aylık grafikte işaretlediğin):\n"
             "  (soba) Sürekli düşen hisse, Bollinger alt bandının birazcık üstünde,\n"
             "         banda değmeden (bant sıcak soba gibi) bekler; bant sıkışır.\n"
             "  (1)  Sıkışmayla fiyat üst banda gider.\n"
@@ -875,13 +875,44 @@ BT_KONTROL: Dict[str, Tuple[str, str]] = {
 }
 
 
-def bt_rapor(cikti: Optional[str] = None, ham: Optional[str] = None, ek: str = "") -> str:
+BT_RAPOR_NOT = """## 5. Uygularken yorumlar / belirsizlikler
+1. Bollinger sapması nüfus sapması (ddof = 0); bant nedensel (bar i yalnız i-19..i).
+2. SOBA seçimi: (1)'e en yakın biten (en geç e; b1-10..b1-1), sonra en uzun (en erken s) geçerli aralık. Soba barlarında Low > alt bant (toleranssız) ve (1) henüz gelmemiş (High'a göre %B < 0,90).
+3. Ön koşul tam 250 / 104 barlık geçmiş ister: veri 2015 başında başladığı için günlük olaylar 2016'dan, haftalık olaylar 2017'den başlar.
+4. Dip şartı (iş tanımı lafzı) yalnız b1..b2s kapanışlarına bakar; b2s ile S arasında kapanış dibin altına inse de olay sayılır.
+5. Art arda dokunuş verinin son barına kadar sürüyorsa bitişi bilinmez: olay yok.
+6. Likidite: t dahil son 20 barın ortalama Close x Volume değeri; haftalıkta haftanın günlük değerlerinin toplamı.
+7. Çakışma ayıklaması filtrelerden (dönem, likidite, fiyat, t sonrası 15 bar) SONRA: likiditesiz bir olay sonrakini engellemez.
+8. Kontrol sayfaları: iş tanımı 'pencerenin ortasına yakın rastgele üç bar' diyor; ama olay sayfalarında S hep son mum olduğundan ortadaki bir S kontrolü ele verirdi. Uygulanan: rastgele seçilen gerçek bir olayın aralıkları (soba uzunluğu, soba sonu -> 1, 1 -> 2, 2 -> S) rastgele bir t'ye kondu, S son mumda; t'de ön koşul ve likidite sağlanmış; t'ye kadar kesik seride pencereyle kesişen ham olay yok.
+9. Kör sette DGXX, QMLS ve sayfa / kapak metnindeki bir sözcükle aynı adlı semboller (ör. 'S', 'K') seçilmez (PDF ad denetimi bunları ayırt edemez).
+10. Rastgele yürüyüş: önce yaklaşık %60 düşüş (ön koşul sağlansın), sonra 120 barlık sürüklenmesiz yürüyüş penceresi; oynaklık gerçek ABD düşmüş hisselerinin dağılımından. Sıklık 'ön koşullu bar başına olay' ile karşılaştırılır; tablonun son iki sütunu (filtreli gerçek / bütün barlar) bilgi içindir, karşılaştırılabilir değildir.
+11. Huni kapıları b1 tarihine göre dönem içi sayılır; likidite kapısından sonrası t tarihine göre.
+
+## 6. Ana model gözü için bilgi (hüküm değil)
+- Soba tanımında 'yatay bekleme' ya da 'dipte olma' şartı yok: alt yarıda banda değmeden inen bir düşüş bacağı da soba sayılabiliyor; ön koşul yalnız 250 / 104 bar zirvesine göre olduğundan yerel bir rallinin tepesinden başlayan aralık da geçebiliyor (levhada en az bir örnek var). Sayım: soba dibi, sobadan önceki 60 barın en düşük Low'unun 1,3 katından yüksek olan olay payı günlük %11,8, haftalık %30,2.
+- Gerçek / rastgele sıklık oranı günlükte 1,05, haftalıkta 0,63: tanım, gerçek hisselere özgü bir davranıştan çok Bollinger bandının mekanik davranışını (sıkışma -> bant kenarına gidiş -> geri dönüş) yakalıyor; rastgele yürüyüşte de aynı sıklıkta çıkıyor.
+
+## 7. HATA
+- H1 (kendi hatam, düzeltildi): sentetik 'eksi a' üreticisinde dokunuş bandı bar eklendikten sonra hesaplandı (kapanış pencereye iki kez girdi), fitil banda değmedi; eksi a 32 / 40 'kabul' çıktı. Hata üreticideydi, dedektörde değil; bant bar eklenmeden önce hesaplanacak biçimde düzeltildi -> 0 / 40.
+- H2 (kendi hatam, düzeltildi): 'eksi d' ilk üreticisi (gürültülü sakin iniş) 'sıkışma yok'u garanti etmiyordu: gürültü genişliği 0,31-0,68 oranına düşürdü, bulunan 8 / 40 olay gerçek sıkışmaydı. Üretici, eğilimi baskın ve gürültüsü çok küçük düzgün inişe çevrildi (genişlik oranı >= 0,85 ve dokunuş yok; testte denetleniyor) -> 0 / 40. Dedektör eşikleri değişmedi.
+- H3 (kendi hatam, düzeltildi): kapakta hisse adı (Cemal'in örneği) yazıyordu; PDF denetimi yakaladı, set durdu; kapak 'aylık grafikte işaretlediğin' diye değişti.
+- H4 (iş tanımı kurgusu): kontrol sayfasında 'ortaya yakın rastgele üç bar' kuralı, olay sayfalarında S'nin hep son mum olmasıyla çelişiyor (kontrol ele verirdi). Uygulanan çözüm madde 5.8'de.
+- H5 (iş tanımı kurgusu): soba tanımında yataylık / dip konumu şartı yok (madde 6); Cemal'in 'çöl dipte, tepede sıkışma dağıtımdır' tanımıyla çelişen bölgeler geçebilir. Tanım sabit olduğu için değiştirilmedi.
+- H6 (iş tanımı kurgusu): eksi e eşiği (kabul <= %10) seri / pencere uzunluğuna bağlı, iş tanımı pencere vermiyor; 120 bar seçildi. Karar pencereden bağımsız okunmalı: bar başına sıklık oranı ~1 (madde 3).
+- H7 (iş tanımı kurgusu): dip şartı b2s'de bitiyor; S'den önce dip kırılabilir (lafız uygulandı, madde 5.4).
+"""
+
+
+def bt_rapor(cikti: Optional[str] = None, ham: Optional[str] = None, ek: str = BT_RAPOR_NOT) -> str:
     cikti = cikti or BT_YOL["cikti"]; ham = ham or BT_YOL["ham"]
     T = json.load(open(os.path.join(ham, BT_DOSYA["tara"]), encoding="utf-8"))
     SJ = json.load(open(os.path.join(ham, BT_DOSYA["sentetik"]), encoding="utf-8"))
     yuz = lambda x: f"%{100 * x:.1f}".replace(".", ",")  # noqa: E731
     L_ = ["# BOLLINGER TOPARLANMA — TESPİT RAPORU (2 Aralık 2026)", "",
           "DEDEKTÖRÜN BULDUĞU BÖLGELER (Cemal'in görsel onayı bekliyor; kalıp hükmü değil; getiri / sonrası hesaplanmadı).", "",
+          "TANIM DEĞİŞİKLİĞİ 1 (Cemal, 2 Ara; iş sürerken): (1) dokunuşu High'a göre %B >= 0,90, (2) dokunuşu Low'a göre %B <= 0,10; art arda dokunan barlar "
+          "tek dokunuş (b1..b1s, b2..b2s); (2) araması b1s'den, (3) araması b2s'den sayılır. Soba barlarında Low > alt bant (toleranssız) değişmedi. "
+          "Bütün sayımlar, sentetik ve kör set yeni tanımla; eski tanım yalnız sayı olarak (1b).", "",
           f"Kod sha: {T['kod_sha'][:12]} (tarama) / ayar sha: {T['ayar_sha'][:12]}; olay dosyası sha: {T['olay_sha'][:12]}", "",
           "## 1. Olay sayıları (ABD, t 2016-01-01 .. 2022-12-31; filtreli: likidite, fiyat >= 1, t sonrası >= 15 bar, çakışmasız)", ""]
     for zd in BT_ZD:
@@ -890,12 +921,22 @@ def bt_rapor(cikti: Optional[str] = None, ham: Optional[str] = None, ek: str = "
                "| yıl | olay | hisse |", "|---|---|---|"]
         L_ += [f"| {y} | {v['olay']} | {v['hisse']} |" for y, v in s["yil"].items()]
         L_ += ["", "Medyan ölçüler: " + ", ".join(f"{k} {v:.2f}" for k, v in s["medyan"].items()), ""]
+    H_ = T.get("huni", {})
+    if H_:
+        ad_h = [("aday", "aday (1)-dokunuşu, önceki bar dokunuşsuz; b1 dönem içi"), ("on_kosul", "ön koşul (>= 8 barlık dokunuşsuz koşu + %50 düşüş)"),
+                ("soba", "soba (%B payı + sıkışma)"), ("b1", "(1) soba bitiminden <= 10 barda"), ("b2", "(2) b1s'den <= 30 barda alt dokunuş"),
+                ("dip", "dip korundu (b1..b2s kapanış >= soba dibi)"), ("t", "(3) b2s'den <= 15 barda orta üstü kapanış"),
+                ("likidite", "likidite + fiyat >= 1 + t dönem içi + t sonrası >= 15 bar"), ("cakismasiz", "çakışmasız (son olay sayısı)")]
+        L_ += ["## 1b. Huni (TANIM DEĞİŞİKLİĞİ 1 ile; her kapıdan sonra kalan aday)", "", "| kapı | günlük | haftalık |", "|---|---|---|"]
+        L_ += [f"| {a} | {H_['gunluk'].get(k, 0)} | {H_['haftalik'].get(k, 0)} |" for k, a in ad_h]
+        L_ += ["", "Eski tanımla (tam dokunuş: High >= üst, Low <= alt; art arda dokunuş birleştirilmez) olay sayısı (yalnız sayı): "
+               + "; ".join(f"{BT_ZD_AD[z]} {T['ist'][z]['eski_olay']} olay / {T['ist'][z]['eski_hisse']} hisse" for z in BT_ZD), ""]
     L_ += ["## 2. Sentetik sınama (eşikler önceden: artı yakalama >= %80; eksi kabul <= %10; her tür 40 seri)", "", "| zaman dilimi | tür | bulundu / n | pay | şart | sonuç |",
            "|---|---|---|---|---|---|"]
-    ad = {"ARTI": "artı (kalıp gömülü)", "EKSI_a": "eksi a: soba yok (alt banda dokunuyor)", "EKSI_b": "eksi b: (2) yok", "EKSI_c": "eksi c: (2)'de dip kırık",
+    ad = {"ARTI": "artı (kalıp gömülü, tam dokunuş)", "ARTI_yakin": "artı: yakın dokunuş (%B 0,90-0,99 / 0,01-0,10)", "ARTI_cok": "artı: 2-3 bar art arda dokunuş", "EKSI_a": "eksi a: soba yok (alt banda dokunuyor)", "EKSI_b": "eksi b: (2) yok", "EKSI_c": "eksi c: (2)'de dip kırık",
           "EKSI_d": "eksi d: sıkışma yok"}
     for k, v in SJ["tur"].items():
-        zd, tur = k.split("|"); art = tur == "ARTI"
+        zd, tur = k.split("|"); art = tur.startswith("ARTI")
         ok = v["pay"] >= SJ["ayar"]["artı_esik"] if art else v["pay"] <= SJ["ayar"]["eksi_esik"]
         L_.append(f"| {BT_ZD_AD[zd]} | {ad[tur]} | {v['bulundu']} / {v['n']} | {yuz(v['pay'])} | {'>= %80' if art else '<= %10'} | {'GEÇTİ' if ok else 'KALDI'} |")
     for zd, v in SJ.get("rw", {}).items():
@@ -905,6 +946,7 @@ def bt_rapor(cikti: Optional[str] = None, ham: Optional[str] = None, ek: str = "
     L_ += ["", "## 3. Rastgele yürüyüş sıklığı - gerçek sıklık (bar başına olay)", "",
            "| zaman dilimi | gerçek: filtresiz olay / ön koşullu bar | rastgele: olay / ön koşullu bar | oran (gerçek / rastgele) | gerçek: filtreli olay / bar | rastgele: olay / bar |",
            "|---|---|---|---|---|---|"]
+    yorum: List[str] = []
     for zd in BT_ZD:
         g = SJ.get("gercek", {}).get(zd); r = SJ.get("rw", {}).get(zd)
         if not g or not r:
@@ -912,6 +954,8 @@ def bt_rapor(cikti: Optional[str] = None, ham: Optional[str] = None, ek: str = "
         oran = g["ham_olay_onk_bar"] / r["olay_onk_bar"] if r["olay_onk_bar"] else float("inf")
         L_.append(f"| {BT_ZD_AD[zd]} | {g['ham_olay_onk_bar'] * 1000:.2f} / 1000 ({g['ham_olay_donem']} / {g['onk_bar']}) | {r['olay_onk_bar'] * 1000:.2f} / 1000 ({r['olay']} / {r['onk_bar']}) | "
                   f"{oran:.2f} | {g['olay_bar_filtreli'] * 1000:.2f} / 1000 | {r['olay_bar'] * 1000:.2f} / 1000 |")
+        yorum.append(f"{BT_ZD_AD[zd]}: gerçek / rastgele = {oran:.2f}" + (" -> DEDEKTÖR AYIRT ETMİYOR (rastgele yürüyüşte gerçektekine yakın ya da daha sık)" if oran < 1.5 else ""))
+    L_ += [""] + [f"- {y}" for y in yorum]
     L_ += ["", f"Rastgele yürüyüş oynaklığı: ön koşullu (düşmüş) barlarda hisse başına log getiri sapmasının dağılımından çekildi (medyan günlük "
            f"{SJ['rw']['gunluk']['oyn_medyan']:.4f}, haftalık {SJ['rw']['haftalik']['oyn_medyan']:.4f})." if SJ.get("rw") else "", ""]
     L_ += ["## 4. KONTROL LİSTESİ", "", "| madde | durum | kanıt |", "|---|---|---|"]
