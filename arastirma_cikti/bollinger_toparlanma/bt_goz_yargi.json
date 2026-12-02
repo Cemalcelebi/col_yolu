@@ -1,0 +1,115 @@
+{
+ "set": "BT_ONAY (tohum 2921; pdf sha 47c6200c7af8…)",
+ "tarih": "2026-12-02",
+ "bakan": "ana model; LEVHA_1 / LEVHA_2; anahtar AÇILMADAN",
+ "olcut": "Cemal'in sözü: düşmüş hisse; alt bandın biraz üstünde, değmeden bekleme + bant sıkışması; (1) üst banda gidiş; (2) alt banda dönüş; S",
+ "sayim": {
+  "KISMEN": 12,
+  "EVET": 7,
+  "HAYIR": 5
+ },
+ "kural_kusuru_adaylari": [
+  "soba'da yataylık / dipte olma şartı yok: düşüş bacağının içi de soba sayılıyor (s. 1, 10, 13, 15, 20)",
+  "(1) çoğu kez fiyatın gidişi değil, çöküş sonrası üst bandın fiyata inmesi (s. 2, 13, 17); Cemal'in 2. örneğinde (1) bandı delip yürüyen sert yükseliş",
+  "ön koşul tek sıçramayla sağlanıyor: 'sürekli düşen hisse' değil, sıçrayıp dönen hisse (s. 1, 5, 12, 22)"
+ ],
+ "not": "ana modelin gözü eleme yapamaz (kappa < 0,60); set olduğu gibi gider; bu nedenler Cemal'in işaretleriyle sınanacak kural adaylarıdır",
+ "sayfa": {
+  "1": {
+   "etiket": "KISMEN",
+   "neden": "hisse uzun düşüşte değil, sıçrayıp geri gelmiş; soba'nın ilk yarısı düşüşün kendisi"
+  },
+  "2": {
+   "etiket": "KISMEN",
+   "neden": "taban yatay ve banda değmiyor; ama (1) fiyatın gidişi değil, üst bandın fiyata inmesi"
+  },
+  "3": {
+   "etiket": "EVET",
+   "neden": "uzun düşüş, dipte bekleme, üst banda belirgin gidiş, alta dönüş; soba başı düşüşün son ayağı"
+  },
+  "4": {
+   "etiket": "KISMEN",
+   "neden": "soba kısa ve dipteki V dönüşü, yatay bekleme değil; 1 ve 2 belirgin"
+  },
+  "5": {
+   "etiket": "HAYIR",
+   "neden": "hisse düşüşte değil: tek sıçrama sonrası yatay; (1) belirsiz"
+  },
+  "6": {
+   "etiket": "KISMEN",
+   "neden": "düşüş var, 1 ve 2 belirgin; soba oynak (büyük mumlar), alt banda çok yakın"
+  },
+  "7": {
+   "etiket": "EVET",
+   "neden": "uzun dik düşüş, dipte yatay bekleme, bant daralıyor, üst banda küçük gidiş, alta dönüş (Cemal'in aylık örneğine en yakın)"
+  },
+  "8": {
+   "etiket": "EVET",
+   "neden": "düşüş, dipte yatay taban, üst banda gidiş, alta dönüş"
+  },
+  "9": {
+   "etiket": "HAYIR",
+   "neden": "soba tepede; hisse düşmemiş"
+  },
+  "10": {
+   "etiket": "KISMEN",
+   "neden": "soba düşüşün ikinci ayağını kapsıyor (alt bant boyunca iniş); 1 ve 2 belirgin"
+  },
+  "11": {
+   "etiket": "EVET",
+   "neden": "sıçrayıp çökmüş hissede uzun yatay taban; üst banda gidiş, alta dönüş"
+  },
+  "12": {
+   "etiket": "KISMEN",
+   "neden": "hisse uzun düşüşte değil (önce yükseliş); 1 çok sert sıçrama"
+  },
+  "13": {
+   "etiket": "KISMEN",
+   "neden": "soba düşüşün kendisi (uzun iniş); (1) bandın inişiyle"
+  },
+  "14": {
+   "etiket": "EVET",
+   "neden": "düşüş, dipte bekleme, üst banda sert gidiş, alta net dönüş"
+  },
+  "15": {
+   "etiket": "HAYIR",
+   "neden": "soba çöküşün içinde; (2)'den sonra fiyat hâlâ düşüyor görünüyor"
+  },
+  "16": {
+   "etiket": "KISMEN",
+   "neden": "düşüş ve dip var; soba oynak, alt banda değiyor gibi"
+  },
+  "17": {
+   "etiket": "KISMEN",
+   "neden": "boşluklu çöküş sonrası sakin taban; (1) fiyat gidişi değil, bandın inişi"
+  },
+  "18": {
+   "etiket": "EVET",
+   "neden": "çöküş sonrası yatay taban, üst banda küçük gidiş, alta dönüş"
+  },
+  "19": {
+   "etiket": "KISMEN",
+   "neden": "uzun düşüş değil, tek çöküş sonrası ilk oynak taban"
+  },
+  "20": {
+   "etiket": "KISMEN",
+   "neden": "soba içinde sert düşüş ve V dönüş var (bekleme değil); (2)'de alt bant fiyata yükseliyor"
+  },
+  "21": {
+   "etiket": "EVET",
+   "neden": "düşüş, dipte hafif eğimli bekleme, üst banda gidiş, alta dönüş"
+  },
+  "22": {
+   "etiket": "KISMEN",
+   "neden": "sıçrama sonrası oynak yatay; tanıma uyuyor ama düşüş sonrası dip görünümü zayıf"
+  },
+  "23": {
+   "etiket": "HAYIR",
+   "neden": "hisse düşüşte değil: geniş oynak yatay; soba belirgin değil"
+  },
+  "24": {
+   "etiket": "HAYIR",
+   "neden": "1, 2, S sağ üstte yükselişin içinde; (2) alt banda yakın değil"
+  }
+ }
+}
