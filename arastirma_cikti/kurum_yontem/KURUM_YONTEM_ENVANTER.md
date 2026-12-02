@@ -14,7 +14,7 @@ Gelen: yaklaşık 116 yöntem satırı; tekilleştirince kuralı olan 39; kural�
 
 | Kural | Karar | Gerekçe |
 |---|---|---|
-| Ay dönümü (ayın son günü al, yeni ayın ilk günlerinde sat) | SINANACAK (ucuz; endeks düzeyi) | kural net, mekanizma var (ay sonu akışları), hakemli kaynak; son on yılda zayıfladığı yazılıyor; projede ölçülmedi; hisse seçmez |
+| Ay dönümü (ayın son günü al, yeni ayın ilk günlerinde sat) | ÖLÇÜLDÜ (Ç297, 2 Ara 2026): ÖLÇÜLEMEDİ; 2016-19 eksi, 2020-22 artı (iz sayılmaz) | kural net, mekanizma var (ay sonu akışları), hakemli kaynak; son on yılda zayıfladığı yazılıyor; projede ölçülmedi; hisse seçmez |
 | N günlük zirve kırılımı (Donchian / Turtle) | İZLENECEK | en yaygın kural (4 mercek) ama hiçbir bağımsız sınama 'tutuyor' demiyor; projedeki kırılım ve zirve ölçümlerine yakın |
 | Sektör 12 ay momentum sıralaması | İZLENECEK | kural net; momentum ailesi projede ters işaret verdi |
 | Açık kaynak faktör kodları (319 özellik; küresel faktör kodu) | İZLENECEK (kaynak) | kural değil kütüphane; kullanıcı kayıtları ileriye bakma hatalarını gösteriyor: kod yeniden yazılmadan kullanılmaz |
