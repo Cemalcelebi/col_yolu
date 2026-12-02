@@ -1,4 +1,5 @@
-"""bt2_olcum — BT-2: büyük düşüş kapısı zorunlu + S'de art arda N kapanış (2 Aralık 2026; ön kayıt BT2_ON_KAYIT.md, commit 0bb29ab).
+"""bt2_olcum — BT-2: büyük düşüş kapısı zorunlu + S'de art arda N kapanış (2 Aralık 2026; ön kayıt BT2_ON_KAYIT.md, commit 0bb29ab;
+DEĞİŞİKLİK 1 commit 43c1d98: daralma oranı DO <= 0,50 zorunlu -> BT-2D; ANA KARAR BT-2D V1 günlük N = 3; DO şartsız BT-2 BİLGİ).
 
 Okuma sınırı: sonuç 'dedektörün (BT-2) bulduğu bölgeler' içindir; Cemal'in görsel onayı eski S ile alındı, S-N için ayrı onay yok.
 Tanım: BOLLINGER_TOPARLANMA.bt_tespit(..., s_kalici=N, buyuk_dusus=True); N = 1 (eski S, bilgi) / 3 (ANA) / 5 (ikinci); V2 = dip kırık (yalnız N = 3).
@@ -55,6 +56,7 @@ BT2_SURUM = "bt2_olcum v1.0 (2026-12-02): BT-2 (büyük düşüş kapısı + S-N
 # ================================================================ AYAR (SABİT; ön kayıttaki değerler)
 BT2_OLCUM_AYAR: Dict[str, Any] = {
     "N": (1, 3, 5), "ana_N": 3, "v2_N": 3,
+    "tanim": ("BT-2D", "BT-2"), "ana_tanim": "BT-2D", "do_esik": 0.50,  # DEĞİŞİKLİK 1: BT-2D = BT-2 + DO <= 0,50; kontrol DOk <= 0,50
     "daralma_geri": {"gunluk": 120, "haftalik": 52}, "daralma_esik": 0.25,
     "ckz_kapili_v1": {"gunluk": 1264, "haftalik": 187},       # Ç294 (önce çakışma, sonra kapı) kapılı V1 sayısı; denetim (b)
     "kapi_satir": 2169, "is_sayisi": 4,
@@ -173,16 +175,18 @@ def bt2_hisse(sem: str) -> Dict[str, Any]:
             kos = np.zeros(n, int)                                           # orta üstü koşu uzunluğu (bar i dahil)
             for i in range(n):
                 kos[i] = (kos[i - 1] + 1 if i > 0 else 1) if ust[i] else 0
-            listeler: Dict[Tuple[str, int], List[Dict[str, Any]]] = {}
-            for N in OA["N"]:
-                h: Dict[str, int] = {}
-                listeler[("V1", N)] = B.bt_tespit(d, zd, filtre=True, s_kalici=N, buyuk_dusus=True, huni=h, huni_maske=don)
-                res["huni"][f"{zd}|{N}"] = h
-            v2a = B.bt_tespit(d, zd, filtre=True, s_kalici=OA["v2_N"], buyuk_dusus=True, dip_kip="kirik")
-            v1r = listeler[("V1", OA["v2_N"])]
-            listeler[("V2", OA["v2_N"])] = [o for o in v2a if not any(o["s"] <= p["t"] and p["s"] <= o["t"] for p in v1r)]
-            res["huni"][f"{zd}|V2once"] = {"v2_once": len(v2a), "v2": len(listeler[("V2", OA["v2_N"])])}
-            for (grup, N), liste in listeler.items():
+            listeler: Dict[Tuple[str, str, int], List[Dict[str, Any]]] = {}
+            for tn in OA["tanim"]:
+                dr = tn == "BT-2D"
+                for N in OA["N"]:
+                    h: Dict[str, int] = {}
+                    listeler[(tn, "V1", N)] = B.bt_tespit(d, zd, filtre=True, s_kalici=N, buyuk_dusus=True, daralma_orani=dr, huni=h, huni_maske=don)
+                    res["huni"][f"{tn}|{zd}|{N}"] = h
+                v2a = B.bt_tespit(d, zd, filtre=True, s_kalici=OA["v2_N"], buyuk_dusus=True, daralma_orani=dr, dip_kip="kirik")
+                v1r = listeler[(tn, "V1", OA["v2_N"])]
+                listeler[(tn, "V2", OA["v2_N"])] = [o for o in v2a if not any(o["s"] <= p["t"] and p["s"] <= o["t"] for p in v1r)]
+                res["huni"][f"{tn}|{zd}|V2once"] = {"v2_once": len(v2a), "v2": len(listeler[(tn, "V2", OA["v2_N"])])}
+            for (tn, grup, N), liste in listeler.items():
                 if not liste:
                     continue
                 t = np.array([o["t"] for o in liste])
@@ -193,11 +197,11 @@ def bt2_hisse(sem: str) -> Dict[str, Any]:
                 s5, R = BTS.bts_sinif(Hd, Ld, Cd, b, s_, E, A["hedef"]); s10, _ = BTS.bts_sinif(Hd, Ld, Cd, b, s_, E, A["hedef10"])
                 for i, o in enumerate(liste):
                     ti = int(o["t"])
-                    r = {"N": N, "grup": grup, "zd": zd, "sembol": sem}
+                    r = {"tanim": tn, "N": N, "grup": grup, "zd": zd, "sembol": sem}
                     for k in ("s", "e", "b1", "b1s", "b2", "b2s", "t1", "t"):
                         r[k] = int(o[k]); r[f"{k}_tarih"] = tar[int(o[k])]
                     r.update({"dip": float(o["dip"]), "deger20": float(o["deger20"]), "kapi_dd2": o["kapi_dd2"], "kapi_zirve_yas": o["kapi_zirve_yas"],
-                              "kapi_r1y": o["kapi_r1y"], "daralma_sira": bt2_daralma_sira(gen, int(o["e"]), zd), "sikisma": float(o["sikisma"]),
+                              "kapi_r1y": o["kapi_r1y"], "DO": float(o["DO"]), "daralma_sira": bt2_daralma_sira(gen, int(o["e"]), zd), "sikisma": float(o["sikisma"]),
                               "C_t1": float(C[int(o["t1"])]), "C_t": float(C[ti]),
                               # sonuç alanları (satır dosyasına gider)
                               "E": float(E[i]), "sinif5": int(s5[i]), "sinif10": int(s10[i]), "R15": float(R[i]), "dd": float(dd[ti]),
@@ -215,7 +219,8 @@ def bt2_hisse(sem: str) -> Dict[str, Any]:
                 b, s_ = BTS.bts_yol(d0.index, zd, tar, u)
                 E = Od[b]
                 s5, R = BTS.bts_sinif(Hd, Ld, Cd, b, s_, E, A["hedef"]); s10, _ = BTS.bts_sinif(Hd, Ld, Cd, b, s_, E, A["hedef10"])
-                res["kontrol"].append(pd.DataFrame({"N": N, "zd": zd, "sembol": sem, "u": u, "tarih": tar[u], "E": E, "sinif5": s5, "sinif10": s10,
+                DOk = np.array([B.bt_daralma_orani_kontrol(gen, int(x)) for x in u])
+                res["kontrol"].append(pd.DataFrame({"N": N, "zd": zd, "sembol": sem, "u": u, "tarih": tar[u], "DOk": DOk, "E": E, "sinif5": s5, "sinif10": s10,
                                                     "R15": R, "dd": dd[u], "kova": BTS.bts_kova(dd[u]), "ay": tar[u].to_period("M").astype(str),
                                                     "yol_bar": s_ - b}))
     except BT2Hata:
@@ -264,10 +269,12 @@ def bt2_tara() -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
         raise BT2Hata("olay sırası / S-N aralığı bozuk")
     if not ((S.kapi_dd2 <= -0.5) & (S.kapi_r1y <= -0.3)).all():
         raise BT2Hata("kapıdan geçmeyen olay var")
+    if not (S[S.tanim == "BT-2D"].DO <= BT2_OLCUM_AYAR["do_esik"]).all():
+        raise BT2Hata("BT-2D'de DO şartını sağlamayan olay var")
     ist = {"hisse": len(semler), "hata": len(hatalar), "hata_ornek": hatalar[:5], "eski_v1_esit": True, "huni": huni,
            "sure_sn": round(time.time() - t0, 1)}
     # denetim (b): N = 1 kapılı V1 sayısı vs Ç294 (önce çakışma, sonra kapı)
-    e1 = S[(S.N == 1) & (S.grup == "V1")]
+    e1 = S[(S.tanim == "BT-2") & (S.N == 1) & (S.grup == "V1")]
     yeni = set(map(tuple, e1[["zd", "sembol", "s", "t"]].astype(str).to_numpy()))
     eski_kapili: set = set()
     cache: Dict[Tuple[str, str], Tuple[np.ndarray, np.ndarray]] = {}
@@ -282,7 +289,7 @@ def bt2_tara() -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
                              "ortak": sum(1 for x in yeni & eski_kapili if x[0] == zd),
                              "yalniz_yeni": sum(1 for x in yeni - eski_kapili if x[0] == zd),
                              "yalniz_eski": sum(1 for x in eski_kapili - yeni if x[0] == zd)} for zd in B.BT_ZD}
-    bt2log.info("tara bitti (%.0f sn): olay %s; kontrol %s; denetim b %s", ist["sure_sn"], S.groupby(["N", "grup", "zd"]).size().to_dict(),
+    bt2log.info("tara bitti (%.0f sn): olay %s; kontrol %s; denetim b %s", ist["sure_sn"], S.groupby(["tanim", "N", "grup", "zd"]).size().to_dict(),
                 K.groupby(["N", "zd"]).size().to_dict(), ist["denetim_b"])
     return S, K, ist
 
@@ -298,65 +305,98 @@ def bt2_karar(h1: Dict[str, Any], h2: Dict[str, Any]) -> str:
     return "ÖLÇÜLEMEDİ"
 
 
+def bt2_kontrol_tanim(K: pd.DataFrame, tanim: str) -> pd.DataFrame:
+    """BT-2D olayları yalnız DOk <= 0,50 kontrollerle; DO şartsız BT-2 bütün (kapılı) kontrollerle eşlenir (DEĞİŞİKLİK 1)."""
+    if tanim == "BT-2D":
+        return K[np.isfinite(K.DOk) & (K.DOk <= BT2_OLCUM_AYAR["do_esik"])]
+    return K
+
+
+def _ozet(h: pd.DataFrame) -> Dict[str, Any]:
+    r: Dict[str, Any] = {"n": int(len(h))}
+    if len(h):
+        r.update({"KP": float(h.iK.mean()), "KPk": float(h.KPk.mean()), "Fark_K": float(h.dK.mean()), "ZP": float(h.iZ.mean()),
+                  "ZPk": float(h.ZPk.mean()), "Fark_Z": float(h.dZ.mean())})
+    return r
+
+
 def bt2_analiz(S: pd.DataFrame, K: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame]:
     T = BTS.BTS_AYAR["tohum"]; OA = BT2_OLCUM_AYAR; esen = BTS.BTS_AYAR["es_en_az"]
     J: Dict[str, Any] = {"hucre": [], "karar": {}, "bilgi": {}}
-    M = BTS.bts_esle(S, K, ek="N")
-    for N in OA["N"]:
-        Mn, Kn = M[M.N == N], K[K.N == N]
-        for grup in (("V1", "V2") if N == OA["v2_N"] else ("V1",)):
+    Ms = []
+    for tn in OA["tanim"]:
+        Kt = bt2_kontrol_tanim(K, tn)
+        Mt = BTS.bts_esle(S[S.tanim == tn], Kt, ek="N")
+        Ms.append(Mt)
+        for N in OA["N"]:
+            Mn, Kn = Mt[Mt.N == N], Kt[Kt.N == N]
+            for grup in (("V1", "V2") if N == OA["v2_N"] else ("V1",)):
+                for zd in B.BT_ZD:
+                    for dn in ("D1", "D2"):
+                        h = BTS.bts_hucre(Mn, Kn, grup, zd, dn, T); h["N"] = N; h["tanim"] = tn
+                        J["hucre"].append(h)
+    M = pd.concat(Ms, ignore_index=True)
+    H = {(h["tanim"], h["N"], h["grup"], h["zd"], h["donem"]): h for h in J["hucre"]}
+    for tn in OA["tanim"]:
+        for N in OA["N"]:
             for zd in B.BT_ZD:
-                for dn in ("D1", "D2"):
-                    h = BTS.bts_hucre(Mn, Kn, grup, zd, dn, T); h["N"] = N
-                    J["hucre"].append(h)
-    H = {(h["N"], h["grup"], h["zd"], h["donem"]): h for h in J["hucre"]}
-    for N in OA["N"]:
-        for zd in B.BT_ZD:
-            J["karar"][f"{zd}|N={N}"] = bt2_karar(H[(N, "V1", zd, "D1")], H[(N, "V1", zd, "D2")])
-    J["karar_ana"] = J["karar"][f"gunluk|N={OA['ana_N']}"]
-    J["emare"] = {zd: bool(J["karar"][f"{zd}|N=5"].startswith("AÇIK") and not J["karar"][f"{zd}|N=3"].startswith("AÇIK")) for zd in B.BT_ZD}
+                J["karar"][f"{tn}|{zd}|N={N}"] = bt2_karar(H[(tn, N, "V1", zd, "D1")], H[(tn, N, "V1", zd, "D2")])
+    at = OA["ana_tanim"]
+    J["karar_ana"] = J["karar"][f"{at}|gunluk|N={OA['ana_N']}"]
+    J["emare"] = {zd: bool(J["karar"][f"{at}|{zd}|N=5"].startswith("AÇIK") and not J["karar"][f"{at}|{zd}|N=3"].startswith("AÇIK")) for zd in B.BT_ZD}
     Me = M[(M.es_n >= esen) & (M.grup == "V1")]
     # geç giriş maliyeti
     J["bilgi"]["gec_giris"] = {}
-    for N in OA["N"]:
-        for zd in B.BT_ZD:
-            g = Me[(Me.N == N) & (Me.zd == zd)]
-            if len(g):
-                J["bilgi"]["gec_giris"][f"{zd}|N={N}"] = {"n": int(len(g)), "E_t1_kapanis_ortanca": float((g.E / g.C_t1 - 1).median()),
-                                                         "E_t_kapanis_ortanca": float((g.E / g.C_t - 1).median()),
-                                                         "t_t1_bar_ortanca": float((g.t - g.t1).median())}
-    # daralma ayrımı
+    for tn in OA["tanim"]:
+        for N in OA["N"]:
+            for zd in B.BT_ZD:
+                g = Me[(Me.tanim == tn) & (Me.N == N) & (Me.zd == zd)]
+                if len(g):
+                    J["bilgi"]["gec_giris"][f"{tn}|{zd}|N={N}"] = {"n": int(len(g)), "E_t1_kapanis_ortanca": float((g.E / g.C_t1 - 1).median()),
+                                                                  "E_t_kapanis_ortanca": float((g.E / g.C_t - 1).median()),
+                                                                  "t_t1_bar_ortanca": float((g.t - g.t1).median())}
+    # daralma sırası ayrımı (ön kayıttaki ilk bilgi satırı; BT-2D ve BT-2)
     J["bilgi"]["daralma"] = []
+    for tn in OA["tanim"]:
+        for N in OA["N"]:
+            for zd in B.BT_ZD:
+                g = Me[(Me.tanim == tn) & (Me.N == N) & (Me.zd == zd)]
+                for ad, h in (("net (<= 0,25)", g[g.daralma_sira <= OA["daralma_esik"]]), ("değil (> 0,25)", g[g.daralma_sira > OA["daralma_esik"]]),
+                              ("hesaplanamadı", g[g.daralma_sira.isna()])):
+                    J["bilgi"]["daralma"].append({"tanim": tn, "N": N, "zd": zd, "daralma": ad, **_ozet(h)})
+    # DEĞİŞİKLİK 1 bilgi: DO > 0,50 olaylar (BT-2 listesinden; DOk şartsız kontrolle), DO <= 0,50 yanında
+    J["bilgi"]["do_ayrim"] = []
     for N in OA["N"]:
         for zd in B.BT_ZD:
-            g = Me[(Me.N == N) & (Me.zd == zd)]
-            for ad, h in (("net (<= 0,25)", g[g.daralma_sira <= OA["daralma_esik"]]), ("değil (> 0,25)", g[g.daralma_sira > OA["daralma_esik"]]),
-                          ("hesaplanamadı", g[g.daralma_sira.isna()])):
-                r = {"N": N, "zd": zd, "daralma": ad, "n": int(len(h))}
-                if len(h):
-                    r.update({"KP": float(h.iK.mean()), "KPk": float(h.KPk.mean()), "Fark_K": float(h.dK.mean())})
-                J["bilgi"]["daralma"].append(r)
+            for dn in ("D1", "D2"):
+                g = Me[(Me.tanim == "BT-2") & (Me.N == N) & (Me.zd == zd) & (Me.donem == dn)]
+                for ad, h in (("DO > 0,50", g[g.DO > OA["do_esik"]]), ("DO <= 0,50", g[g.DO <= OA["do_esik"]])):
+                    J["bilgi"]["do_ayrim"].append({"N": N, "zd": zd, "donem": dn, "do": ad, **_ozet(h)})
     # sayılar
-    J["olay_sayi"] = {f"{grup}|{zd}|N={N}|{dn}": int(len(g)) for (grup, zd, N, dn), g in M.groupby(["grup", "zd", "N", "donem"])}
-    J["olay_kova"] = {f"{grup}|{zd}|N={N}": {int(a): int(b) for a, b in g.groupby("kova").size().items()} for (grup, zd, N), g in S.groupby(["grup", "zd", "N"])}
+    J["olay_sayi"] = {f"{tn}|{grup}|{zd}|N={N}|{dn}": int(len(g)) for (tn, grup, zd, N, dn), g in M.groupby(["tanim", "grup", "zd", "N", "donem"])}
+    J["olay_kova"] = {f"{tn}|{grup}|{zd}|N={N}": {int(a): int(b) for a, b in g.groupby("kova").size().items()}
+                      for (tn, grup, zd, N), g in S.groupby(["tanim", "grup", "zd", "N"])}
     J["kontrol_sayi"] = {}
-    for (N, zd), k in K.groupby(["N", "zd"]):
-        c = k.groupby(["ay", "kova"]).size()
-        J["kontrol_sayi"][f"{zd}|N={N}"] = {"bar": int(len(k)), "hisse": int(k.sembol.nunique()), "hucre": int(len(c)), "hucre_ortanca": float(c.median()),
-                                            "hucre_10_alti": int((c < esen).sum()), "KP_genel": float((k.sinif5 == 0).mean()),
-                                            "ZP_genel": float((k.sinif5 == 1).mean()), "kova": {int(a): int(b) for a, b in k.groupby("kova").size().items()}}
+    for tn in OA["tanim"]:
+        for (N, zd), k in bt2_kontrol_tanim(K, tn).groupby(["N", "zd"]):
+            c = k.groupby(["ay", "kova"]).size()
+            J["kontrol_sayi"][f"{tn}|{zd}|N={N}"] = {"bar": int(len(k)), "hisse": int(k.sembol.nunique()), "hucre": int(len(c)),
+                                                    "hucre_ortanca": float(c.median()), "hucre_10_alti": int((c < esen).sum()),
+                                                    "KP_genel": float((k.sinif5 == 0).mean()), "ZP_genel": float((k.sinif5 == 1).mean()),
+                                                    "kova": {int(a): int(b) for a, b in k.groupby("kova").size().items()}}
+    J["kontrol_DOk_pay"] = {f"{zd}|N={N}": float((np.isfinite(k.DOk) & (k.DOk <= OA["do_esik"])).mean()) for (N, zd), k in K.groupby(["N", "zd"])}
     return J, M
 
 
 def bt2_kos() -> Dict[str, Any]:
     kapi = bt2_kapi_on_kayit()
     S, K, ist = bt2_tara()
-    olay_s = ["N", "grup", "zd", "sembol", "s", "e", "b1", "b1s", "b2", "b2s", "t1", "t", "s_tarih", "e_tarih", "b1_tarih", "b1s_tarih", "b2_tarih",
-              "b2s_tarih", "t1_tarih", "t_tarih", "dip", "deger20", "kapi_dd2", "kapi_zirve_yas", "kapi_r1y", "daralma_sira", "sikisma"]
+    olay_s = ["tanim", "N", "grup", "zd", "sembol", "s", "e", "b1", "b1s", "b2", "b2s", "t1", "t", "s_tarih", "e_tarih", "b1_tarih", "b1s_tarih", "b2_tarih",
+              "b2s_tarih", "t1_tarih", "t_tarih", "dip", "deger20", "kapi_dd2", "kapi_zirve_yas", "kapi_r1y", "DO", "daralma_sira", "sikisma"]
     _pkl_yaz(bt2_hy("olay"), S[olay_s].copy())
     J, M = bt2_analiz(S, K)
-    sat = M[["N", "grup", "zd", "sembol", "s", "e", "t1", "t", "t_tarih", "E", "C_t1", "C_t", "sinif5", "sinif10", "R15", "dd", "kova", "ay", "KPk", "ZPk",
-             "es_n", "daralma_sira", "donem", "yol_bar"]].rename(columns={"es_n": "es_hucre_n"})
+    sat = M[["tanim", "N", "grup", "zd", "sembol", "s", "e", "t1", "t", "t_tarih", "E", "C_t1", "C_t", "sinif5", "sinif10", "R15", "dd", "kova", "ay", "KPk", "ZPk",
+             "es_n", "DO", "daralma_sira", "donem", "yol_bar"]].rename(columns={"es_n": "es_hucre_n"})
     _pkl_yaz(bt2_hy("satir"), sat)
     _pkl_yaz(bt2_hy("kontrol"), K)
     J.update({"surum": BT2_SURUM, "ayar": BT2_OLCUM_AYAR, "cetvel_ayar": BTS.BTS_AYAR, "dedektor_bt2_ayar": B.BT2_AYAR, "kapi": kapi, "ist": ist,
@@ -385,10 +425,10 @@ def _el_kapi(H: np.ndarray, C: np.ndarray, i: int, zd: str) -> bool:
 def bt2_oz(k: int = 5) -> Dict[str, Any]:
     O_ = pd.read_pickle(bt2_hy("olay")); S = pd.read_pickle(bt2_hy("satir")); K = pd.read_pickle(bt2_hy("kontrol"))
     V = B.bt_veri(); rng = np.random.default_rng(BTS.BTS_AYAR["tohum"] + 11); out: Dict[str, Any] = {"sn": [], "gelecek": []}
-    S2 = S[(S.grup == "V1") & S.N.isin([3, 5])]
+    S2 = S[(S.tanim == "BT-2D") & (S.grup == "V1") & S.N.isin([3, 5])]
     sec = S2.iloc[rng.choice(len(S2), k, replace=False)]
     for _, r in sec.iterrows():
-        o = O_[(O_.N == r.N) & (O_.grup == r.grup) & (O_.zd == r.zd) & (O_.sembol == r.sembol) & (O_.t == r.t)].iloc[0]
+        o = O_[(O_.tanim == r.tanim) & (O_.N == r.N) & (O_.grup == r.grup) & (O_.zd == r.zd) & (O_.sembol == r.sembol) & (O_.t == r.t)].iloc[0]
         d = V[r.sembol]; w = d if r.zd == "gunluk" else B.bt_haftalik(d)
         C = w.Close.to_numpy(float); H = w.High.to_numpy(float); b2s = int(o.b2s); N = int(r.N)
         t_el = None
@@ -396,6 +436,10 @@ def bt2_oz(k: int = 5) -> Dict[str, Any]:
             if all(C[j] > _el_orta(C, j) for j in range(kk - N + 1, kk + 1)):
                 t_el = kk; break
         t1_el = next(j for j in range(b2s + 1, len(C)) if C[j] > _el_orta(C, j))
+        def _gen_el(k: int) -> float:
+            w_ = C[k - 19:k + 1]
+            return float(4 * w_.std(ddof=0) / w_.mean())
+        do_el = float(np.median([_gen_el(j) for j in range(int(o.e) + 1, int(r.t) + 1)]) / max(_gen_el(j) for j in range(int(o.s) - 60, int(o.s))))
         t_tar = w.index[int(r.t)]; son_tar = w.index[int(r.t) + 15]
         yol = d.loc[(d.index > t_tar) & (d.index <= son_tar)] if r.zd == "haftalik" else d.loc[d.index > t_tar].iloc[:15]
         E = float(yol.Open.iloc[0]); sinif = 3
@@ -409,27 +453,29 @@ def bt2_oz(k: int = 5) -> Dict[str, Any]:
                 sinif = 1; break
         out["sn"].append({"N": N, "zd": r.zd, "sembol": r.sembol, "t_tarih": str(r.t_tarih.date()), "t_satir": int(r.t), "t_el": t_el, "t1_satir": int(o.t1),
                           "t1_el": int(t1_el), "kapi_el": _el_kapi(H, C, int(o.s), r.zd), "E_el": E, "E_satir": float(r.E), "sinif_el": sinif,
-                          "sinif_satir": int(r.sinif5), "esit": bool(t_el == int(r.t) and t1_el == int(o.t1) and _el_kapi(H, C, int(o.s), r.zd)
-                                                                     and sinif == int(r.sinif5) and abs(E - r.E) < 1e-9)})
+                          "sinif_satir": int(r.sinif5), "DO_el": do_el, "DO_satir": float(r.DO),
+                          "esit": bool(t_el == int(r.t) and t1_el == int(o.t1) and _el_kapi(H, C, int(o.s), r.zd)
+                                       and sinif == int(r.sinif5) and abs(E - r.E) < 1e-9 and abs(do_el - r.DO) < 1e-9 and do_el <= 0.50)})
     # geleceğe bakma: olay t'ye kadar kesik seride aynı olay; kontrol u'ya kadar kesik seride dd / orta / likidite / kapı aynı
     for _, o in O_.sample(10, random_state=3).iterrows():
         d = B.bt_seri(V[o.sembol], o.zd); t = int(o.t)
-        k_ = [x for x in B.bt_tespit(d.iloc[:t + 1], o.zd, filtre=False, s_kalici=int(o.N), buyuk_dusus=True,
+        k_ = [x for x in B.bt_tespit(d.iloc[:t + 1], o.zd, filtre=False, s_kalici=int(o.N), buyuk_dusus=True, daralma_orani=o.tanim == "BT-2D",
                                      dip_kip="kirik" if o.grup == "V2" else "korundu") if x["t"] == t]
-        es = bool(k_ and all(k_[0][c] == o[c] for c in ("s", "e", "b1", "b1s", "b2", "b2s", "t1")))
+        es = bool(k_ and all(k_[0][c] == o[c] for c in ("s", "e", "b1", "b1s", "b2", "b2s", "t1")) and abs(k_[0]["DO"] - o.DO) < 1e-12)
         gen_a = B.bt_bant(d.Close.to_numpy(float))["gen"]; gen_b = B.bt_bant(d.iloc[:int(o.e) + 1].Close.to_numpy(float))["gen"]
         ds = bool(np.isclose(bt2_daralma_sira(gen_a, int(o.e), o.zd), bt2_daralma_sira(gen_b, int(o.e), o.zd), equal_nan=True))
-        out["gelecek"].append({"tip": "olay", "N": int(o.N), "zd": o.zd, "sembol": o.sembol, "i": t, "esit": bool(es and ds)})
+        out["gelecek"].append({"tip": "olay", "tanim": o.tanim, "N": int(o.N), "zd": o.zd, "sembol": o.sembol, "i": t, "esit": bool(es and ds)})
     for _, r in K.sample(10, random_state=4).iterrows():
         d = B.bt_seri(V[r.sembol], r.zd); i = int(r.u)
         def olc(x: pd.DataFrame) -> Tuple[float, ...]:
             H, C = x.High.to_numpy(float), x.Close.to_numpy(float)
             hm = pd.Series(H).rolling(BTS.BTS_AYAR["dd_geri"][r.zd]).max().shift(1).to_numpy()
             return (C[i] / hm[i] - 1, B.bt_bant(C)["orta"][i], pd.Series(x["Deger"].to_numpy(float)).rolling(20).mean().to_numpy()[i],
-                    float(B.bt_buyuk_dusus(H, C, i, r.zd)[3]))
+                    float(B.bt_buyuk_dusus(H, C, i, r.zd)[3]), B.bt_daralma_orani_kontrol(B.bt_bant(C)["gen"], i))
         a = olc(d); b = olc(d.iloc[:i + 1])
         out["gelecek"].append({"tip": "kontrol", "N": int(r.N), "zd": r.zd, "sembol": r.sembol, "i": i,
-                               "esit": bool(np.allclose(a, b, equal_nan=True) and abs(a[0] - r.dd) < 1e-9 and a[3] == 1.0)})
+                               "esit": bool(np.allclose(a, b, equal_nan=True) and abs(a[0] - r.dd) < 1e-9 and a[3] == 1.0
+                                            and np.isclose(a[4], r.DOk, equal_nan=True))})
     out["tum_sn_esit"] = all(x["esit"] for x in out["sn"]); out["tum_gelecek_esit"] = all(x["esit"] for x in out["gelecek"])
     B.bt_jyaz(bt2_hy("oz"), out)
     if not (out["tum_sn_esit"] and out["tum_gelecek_esit"]):
@@ -456,29 +502,61 @@ def _f(x: Any) -> str:
     return f"{x:.2f}".replace(".", ",")
 
 
+def _hucre_satir(h: Dict[str, Any]) -> str:
+    on = f"| {h['tanim']} | {h['N']} | {h['grup']} | {h['zd']} | {BT2_DONEM_AD[h['donem']]} | {h['n']} | {h['esiz']} |"
+    if h["n"] < 2:
+        return on + " - | - | - | - | - | - | - | HAYIR |"
+    return (on + f" {_y(h['KP'])} | {_y(h['KPk'])} | {_p(h['Fark_K'])} [{_p(h['GA_K'][0])}; {_p(h['GA_K'][1])}] | {_y(h['ZP'])} | {_y(h['ZPk'])} | "
+            f"{_p(h['Fark_Z'])} [{_p(h['GA_Z'][0])}; {_p(h['GA_Z'][1])}] | {_f(h['guc'])} | {'EVET' if h['tutar'] else 'HAYIR'} |")
+
+
 def bt2_rapor() -> str:
-    J = json.load(open(BT2_YOL["json"], encoding="utf-8")); I = J["ist"]
-    L_: List[str] = ["# BT-2 — SONUÇ (2 Aralık 2026): büyük düşüş kapısı zorunlu + S'de art arda N kapanış", "",
-                     f"Ön kayıt: BT2_ON_KAYIT.md (commit 0bb29ab; ölçümden önce). Kod git sha {J['git_sha'][:12]}; ölçüm kodu sha {J['kod_sha'][:12]}; "
-                     f"dedektör sha {J['dedektor_sha'][:12]}; olay dosyası sha {J['olay_sha'][:12]}; koşu {J['zaman']}.",
-                     "Okuma sınırı: sonuç 'dedektörün (BT-2) bulduğu bölgeler' içindir. Cemal'in görsel onayı eski S ile alındı (kapılı sayfalarda %92 ✓); "
+    J = json.load(open(BT2_YOL["json"], encoding="utf-8")); I = J["ist"]; OA = BT2_OLCUM_AYAR
+    L_: List[str] = ["# BT-2 / BT-2D — SONUÇ (2 Aralık 2026): büyük düşüş kapısı + S'de art arda N kapanış (+ daralma oranı)", "",
+                     f"Ön kayıt: BT2_ON_KAYIT.md (commit 0bb29ab; DEĞİŞİKLİK 1 commit 43c1d98; ikisi de ölçümden önce). Kod git sha {J['git_sha'][:12]}; "
+                     f"ölçüm kodu sha {J['kod_sha'][:12]}; dedektör sha {J['dedektor_sha'][:12]}; olay dosyası sha {J['olay_sha'][:12]}; koşu {J['zaman']}.",
+                     "BT-2D = BT-2 + DO <= 0,50 (DO = ortanca(gen[e+1 .. t]) / en büyük(gen[s−60 .. s−1])); ANA KARAR BT-2D V1 günlük N = 3. "
+                     "DO şartsız BT-2 hücreleri ve N = 1 satırları BİLGİDİR.",
+                     "Okuma sınırı: sonuç 'dedektörün bulduğu bölgeler' içindir. Cemal'in görsel onayı eski S ile alındı (kapılı sayfalarda %92 ✓); "
                      "S-N için ayrı onay yok. Yalnız ABD; yaşayan evren (batanlar yok); 2023+ bakılmadı.", "",
-                     "## 1. Sayılar ve huni", "",
-                     f"Hisse {I['hisse']}; hisse hatası {I['hata']}; kapısız eski V1 yeniden üretimi bt_olay.pkl ile birebir: {I['eski_v1_esit']}; süre {I['sure_sn']} sn.", "",
-                     "Huni (V1, b1 dönem içinde; kapılı aday = soba + büyük düşüş kapısı + (1) + (2) + dip korundu; sonra S-N bulunan; sonra dönem / 15 bar / likidite; sonra çakışmasız):", "",
-                     "| zaman dilimi | N | soba | büyük düşüş kapısı | (1) | (2) | dip korundu (kapılı aday) | S-N bulundu | likidite / dönem | çakışmasız |", "|---|---|---|---|---|---|---|---|---|---|"]
-    for zd in B.BT_ZD:
-        for N in BT2_OLCUM_AYAR["N"]:
-            h = I["huni"].get(f"{zd}|{N}", {})
-            L_.append(f"| {zd} | {N} | {h.get('soba', 0)} | {h.get('buyuk_dusus', 0)} | {h.get('b1', 0)} | {h.get('b2', 0)} | {h.get('dip', 0)} | {h.get('t', 0)} | "
-                      f"{h.get('likidite', 0)} | {h.get('cakismasiz', 0)} |")
-    L_ += ["", "Not: huni sayaçları dönem içindeki b1'e göre sayılır; likidite / dönem süzgeci t'ye göredir (Ç292 huni kuralı).", "",
-           "Olay sayısı (çakışmasız; eşsizler dahil): " + "; ".join(f"{k} {v}" for k, v in sorted(J["olay_sayi"].items())), "",
-           "V2 (N = 3): " + "; ".join(f"{k.split('|')[0]} önce {v['v2_once']} / V1 ile kesişen atıldıktan sonra {v['v2']}" for k, v in I["huni"].items() if k.endswith("V2once")), "",
-           "Kontrol barları (kapılı, orta üstü koşusunun tam N'inci barı): " + "; ".join(
-               f"{k} bar {v['bar']}, hisse {v['hisse']}, eş hücre {v['hucre']} (ortanca {v['hucre_ortanca']:.0f}; < 10: {v['hucre_10_alti']}), genel KP {_y(v['KP_genel'])} / ZP {_y(v['ZP_genel'])}"
+                     "## 1. Kararlar (ön kayıttaki kural; eşik değişmedi)", "", f"- ANA (BT-2D, V1, günlük, N = 3): **{J['karar_ana']}**"]
+    for tn in OA["tanim"]:
+        for k, v in J["karar"].items():
+            if k.startswith(tn + "|"):
+                bil = tn == "BT-2" or k.endswith("N=1")
+                L_.append(f"- {k}: {v}" + (" (BİLGİ, karar değil)" if bil else ""))
+    L_ += [f"- EMARE kuralı (BT-2D; yalnız N = 5 tutarsa): {J['emare']}", "",
+           "## 2. Hücre tablosu (±%5, 15 mum; eşli kontrol = aynı zaman dilimi x N x takvim ayı x düşüş kovası; kontrol de kapılı; BT-2D'de kontrol DOk <= 0,50)", "",
+           "| tanım | N | grup | zaman dilimi | dönem | n | eşsiz | KP | KPk | Fark_K [%95 GA] | ZP | ZPk | Fark_Z [%95 GA] | güç | TUTAR |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for tn in OA["tanim"]:
+        for h in J["hucre"]:
+            if h["tanim"] == tn:
+                L_.append(_hucre_satir(h))
+    L_ += ["", "## 3. Plasebo (her olay yerine eş hücresinden rastgele kontrol barı; 200 set)", "",
+           "| tanım | N | grup | zaman dilimi | dönem | plasebo ort. | sd | %5 / %95 | gerçek Fark_K sırası |", "|---|---|---|---|---|---|---|---|---|"]
+    for h in J["hucre"]:
+        if "plasebo" in h:
+            p = h["plasebo"]
+            L_.append(f"| {h['tanim']} | {h['N']} | {h['grup']} | {h['zd']} | {BT2_DONEM_AD[h['donem']]} | {_p(p['ort'])} | {_p(p['sd'])} | {_p(p['p5'])} / {_p(p['p95'])} | {_y(p['gercek_sira'])} |")
+    L_ += ["", "## 4. Sayılar ve huni", "",
+           f"Hisse {I['hisse']}; hisse hatası {I['hata']}; kapısız eski V1 yeniden üretimi bt_olay.pkl ile birebir: {I['eski_v1_esit']}; süre {I['sure_sn']} sn.", "",
+           "Huni (V1; b1 dönem içinde; sonra dönem / 15 bar / likidite süzgeci t'ye göre; sonra çakışmasız):", "",
+           "| tanım | zaman dilimi | N | soba | büyük düşüş kapısı | (1) | (2) | dip korundu (kapılı aday) | S-N bulundu | DO <= 0,50 | likidite / dönem | çakışmasız |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for tn in OA["tanim"]:
+        for zd in B.BT_ZD:
+            for N in OA["N"]:
+                h = I["huni"].get(f"{tn}|{zd}|{N}", {})
+                L_.append(f"| {tn} | {zd} | {N} | {h.get('soba', 0)} | {h.get('buyuk_dusus', 0)} | {h.get('b1', 0)} | {h.get('b2', 0)} | {h.get('dip', 0)} | "
+                          f"{h.get('t', 0)} | {h.get('daralma', '-')} | {h.get('likidite', 0)} | {h.get('cakismasiz', 0)} |")
+    L_ += ["", "Olay sayısı (çakışmasız; eşsizler dahil): " + "; ".join(f"{k} {v}" for k, v in sorted(J["olay_sayi"].items())), "",
+           "V2 (N = 3): " + "; ".join(f"{k.rsplit('|', 1)[0]} önce {v['v2_once']} / V1 ile kesişen atıldıktan sonra {v['v2']}" for k, v in I["huni"].items() if k.endswith("V2once")), "",
+           "Kontrol barları (kapılı, orta üstü koşusunun tam N'inci barı; BT-2D: DOk <= 0,50): " + "; ".join(
+               f"{k} bar {v['bar']}, eş hücre {v['hucre']} (ortanca {v['hucre_ortanca']:.0f}; < 10: {v['hucre_10_alti']}), genel KP {_y(v['KP_genel'])} / ZP {_y(v['ZP_genel'])}"
                for k, v in sorted(J["kontrol_sayi"].items())), "",
-           "## 2. Denetim (a) ve (b)", ""]
+           "Kapılı kontrol barlarında DOk <= 0,50 payı: " + "; ".join(f"{k} {_y(v)}" for k, v in J["kontrol_DOk_pay"].items()), "",
+           "## 5. Denetim (a) ve (b)", ""]
     try:
         A = json.load(open(bt2_hy("kapi"), encoding="utf-8"))
         L_.append(f"(a) Eski V1 olaylarında ({A['satir_olay']} satır) dedektörün kapı bayrağı sat_kapi.pkl KAPI sütunuyla: eşleşen {A['eslesen']}, KAPI eşit {A['KAPI_esit']}, "
@@ -486,54 +564,41 @@ def bt2_rapor() -> str:
     except (OSError, ValueError) as ex:
         L_.append(f"(a) denetim dosyası okunamadı: {ex}")
     for zd, v in I["denetim_b"].items():
-        L_.append(f"(b) {zd}: N = 1 + kapı (kapı ham listede, çakışmadan önce) {v['N1_kapili_yeni']}; Ç294 (önce çakışma, sonra kapı) {v['c294_kapili']} "
+        L_.append(f"(b) {zd}: BT-2 N = 1 + kapı (kapı ham listede, çakışmadan önce) {v['N1_kapili_yeni']}; Ç294 (önce çakışma, sonra kapı) {v['c294_kapili']} "
                   f"(yeniden hesap {v['eski_kapili_yeniden']}); ortak {v['ortak']}; yalnız yeni {v['yalniz_yeni']}; yalnız eski {v['yalniz_eski']}.")
-    L_ += ["", "## 3. Hücre tablosu (±%5, 15 mum; eşli kontrol = aynı zaman dilimi x N x takvim ayı x düşüş kovası; kontrol de kapılı)", "",
-           "| N | grup | zaman dilimi | dönem | n | eşsiz | KP | KPk | Fark_K [%95 GA] | ZP | ZPk | Fark_Z [%95 GA] | güç | TUTAR |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    for h in J["hucre"]:
-        if h["n"] >= 2:
-            L_.append(f"| {h['N']} | {h['grup']} | {h['zd']} | {BT2_DONEM_AD[h['donem']]} | {h['n']} | {h['esiz']} | {_y(h['KP'])} | {_y(h['KPk'])} | "
-                      f"{_p(h['Fark_K'])} [{_p(h['GA_K'][0])}; {_p(h['GA_K'][1])}] | {_y(h['ZP'])} | {_y(h['ZPk'])} | {_p(h['Fark_Z'])} [{_p(h['GA_Z'][0])}; {_p(h['GA_Z'][1])}] | "
-                      f"{_f(h['guc'])} | {'EVET' if h['tutar'] else 'HAYIR'} |")
-        else:
-            L_.append(f"| {h['N']} | {h['grup']} | {h['zd']} | {BT2_DONEM_AD[h['donem']]} | {h['n']} | {h['esiz']} | - | - | - | - | - | - | - | HAYIR |")
-    L_ += ["", "## 4. Kararlar (ön kayıttaki kural; eşik değişmedi)", "", f"- ANA (V1, günlük, N = 3): **{J['karar_ana']}**"]
-    for k, v in J["karar"].items():
-        L_.append(f"- {k}: {v}" + (" (N = 1: bilgi, karar değil)" if k.endswith("N=1") else ""))
-    L_.append(f"- EMARE kuralı (yalnız N = 5 tutarsa): {J['emare']}")
-    L_ += ["", "## 5. Plasebo (her olay yerine eş hücresinden rastgele kapılı kontrol barı; 200 set)", "",
-           "| N | grup | zaman dilimi | dönem | plasebo ort. | sd | %5 / %95 | gerçek Fark_K sırası |", "|---|---|---|---|---|---|---|---|"]
-    for h in J["hucre"]:
-        if "plasebo" in h:
-            p = h["plasebo"]
-            L_.append(f"| {h['N']} | {h['grup']} | {h['zd']} | {BT2_DONEM_AD[h['donem']]} | {_p(p['ort'])} | {_p(p['sd'])} | {_p(p['p5'])} / {_p(p['p95'])} | {_y(p['gercek_sira'])} |")
-    L_ += ["", "## 6. Bilgi satırları (karar değil)", "", "### 6a. ±%10 ve R15", "",
-           "| N | grup | zaman dilimi | dönem | KP10 | KP10k | ZP10 | ZP10k | R15 ort. | R15 ortanca | eş R15 ort. | R15 eşli fark ort. / ortanca |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    L_ += ["", "## 6. Bilgi satırları (karar değil)", "", "### 6a. DO > 0,50 olaylar (BT-2 listesi; DOk şartsız kontrolle; eşi olan V1)", "",
+           "| N | zaman dilimi | dönem | DO | n | KP | KPk | Fark_K | ZP | ZPk | Fark_Z |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in J["bilgi"]["do_ayrim"]:
+        L_.append(f"| {r['N']} | {r['zd']} | {BT2_DONEM_AD[r['donem']]} | {r['do']} | {r['n']} | {_y(r.get('KP'))} | {_y(r.get('KPk'))} | {_p(r.get('Fark_K'))} | "
+                  f"{_y(r.get('ZP'))} | {_y(r.get('ZPk'))} | {_p(r.get('Fark_Z'))} |")
+    L_ += ["", "### 6b. ±%10 ve R15", "",
+           "| tanım | N | grup | zaman dilimi | dönem | KP10 | KP10k | ZP10 | ZP10k | R15 ort. | R15 ortanca | eş R15 ort. | R15 eşli fark ort. / ortanca |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for h in J["hucre"]:
         if h["n"] >= 2:
             R = h["R15"]
-            L_.append(f"| {h['N']} | {h['grup']} | {h['zd']} | {BT2_DONEM_AD[h['donem']]} | {_y(h['KP10'])} | {_y(h['KP10k'])} | {_y(h['ZP10'])} | {_y(h['ZP10k'])} | "
+            L_.append(f"| {h['tanim']} | {h['N']} | {h['grup']} | {h['zd']} | {BT2_DONEM_AD[h['donem']]} | {_y(h['KP10'])} | {_y(h['KP10k'])} | {_y(h['ZP10'])} | {_y(h['ZP10k'])} | "
                       f"{_p(R['ort'])} | {_p(R['ortanca'])} | {_p(R['es_ort'])} | {_p(R['fark_ort'])} / {_p(R['fark_ortanca'])} |")
-    L_ += ["", "### 6b. Geç giriş maliyeti (eşi olan V1 olayları; E = t+1 açılışı; t1 = ilk orta üstü kapanış)", "",
-           "| zaman dilimi | N | n | E / Close[t1] − 1 ortanca | E / Close[t] − 1 ortanca | t − t1 ortanca (bar) |", "|---|---|---|---|---|---|"]
+    L_ += ["", "### 6c. Geç giriş maliyeti (eşi olan V1; E = t+1 açılışı; t1 = ilk orta üstü kapanış)", "",
+           "| tanım | zaman dilimi | N | n | E / Close[t1] − 1 ortanca | E / Close[t] − 1 ortanca | t − t1 ortanca (bar) |", "|---|---|---|---|---|---|---|"]
     for k, v in J["bilgi"]["gec_giris"].items():
-        zd, N = k.split("|")
-        L_.append(f"| {zd} | {N[2:]} | {v['n']} | {_p(v['E_t1_kapanis_ortanca'])} | {_p(v['E_t_kapanis_ortanca'])} | {v['t_t1_bar_ortanca']:.0f} |")
-    L_ += ["", "### 6c. Daralma (soba sonu genişliğinin önceki 120 günlük / 52 haftalık bardaki sırası; eşi olan V1; iki dönem birlikte)", "",
-           "| N | zaman dilimi | daralma | n | KP | KPk | Fark_K |", "|---|---|---|---|---|---|---|"]
+        tn, zd, N = k.split("|")
+        L_.append(f"| {tn} | {zd} | {N[2:]} | {v['n']} | {_p(v['E_t1_kapanis_ortanca'])} | {_p(v['E_t_kapanis_ortanca'])} | {v['t_t1_bar_ortanca']:.0f} |")
+    L_ += ["", "### 6d. Daralma sırası (soba sonu genişliğinin önceki 120 günlük / 52 haftalık bardaki sırası; eşi olan V1; iki dönem birlikte)", "",
+           "| tanım | N | zaman dilimi | daralma | n | KP | KPk | Fark_K |", "|---|---|---|---|---|---|---|---|"]
     for r in J["bilgi"]["daralma"]:
-        L_.append(f"| {r['N']} | {r['zd']} | {r['daralma']} | {r['n']} | {_y(r.get('KP'))} | {_y(r.get('KPk'))} | {_p(r.get('Fark_K'))} |")
+        L_.append(f"| {r['tanim']} | {r['N']} | {r['zd']} | {r['daralma']} | {r['n']} | {_y(r.get('KP'))} | {_y(r.get('KPk'))} | {_p(r.get('Fark_K'))} |")
     L_ += ["", "Düşüş kovası dağılımı (t'de; 0: dd <= −0,70; 1: (−0,70, −0,50]; 2: (−0,50, −0,30]; 3: > −0,30): " + "; ".join(f"{k} {v}" for k, v in sorted(J["olay_kova"].items())), ""]
     L_ += ["## 7. KONTROL LİSTESİ", "", "Ön kayıttaki tablo (BT2_ON_KAYIT.md) aynen geçerli; kapı kos başında IZ_KARNE.ik_kontrol_kapisi ile açıldı "
            f"({J['kapi']['n']} madde; ön kayıt sha {J['kapi']['onkayit_sha'][:12]}).", ""]
     try:
         Z = json.load(open(bt2_hy("oz"), encoding="utf-8"))
-        L_.append(f"Öz denetim (bt2_oz.json): 5 rastgele olayın S-N barı, t1, kapı ve sınıfı ayrı kodla: {'hepsi eşit' if Z['tum_sn_esit'] else 'EŞİT DEĞİL'}; "
-                  f"geleceğe bakma (10 olay kesik seride aynı olay + daralma; 10 kontrol kesik seride dd / orta / likidite / kapı): {'hepsi eşit' if Z['tum_gelecek_esit'] else 'EŞİT DEĞİL'}.")
+        L_.append(f"Öz denetim (bt2_oz.json): 5 rastgele BT-2D olayının S-N barı, t1, kapı, DO ve sınıfı ayrı kodla: {'hepsi eşit' if Z['tum_sn_esit'] else 'EŞİT DEĞİL'}; "
+                  f"geleceğe bakma (10 olay kesik seride aynı olay + DO + daralma sırası; 10 kontrol kesik seride dd / orta / likidite / kapı / DOk): "
+                  f"{'hepsi eşit' if Z['tum_gelecek_esit'] else 'EŞİT DEĞİL'}.")
     except (OSError, ValueError):
         L_.append("Öz denetim: henüz koşmadı.")
-    L_ += ["", "## 8. HATA", "", "(koşu sonrası ana modele / alt ajana ait notlar aşağıya eklenir)", ""]
+    L_ += ["", "## 8. HATA", "", "(koşu sonrası notlar aşağıya eklenir)", ""]
     metin = "\n".join(L_) + "\n"
     B.bt_yaz(BT2_YOL["rapor"], metin)
     return metin

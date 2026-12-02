@@ -320,7 +320,7 @@ def test_bt2_buyuk_dusus_kapisi():
             ham = B.bt_tespit_dizi(O, H, L, C, zd)
             kap = B.bt_tespit_dizi(O, H, L, C, zd, buyuk_dusus=True)
             bek = [o for o in ham if _bayrak_elle(H, C, o["s"], zd) and _bayrak_elle(H, C, o["s"], zd)[3]]
-            strip = lambda o: {k: v for k, v in o.items() if k not in ("t1", "s_kalici", "buyuk_dusus", "kapi_dd2", "kapi_zirve_yas", "kapi_r1y")}
+            strip = lambda o: {k: v for k, v in o.items() if k not in ("t1", "s_kalici", "buyuk_dusus", "kapi_dd2", "kapi_zirve_yas", "kapi_r1y", "DO", "daralma_orani")}
             assert [strip(o) for o in kap] == bek
             for o in kap:
                 r = _bayrak_elle(H, C, o["s"], zd)
@@ -344,6 +344,59 @@ def test_bt2_gelecege_bakma(N):
                 a = [x for x in B.bt_tespit(d, zd, filtre=False, s_kalici=N, buyuk_dusus=True) if x["t"] <= o["t"]]
                 b = [x for x in B.bt_tespit(d2, zd, filtre=False, s_kalici=N, buyuk_dusus=True) if x["t"] <= o["t"]]
                 assert a == b
+                n_olay += 1
+    assert n_olay >= 1
+
+
+# ---------------------------------------------------------------- BT-2 DEĞİŞİKLİK 1: daralma oranı (DO / DOk)
+def _do_elle(C, s, e, t):
+    """Bağımsız: gen = (üst - alt) / orta, el döngüsüyle; DO = ortanca(gen[e+1..t]) / max(gen[s-60..s-1])."""
+    def g(k):
+        w = C[k - 19:k + 1]; m = w.mean(); sd = w.std(ddof=0)
+        return 4 * sd / m
+    return float(np.median([g(k) for k in range(e + 1, t + 1)]) / max(g(k) for k in range(s - 60, s)))
+
+
+def _dok_elle(C, u):
+    def g(k):
+        w = C[k - 19:k + 1]; m = w.mean(); sd = w.std(ddof=0)
+        return 4 * sd / m
+    return float(np.median([g(k) for k in range(u - 24, u + 1)]) / max(g(k) for k in range(u - 84, u - 24)))
+
+
+@pytest.mark.parametrize("N", [1, 3])
+def test_bt2_daralma_orani(N):
+    n_gecen = n_kalan = 0
+    for d in _seriler():
+        for zd in B.BT_ZD:
+            w = B.bt_seri(d, zd); O, H, L, C = (w[c].to_numpy(float) for c in ("Open", "High", "Low", "Close"))
+            tum = B.bt_tespit_dizi(O, H, L, C, zd, s_kalici=N, buyuk_dusus=True)
+            dar = B.bt_tespit_dizi(O, H, L, C, zd, s_kalici=N, buyuk_dusus=True, daralma_orani=True)
+            st = lambda o: {k: v for k, v in o.items() if k != "daralma_orani"}
+            assert [st(o) for o in dar] == [st(o) for o in tum if np.isfinite(o["DO"]) and o["DO"] <= 0.50]
+            for o in tum:
+                assert np.isclose(o["DO"], _do_elle(C, o["s"], o["e"], o["t"]))
+            n_gecen += len(dar); n_kalan += len(tum) - len(dar)
+            gen = B.bt_bant(C)["gen"]
+            for u in range(110, len(C), 53):
+                assert np.isclose(B.bt_daralma_orani_kontrol(gen, u), _dok_elle(C, u))
+                assert np.isclose(B.bt_daralma_orani_kontrol(gen, u), B.bt_daralma_orani_kontrol(B.bt_bant(C[:u + 1])["gen"], u))
+            assert np.isnan(B.bt_daralma_orani_kontrol(gen, 80))
+    assert n_gecen >= 1 and n_kalan >= 1
+
+
+def test_bt2_daralma_gelecege_bakma_ve_cakisma_oncesi():
+    """DO şartı çakışma ayıklamasından önce: filtresiz liste = ham DO'lu listenin çakışma ayıklaması; t'ye kadar kesik seride aynı olay."""
+    n_olay = 0
+    for d in _seriler()[3:]:
+        for zd in B.BT_ZD:
+            O, H, L, C = (B.bt_seri(d, zd)[c].to_numpy(float) for c in ("Open", "High", "Low", "Close"))
+            w = B.bt_seri(d, zd)
+            ham = B.bt_tespit_dizi(O, H, L, C, zd, s_kalici=3, buyuk_dusus=True, daralma_orani=True)
+            assert B.bt_tespit(w, zd, filtre=False, s_kalici=3, buyuk_dusus=True, daralma_orani=True) == B.bt_cakisma_ayikla(ham)
+            for o in B.bt_tespit(w, zd, filtre=False, s_kalici=3, buyuk_dusus=True, daralma_orani=True):
+                k = [x for x in B.bt_tespit(w.iloc[:o["t"] + 1], zd, filtre=False, s_kalici=3, buyuk_dusus=True, daralma_orani=True) if x["t"] == o["t"]]
+                assert k and np.isclose(k[0]["DO"], o["DO"]) and k[0]["s"] == o["s"]
                 n_olay += 1
     assert n_olay >= 1
 
