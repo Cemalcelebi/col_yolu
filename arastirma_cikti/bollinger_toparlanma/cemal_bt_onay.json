@@ -1,0 +1,236 @@
+{
+ "set": "BT_ONAY (tohum 2921)",
+ "tarih": "2026-12-02",
+ "isaretli_pdf": "BT_ONAY_cemal_isaretli.pdf",
+ "cemal_sozu": "Burada çoğu kalıp iyi; ancak S bölümü: yalnız orta bandın üstüne çıkış yetmiyor; orada en az 3-5 mumun kapanış şartı koy ki bölgede kalıcı olduğunu göstersin; öteki rastgele bölgeden bir ayrımı olmalı.",
+ "okuma": "pypdf Ink konumu + alt şerit levhası (ana model gözle doğruladı)",
+ "notlar": {
+  "5": "hem ✓ hem K kutusu işaretli (K sayıldı); grafikte soba ile 1 arası taranmış, 1 hizasına dikey çizgi",
+  "6": "K; soba içindeki büyük mumlar daire içinde; el yazısı 'Dar yok' diye okundu (büyük olasılıkla: sobada daralma yok); Cemal'e soruldu"
+ },
+ "ozet": {
+  "olay_20": {
+   "✓": 13,
+   "K": 3,
+   "×": 4
+  },
+  "olay_gunluk_10": {
+   "✓": 9,
+   "K": 1
+  },
+  "olay_haftalik_10": {
+   "✓": 4,
+   "K": 2,
+   "×": 4
+  },
+  "olay_buyuk_dusus_kapisindan_gecen_13": {
+   "✓": 12,
+   "K": 1
+  },
+  "olay_kapidan_gecmeyen_7": {
+   "✓": 1,
+   "K": 2,
+   "×": 4
+  },
+  "kontrol_4": {
+   "✓": 0,
+   "K": 3,
+   "×": 1
+  },
+  "goz_uyumu": "ana model EVET 7: Cemal ✓ 5, K 1, × 1; KISMEN 12: ✓ 8, K 2, × 2; HAYIR 5 (dördü kontrol): ✓ 0; ✓ / ✓ değil uyumu 14 / 24, kappa 0,19 (ana modelin gözü yine dar; eleme yapamaz)"
+ },
+ "sayfa": [
+  {
+   "sayfa": 1,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": false,
+   "cemal": "K",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 2,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 3,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": false,
+   "cemal": "✓",
+   "goz": "EVET"
+  },
+  {
+   "sayfa": 4,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 5,
+   "tur": "KONTROL",
+   "zd": "gunluk",
+   "kapi": null,
+   "cemal": "K",
+   "goz": "HAYIR"
+  },
+  {
+   "sayfa": 6,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": false,
+   "cemal": "K",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 7,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "EVET"
+  },
+  {
+   "sayfa": 8,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "EVET"
+  },
+  {
+   "sayfa": 9,
+   "tur": "KONTROL",
+   "zd": "haftalik",
+   "kapi": null,
+   "cemal": "×",
+   "goz": "HAYIR"
+  },
+  {
+   "sayfa": 10,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 11,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": true,
+   "cemal": "K",
+   "goz": "EVET"
+  },
+  {
+   "sayfa": 12,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": false,
+   "cemal": "×",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 13,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 14,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": false,
+   "cemal": "×",
+   "goz": "EVET"
+  },
+  {
+   "sayfa": 15,
+   "tur": "KONTROL",
+   "zd": "haftalik",
+   "kapi": null,
+   "cemal": "K",
+   "goz": "HAYIR"
+  },
+  {
+   "sayfa": 16,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 17,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 18,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "EVET"
+  },
+  {
+   "sayfa": 19,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 20,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 21,
+   "tur": "OLAY",
+   "zd": "gunluk",
+   "kapi": true,
+   "cemal": "✓",
+   "goz": "EVET"
+  },
+  {
+   "sayfa": 22,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": false,
+   "cemal": "×",
+   "goz": "KISMEN"
+  },
+  {
+   "sayfa": 23,
+   "tur": "OLAY",
+   "zd": "haftalik",
+   "kapi": false,
+   "cemal": "×",
+   "goz": "HAYIR"
+  },
+  {
+   "sayfa": 24,
+   "tur": "KONTROL",
+   "zd": "gunluk",
+   "kapi": null,
+   "cemal": "K",
+   "goz": "HAYIR"
+  }
+ ]
+}
