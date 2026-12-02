@@ -1,0 +1,233 @@
+[
+ {
+  "yontem": "Sektör momentumu (Faber)",
+  "url": "https://quantpedia.com/strategies/sector-momentum-rotational-system",
+  "alinti": "Pick 3 ETFs with the strongest 12-month momentum into your portfolio and weight them equally.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Sektör momentumu (Faber)",
+  "url": "https://quantpedia.com/strategies/sector-momentum-rotational-system",
+  "alinti": "Hold them for one month and then rebalance.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Varlık sınıfı trend 10 aylık SMA",
+  "url": "https://quantpedia.com/strategies/asset-class-trend-following",
+  "alinti": "Hold each asset class ETF only when it is over its ten month Simple Moving Average, otherwise stay in cash.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Varlık sınıfı momentumu",
+  "url": "https://quantpedia.com/strategies/asset-class-momentum-rotational-system",
+  "alinti": "Pick 3 ETFs with the strongest 12-month momentum into your portfolio and weight them equally.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "ETF momentumu sönme",
+  "url": "https://quantpedia.com/robustness-testing-of-country-and-asset-etf-momentum-strategies/",
+  "alinti": "The efficacy of momentum strategies, while robust until around 2010, began to show signs of waning in subsequent years.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Ay dönümü SPY",
+  "url": "https://quantpedia.com/strategies/turn-of-the-month-in-equity-indexes",
+  "alinti": "sell the 3rd trading day of the new month at the close.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Ay dönümü SPY",
+  "url": "https://quantpedia.com/strategies/turn-of-the-month-in-equity-indexes",
+  "alinti": "calendar effects tend to vanish or rotate to different days in a month.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "12 aylık döngü",
+  "url": "https://quantpedia.com/strategies/12-month-cycle-in-cross-section-of-stocks-returns",
+  "alinti": "Investors go long in stocks from the winner decile and shorts stocks from the loser decile.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "12 aylık döngü",
+  "url": "https://quantpedia.com/Screener/Details/125",
+  "alinti": "The portfolio is equally weighted and rebalanced every month.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Kısa vadeli geri dönüş",
+  "url": "https://quantpedia.com/strategies/short-term-reversal-in-stocks",
+  "alinti": "The investment universe consists of the 100 biggest companies by market capitalization.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Kısa vadeli geri dönüş",
+  "url": "https://quantpedia.com/strategies/short-term-reversal-in-stocks",
+  "alinti": "The portfolio is rebalanced weekly.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "PEAD EAR+SUE",
+  "url": "https://quantpedia.com/strategies/post-earnings-announcement-effect",
+  "alinti": "holds the portfolio one quarter (or 60 working days)",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "PEAD EAR+SUE",
+  "url": "https://quantpedia.com/strategies/post-earnings-announcement-effect",
+  "alinti": "Stocks are sorted into quintiles based on the EAR and SUE.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Kazanç duyurusu primi",
+  "url": "https://quantpedia.com/strategies/earnings-announcement-premium",
+  "alinti": "At the beginning of every calendar month, stocks are ranked in ascending order.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Tatil öncesi etkisi",
+  "url": "https://quantpedia.com/strategies/pre-holiday-effect",
+  "alinti": "Investors stay in cash during other trading days.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Faktör bilgi bozunması",
+  "url": "https://quantpedia.com/how-often-should-we-rebalance-equity-factor-portfolios/",
+  "alinti": "the information-optimal rebalance period is 3 − 4 months for Value",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "In & Out (QuantConnect)",
+  "url": "https://www.quantconnect.com/forum/discussion/9597/the-in-amp-out-strategy-continued-from-quantopian/p1",
+  "alinti": "context.INI_WAIT_DAYS = 15 # out for 3 trading weeks",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "In & Out (QuantConnect)",
+  "url": "https://www.quantconnect.com/forum/discussion/9597/the-in-amp-out-strategy-continued-from-quantopian/p1",
+  "alinti": "exit = r[SLV] < r[GLD] and r[XLI] < r[XLU] and r[XLI] < r[SHY]",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "In & Out (QuantConnect) çöküş iddiası",
+  "url": "https://www.quantconnect.com/forum/discussion/10277/a-very-profitable-version-of-in-and-out-and-why-it-is-likely-to-fail-in-real-life-trading-like-its-siblings/p3",
+  "alinti": "(alıntı yok: sayfa açılamadı; arama özetinde 'overfit ve canlıda başarısız' iddiası görüldü)",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Nasdaq-100 RSI(3) dip alımı",
+  "url": "https://backtest.substack.com/p/buying-weakness-on-the-nasdaq-100",
+  "alinti": "RSI(3) below 10 at the close.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Nasdaq-100 RSI(3) dip alımı",
+  "url": "https://backtest.substack.com/p/buying-weakness-on-the-nasdaq-100",
+  "alinti": "Exit on a limit 1.75% above the close, recalculated every night.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "ES/NQ dip alımı (KURAL YOK)",
+  "url": "https://algotr.substack.com/p/this-2009-trading-strategy-still",
+  "alinti": "a long only dip buying model that waits for a specific form of short term weakness inside a broader bullish market.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "QC kütüphanesi (kural başlıkları)",
+  "url": "https://www.quantconnect.com/docs/v2/writing-algorithms/strategy-library.md",
+  "alinti": "Buy SPY ETF at its closing price and sell it at the opening each day.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "QC topluluk sıralaması",
+  "url": "https://www.quantconnect.com/docs/v2/cloud-platform/community/strategies",
+  "alinti": "The score is the Sharpe ratio over one year with a penalty for strategies with less than one year of out-of-sample data.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Quantopian backtest-OOS (meta)",
+  "url": "https://quantpedia.com/?p=673",
+  "alinti": "the Sharpe ratio offer little value in predicting out of sample performance (R² < 0.025).",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Quantopian kapanış dersleri",
+  "url": "https://discussion.fool.com/t/why-quantopian-shut-down/88667",
+  "alinti": "you can't crowdsource alpha.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantopian kapanış dersleri",
+  "url": "https://quantrocket.com/blog/quantopian-shutting-down",
+  "alinti": "Without the idea, you're just data mining.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantopian arşivi: model sönmesi",
+  "url": "https://quantopian-archive.netlify.app/forum/threads/contest-algo-feedback",
+  "alinti": "Sharpe Ratio seems to be decreasing as time goes on.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantopian arşivi: quant getirileri eriyor",
+  "url": "https://quantopian-archive.netlify.app/forum/threads/article-quant-funds-vs-dumb-money",
+  "alinti": "Returns have been decaying for a year.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantopian arşivi: maliyet modeli",
+  "url": "https://quantopian-archive.netlify.app/forum/threads/lessons-from-tearsheet-analysis-webinar",
+  "alinti": "this can be hard to prove unless you are Q and their prime broker",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantopian emekli momentum dersi (KURAL YOK)",
+  "url": "https://quantopian-archive.netlify.app/forum/threads/retired-lecture-momentum-strategies",
+  "alinti": "A model that assumes previous good trends lead to future good trends is a momentum model.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Elite Trader AmiBroker SP500 saatlik (KURAL YOK)",
+  "url": "https://elitetrader.com/et/threads/assess-my-strategy-please.360717/post-5448581",
+  "alinti": "2% max loss stops executed immediately with \"Exit intraday at stop\" option (at the low price of the bar);",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Elite Trader canlı iddiaları (KURAL YOK)",
+  "url": "https://www.elitetrader.com/et/threads/successful-system-traders.281198/post-3942952",
+  "alinti": "CAGR of 18% and a Sharpe of just above 1 with a max dd of 16%",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ }
+]

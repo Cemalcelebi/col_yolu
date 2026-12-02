@@ -1,0 +1,338 @@
+[
+ {
+  "yontem": "13F en iyi fikir klonlama (Cohen-Polk-Anton)",
+  "url": "https://personal.lse.ac.uk/polk/research/BestIdeas.pdf",
+  "alinti": "outperform the market, as well as the other stocks in those managers' portfolios, by approximately 2.8 to 4.5 percent per year, depending on the benchmark employed.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (taslak 2021)"
+ },
+ {
+  "yontem": "13F en iyi fikir klonlama (Quantpedia özeti)",
+  "url": "https://quantpedia.com/strategies/alpha-cloning-following-13f-fillings",
+  "alinti": "Use 13F filings to identify the \"best idea\" stocks for each manager.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "13F en iyi fikir klonlama (Quantpedia özeti)",
+  "url": "https://quantpedia.com/strategies/alpha-cloning-following-13f-fillings",
+  "alinti": "Invest in the stocks, which are the \"best ideas\" for most of the managers.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "13F kopya fon (Verbeek-Wang)",
+  "url": "https://ideas.repec.org/a/eee/jbfina/v37y2013i9p3454-3471.html",
+  "alinti": "copycat funds are able to generate performance that is comparable to their target mutual funds",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "13F kopya fon (Verbeek-Wang, taslak)",
+  "url": "https://www.cxoadvisory.com/?p=5235",
+  "alinti": "On average, clones marginally outperform their target mutual funds by 0.02% per month, net of estimated trading costs",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (özet site)"
+ },
+ {
+  "yontem": "13F gecikme ve kapsam kuralı",
+  "url": "https://www.sec.gov/files/form13f.pdf",
+  "alinti": "shall file a report on Form 13F with the Commission within 45 days after the last day of such calendar year and within 45 days after the last day of each of the first three calendar quarters",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "13F gecikme ve kapsam kuralı",
+  "url": "https://www.sec.gov/files/form13f.pdf",
+  "alinti": "having an aggregate fair market value on the last trading day of any month of any calendar year of at least $100,000,000 shall file a report on Form 13F",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "13F veri seti (ücretsiz erişim)",
+  "url": "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets",
+  "alinti": "will be updated quarterly",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "13F ifşa maliyeti / kopyalama sönmesi",
+  "url": "https://webcentrum.muni.cz/media/3528254/13f_smart_money.pdf",
+  "alinti": "induce an average annual performance loss of 2.56 percentage points on the disclosing fund",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (taslak)"
+ },
+ {
+  "yontem": "13F yeniden beyan (restatement) getirisi",
+  "url": "https://academicweb.nd.edu/~zda/Restatement.pdf",
+  "alinti": "Restated holdings are associated with significant abnormal returns, suggesting that some original holdings are strategically misreported to hide funds' trading intentions, and later restatements facilitate copycat trading and price convergence.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (taslak)"
+ },
+ {
+  "yontem": "13F klon ETF (GURU)",
+  "url": "https://www.schwab.wallst.com/Prospect/Research/etfs/performance.asp?symbol=guru",
+  "alinti": "The index is comprised of the top U.S. listed equity positions reported on Form 13F by a select group of entities characterized as hedge funds.",
+  "acildi": false,
+  "kanit_duzeyi": "iddia (arama özeti, sayfa açılmadı)"
+ },
+ {
+  "yontem": "CFTC COT yayın takvimi ve geçmiş",
+  "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+  "alinti": "The COT Report is generally published each Friday at 3:30 pm Eastern Time (US)",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "CFTC COT yayın takvimi ve geçmiş",
+  "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+  "alinti": "The Legacy Report has data available back to January 15, 1986.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "COT/vadeli açık pozisyon (Hong-Yogo)",
+  "url": "https://nber.org/system/files/working_papers/w16712/w16712.pdf",
+  "alinti": "Movements in commodity market interest predict commodity returns, bond returns, and movements in the short rate even after controlling for other known predictors.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (NBER; sonra yayımlandı, açılmadı)"
+ },
+ {
+  "yontem": "COT spekülatör / hedger (Wang 2003)",
+  "url": "https://mpra.ub.uni-muenchen.de/36426/1/MPRA_paper_36426.pdf",
+  "alinti": "it does not appear that speculators possess superior forecasting power.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "COT tahmin gücü şüphesi (Sanders ve ark.)",
+  "url": "https://ageconsearch.umn.edu/record/18929/files/cp00sa01.pdf",
+  "alinti": "Sanders, Irwin and Merrin find that the results generally do not support use of the COT data in predicting price movements in agricultural futures markets.",
+  "acildi": false,
+  "kanit_duzeyi": "iddia (arama özeti, açılmadı)"
+ },
+ {
+  "yontem": "Kısa pozisyon (short interest) kuralı",
+  "url": "https://www.nber.org/papers/w10434",
+  "alinti": "While equally weighted high short interest portfolios generally underperform, value weighted portfolios do not.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "FINRA short interest verisi",
+  "url": "https://www.finra.org/finra-data/browse-catalog/equity-short-interest",
+  "alinti": "all exchange-listed and over-the-counter (OTC) equity securities",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "Günlük açığa satış hacmi (Reg SHO) – DLW",
+  "url": "https://econpapers.repec.org/RePEc:oup:rfinst:v:22:y:2009:i:2:p:575-607",
+  "alinti": "Short sellers increase their trading following positive returns",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Günlük açığa satış hacmi – DLW",
+  "url": "https://econpapers.repec.org/RePEc:oup:rfinst:v:22:y:2009:i:2:p:575-607",
+  "alinti": "A trading strategy based on daily short-selling activity generates significant positive returns during the sample period.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Günlük açığa satış hacmi – DLW çalışma kâğıdı (2005)",
+  "url": "https://www.cis.upenn.edu/~mkearns/finread/short_sellers_predict_returns.pdf",
+  "alinti": "A trading strategy based on daily short-selling activity generates significant returns, but incurs costs large enough to wipe out any profits.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (taslak)"
+ },
+ {
+  "yontem": "Günlük açığa satış hacmi – 2010 sonrası sönme",
+  "url": "https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2018/03/blocher..pdf",
+  "alinti": "This newer set of short volume data also no longer predicts negative returns as in Diether, Lee, and Werner (2009).",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (taslak, dipnot)"
+ },
+ {
+  "yontem": "FINRA günlük short volume dosyaları",
+  "url": "https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files",
+  "alinti": "no later than 6:00:00pm ET of the same day on the relevant trade date.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "FINRA günlük short volume dosyaları",
+  "url": "https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files",
+  "alinti": "The earliest date for the Consolidated NMS files is August 1, 2018.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "Short volume ≠ short interest uyarısı",
+  "url": "https://www.finra.org/industry/information-notice-051019",
+  "alinti": "Finally, short sale volume data does not—and is not intended to—equate to reported bi-monthly short interest information.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "Short traders / short investors (Blocher ve ark.)",
+  "url": "https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2018/03/blocher..pdf",
+  "alinti": "Short traders trade in a matter of days to include short lived information (i.e. events) while short investors include more long-lived information (i.e. firm fundamentals).",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (taslak)"
+ },
+ {
+  "yontem": "Ödünç ücreti (borrow fee) – Drechsler",
+  "url": "https://www.nber.org/papers/w20282",
+  "alinti": "Short-rebate fees are a strong predictor of the cross-section of stock returns, both gross and net of fees.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Ödünç ücreti – Drechsler",
+  "url": "https://www.nber.org/papers/w20282",
+  "alinti": "The anomalies effectively disappear within the 80% of stocks that have low short fees",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Ödünç ücreti ücretsiz veri",
+  "url": "https://www.interactivebrokers.com/support/faq/content/monitoring-stock-loan-availability-1163250499",
+  "alinti": "IBKR: indikatif ödünç oranı yalnız platform / müşteri ekranında; toplu ücretsiz geçmiş dışa aktarım bulunamadı (arama özeti).",
+  "acildi": false,
+  "kanit_duzeyi": "iddia (arama özeti, açılmadı)"
+ },
+ {
+  "yontem": "ETF yaratma-itfa akışı (Brown-Davies-Ringgenberg)",
+  "url": "https://econpapers.repec.org/RePEc:oup:revfin:v:25:y:2021:i:4:p:937-972.",
+  "alinti": "A portfolio that is short high-flow ETFs and long low-flow ETFs earns excess returns of 1.1–2.0% per month,",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "ETF arbitrajı ve oynaklık (Ben-David ve ark.)",
+  "url": "https://www.nber.org/system/files/working_papers/w20071/w20071.pdf",
+  "alinti": "stocks owned by ETFs exhibit significantly higher intraday and daily volatility.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli (NBER)"
+ },
+ {
+  "yontem": "Fon akışı baskısı (Lou 2012)",
+  "url": "https://econpapers.repec.org/RePEc:oup:rfinst:v:25:y:2012:i:12:p:3457-3489",
+  "alinti": "can fully account for mutual fund performance persistence and the smart money effect,",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Fon akışı duyarlılığı (Frazzini-Lamont)",
+  "url": "https://nber.org/papers/w11526",
+  "alinti": "high sentiment predicts low future returns at long horizons",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "FINRA ATS / OTC şeffaflık verisi",
+  "url": "https://www.finra.org/filing-reporting/otc-transparency",
+  "alinti": "ATS data has been aggregated on a quarterly basis to display total shares, total trades and average trade size per ATS.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "FINRA ATS / OTC şeffaflık verisi (gecikme)",
+  "url": "https://www.finra.org/filing-reporting/otc-transparency",
+  "alinti": "on a delayed basis",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "DIX (SqueezeMetrics)",
+  "url": "https://squeezemetrics.com/monitor/dix",
+  "alinti": "DIX is the dollar-weighted average of dark-pool short-sale ratios for S&P 500 stocks.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı)"
+ },
+ {
+  "yontem": "DIX (SqueezeMetrics) feragat",
+  "url": "https://squeezemetrics.com/monitor/dix",
+  "alinti": "a promise about the next market move",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı)"
+ },
+ {
+  "yontem": "Put-call paritesi sapması (Cremers-Weinbaum)",
+  "url": "https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/deviations-from-putcall-parity-and-stock-return-predictability/D9BA8F97580328AAFD7988B092FE5D50",
+  "alinti": "stocks with relatively expensive calls outperform stocks with relatively expensive puts",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Put-call paritesi sapması – sönme",
+  "url": "https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/deviations-from-putcall-parity-and-stock-return-predictability/D9BA8F97580328AAFD7988B092FE5D50",
+  "alinti": "The degree of predictability decreases over the sample period.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Açılış-alış hacmi put/call (Pan-Poteshman)",
+  "url": "https://www.nber.org/papers/w10925",
+  "alinti": "we construct put-call ratios from option volume initiated by buyers to open new positions.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Cboe put/call oranları (toplu)",
+  "url": "https://www.cboe.com/us/options/market_statistics/daily/",
+  "alinti": "TOTAL PUT/CALL RATIO",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "GEX tanımı (SqueezeMetrics)",
+  "url": "https://slopeofhope.com/wp-content/uploads/2020/11/GEX-white_paper.pdf",
+  "alinti": "Call options are sold by investors; bought by market-makers.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı; kopya üçüncü site)"
+ },
+ {
+  "yontem": "GEX formülü",
+  "url": "https://slopeofhope.com/wp-content/uploads/2020/11/GEX-white_paper.pdf",
+  "alinti": "GEX = Г · OI · 100",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı)"
+ },
+ {
+  "yontem": "GEX oynaklık iddiası",
+  "url": "https://slopeofhope.com/wp-content/uploads/2020/11/GEX-white_paper.pdf",
+  "alinti": "Note the exponential increase in volatility as GEX trends below zero, and the gradual tightening of the distribution as GEX rises.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı)"
+ },
+ {
+  "yontem": "GEX hisse seçimi iddiası",
+  "url": "https://slopeofhope.com/wp-content/uploads/2020/11/GEX-white_paper.pdf",
+  "alinti": "An investment process that selected potential investments from the components of the S&P 500 by screening for a GEX near zero yielded excess returns.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı)"
+ },
+ {
+  "yontem": "GEX sınaması (OptionMetrics)",
+  "url": "https://optionmetrics.com/blog/2022_gamma_gravity/",
+  "alinti": "gamma exposure alone does not adequately explain realized volatility and return in the SPY equity ETF.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi (veri satıcısı)"
+ },
+ {
+  "yontem": "GEX sınaması (satıcı geriletmesi)",
+  "url": "https://dev.to/tomasz_dobrowolski_35d32c/i-backtested-my-own-gex-product-across-8-years-of-spy-most-of-it-is-just-vix-a53",
+  "alinti": "The raw effect is real. The incremental information after VIX and ATM IV is the part that fails.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı, kendi ürününü sınıyor)"
+ },
+ {
+  "yontem": "GEX işaret varsayımı eleştirisi (Glassnode)",
+  "url": "https://research.glassnode.com/gamma-exposure/",
+  "alinti": "construct a dealer profile that does not reflect actual positioning.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia (satıcı, kripto)"
+ }
+]

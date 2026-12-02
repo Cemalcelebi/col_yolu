@@ -1,0 +1,12 @@
+[
+ {"yontem":"WSB tavsiyelerinden S&P 500 hisse sinyali çıkarma (metinden öneri çıkarma)","url":"https://arxiv.org/abs/2301.00170","alinti":"We present a data-driven empirical study of investment recommendations of WSB","acildi":true,"kanit_duzeyi":"hakemli"},
+ {"yontem":"WSB tavsiyelerinden S&P 500 hisse sinyali çıkarma (metinden öneri çıkarma)","url":"https://arxiv.org/abs/2301.00170","alinti":"the WSB community has been better than almost all investment banks at detecting top-performing stocks","acildi":true,"kanit_duzeyi":"hakemli"},
+ {"yontem":"WSB en çok konuşulan hisse portföyü ve 'proaktif' alım sinyali filtresi","url":"https://arxiv.org/abs/2105.02728","alinti":"approx. 480% over the last year, significantly outperforming the S&P500","acildi":true,"kanit_duzeyi":"hakemli"},
+ {"yontem":"WSB en çok konuşulan hisse portföyü ve 'proaktif' alım sinyali filtresi","url":"https://arxiv.org/abs/2105.02728","alinti":"the 2021 hype merely amplified pre-existing characteristics","acildi":true,"kanit_duzeyi":"hakemli"},
+ {"yontem":"'reddit' 200 günlük SMA, %5 üst / %3 alt bant (SPY, TQQQ)","url":"https://srajabi.github.io/AlphaOracle/backtests","alinti":"Buy when price > 5% above SMA, sell when price < 3% below SMA.","acildi":true,"kanit_duzeyi":"iddia"},
+ {"yontem":"'reddit' 200 günlük SMA, %5 üst / %3 alt bant (SPY, TQQQ)","url":"https://srajabi.github.io/AlphaOracle/backtests","alinti":"Simple 200-day SMA with 5%/3% asymmetric tolerance bands.","acildi":true,"kanit_duzeyi":"iddia"},
+ {"yontem":"SPY IBS<0.3 ortalamaya dönüş (r/algotrading, Mayıs 2024)","url":"https://red.127.pp.ua/r/algotrading/comments/1cwsco8/a_mean_reversion_strategy_with_211_sharpe","alinti":"","acildi":false,"kanit_duzeyi":"iddia"},
+ {"yontem":"S&P 500 basit ters dönüş, 2020 sonrası örneklem dışı (r/algotrading, Eylül 2024)","url":"https://reddit.birdcat.cafe/r/algotrading/comments/1f8v70e/backtest_results_for_a_simple_reversal_strategy","alinti":"The results look really good to me, but there are some things that I did not account for in the backtest.","acildi":false,"kanit_duzeyi":"iddia"},
+ {"yontem":"WSB önerilerini uygulayan uzun-kısa günlük portföy (Chacon ve ark.): alfa yok","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9210333","alinti":"","acildi":false,"kanit_duzeyi":"hakemli"},
+ {"yontem":"WSB 'BUZZ' ETF Nisan 2021-Şubat 2023","url":"https://alphaarchitect.com/retail-investors/","alinti":"","acildi":false,"kanit_duzeyi":"iddia"}
+]

@@ -1,0 +1,240 @@
+[
+ {
+  "yontem": "Zaman serisi momentumu / trend izleme (CTA)",
+  "url": "https://w4.stern.nyu.edu/facdir/lpederse/papers/TimeSeriesMomentum.pdf",
+  "alinti": "We document significant ‘‘time series momentum’’ in equity index, currency, commodity, and bond futures for each of the 58 liquid instruments we consider.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Zaman serisi momentumu / trend izleme (CTA)",
+  "url": "https://fairmodel.econ.yale.edu/ec439/hurst.pdf",
+  "alinti": "A positive past excess return is considered an “up” trend and leads to a long position; a negative past excess return is considered a “down” trend and leads to a short position.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Zaman serisi momentumu / trend izleme (CTA)",
+  "url": "https://fairmodel.econ.yale.edu/ec439/hurst.pdf",
+  "alinti": "The positions across the three strategies are aggregated each month and scaled such that the combined portfolio has an annualized ex ante volatility target of 10% annualized.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Trend izleme: uzun trend sürüyor, kısa trend söndü",
+  "url": "https://arxiv.org/abs/1404.3274",
+  "alinti": "We find no sign of a statistical degradation of long trends, whereas shorter trends have significantly withered.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Trend izleme karşı görüş: kaprisli getiri",
+  "url": "https://www.cambridgeassociates.com/en-as/insight/with-trend-following-funds-down-sharply-this-fall-should-investors-fish-or-cut-bait/",
+  "alinti": "The SG CTA Trend Index's quarterly returns have exceeded cash returns just 53% of the time since inception",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Trend izleme karşı görüş: 2010'lar zayıf, son 5 yıl nakit düzeyi",
+  "url": "https://www.cambridgeassociates.com/en-as/insight/with-trend-following-funds-down-sharply-this-fall-should-investors-fish-or-cut-bait/",
+  "alinti": "fell more than 4% in both September and October and only matched cash's return over the past five years.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Trend izleme: sönme açıklaması (savunma)",
+  "url": "https://www.aqr.com/Insights/Research/Journal-Article/You-Cant-Always-Trend-When-You-Want",
+  "alinti": "and show that recent performance challenges are primarily due to muted moves across global markets",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Trend izleme: CTA'lar zaman ufkunu uzattı (eleştiri kabulü)",
+  "url": "https://transtrend.com/en/insights/robust-versus-slow/",
+  "alinti": "We recognize some truth in this criticism.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Trend izleme: SG CTA endeksi trend izlemeyle açıklanır; CTA'lar arası dağılım",
+  "url": "https://www.cfm.com/steady-trends-the-reality-of-cta-return-dispersion/",
+  "alinti": "First, the SG CTA Index is easily explained by Trend Following strategies",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Risk paritesi",
+  "url": "https://www.Aqr.Com/-/media/AQR/Documents/Insights/Journal-Article/Leverage-Aversion-and-Risk-Parity.pdf",
+  "alinti": "At the end of each calendar month, we set the portfolio weight in each asset class equal to the inverse of its volatility, estimated by using three-year monthly excess returns up to month t – 1",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Risk paritesi: Ağustos 2024 satış büyüklüğü",
+  "url": "https://www.aqr.com/insights/research/white-papers/dog-bites-man-in-august-equity-selling-in-risk-parity-was-a-tiny-fraction-of-market-volume",
+  "alinti": "sell equities (and their other assets) when their estimates of asset volatility go up.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Oynaklık hedefleme / yönetilen portföy",
+  "url": "https://www.nber.org/papers/w22208",
+  "alinti": "Managed portfolios that take less risk when volatility is high",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Oynaklık hedefleme (hisse endeksi ölçeği; öteki varlıklarda etkisiz)",
+  "url": "https://people.duke.edu/~charvey/Research/Published_Papers/P135_The_impact_of.pdf",
+  "alinti": "The Sharpe ratio improves from 0.40 (unscaled) to between 0.48 and 0.51 (volatility scaled) and is not very sensitive to the choice of volatility estimate.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Oynaklık hedefleme (hisse endeksi ölçeği; öteki varlıklarda etkisiz)",
+  "url": "https://people.duke.edu/~charvey/Research/Published_Papers/P135_The_impact_of.pdf",
+  "alinti": "For other assets, such as bonds, currencies, and commodities, volatility scaling has a negligible effect on realized Sharpe ratios.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Oynaklık kontrollü fonların satışı (Ağustos 2024)",
+  "url": "https://investing.com/news/stock-market-news/selling-from-us-volatilitylinked-funds-may-be-drying-up-after-150-billion-dump-3557621",
+  "alinti": "In aggregate, the funds have sold $150 billion over the last three weeks, according to Tier 1 Alpha estimates.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Ay sonu likidite ihtiyacı (T-8..T-4 satış baskısı, T-3..T-1 geri dönüş)",
+  "url": "https://acris.aalto.fi/ws/portalfiles/portal/40965155/hhz054.pdf",
+  "alinti": "Note that returns are low in the period from T−8 to T−4 labeled “selling pressure” and high during the 7 days that follow",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Ay sonu likidite ihtiyacı",
+  "url": "https://acris.aalto.fi/ws/portalfiles/portal/40965155/hhz054.pdf",
+  "alinti": "the correlation between T−3 to T−1 returns (positive reversal) and T−8 to T−4 returns (selling pressure) was −0.54.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Kurumsal dengeleme (eşik / takvim) ve ertesi gün getirisi",
+  "url": "https://www.edhec.edu/sites/default/files/2026-03/Scientific%20paper.%20ssrn-5122748.pdf",
+  "alinti": "When stocks are overweight, funds sell stocks and buy bonds, leading to a decrease in equity returns of 17 basis points over the next day.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Kurumsal dengeleme: baskı iki hafta içinde geri döner",
+  "url": "https://www.edhec.edu/sites/default/files/2026-03/Scientific%20paper.%20ssrn-5122748.pdf",
+  "alinti": "Rebalancing pressures revert almost entirely within two weeks",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "S&P 500 endeks ekleme/çıkarma",
+  "url": "https://dash.harvard.edu/server/api/core/bitstreams/a6521969-9113-4987-a523-c66fa908d420/content",
+  "alinti": "The abnormal return associated with a stock being added to the S&P 500 has fallen from an average of 3.4% in the 1980s and 7.6% in the 1990s to 0.8% over the past decade.",
+  "acildi": false,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "S&P 500 endeks ekleme/çıkarma (NBER çalışma kâğıdı, açıldı)",
+  "url": "https://www.nber.org/system/files/working_papers/w30748/w30748.pdf",
+  "alinti": "The abnormal return associated with a stock being added to the S&P 500 has fallen from an average of 3.4% in the 1980s and 7.6% in the 1990s to 0.8% over the past decade.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "S&P 500 göçleri (MidCap -> 500) etkiyi siliyor",
+  "url": "https://www.nber.org/system/files/working_papers/w30748/w30748.pdf",
+  "alinti": "From the 1990s to the present day, migrations went from about 40% of additions to over 80%",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Russell yeniden yapılandırma (1000/2000 eşiği, rank günü)",
+  "url": "https://www.nber.org/papers/w19290.pdf",
+  "alinti": "Stocks are assigned to indices based on their end-of-May market capitalizations. Stocks ranked just below 1000 are in the Russell 2000.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Russell yeniden yapılandırma: anlık likidite sağlama kârı",
+  "url": "https://rpc.cfainstitute.org/en/research/financial-analysts-journal/2003/the-russell-reconstitution-effect",
+  "alinti": "On the other hand, supplying immediacy at this time can be highly profitable.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Geri alım penceresi: Kural 10b-18 (hacim sınırı)",
+  "url": "https://www.law.cornell.edu/cfr/text/17/240.10b-18",
+  "alinti": "must not exceed 25 percent of the ADTV for that security.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "Geri alım penceresi: Kural 10b-18 (kapanıştan önceki 30 dk)",
+  "url": "https://www.law.cornell.edu/cfr/text/17/240.10b-18",
+  "alinti": "Effected during the 30 minutes before the scheduled close of the primary trading session.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "Geri alım açıklaması (kamu kaydı, tüm geri alımlar bildirilir)",
+  "url": "https://www.sec.gov/files/rules/final/33-8335.htm",
+  "alinti": "disclosure of all issuer repurchases (open market and private transactions)",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "Geri alım takvimi: bilanço öncesi karanlık dönem",
+  "url": "https://www.ecgi.global/sites/default/files/working_papers/documents/thecorporatecalendarandthetimingofsharerepurchasesandequitybasedcompensation.pdf",
+  "alinti": "The corporate calendar can fully explain why share repurchases and equity-based compensation coincide.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Geri alım takvimi: bilanço öncesi karanlık dönem (42% ay-içi artış)",
+  "url": "https://www.aeaweb.org/conference/2023/program/paper/TayB6iDB",
+  "alinti": "second month of the fiscal quarter, repurchase volume increases by 42% on average, because",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Geri alım duyurusu sonrası sürüklenme",
+  "url": "https://www.nber.org/papers/w4965",
+  "alinti": "We find that the average abnormal four-year buy-and-hold return measured after the initial announcement is 12.1 percent.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "ETF arbitrajı ve hisse oynaklığı",
+  "url": "https://www.nber.org/papers/w20071",
+  "alinti": "stocks owned by ETFs exhibit significantly higher intraday and daily volatility.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Ay dönümü etkisi (Lakonishok-Smidt)",
+  "url": "https://academicnewsletter.sufe.edu.cn/info/355994",
+  "alinti": "",
+  "acildi": false,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Geri alım karanlık dönemi getiriyi etkilemiyor (Alpha Architect özeti)",
+  "url": "https://alphaarchitect.com/buyback-blackout-periods-do-not-negatively-impact-market-performance/",
+  "alinti": "",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Trend izleme: 2009 sonrası Sharpe ~0 (Babbedge-Kerson)",
+  "url": "https://www.cmegroup.com/education/files/trends-not-dead-babbedge-kerson-2019.pdf",
+  "alinti": "",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ }
+]

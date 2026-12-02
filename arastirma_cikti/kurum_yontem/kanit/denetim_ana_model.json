@@ -1,0 +1,516 @@
+{
+ "L1": {
+  "toplam": 45,
+  "alintili": 45,
+  "acildi_diyen": 40,
+  "ornek": [
+   {
+    "url": "https://investinglive.com/stock-market-update/bofa-contrarian-sell-signal-nears-trigger-as-sp-optimism-hits-hi",
+    "kod": "200",
+    "sayfa_uzunluk": 14033,
+    "parca": 1,
+    "tutan": 1,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://fortune.com/2025/12/19/stocks-bank-of-america-warns-contrarian-sell-signal/",
+    "kod": "200",
+    "sayfa_uzunluk": 6424,
+    "parca": 6,
+    "tutan": 6,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://sentimentrader.com/blog/moving-beyond-optimism-to-euphoria",
+    "kod": "200",
+    "sayfa_uzunluk": 6204,
+    "parca": 5,
+    "tutan": 5,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L2": {
+  "toplam": 48,
+  "alintili": 48,
+  "acildi_diyen": 45,
+  "ornek": [
+   {
+    "url": "https://econpapers.repec.org/RePEc:oup:rfinst:v:25:y:2012:i:12:p:3457-3489",
+    "kod": "200",
+    "sayfa_uzunluk": 2816,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://quantpedia.com/strategies/alpha-cloning-following-13f-fillings",
+    "kod": "200",
+    "sayfa_uzunluk": 16078,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://slopeofhope.com/wp-content/uploads/2020/11/GEX-white_paper.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 11566,
+    "parca": 2,
+    "tutan": 2,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L3": {
+  "toplam": 34,
+  "alintili": 31,
+  "acildi_diyen": 30,
+  "ornek": [
+   {
+    "url": "https://www.nber.org/papers/w19290.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 85940,
+    "parca": 6,
+    "tutan": 6,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.edhec.edu/sites/default/files/2026-03/Scientific%20paper.%20ssrn-5122748.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 145952,
+    "parca": 7,
+    "tutan": 7,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://fairmodel.econ.yale.edu/ec439/hurst.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 39081,
+    "parca": 8,
+    "tutan": 8,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L4": {
+  "toplam": 29,
+  "alintili": 27,
+  "acildi_diyen": 27,
+  "ornek": [
+   {
+    "url": "https://econpapers.repec.org/RePEc:bla:jfinan:v:63:y:2008:i:2:p:921-945",
+    "kod": "200",
+    "sayfa_uzunluk": 2142,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.nber.org/papers/w20721.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 99183,
+    "parca": 8,
+    "tutan": 8,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.openassetpricing.com/",
+    "kod": "200",
+    "sayfa_uzunluk": 1992,
+    "parca": 4,
+    "tutan": 4,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L5": {
+  "toplam": 44,
+  "alintili": 40,
+  "acildi_diyen": 40,
+  "ornek": [
+   {
+    "url": "https://iro.uiowa.edu/esploro/outputs/journalArticle/Analyst-Forecast-Revisions-and-Market-Price/9984380448602",
+    "kod": "200",
+    "sayfa_uzunluk": 49,
+    "parca": 4,
+    "tutan": 0,
+    "sonuc": "ACILAMADI"
+   },
+   {
+    "url": "https://www.trustpilot.com/review/zacks.com",
+    "kod": "403",
+    "sayfa_uzunluk": 178,
+    "parca": 1,
+    "tutan": 0,
+    "sonuc": "ACILAMADI"
+   },
+   {
+    "url": "https://ideas.repec.org/a/now/jnlcfr/104.00000122.html",
+    "kod": "200",
+    "sayfa_uzunluk": 6691,
+    "parca": 5,
+    "tutan": 5,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6a": {
+  "toplam": 26,
+  "alintili": 26,
+  "acildi_diyen": 26,
+  "ornek": [
+   {
+    "url": "https://insight.kellogg.northwestern.edu/article/profitable-trading-strategies",
+    "kod": "200",
+    "sayfa_uzunluk": 12068,
+    "parca": 4,
+    "tutan": 4,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://threadreaderapp.com/thread/1885373645955932440",
+    "kod": "200",
+    "sayfa_uzunluk": 9908,
+    "parca": 9,
+    "tutan": 1,
+    "sonuc": "ALINTI_YOK"
+   },
+   {
+    "url": "https://www.quantconnect.com/research/15377/turn-of-the-month-in-equity-indexes/p1",
+    "kod": "200",
+    "sayfa_uzunluk": 7982,
+    "parca": 6,
+    "tutan": 6,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6b": {
+  "toplam": 10,
+  "alintili": 7,
+  "acildi_diyen": 6,
+  "ornek": [
+   {
+    "url": "https://arxiv.org/abs/2105.02728",
+    "kod": "200",
+    "sayfa_uzunluk": 4722,
+    "parca": 2,
+    "tutan": 2,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://srajabi.github.io/AlphaOracle/backtests",
+    "kod": "200",
+    "sayfa_uzunluk": 7738,
+    "parca": 3,
+    "tutan": 2,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://arxiv.org/abs/2105.02728",
+    "kod": "200",
+    "sayfa_uzunluk": 4722,
+    "parca": 1,
+    "tutan": 1,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6c": {
+  "toplam": 34,
+  "alintili": 34,
+  "acildi_diyen": 34,
+  "ornek": [
+   {
+    "url": "https://github.com/yli188/WorldQuant_alpha101_code/issues",
+    "kod": "403",
+    "sayfa_uzunluk": 358,
+    "parca": 3,
+    "tutan": 0,
+    "sonuc": "ACILAMADI"
+   },
+   {
+    "url": "https://backtrader.readthedocs.io/en/latest/tutorials/examples/strategies.html",
+    "kod": "200",
+    "sayfa_uzunluk": 25298,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://backtrader.readthedocs.io/en/latest/tutorials/examples/strategies.html",
+    "kod": "200",
+    "sayfa_uzunluk": 25298,
+    "parca": 2,
+    "tutan": 2,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6d": {
+  "toplam": 46,
+  "alintili": 42,
+  "acildi_diyen": 42,
+  "ornek": [
+   {
+    "url": "https://quantiacs.com/community/post/1698",
+    "kod": "200",
+    "sayfa_uzunluk": 5027,
+    "parca": 4,
+    "tutan": 4,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://arxiv.org/pdf/2301.00790",
+    "kod": "200",
+    "sayfa_uzunluk": 85556,
+    "parca": 5,
+    "tutan": 5,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://arxiv.org/pdf/1906.08636v1.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 40675,
+    "parca": 2,
+    "tutan": 2,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6e": {
+  "toplam": 33,
+  "alintili": 33,
+  "acildi_diyen": 32,
+  "ornek": [
+   {
+    "url": "https://quantpedia.com/strategies/asset-class-momentum-rotational-system",
+    "kod": "200",
+    "sayfa_uzunluk": 23648,
+    "parca": 4,
+    "tutan": 4,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://backtest.substack.com/p/buying-weakness-on-the-nasdaq-100",
+    "kod": "200",
+    "sayfa_uzunluk": 20316,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://quantopian-archive.netlify.app/forum/threads/article-quant-funds-vs-dumb-money",
+    "kod": "200",
+    "sayfa_uzunluk": 14197,
+    "parca": 1,
+    "tutan": 1,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6f": {
+  "toplam": 32,
+  "alintili": 32,
+  "acildi_diyen": 32,
+  "ornek": [
+   {
+    "url": "https://patents.google.com/patent/US20020156722",
+    "kod": "200",
+    "sayfa_uzunluk": 140169,
+    "parca": 5,
+    "tutan": 5,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.hsgac.senate.gov/imo/media/doc/REPORTExcessiveSpeculationintheNaturalGasMarket.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 316140,
+    "parca": 7,
+    "tutan": 7,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://SEC.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf",
+    "kod": "403",
+    "sayfa_uzunluk": 369,
+    "parca": 3,
+    "tutan": 0,
+    "sonuc": "ACILAMADI"
+   }
+  ]
+ },
+ "L6g": {
+  "toplam": 47,
+  "alintili": 47,
+  "acildi_diyen": 44,
+  "ornek": [
+   {
+    "url": "https://daytrading.com/ed-seykota",
+    "kod": "200",
+    "sayfa_uzunluk": 28477,
+    "parca": 6,
+    "tutan": 0,
+    "sonuc": "ALINTI_YOK"
+   },
+   {
+    "url": "https://www.mql5.com/en/articles/22790",
+    "kod": "200",
+    "sayfa_uzunluk": 39484,
+    "parca": 4,
+    "tutan": 4,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.mql5.com/en/articles/22790",
+    "kod": "200",
+    "sayfa_uzunluk": 39484,
+    "parca": 2,
+    "tutan": 2,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6h": {
+  "toplam": 44,
+  "alintili": 39,
+  "acildi_diyen": 39,
+  "ornek": [
+   {
+    "url": "https://www.investmentnews.com/equities/keeping-mutual-fund-cash-in-perspective/66419",
+    "kod": "200",
+    "sayfa_uzunluk": 5968,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.jpmorgan.com/insights/podcast-hub/making-sense/how-high-is-positioning-us-equities",
+    "kod": "200",
+    "sayfa_uzunluk": 24023,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.globalcapital.com/article/28mssyp51jgqspx7vngzp/asia/equity-buy-signal-ends-bofa-fund-managers-sur",
+    "kod": "200",
+    "sayfa_uzunluk": 48,
+    "parca": 1,
+    "tutan": 1,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6i": {
+  "toplam": 39,
+  "alintili": 39,
+  "acildi_diyen": 39,
+  "ornek": [
+   {
+    "url": "https://arxiv.org/html/2507.08104v1",
+    "kod": "200",
+    "sayfa_uzunluk": 86049,
+    "parca": 2,
+    "tutan": 2,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://www.theblock.co/amp/linked/5667/university-researchers-identified-over-4800-pump-and-dump-schemes-invo",
+    "kod": "403",
+    "sayfa_uzunluk": 55,
+    "parca": 3,
+    "tutan": 0,
+    "sonuc": "ACILAMADI"
+   },
+   {
+    "url": "https://www.cftc.gov/PressRoom/PressReleases/9039-25",
+    "kod": "200",
+    "sayfa_uzunluk": 5824,
+    "parca": 6,
+    "tutan": 6,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6j": {
+  "toplam": 1,
+  "alintili": 0,
+  "acildi_diyen": 1,
+  "ornek": []
+ },
+ "L7": {
+  "toplam": 44,
+  "alintili": 42,
+  "acildi_diyen": 42,
+  "ornek": [
+   {
+    "url": "https://www.earnforex.com/guides/autochartist-review",
+    "kod": "200",
+    "sayfa_uzunluk": 20535,
+    "parca": 3,
+    "tutan": 3,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://mpra.ub.uni-muenchen.de/60825/1/MPRA_paper_60825.pdf",
+    "kod": "200",
+    "sayfa_uzunluk": 40068,
+    "parca": 4,
+    "tutan": 4,
+    "sonuc": "BULUNDU"
+   },
+   {
+    "url": "https://tradingtoolshub.com/review/trade-ideas/",
+    "kod": "200",
+    "sayfa_uzunluk": 16091,
+    "parca": 5,
+    "tutan": 5,
+    "sonuc": "BULUNDU"
+   }
+  ]
+ },
+ "L6k": {
+  "toplam": 39,
+  "alintili": 0,
+  "acildi_diyen": 0,
+  "ornek": []
+ },
+ "L6l": {
+  "toplam": 52,
+  "alintili": 52,
+  "acildi_diyen": 52,
+  "ornek": [
+   {
+    "url": "https://www.cftc.gov/PressRoom/PressReleases/9039-25",
+    "kod": "200",
+    "sayfa_uzunluk": 5824,
+    "parca": 7,
+    "tutan": 0,
+    "sonuc": "ALINTI_YOK"
+   },
+   {
+    "url": "https://www.sec.gov/investor/pubs/daytips.htm",
+    "kod": "403",
+    "sayfa_uzunluk": 369,
+    "parca": 5,
+    "tutan": 0,
+    "sonuc": "ACILAMADI"
+   },
+   {
+    "url": "https://www.trustpilot.com/review/tickeron.com",
+    "kod": "403",
+    "sayfa_uzunluk": 178,
+    "parca": 4,
+    "tutan": 0,
+    "sonuc": "ACILAMADI"
+   }
+  ]
+ },
+ "L8": {
+  "toplam": 0,
+  "alintili": 0,
+  "acildi_diyen": 0,
+  "ornek": []
+ }
+}

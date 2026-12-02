@@ -1,0 +1,317 @@
+[
+ {
+  "yontem": "BofA Sell Side Indicator",
+  "url": "https://advisoranalyst.com/wp-content/uploads/2022/11/savita-subramanian-equity-sentiment-resumes-its-descent-toward-a-buy-signal.pdf",
+  "alinti": "For this indicator, we use the simple average of the recommended equity weighting for each strategist as of the last business day of each month.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "BofA Sell Side Indicator",
+  "url": "https://advisoranalyst.com/wp-content/uploads/2022/11/savita-subramanian-equity-sentiment-resumes-its-descent-toward-a-buy-signal.pdf",
+  "alinti": "The thresholds for the Buy and Sell readings are rolling 15-year +/- 1 standard deviations from the rolling 15-year mean.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "BofA Sell Side Indicator",
+  "url": "https://advisoranalyst.com/wp-content/uploads/2022/11/savita-subramanian-equity-sentiment-resumes-its-descent-toward-a-buy-signal.pdf",
+  "alinti": "Although the r-squared of 24% might sound low, it is significantly higher than similar statistics for other popular single-factor market timing models",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "BofA Sell Side Indicator",
+  "url": "https://advisoranalyst.com/wp-content/uploads/2022/11/savita-subramanian-equity-sentiment-resumes-its-descent-toward-a-buy-signal.pdf",
+  "alinti": "Past performance cannot and should not be viewed as an indicator of future performance.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "BofA Sell Side Indicator",
+  "url": "https://advisoranalyst.com/wp-content/uploads/2022/11/savita-subramanian-equity-sentiment-resumes-its-descent-toward-a-buy-signal.pdf",
+  "alinti": "This indicator was not created to act as a benchmark.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "BofA Sell Side Indicator",
+  "url": "https://investinglive.com/stock-market-update/bofa-contrarian-sell-signal-nears-trigger-as-sp-optimism-hits-highest-since-february-2025-20260601/",
+  "alinti": "ended the month at 56.2%",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://fortune.com/2025/12/19/stocks-bank-of-america-warns-contrarian-sell-signal/",
+  "alinti": "rose from 7.9 to 8.5 in the past few days, triggering its contrarian “sell” signal for risk assets.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://fortune.com/2025/12/19/stocks-bank-of-america-warns-contrarian-sell-signal/",
+  "alinti": "On average, the MSCI All-Country World Index (an index that represents stocks globally) declined by 2.4% afterward.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://fortune.com/2025/12/19/stocks-bank-of-america-warns-contrarian-sell-signal/",
+  "alinti": "BofA's sell signal has been activated 16 times since 2002, Hartnett says.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://optionstradingiq.com/bull-bear-indicator/",
+  "alinti": "A value below 2 is a buy signal.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://optionstradingiq.com/bull-bear-indicator/",
+  "alinti": "A value above 8 is a sell signal.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://optionstradingiq.com/bull-bear-indicator/",
+  "alinti": "It is a broad measure of investor sentiment with 18 different inputs measuring fund flows to price action.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://finance.yahoo.com/news/contrarian-indicator-flashed-november-stock-013554243.html",
+  "alinti": "The last time the updated Bull & Bear Indicator flashed a sell signal was on October 1",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA Bull & Bear Indicator",
+  "url": "https://fortune.com/2025/12/19/stocks-bank-of-america-warns-contrarian-sell-signal/",
+  "alinti": "The logic of the Bull & Bear Indicator is that when everyone in the market is bullish, it's time to leave.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS nakit kuralı",
+  "url": "https://investing.com/news/stock-market-news/bofa-says-stock-market-is-flashing-sell-signal-3776584",
+  "alinti": "cash allocations at or below 4% historically indicate a \"sell signal\" for global equities.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS nakit kuralı",
+  "url": "https://investing.com/news/stock-market-news/bofa-says-stock-market-is-flashing-sell-signal-3776584",
+  "alinti": "which saw global equity (ACWI) returns of -2.4% in the 1 month after and -0.7% in the 3 months after",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS nakit kuralı",
+  "url": "https://fortune.com/2025/03/24/growth-expectations-global-fund-managers-stocks-cash-warren-buffett/",
+  "alinti": "That marks the end of BofA's contrarian 'sell signal,'",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS nakit kuralı",
+  "url": "https://investinglive.com/stock-market-update/us-stocks-boa-warns-of-summer-stock-rout-as-cash-levels-fall-and-bullish-sentiment-peaks-20260527/",
+  "alinti": "A reading below 4% has historically been associated with sell signals.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS nakit kuralı",
+  "url": "https://investinglive.com/stock-market-update/us-stocks-boa-warns-of-summer-stock-rout-as-cash-levels-fall-and-bullish-sentiment-peaks-20260527/",
+  "alinti": "The median pullback following the 24 such signals recorded over the past 15 years is 1 percent.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS nakit kuralı",
+  "url": "https://www.globalcapital.com/article/28mssyp51jgqspx7vngzp/asia/equity-buy-signal-ends-bofa-fund-managers-survey",
+  "alinti": "[arama özeti; sayfa gövdesi açılamadı, yalnız başlık göründü] Cash Rule: cash above 4.5% = contrarian buy, below 3.5% = contrarian sell (eski eşikler)",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS nakit kuralı",
+  "url": "https://sentimentrader.com/blog/big-fund-managers-bet-on-stocks-yield-curve",
+  "alinti": "The S&P 500's annualized return when the overweight percentage was 40% or higher was an impressive +22.5%",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS 'değerli mi / pahalı mı' sorusu (akademik)",
+  "url": "https://www.ii.co.uk/analysis-commentary/when-fund-managers-whisper-listen-ii535671",
+  "alinti": "When perceived undervaluation ticks higher, stock returns over the next three years tend to climb too.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "BofA FMS 'değerli mi / pahalı mı' sorusu (akademik)",
+  "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5251388",
+  "alinti": "[SSRN 5251388: HTTP 403, açılamadı; yalnız ii.co.uk özetinde adı geçiyor]",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Sentiment Indicator",
+  "url": "https://www.tickmill.com/blog/institutional-insights-goldman-sachs-sp500-positioning-sentiment-key-levels",
+  "alinti": "The Sentiment Indicator (SI) is a measure of aggregate positioning and risk sentiment in the US equity market.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Sentiment Indicator",
+  "url": "https://www.tickmill.com/blog/institutional-insights-goldman-sachs-sp500-positioning-sentiment-key-levels",
+  "alinti": "The GS Sentiment Indicator registered 0 last week – the lowest reading since October 2023.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Sentiment Indicator",
+  "url": "https://www.tickmill.com/blog/institutional-insights-goldman-sachs-positioning-sentiment-update",
+  "alinti": "Our Sentiment and Positioning Indicator has rebounded to the 58th percentile.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Sentiment Indicator",
+  "url": "https://www.businessinsider.in/goldman-sachs-just-completely-overhauled-how-it-makes-stock-forecasts-and-its-new-findings-paint-a-troubling-picture-for-the-market/articleshow/71173349.cms",
+  "alinti": "[arama özeti; sayfa ağ kısıtı nedeniyle açılamadı] +1.0 ve üstü gerilmiş konumlanma; aşırı okumalar 5-8 hafta olumsuz",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Hedge Fund VIP sepeti",
+  "url": "https://www.solactive.com/wp-content/uploads/2018/11/Goldman-Sachs-Hedge-Fund-VIP-Index-Methodology-20181113-149559.pdf",
+  "alinti": "The holdings of any Hedge Fund Manager with fewer than 10 or more than 200 positions are eliminated.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Goldman Hedge Fund VIP sepeti",
+  "url": "https://www.solactive.com/wp-content/uploads/2018/11/Goldman-Sachs-Hedge-Fund-VIP-Index-Methodology-20181113-149559.pdf",
+  "alinti": "The 50 stocks that appear most frequently in the resulting screened list of the top 10 holdings of the Hedge Fund Manager Universe are selected as Index constituents",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Goldman Hedge Fund VIP sepeti",
+  "url": "https://www.solactive.com/wp-content/uploads/2018/11/Goldman-Sachs-Hedge-Fund-VIP-Index-Methodology-20181113-149559.pdf",
+  "alinti": "The 50 Index Constituents are equal dollar-weighted at each Selection Date and allowed to float by performance until the next Rebalance Date.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Goldman Hedge Fund VIP sepeti",
+  "url": "https://www.solactive.com/wp-content/uploads/2018/11/Goldman-Sachs-Hedge-Fund-VIP-Index-Methodology-20181113-149559.pdf",
+  "alinti": "The Goldman Sachs Hedge Fund VIP Index is rebalanced quarterly as of the close on the sixth NYSE trading day following the SEC-mandated 45-day deadline for 13F filings",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Goldman Hedge Fund VIP sepeti",
+  "url": "https://fortune.com/2016/02/19/goldman-sachs-hedge-fund-etf/",
+  "alinti": "Goldman Sachs' hedge fund VIP basket lagged behind the S&P 500 by 537 basis points in from January to Nov. 20, 2015.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Hedge Fund VIP sepeti",
+  "url": "https://www.institutionalinvestor.com/article/b18bk9m7qk9k9r/goldman-vip-stocks-lag-sp-after-successful-run",
+  "alinti": "lagged the Standard & Poor's 500 index through mid-May by 100 basis points, or 1 full percentage point.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Hedge Fund VIP sepeti",
+  "url": "https://marketrebellion.com/news/goldmans-hedge-fund-vip-basket-is-basically-qqq-but-worse",
+  "alinti": "This basket has returned 14% year to date, beating the S&P 500 by 10 percentage points, Goldman said.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Goldman Risk Appetite (vekil kod)",
+  "url": "https://www.tradingview.com/script/KEPvkE6t-Goldman-Sachs-Risk-Appetite-Proxy/",
+  "alinti": "The original Goldman Sachs indicator incorporates additional proprietary elements not publicly disclosed.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Citi Panic/Euphoria",
+  "url": "https://www.citigroup.com/global/news/perspective/2012/equity-strategy-september-2012-chart-of-the-month",
+  "alinti": "Euphoria levels generate an +80% probability of down equity markets in the subsequent year (based on the backtest)",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Citi Panic/Euphoria",
+  "url": "https://www.citigroup.com/global/news/perspective/2012/equity-strategy-september-2012-chart-of-the-month",
+  "alinti": "there is a 70% random chance of markets appreciating in the subsequent year",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Citi Panic/Euphoria",
+  "url": "https://sentimentrader.com/blog/paniceuphoria-model-marks-an-extreme-in-investor-sentiment",
+  "alinti": "Our version does not reflect those published values.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Citi Panic/Euphoria",
+  "url": "https://sentimentrader.com/blog/moving-beyond-optimism-to-euphoria",
+  "alinti": "the S&P 500 returned an annualized -3.7%, compared to an impressive +21.4% when it was below zero.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Citi Panic/Euphoria",
+  "url": "https://www.advisorperspectives.com/articles/2011/08/02/does-citigroup-s-panic-euphoria-model-work",
+  "alinti": "[arama özeti; sayfa HTTP 403, açılamadı] Vrba: euphoria line lowered from 0.60 to +0.45; methodology undisclosed; correlation coefficient not disclosed",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "JPMorgan toplam konumlanma ölçüsü",
+  "url": "https://jpmorgan.com/insights/podcast-hub/market-matters/how-high-is-positioning-us-equities",
+  "alinti": "Our aggregate measure of U.S. positioning is just over the 90th percentile.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Morgan Stanley PB net/brüt kaldıraç",
+  "url": "https://www.morganstanley.com/content/dam/msdotcom/en/institutional-sales/pdf/082011.pdf",
+  "alinti": "[arama özeti; sayfa HTTP 503, açılamadı] Gross leverage is (Long Exp + Absolute Value (Short Exp)) / Equity; net leverage subtracts short exposure",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "OFR Hedge Fund Monitor (Form PF kaldıraç)",
+  "url": "https://www.financialresearch.gov/hedge-fund-monitor/categories/leverage/chart-25/",
+  "alinti": "The data are aggregated responses to SEC Form PF.",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "AAII haftalık anket (ücretsiz karşılık)",
+  "url": "https://www.aaii.com/sentimentsurvey",
+  "alinti": "Each week, AAII asks whether the market will be higher, lower, or about the same in six months.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Genel duyarlılık endeksi sınaması (BW)",
+  "url": "https://www.sussex.ac.uk/research/centres/qfin/documents/meta-analysis-of-sentiment-indices-in-asset-pricing-diss-final.pdf",
+  "alinti": "Using a vector autoregression model, we first find that the BW index does not explain returns well.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ }
+]

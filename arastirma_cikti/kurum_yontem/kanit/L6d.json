@@ -1,0 +1,324 @@
+[
+ {
+  "yontem": "Numerai Classic özellik seti",
+  "url": "https://arxiv.org/pdf/2301.00790",
+  "alinti": "The tabular set has 1181 features, which are already normalised into 5 equal-sized integer bins, from 0 to 4.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Numerai Classic haftalık çağ",
+  "url": "https://arxiv.org/pdf/2301.00790",
+  "alinti": "for Ni stocks, which are updated weekly (i.e., in our case the eras are weeks).",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Numerai Classic GBDT sonucu",
+  "url": "https://arxiv.org/pdf/2301.00790",
+  "alinti": "find that GBDT models with dropout display high performance, robustness and generalisability with reduced complexity and computational cost.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Numerai Classic veri sayfası",
+  "url": "https://docs.numer.ai/numerai-tournament/data",
+  "alinti": "Each feature has been meticulously designed and engineered by Numerai",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Numerai 244 özellik alt kümesi",
+  "url": "https://arxiv.org/pdf/2309.14496",
+  "alinti": "a compact set of 244 features made popular by the tournament participant ShatteredX is used as our base feature set.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Numerai çağ bazlı korelasyon ölçütü",
+  "url": "https://arxiv.org/pdf/2309.14496",
+  "alinti": "The main evaluation metric is the era-wise correlation, which is called corr.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Numerai Signals nötrleme",
+  "url": "https://docs.numer.ai/numerai-signals/signals-overview",
+  "alinti": "Numerai first neutralizes each signal to our own existing signals - extracting the unique component of each signal.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Numerai stake / NMR kuru şikâyeti",
+  "url": "https://henders.one/2023/01/23/why-i-quit-numerai/",
+  "alinti": "in real dollar (USD) terms, I haven't actually made any money since mid-2022.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Numerai stake / NMR kuru şikâyeti",
+  "url": "https://henders.one/2023/01/23/why-i-quit-numerai/",
+  "alinti": "the volatility of NMR matters a lot more than my model performance.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Numerai forum yanıtı",
+  "url": "https://forum.numer.ai/t/numeraire-worst-part-of-numerai-time-to-change/6017/16",
+  "alinti": "If the company/fund doesn't work. You can loose all your money.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "JPX Signate 1. çözüm: tepe/dip uzaklığı",
+  "url": "https://speakerdeck.com/m_mochizuki/the-1st-place-solution-of-jpx-fundamentals-analysis-challenge-on-signate",
+  "alinti": "起点日から過去5/10/20日以内の最高値/最安値への変動率",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "JPX Signate 1. çözüm: getiri değişimi",
+  "url": "https://speakerdeck.com/m_mochizuki/the-1st-place-solution-of-jpx-fundamentals-analysis-challenge-on-signate",
+  "alinti": "取引所公式終値の20/40/60/120営業日前からの変化率",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "JPX Signate 1. çözüm: stok kodu kategorisi",
+  "url": "https://speakerdeck.com/m_mochizuki/the-1st-place-solution-of-jpx-fundamentals-analysis-challenge-on-signate",
+  "alinti": "銘柄コードのカテゴリ は追加するとCV悪化。",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "WorldQuant 101 Formulaic Alphas: girdiler",
+  "url": "https://arxiv.org/pdf/1601.00991",
+  "alinti": "mostly “price-volume” (daily close-to-close returns, open, close, high, low, volume and vwap)",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "WorldQuant Alpha#101",
+  "url": "https://arxiv.org/pdf/1601.00991",
+  "alinti": "Alpha#101: ((close - open) / ((high - low) + .001))",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "WorldQuant Alpha#12",
+  "url": "https://arxiv.org/pdf/1601.00991",
+  "alinti": "Alpha#12: (sign(delta(volume, 1)) * (-1 * delta(close, 1)))",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "WorldQuant 101 Alphas: tutma süresi",
+  "url": "https://arxiv.org/abs/1601.00991",
+  "alinti": "Their average holding period approximately ranges 0.6-6.4 days.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "WorldQuant 101 Alphas: devir",
+  "url": "https://arxiv.org/abs/1601.00991",
+  "alinti": "The returns are strongly correlated with volatility, but have no significant dependence on turnover",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Jane Street 1. çözüm (Zhang, 2021)",
+  "url": "https://bullettech.github.io/BulletTech/Main_Course/Machine_Learning/2022-01-30-Kaggle-exp-s2",
+  "alinti": "The winning solution used an XGBoost model and a neural network (Supervised Autoencoder with MLP) model.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Jane Street özellik durağanlığı",
+  "url": "https://vankyle00.github.io/trading-models/docs/concepts/02-jane-street-key-concepts.html",
+  "alinti": "the relationship of the features with the response is constantly changing.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Jane Street anonim özellikler",
+  "url": "https://onepagecode.substack.com/p/deciphering-the-market-a-visual-guide",
+  "alinti": "The dataset is made of anonymized features, labeled feature_0 through feature_129.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Jane Street açık kaynak XGBoost çözümü (kazanan değil)",
+  "url": "https://bullettech.github.io/BulletTech/Main_Course/Machine_Learning/2021-09-02-Kaggle-janestreet",
+  "alinti": "divides the features into four types based on the distribution of each feature",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "IEEE Investment Ranking Challenge ekip yöntemi",
+  "url": "https://arxiv.org/pdf/1906.08636v1.pdf",
+  "alinti": "Minimal pre-processing and feature engineering were performed.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "IEEE Investment Ranking Challenge anonim özellikler",
+  "url": "https://arxiv.org/pdf/1906.08636v1.pdf",
+  "alinti": "Features X17 and X58 should be analyzed carefully by company analysts.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "IEEE makalesinde anılan benzer yarışma",
+  "url": "https://arxiv.org/pdf/1906.08636v1.pdf",
+  "alinti": "Simple linear models featured heavily in top competitors’ solutions.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Two Sigma Financial Modeling Challenge",
+  "url": "https://www.twosigma.com/articles/two-sigma-partners-with-kaggle/",
+  "alinti": "an experiment to test what untapped value the global data science crowd can discover in the financial markets.",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Two Sigma 2. çözüm röportajı",
+  "url": "https://techfeed.io/entries/59270ff522db20ff54ce4486",
+  "alinti": "Our Two Sigma Financial Modeling Challenge ran from December 2016 to March 2017 this year.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "M6 yarışması: sonuçlar",
+  "url": "https://arxiv.org/pdf/2310.13357",
+  "alinti": "only 3 teams outperformed the benchmark’s forecasts in all 12 months of the competition",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "M6 yarışması: tahmin ile yatırım ilişkisi",
+  "url": "https://arxiv.org/pdf/2310.13357",
+  "alinti": "In our data, we found no clear connection between the two.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "M6 yarışması kıyaslama makalesi",
+  "url": "https://arxiv.org/pdf/2406.19105",
+  "alinti": "only 28% had a higher realized return than the equal-weighted benchmark",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "M6 yarışması kıyaslama makalesi: uzun-kısa",
+  "url": "https://arxiv.org/pdf/2406.19105",
+  "alinti": "neither long-only nor short-only portfolios could produce extreme Sharpe Ratios (or IRs) to win the competition, but the long-short portfolios could.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "M6 şans payı",
+  "url": "https://arxiv.org/html/2412.04490v1",
+  "alinti": "Even when teams submit their portfolios completely at random, one observes equally extreme tail behavior",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "M6 tasarım",
+  "url": "https://www.unic.ac.cy/iff/research/forecasting/m-competitions/m6/",
+  "alinti": "a universe of 50 S&P500 stocks and 50 international ETFs",
+  "acildi": true,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "Estimize kitle tahmini: fiyatlanma",
+  "url": "https://s3.amazonaws.com/com.estimize.public/papers/23+08+Crowdsourced+Forecasts+and+the+Market+Reaction.pdf",
+  "alinti": "we find that crowdsourced coverage is associated with reductions in the mispricing of forecast bias and declines in earnings announcement premia.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Estimize kitle tahmini: Jame et al. atfı",
+  "url": "https://s3.amazonaws.com/com.estimize.public/papers/23+08+Crowdsourced+Forecasts+and+the+Market+Reaction.pdf",
+  "alinti": "relative to analyst forecasts, the crowdsourced consensus is incrementally useful in forecasting earnings and in measuring the market’s expectations of earnings.",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Estimize Jame et al. 2016 makalesi",
+  "url": "https://alphaarchitect.com/2015/03/daily-academic-alpha-crowdsourced-alpha/",
+  "alinti": "",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantopian 888 algoritma çalışması",
+  "url": "https://quantpedia.com/quantopians-academic-paper-about-in-vs-out-of-sample-performance-of-trading-alg/",
+  "alinti": "the more backtests a user ran, the bigger the difference between IS and OOS performance",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Quantopian 888 algoritma çalışması: Sharpe",
+  "url": "https://quantpedia.com/quantopians-academic-paper-about-in-vs-out-of-sample-performance-of-trading-alg/",
+  "alinti": "the Sharpe ratio offer little value in predicting out of sample performance",
+  "acildi": true,
+  "kanit_duzeyi": "hakemli"
+ },
+ {
+  "yontem": "Quantopian kitle kaynaklı fon",
+  "url": "https://en.wikipedia.org/wiki/Quantopian",
+  "alinti": "return investors' money due to the underperformance of its investment strategies",
+  "acildi": true,
+  "kanit_duzeyi": "kamu kaydı"
+ },
+ {
+  "yontem": "Quantopian kitle kaynaklı fon: neden",
+  "url": "https://www.businessofbusiness.com/articles/how-quantopian-died-shut-down-quant-investment-robinhood/",
+  "alinti": "Quantopian's low-risk, market-neutral strategy model hadn't been yielding results.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantopian kitle kaynaklı fon: yorum",
+  "url": "https://www.quantrocket.com/blog/quantopian-shutting-down/",
+  "alinti": "With thousands of users running backtests, some backtests will produce attractive results simply by chance.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantiacs yarışmaları",
+  "url": "https://quantiacs.com/community/post/1698",
+  "alinti": "we see a lot of problems with hand-picking stocks and survivorship-bias affected systems.",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Quantiacs çalışma biçimi",
+  "url": "https://en.wikipedia.org/wiki/Quantiacs",
+  "alinti": "hosting algorithmic trading contests and a marketplace serving investors and quants",
+  "acildi": true,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "JPX Kaggle ödül töreni (açılamadı)",
+  "url": "https://www.jpx.co.jp/english/corporate/news/news-releases/6020/20221206-01.html",
+  "alinti": "",
+  "acildi": false,
+  "kanit_duzeyi": "kurum belgesi"
+ },
+ {
+  "yontem": "J-Quants JPX 7. çözüm (açılamadı)",
+  "url": "https://github.com/J-Quants/JPXTokyoStockExchangePrediction/blob/main/winner-models/7th",
+  "alinti": "",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ },
+ {
+  "yontem": "Optiver / Ubiquant / G-Research 1. çözümler",
+  "url": "https://www.kaggle.com/competitions",
+  "alinti": "",
+  "acildi": false,
+  "kanit_duzeyi": "iddia"
+ }
+]

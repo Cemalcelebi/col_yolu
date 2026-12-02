@@ -1,0 +1,129 @@
+{
+ "mercek": "L8",
+ "tarih": "2026-12-02",
+ "not": "Adaylar sırayla; hepsi en fazla ABD-ADAY (Avrupa verisi yok). acildi: bu ajanın açtığı adresler; ötekiler ilgili L raporunda açıldı.",
+ "adaylar": [
+  {
+   "sira": 1,
+   "aday": "Goldman Hedge Fund VIP uzlaşı sepeti (13F)",
+   "kural": "13F veren, 10-200 pozisyonlu hedge fon yöneticileri; her birinin değerce ilk 10 pozisyonu; en çok yöneticide geçen 50 ABD hissesi; eşit ağırlık; 13F son gününden sonraki 6. NYSE günü dengele, çeyrek tut. Olay = sepete giriş; giriş t+1 açılış; 60 gün eşli fark (FI_OLCUT).",
+   "veri_url": "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets",
+   "kaynak_url": [
+    "https://www.solactive.com (Goldman-Sachs-Hedge-Fund-VIP-Index-Methodology-20181113, L1 açtı)",
+    "https://hedgeweek.com/news/goldman-scores-hedge-fund-replication-etf",
+    "https://stockanalysis.com/etf/gvip/"
+   ],
+   "alinti": "GVIP: inception November 1, 2016; average annual return since inception 15.03%; expense ratio 0.45%; 50 holdings (stockanalysis, WebFetch özeti; acildi: evet). Kural metni L1.json Solactive alıntısındadır.",
+   "projede": "ölçülmedi (13F ailesi HESAPLANAMAZ: CUSIP eşleme)",
+   "mercekler": [
+    "L1",
+    "L6h"
+   ]
+  },
+  {
+   "sira": 2,
+   "aday": "13F En İyi Fikir (Antón-Cohen-Polk)",
+   "kural": "Her aktif yöneticinin (en az 5 pozisyon, > 5 mn $) portföy ağırlığı - piyasa ağırlığı en büyük pozisyonu; en aktif %25 yönetici; eşit ağırlık, çeyrek başı dengele, 3 ay tut. Olay = başvuru gününde en iyi fikir; giriş t+1 açılış; 60 gün eşli fark + best-minus-rest.",
+   "veri_url": "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets",
+   "kaynak_url": [
+    "https://personal.lse.ac.uk/polk/research/BestIdeas.pdf"
+   ],
+   "alinti": "We find that the stocks in which active mutual fund or hedge fund managers display the most conviction towards ex-ante, their \"Best ideas,\" outperform the market, as well as the other stocks in those managers' portfolios, by approximately 2.8 to 4.5 percent per year, depending on the benchmark employed. / since the first draft of this paper, several investment banks have marketed investment products explicitly based on our best ideas approach. (pdftotext; acildi: evet)",
+   "projede": "ölçülmedi",
+   "mercekler": [
+    "L2"
+   ]
+  },
+  {
+   "sira": 3,
+   "aday": "Robeco Conservative Formula",
+   "kural": "En büyük 1000 ABD hissesi; 3 yıllık günlük oynaklığı en düşük 500; net dağıtım getirisi + 12-1 momentum sıra ortalamasıyla ilk 100; eşit ağırlık; çeyreklik. Olay = sepete giriş; giriş t+1 açılış; 60 gün eşli fark (oynaklık tabakalı); bilgi K60 R1 / R2.",
+   "veri_url": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+   "kaynak_url": [
+    "https://www.robeco.com (docu-202302 guide pdf, L4 açtı)",
+    "https://www.robeco.com/en-int/insights/2022/05 (L4 açtı)"
+   ],
+   "alinti": "Robeco: 1866-2021 testinde düşük oynaklıklı üç portföyden yıllık yüzde 2-3 fazla, brüt / maliyet öncesi (L4 özeti; özgün alıntı L4.json).",
+   "projede": "bileşenler K60'ta (VOL_60D, NET_PAYOUT_YLD, MOM_12_1); bileşik ölçülmedi",
+   "mercekler": [
+    "L4"
+   ]
+  },
+  {
+   "sira": 4,
+   "aday": "Günlük açığa satış hacmi kaçınması (Diether-Lee-Werner)",
+   "kural": "SVR5 = son 5 gün açığa satış hacmi / toplam hacim; SVR5 - önceki 60 gün ortalaması kesitte üst %10 (20 günde tekil). Giriş t+1 açılış; 15 bar eşli fark (kaçınma yönü), 60 gün bilgi.",
+   "veri_url": "https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files",
+   "kaynak_url": [
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:22:y:2009:i:2:p:575-607",
+    "https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2018/03/blocher..pdf"
+   ],
+   "alinti": "L2: 'Artan günlük short satış hacmi -> sonraki negatif getiri'; Blocher vd.: 2010 sonrası öngörmüyor (özgün alıntılar L2.json).",
+   "projede": "Ç285 yalnız devasa hacim günlerinde (AYIRMIYOR); kesit SHORT_VOL ölçülmedi",
+   "mercekler": [
+    "L2"
+   ]
+  },
+  {
+   "sira": 5,
+   "aday": "S&P 500 ekleme duyurusu (Greenwood-Sammon)",
+   "kural": "Ekleme duyurusu; giriş t+1 açılış; 15 bar ve 60 gün eşli fark. Veri kapısı: 2016-22 eklemelerinin >= %90'ı için ücretsiz duyuru tarihi yoksa ÖLÇÜLEMEDİ.",
+   "veri_url": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies (yalnız bugünkü üyeler; duyuru tarihi için S&P DJI bültenleri gerekir)",
+   "kaynak_url": [
+    "https://www.nber.org/system/files/working_papers/w30748/w30748.pdf"
+   ],
+   "alinti": "L3: ekleme anormal getirisi %3,4 (80'ler), %7,6 (90'lar), %0,8 (son on yıl) (özgün alıntı L3.json).",
+   "projede": "ölçülmedi (K60 E_IDX_ADD DALGA 2)",
+   "mercekler": [
+    "L3"
+   ]
+  },
+  {
+   "sira": 6,
+   "aday": "YEDEK: Magic Formula (Greenblatt)",
+   "kural": "EBIT/EV ve sermaye getirisi sıra toplamı; finans ve kamu hizmeti hariç; PD >= 50 mn $; ilk 20-30; yıllık.",
+   "veri_url": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+   "kaynak_url": [
+    "https://www.aaii.com/journal/article/the-magic-formula-approach-to-stockpicking"
+   ],
+   "alinti": "L6g.json (AAII; ikincil kaynak).",
+   "projede": "bileşenler K60 (EV_EBITDA, OP_BE); bileşik ölçülmedi",
+   "mercekler": [
+    "L6g"
+   ]
+  }
+ ],
+ "bu_ajanin_actigi": [
+  {
+   "url": "https://www.nber.org/papers/w13090",
+   "acildi": true,
+   "alinti": "On average, stock prices rise around scheduled earnings announcement dates. We show that this earnings announcement premium is large, robust, and strongly related to the fact that volume surges"
+  },
+  {
+   "url": "https://quantpedia.com/strategies/earnings-announcement-premium",
+   "acildi": true,
+   "alinti": "Transaction costs are not deducted from reported strategy returns."
+  },
+  {
+   "url": "https://ideas.repec.org/a/eee/jfinec/v108y2013i1p118-138.html",
+   "acildi": true,
+   "alinti": "Of the 20 countries with enough data to conduct a within-country analysis, nine exhibit a significantly positive premium."
+  },
+  {
+   "url": "https://stockanalysis.com/etf/gvip/",
+   "acildi": true,
+   "alinti": "Inception November 1, 2016; 15.03% average annual return since inception; expense ratio 0.45%; 50 holdings"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+   "acildi": true,
+   "alinti": "Symbol, Security, GICS Sector, GICS Sub-Industry, Headquarters Location, Date added, CIK, Founded (sütun başlıkları; değişiklik tablosu açılan parçalarda yok)"
+  },
+  {
+   "url": "https://personal.lse.ac.uk/polk/research/BestIdeas.pdf",
+   "acildi": true,
+   "alinti": "Our work also documents that best-ideas trading strategies based only on holdings information as of the date the positions are made public also generate economically and statistically significant abnormal returns."
+  }
+ ],
+ "websearch": "1 sorgu; oturum kotası dolu, sonuç yok"
+}

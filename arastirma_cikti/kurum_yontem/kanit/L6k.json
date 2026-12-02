@@ -1,0 +1,473 @@
+[
+ {
+  "kural": "Donchian / N günlük zirve kırılımı (20 gün, 55/20 Turtle, ATR boyut)",
+  "mercekler": [
+   "L6a X",
+   "L6c GitHub",
+   "L6f Mahkeme",
+   "L6g Kitap"
+  ],
+  "bagimsiz_kaynak": 5,
+  "url": [
+   "https://patents.google.com/patent/US20080288386",
+   "https://patents.google.com/patent/US20020156722",
+   "https://threadreaderapp.com/thread/2018708601502876042",
+   "https://backtrader.readthedocs.io/en/latest/tutorials/examples/strategies.html",
+   "https://www.stockopedia.com/content/turtle-trading-rules-trend-following-investing-based-on-20-55-day-highs-58024"
+  ]
+ },
+ {
+  "kural": "SMA kesişimi (10/30, 50/200)",
+  "mercekler": [
+   "L6c GitHub",
+   "L6f Mahkeme"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://backtrader.readthedocs.io/en/latest/tutorials/examples/strategies.html",
+   "https://patents.google.com/patent/US20130290216A1/en"
+  ]
+ },
+ {
+  "kural": "200 günlük SMA rejim süzgeci / altına düşeni sat (pullback, %5 / %3 bant, Minervini 150/200 şablonu)",
+  "mercekler": [
+   "L6a X",
+   "L6b Reddit",
+   "L6g Kitap"
+  ],
+  "bagimsiz_kaynak": 5,
+  "url": [
+   "https://srajabi.github.io/AlphaOracle/backtests",
+   "https://threadreaderapp.com/thread/1885373645955932440",
+   "https://thereformedbroker.com/2015/07/27/ptj-on-being-on-the-right-side-of-the-trend/",
+   "https://turingtrader-com.web.app/portfolios/clenow-stocks-on-the-move",
+   "https://www.mql5.com/en/articles/22790"
+  ]
+ },
+ {
+  "kural": "Faber varlık sınıfı trend (10 aylık SMA; 3 ay SMA > 10 ay SMA; 39 hafta SMA üç endeks)",
+  "mercekler": [
+   "L6a X",
+   "L6e Forum",
+   "L6g Kitap"
+  ],
+  "bagimsiz_kaynak": 4,
+  "url": [
+   "https://quantpedia.com/strategies/asset-class-trend-following",
+   "https://rdrr.io/github/redmode/quantstrat/man/stratFaber.html",
+   "https://www.cxoadvisory.com/technical-trading/long-term-outperformance-from-trends-defined-by-moving-averages",
+   "https://earlyretirementnow.com/2018/04/25/market-timing-and-risk-management-part-2-momentum",
+   "https://threadreaderapp.com/thread/1885373645955932440",
+   "https://quantpedia.com/robustness-testing-of-country-and-asset-etf-momentum-strategies/"
+  ]
+ },
+ {
+  "kural": "Sektör / varlık sınıfı 12 ay momentum sıralaması (en iyi 3, aylık)",
+  "mercekler": [
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://quantpedia.com/strategies/sector-momentum-rotational-system",
+   "https://quantpedia.com/strategies/asset-class-momentum-rotational-system",
+   "https://quantpedia.com/robustness-testing-of-country-and-asset-etf-momentum-strategies/"
+  ]
+ },
+ {
+  "kural": "Momentum puanı: 90 gün log regresyon eğim x R2 (Clenow), 100 SMA ve %15 tek gün elemesi, haftalık dengele",
+  "mercekler": [
+   "L6g Kitap"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://www.quantconnect.com/forum/discussion/16578",
+   "https://turingtrader-com.web.app/portfolios/clenow-stocks-on-the-move",
+   "https://chrischow.github.io/dataandstuff/2018-11-10-how-not-to-invest-clenow-momentum"
+  ]
+ },
+ {
+  "kural": "Yüksek-düşüğe uzaklık + 20/40/60/120 gün getiri değişimi özellikleri (JPX Signate 1. çözüm)",
+  "mercekler": [
+   "L6d Yarışma"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://speakerdeck.com/m_mochizuki/the-1st-place-solution-of-jpx-fundamentals-analysis-challenge-on-signate"
+  ]
+ },
+ {
+  "kural": "Kısa vadeli geri dönüş / aşırı satım dip alımı (RSI(3)<10 + ATRP üst yarı, IBS<0,3, Bollinger alt bant, haftalık ters dönüş)",
+  "mercekler": [
+   "L6b Reddit",
+   "L6c GitHub",
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 4,
+  "url": [
+   "https://quantpedia.com/strategies/short-term-reversal-in-stocks",
+   "https://backtest.substack.com/p/buying-weakness-on-the-nasdaq-100",
+   "https://backtrader.readthedocs.io/en/latest/tutorials/examples/strategies.html",
+   "https://github.com/je-suis-tm/quant-trading"
+  ]
+ },
+ {
+  "kural": "PEAD / SUE (standart beklenmedik kazanç; EAR + SUE kesişimi, 60 gün tut)",
+  "mercekler": [
+   "L6a X",
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://quantpedia.com/strategies/post-earnings-announcement-effect",
+   "https://www.quantconnect.com/forum/discussion/20418/151-1-standardized-unexpected-earnings-sue-from-151-trading-strategies-to-18-year-backtest-reality/",
+   "https://quantpedia.com/strategies/reversal-in-post-earnings-announcement-drift"
+  ]
+ },
+ {
+  "kural": "Kazanç duyurusu primi (duyuru beklentisine göre sırala, hacmi yüksek L/S, aylık)",
+  "mercekler": [
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://quantpedia.com/strategies/earnings-announcement-premium"
+  ]
+ },
+ {
+  "kural": "Estimize kitle kaynaklı tahmin - analist konsensüsü farkı",
+  "mercekler": [
+   "L6d Yarışma"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://s3.amazonaws.com/com.estimize.public/papers/23+08+Crowdsourced+Forecasts+and+the+Market+Reaction.pdf"
+  ]
+ },
+ {
+  "kural": "Ay dönümü (son gün / 1 gün önce al, yeni ayın 1. - 3. işlem günü sat)",
+  "mercekler": [
+   "L6a X",
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://quantpedia.com/strategies/turn-of-the-month-in-equity-indexes",
+   "https://threadreaderapp.com/thread/1885373645955932440",
+   "https://www.quantseeker.com/p/turn-of-the-month-strategies-do-they",
+   "https://www.quantconnect.com/research/15377/turn-of-the-month-in-equity-indexes/p1"
+  ]
+ },
+ {
+  "kural": "Tatil öncesi etkisi",
+  "mercekler": [
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://quantpedia.com/strategies/pre-holiday-effect"
+  ]
+ },
+ {
+  "kural": "12 aylık döngü / mevsimsellik (Heston-Sadka)",
+  "mercekler": [
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://quantpedia.com/strategies/12-month-cycle-in-cross-section-of-stocks-returns",
+   "https://quantpedia.com/Screener/Details/125"
+  ]
+ },
+ {
+  "kural": "In & Out (SPY/QQQ <-> TLT+IEF; sepet göstergesi alt %1 -> dışarı, 15-60 gün bekle)",
+  "mercekler": [
+   "L6e Forum"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://www.quantconnect.com/forum/discussion/9597/the-in-amp-out-strategy-continued-from-quantopian/p1"
+  ]
+ },
+ {
+  "kural": "WorldQuant 101 Formulaic Alphas (#101 = (kapanış-açılış)/((yüksek-düşük)+0,001); #2, #1, #12)",
+  "mercekler": [
+   "L6c GitHub",
+   "L6d Yarışma"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://arxiv.org/abs/1601.00991",
+   "https://github.com/yli188/WorldQuant_alpha101_code",
+   "https://raw.githubusercontent.com/yli188/WorldQuant_alpha101_code/master/101Alpha_code_1.py",
+   "https://hedgefundalpha.com/strategies/101-formulaic-alphas/"
+  ]
+ },
+ {
+  "kural": "Qlib Alpha158 özellikleri (KMID, KLEN, RSV, CNTP, ROC / MA / STD) ve etiket Ref(close,-2)/Ref(close,-1)-1",
+  "mercekler": [
+   "L6c GitHub"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://raw.githubusercontent.com/microsoft/qlib/main/qlib/contrib/data/handler.py",
+   "https://raw.githubusercontent.com/microsoft/qlib/main/qlib/contrib/data/loader.py",
+   "https://github.com/microsoft/qlib/blob/main/examples/benchmarks/README.md"
+  ]
+ },
+ {
+  "kural": "Açık kaynak kesit fiyatlama: 319 özellik (Chen-Zimmermann) ve JKP küresel faktör kodu",
+  "mercekler": [
+   "L6c GitHub"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://www.federalreserve.gov/econres/feds/open-source-cross-sectional-asset-pricing.htm",
+   "https://github.com/OpenSourceAP/CrossSection",
+   "https://www.openassetpricing.com/",
+   "https://github.com/bkelly-lab/ReplicationCrisis",
+   "https://arxiv.org/abs/2105.01380"
+  ]
+ },
+ {
+  "kural": "Magic Formula (EBIT / işletme değeri + getiri sermayesi sıraları)",
+  "mercekler": [
+   "L6g Kitap"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://www.aaii.com/journal/article/the-magic-formula-approach-to-stockpicking",
+   "https://en.wikipedia.org/wiki/Magic_formula_investing",
+   "https://www.aaii.com/stockideas/article/17812-greenblatts-magic-formula-for-beating-the-market"
+  ]
+ },
+ {
+  "kural": "CAN SLIM (çeyrek kazanç >=%25, 3 yıl yıllık >=%25, ROE >=%17, %7-8 stop)",
+  "mercekler": [
+   "L6g Kitap"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://en.wikipedia.org/wiki/CAN_SLIM"
+  ]
+ },
+ {
+  "kural": "Zarar kesme / boyut / işlem düzeni kuralları (pod %5 küçültme, %7,5-10 tasfiye; %7-8 stop; işlem başına <%1 risk; yarım-Kelly; %10 pozisyon tamponu; sermayenin kısa limiti)",
+  "mercekler": [
+   "L6a X",
+   "L6g Kitap"
+  ],
+  "bagimsiz_kaynak": 5,
+  "url": [
+   "https://threadreaderapp.com/thread/1234306875379683328.html",
+   "https://youngandcalculated.substack.com/p/risk-management-inside-a-pod-how",
+   "https://threadreaderapp.com/thread/2059663012852904377",
+   "https://newtraderu.com/2021/08/03/ed-seykota-trading-rules",
+   "https://www.valueinvestingworld.com/2013/05/ed-thorp-jack-schwager-and-kelly.html",
+   "https://samirvarma.substack.com/p/the-stop-loss-that-stops-gains"
+  ]
+ },
+ {
+  "kural": "Çift ticareti (Engle-Granger eş-bütünleşme, ±1 sigma)",
+  "mercekler": [
+   "L6c GitHub"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://github.com/je-suis-tm/quant-trading",
+   "https://github.com/je-suis-tm/quant-trading/issues"
+  ]
+ },
+ {
+  "kural": "Vol-normalize trend / ters oynaklık ağırlığı (1 ay + 6 ay trend; hızlı-yavaş ortalama / oynaklık)",
+  "mercekler": [
+   "L6a X"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://threadreaderapp.com/thread/2020234019108266368",
+   "https://threadreaderapp.com/thread/1587591552691765251"
+  ]
+ },
+ {
+  "kural": "BofA Sell Side Indicator (strateji uzmanlarının önerdiği hisse payı; kayan 15 yıl +-1 sapma)",
+  "mercekler": [
+   "L6h Banka"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://advisoranalyst.com/wp-content/uploads/2022/11/savita-subramanian-equity-sentiment-resumes-its-descent-toward-a-buy-signal.pdf",
+   "https://www.tickmill.com/blog/institutional-insights-bofa-sell-side-indicator",
+   "https://fortune.com/2021/03/02/wall-street-indicator-flashing-warning-signal/"
+  ]
+ },
+ {
+  "kural": "BofA Bull & Bear göstergesi (>8 Sat, <2 Al)",
+  "mercekler": [
+   "L6h Banka"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://fortune.com/2025/12/19/stocks-bank-of-america-warns-contrarian-sell-signal/",
+   "https://www.investing.com/news/stock-market-news/bofas-hartnett-sees-sell-signal-for-risk-assets-but-no-rush-to-cut-exposure-4706152",
+   "https://optionstradingiq.com/bull-bear-indicator/"
+  ]
+ },
+ {
+  "kural": "BofA FMS nakit kuralı (nakit payı <%4,0 Sat; eski: >%4,5 Al, <%3,5 Sat)",
+  "mercekler": [
+   "L6h Banka"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://sellside.substack.com/p/bofa-fund-manager-survey-12192024",
+   "https://finance.yahoo.com/news/bulls-beware-bofa-fund-manager-144658535.html",
+   "https://www.investmentnews.com/equities/keeping-mutual-fund-cash-in-perspective/66419"
+  ]
+ },
+ {
+  "kural": "Goldman Hedge Fund VIP sepeti (13F'de fonların en çok tuttuğu 50 hisse)",
+  "mercekler": [
+   "L6h Banka"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://hedgeweek.com/news/goldman-scores-hedge-fund-replication-etf",
+   "https://marketrebellion.com/news/goldmans-hedge-fund-vip-basket-is-basically-qqq-but-worse",
+   "https://www.institutionalinvestor.com/article/b18bk9m7qk9k9r/goldman-vip-stocks-lag-sp-after-successful-run"
+  ]
+ },
+ {
+  "kural": "State Street Risk Appetite Indicator (22 boyut, 20 gün net akış, 5 yıl yüzdelik)",
+  "mercekler": [
+   "L6h Banka"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://globalmarkets.statestreet.com/research/dam/public/docs/About_the_State_Street_Institutional_Investor_State_Street_Risk_Appetite_Indicator.pdf"
+  ]
+ },
+ {
+  "kural": "Order block (SMC / ICT): kırılımdan önceki son ters mum, OB'ye dönüşte giriş",
+  "mercekler": [
+   "L6i Video"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://www.tradingview.com/script/yFmy3VBi-Order-Block-OB-Statistics-Real-Win-Rate-vs-Random-Levels/",
+   "https://fxnx.com/en/blog/smart-money-concepts-work-backtest-evidence",
+   "https://dev.to/isabelle_dubuis_d858453d7/ict-order-block-fvg-strategy-in-pine-script-v5-backtest-results-full-code-l5c"
+  ]
+ },
+ {
+  "kural": "Likidite süpürmesi + yapı kayması + FVG girişi, kill zone saat filtresi",
+  "mercekler": [
+   "L6i Video"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://backtrex.com/en/blog/liquidity-sweep-strategy-backtest-results",
+   "https://forextester.com/blog/ict-smc-backtesting-one-repeatable-setup/",
+   "https://fxnx.com/en/blog/smart-money-concepts-work-backtest-evidence"
+  ]
+ },
+ {
+  "kural": "Stop kümeleri / yuvarlak sayı (Osler): kâr al yuvarlak sayıda, stop hemen ötesinde; seviye geçilince hızlı hareket",
+  "mercekler": [
+   "L6i Video"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://econpapers.repec.org/RePEc:bla:jfinan:v:58:y:2003:i:5:p:1791-1819",
+   "https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr150.html"
+  ]
+ },
+ {
+  "kural": "Japon mum formasyonları",
+  "mercekler": [
+   "L6i Video"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://econpapers.repec.org/RePEc:ris:jofitr:0834",
+   "https://econpapers.repec.org/RePEc:sae:sagope:v:7:y:2017:i:4:p:2158244017736799"
+  ]
+ },
+ {
+  "kural": "Otomatik grafik formasyon tanıma (Lo-Mamaysky-Wang, çekirdek regresyon)",
+  "mercekler": [
+   "L6i Video"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://web.mit.edu/Alo/www/Papers/techanal.html",
+   "https://ideas.repec.org/a/bla/jecsur/v21y2007i4p786-826.html"
+  ]
+ },
+ {
+  "kural": "Finfluencer ters stratejisi (YouTube 'al' önerisinde sat, 6 ay)",
+  "mercekler": [
+   "L6i Video"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://arxiv.org/html/2507.08104v1",
+   "https://businessthink.unsw.edu.au/articles/financial-influencers-investment-advice-risk",
+   "https://www.scheller.gatech.edu/news/2025/georgia-tech-research-ai-financial-influencers.html"
+  ]
+ },
+ {
+  "kural": "Telegram / Discord pompa sinyalleri (kripto)",
+  "mercekler": [
+   "L6i Video"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://www.theblock.co/amp/linked/5667/university-researchers-identified-over-4800-pump-and-dump-schemes-involving-crypto-over-a-six-month-period"
+  ]
+ },
+ {
+  "kural": "Önceki gün zirvesi kırılımı + hedef / stop bölgeleri (Threshold trading patenti)",
+  "mercekler": [
+   "L6f Mahkeme"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://patents.google.com/patent/US20060265311A1/en"
+  ]
+ },
+ {
+  "kural": "Düzleştirilmiş mum dibi + takip stopu (Incredible Signals patenti)",
+  "mercekler": [
+   "L6f Mahkeme"
+  ],
+  "bagimsiz_kaynak": 1,
+  "url": [
+   "https://patents.google.com/patent/US20130024349A1/en"
+  ]
+ },
+ {
+  "kural": "Hacim yüzdesi icrası (önceki dakika hacminin %9'u; tarihsel hacim profiline göre blok emir bölme)",
+  "mercekler": [
+   "L6f Mahkeme"
+  ],
+  "bagimsiz_kaynak": 2,
+  "url": [
+   "https://www.sec.gov/files/marketevents-report.pdf",
+   "https://patents.google.com/patent/US7613647B1/en"
+  ]
+ },
+ {
+  "kural": "Yasadışı gün içi manipülasyonlar (spoofing, layering, kapanış marjlama, SEBI Jane Street vade günü)",
+  "mercekler": [
+   "L6f Mahkeme"
+  ],
+  "bagimsiz_kaynak": 5,
+  "url": [
+   "https://cases.justia.com/federal/appellate-courts/ca7/16-3017/16-3017-2017-08-07.pdf",
+   "https://www.cftc.gov/PressRoom/PressReleases/pr7156-15",
+   "https://www.sec.gov/litigation/admin/2012/34-67924.pdf",
+   "https://www.sec.gov/news/press-release/2014-229",
+   "https://blogs.law.ox.ac.uk/oblb/blog-post/2025/07/jane-street-and-expiry-day-trap-unpacking-sebis-crackdown-algorithmic"
+  ]
+ }
+]
