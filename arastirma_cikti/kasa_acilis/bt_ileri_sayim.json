@@ -1,0 +1,328 @@
+{
+ "surum": "bt_ileri v1.0 (2026-12-02): kasa açılışı BT_ILERI + BT_RUZGAR (BT-2 / BT-2D dedektörü, Ç293 cetveli, yeni karar kuralı)",
+ "tam": {
+  "kaynak": "/root/.kasa/ham/veri3/V_ABD2.pkl",
+  "kaynak_sha": "cd91b9991d3680157394144b95c4461cfcf2b57aa8843a8b5000655ff1dd8786",
+  "acik_sha": "81899ab74c2fe7bd8546c54e1e1ae9b1cfd93646953d216c41f57709c3537a60",
+  "hisse": 4450,
+  "acik_ile_esit_2022": 4450,
+  "esit_degil": [],
+  "esit_degil_n": 0,
+  "v2de_yok": [],
+  "evren_disi_v2": 944,
+  "evren_disi_ilk_yil": {
+   "2023": 159,
+   "2024": 249,
+   "2025": 385,
+   "2026": 151
+  },
+  "en_gec": "2026-08-31",
+  "kopya_sha": "4f1c15804daf4a83f6b9fe782c30047271d6c0aae40085b56470ed489b8b7847",
+  "sure_sn": 12.4
+ },
+ "ist": {
+  "hisse": 4450,
+  "hata": 0,
+  "hata_ornek": [],
+  "sure_sn": 71.5
+ },
+ "tutarlilik": {
+  "bt2_olay_sha": "edc895ba64e1116863b48c038196be9b945a148ee4d73ee4ed12ef43a0ce69c4",
+  "tanim": {
+   "BT-2|N=1": {
+    "acik": 1269,
+    "tam_t2022": 1306,
+    "ortak": 1269,
+    "sutun_esit": 1269,
+    "yalniz_yeni": 37,
+    "yalniz_yeni_son15": 37,
+    "yalniz_eski": 0,
+    "yalniz_eski_ornek": [],
+    "yalniz_yeni_ornek": [
+     [
+      "ACMR",
+      "2022-12-13"
+     ],
+     [
+      "ADCT",
+      "2022-12-23"
+     ],
+     [
+      "ADPT",
+      "2022-12-12"
+     ],
+     [
+      "ASTE",
+      "2022-12-13"
+     ],
+     [
+      "BIO",
+      "2022-12-21"
+     ]
+    ],
+    "birebir": true
+   },
+   "BT-2D|N=3": {
+    "acik": 763,
+    "tam_t2022": 773,
+    "ortak": 763,
+    "sutun_esit": 763,
+    "yalniz_yeni": 10,
+    "yalniz_yeni_son15": 10,
+    "yalniz_eski": 0,
+    "yalniz_eski_ornek": [],
+    "yalniz_yeni_ornek": [
+     [
+      "FLL",
+      "2022-12-23"
+     ],
+     [
+      "IVR",
+      "2022-12-23"
+     ],
+     [
+      "MLKN",
+      "2022-12-27"
+     ],
+     [
+      "PACK",
+      "2022-12-30"
+     ],
+     [
+      "RBBN",
+      "2022-12-13"
+     ]
+    ],
+    "birebir": true
+   },
+   "BT-2D|N=5": {
+    "acik": 610,
+    "tam_t2022": 615,
+    "ortak": 610,
+    "sutun_esit": 610,
+    "yalniz_yeni": 5,
+    "yalniz_yeni_son15": 5,
+    "yalniz_eski": 0,
+    "yalniz_eski_ornek": [],
+    "yalniz_yeni_ornek": [
+     [
+      "MLKN",
+      "2022-12-29"
+     ],
+     [
+      "PHG",
+      "2022-12-29"
+     ],
+     [
+      "RBBN",
+      "2022-12-15"
+     ],
+     [
+      "SHIP",
+      "2022-12-27"
+     ],
+     [
+      "TCX",
+      "2022-12-27"
+     ]
+    ],
+    "birebir": true
+   }
+  },
+  "birebir": true
+ },
+ "sayim": {
+  "A": [
+   {
+    "tanim": "BT-2",
+    "N": 1,
+    "hucre": "2023-24",
+    "olay": 605,
+    "hisse": 483,
+    "ay": 24,
+    "en_kalabalik_ay": "2023-05",
+    "en_kalabalik_ay_pay": 0.0743801652892562,
+    "eşli": 568,
+    "eşsiz": 37,
+    "es_hucre_ortanca": 134.0,
+    "kontrol_bar": 10261,
+    "kontrol_hisse": 1619
+   },
+   {
+    "tanim": "BT-2",
+    "N": 1,
+    "hucre": "2025-26",
+    "olay": 544,
+    "hisse": 472,
+    "ay": 20,
+    "en_kalabalik_ay": "2025-06",
+    "en_kalabalik_ay_pay": 0.11397058823529412,
+    "eşli": 522,
+    "eşsiz": 22,
+    "es_hucre_ortanca": 158.0,
+    "kontrol_bar": 8856,
+    "kontrol_hisse": 1559
+   },
+   {
+    "tanim": "BT-2D",
+    "N": 3,
+    "hucre": "2023-24",
+    "olay": 322,
+    "hisse": 295,
+    "ay": 24,
+    "en_kalabalik_ay": "2023-05",
+    "en_kalabalik_ay_pay": 0.11801242236024845,
+    "eşli": 307,
+    "eşsiz": 15,
+    "es_hucre_ortanca": 39.0,
+    "kontrol_bar": 2739,
+    "kontrol_hisse": 1125
+   },
+   {
+    "tanim": "BT-2D",
+    "N": 3,
+    "hucre": "2025-26",
+    "olay": 335,
+    "hisse": 312,
+    "ay": 20,
+    "en_kalabalik_ay": "2025-06",
+    "en_kalabalik_ay_pay": 0.12238805970149254,
+    "eşli": 307,
+    "eşsiz": 28,
+    "es_hucre_ortanca": 47.0,
+    "kontrol_bar": 2402,
+    "kontrol_hisse": 1032
+   },
+   {
+    "tanim": "BT-2D",
+    "N": 5,
+    "hucre": "2023-24",
+    "olay": 253,
+    "hisse": 243,
+    "ay": 24,
+    "en_kalabalik_ay": "2023-05",
+    "en_kalabalik_ay_pay": 0.11067193675889328,
+    "eşli": 229,
+    "eşsiz": 24,
+    "es_hucre_ortanca": 30.0,
+    "kontrol_bar": 2012,
+    "kontrol_hisse": 1011
+   },
+   {
+    "tanim": "BT-2D",
+    "N": 5,
+    "hucre": "2025-26",
+    "olay": 267,
+    "hisse": 249,
+    "ay": 20,
+    "en_kalabalik_ay": "2025-06",
+    "en_kalabalik_ay_pay": 0.10861423220973783,
+    "eşli": 240,
+    "eşsiz": 27,
+    "es_hucre_ortanca": 32.0,
+    "kontrol_bar": 1832,
+    "kontrol_hisse": 939
+   }
+  ],
+  "B": {
+   "2016-19": {
+    "olay": 449,
+    "VAR": 28,
+    "YOK": 108,
+    "BİLİNMİYOR": 313,
+    "VAR_ozet": {
+     "olay": 28,
+     "hisse": 28,
+     "ay": 19,
+     "en_kalabalik_ay": "2016-06",
+     "en_kalabalik_ay_pay": 0.10714285714285714
+    },
+    "VAR_eşli": 24,
+    "VAR_eşsiz": 4,
+    "VAR_es_ortanca": 21.0,
+    "kontrol_VAR": 223,
+    "kontrol_YOK": 1817,
+    "kontrol_BİLİNMİYOR": 4729
+   },
+   "2020-22": {
+    "olay": 820,
+    "VAR": 27,
+    "YOK": 200,
+    "BİLİNMİYOR": 593,
+    "VAR_ozet": {
+     "olay": 27,
+     "hisse": 25,
+     "ay": 15,
+     "en_kalabalik_ay": "2022-08",
+     "en_kalabalik_ay_pay": 0.2222222222222222
+    },
+    "VAR_eşli": 27,
+    "VAR_eşsiz": 0,
+    "VAR_es_ortanca": 113.0,
+    "kontrol_VAR": 781,
+    "kontrol_YOK": 4193,
+    "kontrol_BİLİNMİYOR": 10817
+   },
+   "2023-24": {
+    "olay": 605,
+    "VAR": 62,
+    "YOK": 120,
+    "BİLİNMİYOR": 423,
+    "VAR_ozet": {
+     "olay": 62,
+     "hisse": 58,
+     "ay": 19,
+     "en_kalabalik_ay": "2023-06",
+     "en_kalabalik_ay_pay": 0.0967741935483871
+    },
+    "VAR_eşli": 62,
+    "VAR_eşsiz": 0,
+    "VAR_es_ortanca": 132.0,
+    "kontrol_VAR": 785,
+    "kontrol_YOK": 2237,
+    "kontrol_BİLİNMİYOR": 7239
+   },
+   "2025-26": {
+    "olay": 544,
+    "VAR": 59,
+    "YOK": 108,
+    "BİLİNMİYOR": 377,
+    "VAR_ozet": {
+     "olay": 59,
+     "hisse": 56,
+     "ay": 17,
+     "en_kalabalik_ay": "2025-08",
+     "en_kalabalik_ay_pay": 0.13559322033898305
+    },
+    "VAR_eşli": 59,
+    "VAR_eşsiz": 0,
+    "VAR_es_ortanca": 124.0,
+    "kontrol_VAR": 831,
+    "kontrol_YOK": 1693,
+    "kontrol_BİLİNMİYOR": 6332
+   }
+  },
+  "B_toplam_VAR": 176,
+  "B_DUR": false,
+  "B_bilinmiyor_neden": {
+   "sektor_ABD.csv'de yok": 824,
+   "rüzgâr evreninde yok": 804,
+   "sepet < 4 üye ya da 60 bar yok": 78
+  },
+  "B_kontrol_bilinmiyor_neden": {
+   "rüzgâr evreninde yok": 14282,
+   "sektor_ABD.csv'de yok": 13678,
+   "sepet < 4 üye ya da 60 bar yok": 1157
+  },
+  "B_son15_disari": 37,
+  "ruzgar_evren": {
+   "hisse": 2876,
+   "sektor_listesi": 1416,
+   "en_gec": "2026-08-31",
+   "soba_evreni_kapsanan": 512
+  }
+ },
+ "kod_sha": "438c1c5ea1b1955f2dc835abdb25dd6368acd3e0dd321c040b78322e451696cf",
+ "git_sha": "006761f370ed4d5544d2e2b43f1550ac239ca2cf",
+ "zaman": "2026-12-02 20:24:00"
+}
