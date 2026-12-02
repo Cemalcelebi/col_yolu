@@ -205,3 +205,34 @@ def test_pdf_ve_anahtar():
         say[(v["tur"], v["zd"])] += 1
     assert say == {("OLAY", "gunluk"): 10, ("OLAY", "haftalik"): 10, ("KONTROL", "gunluk"): 2, ("KONTROL", "haftalik"): 2}
     assert B.bt_pdf_denetim(_PDF, ss + ["DGXX", "QMLS"], 25)["temiz"]
+
+
+# ---------------------------------------------------------------- dip KIRIK yolu (BT SONRASI V2; varsayılan değişmez)
+@pytest.mark.parametrize("zd", B.BT_ZD)
+def test_dip_kirik_yolu_ayri(zd):
+    """EKSI_c (dip kırık) varsayılanda bulunmaz, 'kirik' kipinde bulunur; ARTI (dip korundu) 'kirik' kipinde bulunmaz;
+    iki kipin ham olayları ayrık ve 'kirik' olaylarında b1..b2s arasında soba dibinin altında kapanış var."""
+    bul_c, bul_a = 0, 0
+    for i in range(10):
+        d, p = B.bt_sentetik_seri("EKSI_c", T0 + i, zd)
+        k = [o for o in B.bt_tespit(d, zd, filtre=False, dip_kip="kirik") if p[0] <= o["t"] < p[1]]
+        bul_c += bool(k)
+        C = d.Close.to_numpy(float)
+        for o in k:
+            assert o["dip_kirik"] == 1 and (C[o["b1"]:o["b2s"] + 1] < o["dip"]).any()
+        d, p = B.bt_sentetik_seri("ARTI", T0 + i, zd)
+        bul_a += any(p[0] <= o["t"] < p[1] for o in B.bt_tespit(d, zd, filtre=False, dip_kip="kirik"))
+    assert bul_c >= 8 and bul_a == 0
+    d = _rasgele_seri(1500, tohum=11)
+    O, H, L, C = (d[c].to_numpy(float) for c in ("Open", "High", "Low", "Close"))
+    a = {o["b1"] for o in B.bt_tespit_dizi(O, H, L, C, zd)}
+    k = {o["b1"] for o in B.bt_tespit_dizi(O, H, L, C, zd, dip_kip="kirik")}
+    assert not (a & k)
+
+
+def test_dip_kip_varsayilan_ayni():
+    d = _rasgele_seri(1500, tohum=12)
+    assert B.bt_tespit(d, "gunluk", filtre=False) == B.bt_tespit(d, "gunluk", filtre=False, dip_kip="korundu")
+    assert all("dip_kirik" not in o for o in B.bt_tespit(d, "gunluk", filtre=False))
+    with pytest.raises(B.BTHata):
+        B.bt_tespit(d, "gunluk", filtre=False, dip_kip="yok")
