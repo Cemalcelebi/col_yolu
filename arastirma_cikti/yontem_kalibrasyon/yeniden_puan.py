@@ -26,7 +26,9 @@ sys.path.insert(0, KOK)
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 log = logging.getLogger('yeniden_puan')
 Z = 1.96
-SIRA = {'ADAY-YD': 0, 'YAKIN': 1, 'ÖLÇÜLEMEDİ': 2, 'TUTMADI': 3, 'PUANLANAMADI': 4}
+SIRA = {'ADAY-YD': 0, 'DÖNEMSEL ADAY-YD': 1, 'YAKIN': 2, 'ÖLÇÜLEMEDİ': 3, 'TUTMADI': 4, 'PUANLANAMADI': 5}
+SURUM = 2
+KAPSAM_N = 68
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -64,39 +66,63 @@ def birlesik_ozet(hucreler):
                 se=float(np.sqrt((w ** 2 * se ** 2).sum()) / w.sum()), esit_agirlik=not all(h.get('n') for h in hs))
 
 
+def _isaretle(h, s):
+    se = h.get('se') if h.get('se') is not None else (h['ust'] - h['alt']) / (2 * Z)
+    return dict(h, fark=s * h['fark'], alt=(s * h['alt'] if s > 0 else -h['ust']), ust=(s * h['ust'] if s > 0 else -h['alt']), se=se)
+
+
 def karar(hip):
-    """Bir hipotezin yeni kararı. hip: yon (+1 / -1), hucreler, birlesik (satır için; yoksa özetten), etki (anlamlı etki; yoksa None)."""
+    """SÜRÜM 2 (Cemal, 2 Ara 2026; CLAUDE.md KARAR KURALI DEĞİŞTİ, commit c813aaa).
+    ADAY-YD: birleşik %95 alt uç > 0 VE n >= 30 olan hiçbir hücre anlamlı ters değil (hücre üst ucu < 0 değil).
+    DÖNEMSEL ADAY-YD: ADAY-YD şartı + n >= 30 hücrelerin en yüksek ve en düşük farkı için z = (f_a - f_b) / sqrt(se_a^2 + se_b^2) >= 1,96.
+    YAKIN: birleşik fark > 0, anlamlı ters hücre yok, fark / se >= 1,0, alt uç <= 0. TUTMADI: üst uç < yazılı anlamlı etki. Öteki ÖLÇÜLEMEDİ.
+    n yazılı olmayan (eşit ağırlık) hücreler temkinli olarak 'n >= 30' sayılır."""
     s = hip['yon']
-    hs = [dict(h, fark=s * h['fark'], alt=(s * h['alt'] if s > 0 else -h['ust']), ust=(s * h['ust'] if s > 0 else -h['alt']))
-          for h in hip['hucreler'] if h.get('fark') is not None]
+    hs = [_isaretle(h, s) for h in hip['hucreler'] if h.get('fark') is not None]
+    bilgi = [_isaretle(h, s) for h in hip.get('bilgi') or [] if h.get('fark') is not None]
     b = hip.get('birlesik') or birlesik_ozet(hip['hucreler'])
     if b is None or not hs:
         return dict(karar='PUANLANAMADI', neden='hücre farkı / GA yok')
     f = s * b['fark']; se = b['se']; alt, ust = f - Z * se, f + Z * se
-    buyuk = [h for h in hs if (h.get('n') or 0) >= 30]
-    n_bilinmiyor = any(not h.get('n') for h in hs)
-    yon_kumesi = hs if n_bilinmiyor else buyuk          # n yoksa (eşit ağırlık) bütün hücreler yön şartına girer (temkinli)
-    yon_ayni = bool(yon_kumesi) and all(h['fark'] > 0 for h in yon_kumesi)
+    buyuk = [h for h in hs if (h.get('n') or 0) >= 30 or not h.get('n')]
+    ters = [h for h in buyuk if h['ust'] < 0]
+    ters_yok = not ters
     z = f / se if se > 0 else float('nan')
-    if alt > 0 and yon_ayni:
+    donem_z, etki_hucre, arti_anlamsiz = None, [], []
+    if len(buyuk) >= 2:
+        a_ = max(buyuk, key=lambda h: h['fark']); b_ = min(buyuk, key=lambda h: h['fark'])
+        donem_z = (a_['fark'] - b_['fark']) / math.sqrt(a_['se'] ** 2 + b_['se'] ** 2)
+    var30 = bool(buyuk) and se > 0      # en az bir n >= 30 hücre ve hesaplanabilir se yoksa aday / yakın verilmez (sürüm 1'de yön şartı bunu örtük sağlıyordu)
+    if alt > 0 and ters_yok and var30:
         k = 'ADAY-YD'
-    elif f > 0 and yon_ayni and z >= 1.0:
+        if donem_z is not None and donem_z >= 1.96:
+            k = 'DÖNEMSEL ADAY-YD'
+            etki_hucre = [h['ad'] for h in buyuk if h['fark'] > 0 and h['alt'] > 0]
+            arti_anlamsiz = [h['ad'] for h in buyuk if h['fark'] > 0 and h['alt'] <= 0]
+            if not etki_hucre:
+                mx = max(h['fark'] for h in buyuk); etki_hucre = [h['ad'] for h in buyuk if h['fark'] == mx]
+    elif f > 0 and ters_yok and var30 and z >= 1.0:
         k = 'YAKIN'
     elif hip.get('etki') is not None and ust < hip['etki']:
         k = 'TUTMADI'
     else:
         k = 'ÖLÇÜLEMEDİ'
     ek = []
-    if k in ('ADAY-YD', 'YAKIN') and hip.get('etki') is not None and ust < hip['etki']:
+    if k in ('ADAY-YD', 'DÖNEMSEL ADAY-YD', 'YAKIN') and hip.get('etki') is not None and ust < hip['etki']:
         ek.append('üst uç anlamlı etkinin de altında (etki küçük)')
+    if k == 'DÖNEMSEL ADAY-YD':
+        ek.append('etki hücreleri (fark > 0, alt uç > 0): %s; fark > 0 ama alt uç <= 0: %s (dönem farkı z %.2f)' % (', '.join(etki_hucre), ', '.join(arti_anlamsiz) or '—', donem_z))
     if ust < 0:
         ek.append('birleşik üst uç < 0: iddianın TERSİ yönde anlamlı')
-    if alt > 0 and not yon_ayni:
-        ek.append('birleşik alt uç > 0 ama n >= 30 hücrelerde yön ayrışıyor')
-    if not yon_kumesi:
+    if alt > 0 and not ters_yok:
+        ek.append('birleşik alt uç > 0 ama anlamlı ters hücre var: %s' % ', '.join(h['ad'] for h in ters))
+    if not buyuk:
         ek.append('n >= 30 hücre yok')
-    return dict(karar=k, fark=f, alt=alt, ust=ust, se=se, z=z, yon_ayni=yon_ayni, n=b.get('n'),
-                esit_agirlik=bool(b.get('esit_agirlik')), hucre_isaretli=[dict(ad=h['ad'], n=h.get('n'), fark=h['fark'], alt=h['alt'], ust=h['ust']) for h in hs],
+    yon_ayni = bool(buyuk) and all(h['fark'] > 0 for h in buyuk)
+    return dict(karar=k, fark=f, alt=alt, ust=ust, se=se, z=z, yon_ayni=yon_ayni, ters_yok=ters_yok, ters_hucre=[h['ad'] for h in ters],
+                donem_z=donem_z, etki_hucre=etki_hucre, n=b.get('n'), esit_agirlik=bool(b.get('esit_agirlik')),
+                hucre_isaretli=[dict(ad=h['ad'], n=h.get('n'), fark=h['fark'], alt=h['alt'], ust=h['ust']) for h in hs],
+                bilgi_isaretli=[dict(ad=h['ad'], n=h.get('n'), fark=h['fark'], alt=h['alt'], ust=h['ust']) for h in bilgi],
                 ek='; '.join(ek))
 
 
@@ -119,9 +145,10 @@ def H(ad, n, fark, alt, ust):
     return dict(ad=ad, n=(int(n) if n is not None else None), fark=float(fark), alt=float(alt), ust=float(ust))
 
 
-def hip(ad, yon, hucreler, birim, olcek, kaynak, yontem, etki=None, etki_kaynak='', birlesik=None, notu=''):
+def hip(ad, yon, hucreler, birim, olcek, kaynak, yontem, etki=None, etki_kaynak='', birlesik=None, notu='', bilgi=None):
+    """hucreler: birleşime giren bütün ölçülmüş dönem hücreleri (BIST hariç); bilgi: BIST hücreleri (karar dışı, yalnız yazılır)."""
     return dict(ad=ad, yon=yon, hucreler=hucreler, birim=birim, olcek=olcek, kaynak=kaynak, yontem=yontem, etki=etki,
-                etki_kaynak=etki_kaynak, birlesik=birlesik, notu=notu)
+                etki_kaynak=etki_kaynak, birlesik=birlesik, notu=notu, bilgi=bilgi or [])
 
 
 ETKI5 = (0.05, 'ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)')
@@ -131,7 +158,14 @@ ETKI_YAPI = (0.05, "CLAUDE.md yapı ölçümleri 'anlamlı etki' 5 puan")
 
 
 def fi_karar_hucre(liste, alan='ort_fark'):
-    return [H('%s %s' % (h['pazar'], h['donem']), h['n'], h[alan], h['alt95'], h['ust95']) for h in liste if h.get('karar_hucre')]
+    """SÜRÜM 2: ölçülmüş BÜTÜN dönem hücreleri (karar_hucre bayrağına bakılmaz); BIST hariç."""
+    return [H('%s %s' % (h['pazar'], h['donem']), h['n'], h[alan], h['alt95'], h['ust95']) for h in liste
+            if h['pazar'] != 'BIST' and h.get(alan) is not None and h.get('alt95') is not None and h.get('ust95') is not None]
+
+
+def fi_bist(liste, alan='ort_fark'):
+    return [H('%s %s' % (h['pazar'], h['donem']), h['n'], h[alan], h['alt95'], h['ust95']) for h in liste
+            if h['pazar'] == 'BIST' and h.get(alan) is not None and h.get('alt95') is not None and h.get('ust95') is not None]
 
 
 # --- satır kaynakları ---------------------------------------------------------------------------------------------------
@@ -240,7 +274,8 @@ def c204_hip(kollar, yontab, birim='R15 eşli fark (CETVEL2 v2.1, konum eşi)', 
         if not hs:
             out.append(dict(ad=kol, puanlanamadi='ABD / AVR satırı yok')); continue
         out.append(hip(kol, 1 if y == '+' else -1, hs, birim, 100, '/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)',
-                       'satır', etki[0], etki[1], b, 'karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda'))
+                       'satır', etki[0], etki[1], b, 'hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi',
+                       bilgi=satir_es('Ç204', kol, 'eski_fark', ['BIST'])[0]))
     return out
 
 
@@ -284,41 +319,47 @@ def cikar():
     # --- 5 Ç173 -%80 dip ---
     j = J('bofa_izi/bofa_dip_sonuc.json')['bir']['hucre']
     R[5] = [hip('-%80 dip kurulumu', 1, [H('%s %s' % (p, d), j[p][d]['n'], j[p][d]['ort_fark'], j[p][d]['alt95'], j[p][d]['ust95'])
-                                        for p in ('ABD', 'AVR') for d in ('2023', '2024-26')], G, 100, 'arastirma_cikti/bofa_izi/bofa_dip_sonuc.json bir.hucre', 'özet',
-                notu='karar hücreleri ABD / AVR x 2023 / 2024-26 (AVR n 3 / 8); ortalama kuyruktan: medyan eşli fark ABD 2023 %+.1f / 2024-26 %+.1f (piyango profili; eski kararda sıra ve portföy şartı tutmadı)'
+                                        for p in ('ABD', 'AVR') for d in j[p] if j[p][d].get('alt95') is not None], G, 100, 'arastirma_cikti/bofa_izi/bofa_dip_sonuc.json bir.hucre', 'özet',
+                bilgi=[H('BIST %s' % d, j['BIST'][d]['n'], j['BIST'][d]['ort_fark'], j['BIST'][d]['alt95'], j['BIST'][d]['ust95']) for d in j.get('BIST', {}) if j['BIST'][d].get('alt95') is not None],
+                notu='SÜRÜM 2: ölçülmüş bütün dönem hücreleri (ABD / AVR x 2016-22 / 2023 / 2024-26); ortalama kuyruktan: medyan eşli fark ABD 2023 %+.1f / 2024-26 %+.1f (piyango profili; eski kararda sıra ve portföy şartı tutmadı)'
                 % (100 * j['ABD']['2023']['medyan_fark'], 100 * j['ABD']['2024-26']['medyan_fark']))]
     # --- 7 Ç174 C (yönsüz stoplu kırılım) ---
     j = J('sikisma_yeniden/sikisma_sonuc.json')['C']
     R[7] = [hip('C: yönsüz stoplu kırılım işlem getirisi', 1, [H('%s %s' % (h['pazar'], h['donem']), h['n'], h['ort_fark'], h['alt95'], h['ust95'])
-                                                              for h in j if h['pazar'] in ('ABD', 'AVR') and h['donem'] in ('2023', '2024-26')],
+                                                              for h in j if h['pazar'] in ('ABD', 'AVR') and h['donem'] in ('2016-22', '2023', '2024-26')],
                 'işlem getirisi farkı (eşe göre, %)', 100, 'arastirma_cikti/sikisma_yeniden/sikisma_sonuc.json C', 'özet',
-                notu="B1 büyük gün KAT kısmı fark türü değil (puanlanmadı); 'eğilim ters' iddiası A (KAT) kısmında")]
+                bilgi=[H('BIST %s' % h['donem'], h['n'], h['ort_fark'], h['alt95'], h['ust95']) for h in j if h['pazar'] == 'BIST' and h['donem'] in ('2016-22', '2023', '2024-26')],
+                notu="B1 büyük gün KAT kısmı fark türü değil (puanlanmadı); 'eğilim ters' iddiası A (KAT) kısmında; '2023+' havuz hücresi 2023 ve 2024-26 ile örtüştüğü için alınmadı")]
     # --- 8 Ç124 K45 ---
-    d = pd.read_csv(os.path.join(AC, 'fon_izi/k45_ozet.csv')); d = d[(d.pencere == 20) & d.pazar.isin(['ABD', 'AVR'])]
+    d0 = pd.read_csv(os.path.join(AC, 'fon_izi/k45_ozet.csv')); d = d0[(d0.pencere == 20) & d0.pazar.isin(['ABD', 'AVR'])]; db = d0[(d0.pencere == 20) & (d0.pazar == 'BIST')]
     R[8] = [hip('K45 20 bar +%8 önce (oynaklık eşli rastgele)', 1, [H('%s 2016-26' % r.pazar, r.n, r.fark8, r.fark8_alt95, r.fark8_ust95) for r in d.itertuples()],
                 P, 100, 'arastirma_cikti/fon_izi/k45_ozet.csv (pencere 20)', 'özet', 0.10, 'Ç124 ön kaydı: rastgeleden >= +10 puan',
+                bilgi=[H('BIST 2016-26', r.n, r.fark8, r.fark8_alt95, r.fark8_ust95) for r in db.itertuples()],
                 notu='hücreler pazar (2016-26 havuz); dönem hücrelerinde GA yok (metin: ABD 2023 +3,1 n 26, 2024-26 +6,3 n 51); GA bootstrap türü (ay kümeli mi) çıktıda yazılı değil; ileri test Ç180: +2,7 [-6,8; +12,2]')]
     # --- 11 Ç178 K24 yeniden ---
-    R[11] = [hip('K24 iki evre çöl', 1, fi_karar_hucre(J('k24_yeniden/k24_yeniden_sonuc.json')['hucre']), G, 100,
-                 'arastirma_cikti/k24_yeniden/k24_yeniden_sonuc.json hucre (karar_hucre)', 'özet', *ETKI5)]
+    _k = J('k24_yeniden/k24_yeniden_sonuc.json')['hucre']
+    R[11] = [hip('K24 iki evre çöl', 1, fi_karar_hucre(_k), G, 100,
+                 'arastirma_cikti/k24_yeniden/k24_yeniden_sonuc.json hucre (bütün dönemler)', 'özet', *ETKI5, bilgi=fi_bist(_k))]
     # --- 12 Ç179 C - A, C - B ---
-    j = [a for a in J('dip_col_ayrim/dip_col_ayrim_sonuc.json')['ayrim'] if a['karar']]
-    R[12] = [hip('C - %s (r60)' % r, 1, [H('%s %s' % (a['pazar'], a['donem']), a['r60_%s_n_C' % r], a['r60_%s_fark' % r], a['r60_%s_alt' % r], a['r60_%s_ust' % r]) for a in j],
-                 'r60 farkı C - %s (%%)' % r, 100, 'arastirma_cikti/dip_col_ayrim/dip_col_ayrim_sonuc.json ayrim', 'özet', *ETKI5,
-                 notu='n = C kolu olay sayısı') for r in ('A', 'B')]
+    j0 = J('dip_col_ayrim/dip_col_ayrim_sonuc.json')['ayrim']
+    def _ay(a, r):
+        return H('%s %s' % (a['pazar'], a['donem']), a['r60_%s_n_C' % r], a['r60_%s_fark' % r], a['r60_%s_alt' % r], a['r60_%s_ust' % r])
+    R[12] = [hip('C - %s (r60)' % r, 1, [_ay(a, r) for a in j0 if a['pazar'] != 'BIST'],
+                 'r60 farkı C - %s (%%)' % r, 100, 'arastirma_cikti/dip_col_ayrim/dip_col_ayrim_sonuc.json ayrim (bütün dönemler)', 'özet', *ETKI5,
+                 bilgi=[_ay(a, r) for a in j0 if a['pazar'] == 'BIST'], notu='n = C kolu olay sayısı') for r in ('A', 'B')]
     # --- 13-15 Ç181 a / b / c ---
     j = J('d9_yeniden/d9_yeniden_sonuc.json')['ana']
     for i, k, ad in ((13, 'a', 'D9 uzun çöl'), (14, 'b', 'D9 + rüzgâr (T8)'), (15, 'c', 'yalnız sektör rüzgârı')):
         R[i] = [hip(ad, 1, fi_karar_hucre(j[k]['hucre']), G, 100, 'arastirma_cikti/d9_yeniden/d9_yeniden_sonuc.json ana.%s.hucre' % k, 'özet', *ETKI5,
-                    notu='AVR verisi yok' if k != 'a' else '')]
+                    bilgi=fi_bist(j[k]['hucre']), notu='AVR verisi yok' if k != 'a' else '')]
     # --- 17 Ç187 fitil öbeği k10 ---
     j = J('fitil_obek/sonuc.json')['satir']
     R[17] = [hip('%s (k10)' % k, 1 if j[k]['yon'] == '+' else -1, fi_karar_hucre(j[k]['hucre']), G, 100, 'arastirma_cikti/fitil_obek/sonuc.json satir.%s' % k,
-                 'özet', *ETKI5) for k in ('SP_k10', 'SM_k10')]
+                 'özet', *ETKI5, bilgi=fi_bist(j[k]['hucre'])) for k in ('SP_k10', 'SM_k10')]
     # --- 18 Ç189 satır ---
-    hs, b = satir_es('Ç189', 'TAM_DIP', 'eski_fark', ['ABD', 'AVR'], ['2023', '2024-26'])
-    R[18] = [hip('S+ v2 TAM_DIP', 1, hs, G + ' 60 gün', 100, '/root/.kasa/ham/es_yeniden/es_satir_Ç189.csv.gz (eski_fark)', 'satır', *ETKI5, birlesik=b,
-                 notu='karar hücreleri ABD / AVR x 2023 / 2024-26; 2016-22 ve BIST bilgi')]
+    hs, b = satir_es('Ç189', 'TAM_DIP', 'eski_fark', ['ABD', 'AVR'])
+    R[18] = [hip('S+ v2 TAM_DIP', 1, hs, G + ' 60 gün', 100, '/root/.kasa/ham/es_yeniden/es_satir_Ç189.csv.gz (eski_fark)', 'satır', *ETKI5, birlesik=b, bilgi=satir_es('Ç189', 'TAM_DIP', 'eski_fark', ['BIST'])[0],
+                 notu='ölçülmüş bütün dönemler (ABD / AVR x 2016-22 / 2023 / 2024-26); BIST bilgi')]
     # --- 24 Ç190 Y1 taban ---
     yt = c204_yon()
     R[24] = c204_hip(['Y1'], yt)
@@ -326,9 +367,10 @@ def cikar():
     # --- 25 Ç191 Y6 / Y8 (TOPLAM = aynı hissenin bütün günleri tabanı) ---
     R[25] = []
     for kol in ('Y6', 'Y8'):
-        hs, b = satir_es('Ç191', kol, 'TOPLAM', ['ABD', 'AVR'], ['2023', '2024-26'])
+        hs, b = satir_es('Ç191', kol, 'TOPLAM', ['ABD', 'AVR'])
         R[25].append(hip(kol, 1, hs, 'R15 - aynı hissenin bütün günleri (ES_YENIDEN TOPLAM, %)', 100, '/root/.kasa/ham/es_yeniden/es_satir_Ç191.csv.gz (TOPLAM)',
-                         'satır', birlesik=b, notu='eşli fark satırda yok (eski_fark boş); kontrol = aynı hisse bütün günler tabanı (Ç278 ölçüsü); karar hücreleri 2023 / 2024-26'))
+                         'satır', birlesik=b, bilgi=satir_es('Ç191', kol, 'TOPLAM', ['BIST'])[0],
+                         notu='eşli fark satırda yok (eski_fark boş); kontrol = aynı hisse bütün günler tabanı (Ç278 ölçüsü); ölçülmüş bütün dönemler (2016-22 / 2023 / 2024-26)'))
     # --- 28-36 Ç194-Ç202 (Ç204 yeniden koşusu, satır) ---
     aile = {28: ['C194:Y10'], 29: ['C195:Y11'], 30: ['C196:G2'], 31: ['C197:P_AB_ust20', 'C197:P_C_ust20'],
             32: ['C198:D1_W2_B', 'C198:D1_W2t_A', 'C198:D1_W2D_A', 'C198:D1_W3t_A', 'C198:D1_W6t_A', 'C198:D1_E2_A'],
@@ -350,40 +392,48 @@ def cikar():
             if not hs:
                 R[i].append(dict(ad=kol, puanlanamadi='satır yok')); continue
             R[i].append(hip(kol, 1 if ky[kol] == '+' else -1, hs, 'R15 eşli fark (%)', 100, '/root/.kasa/ham/es_yeniden/es_satir_%s.csv.gz (eski_fark)' % kayit,
-                            'satır', *ETKI2, birlesik=b, notu='KT00 = momentum kontrol kartı' if kol == 'KT00' else ''))
+                            'satır', *ETKI2, birlesik=b, bilgi=satir_es(kayit, kol, 'eski_fark', ['BIST'])[0], notu='KT00 = momentum kontrol kartı' if kol == 'KT00' else ''))
     # --- 41-45 MACD (özet) ---
     s = J('macd_uyum/sonuc.json')['ana']['U1']
     R[41] = [hip('U1 (Ş10 + F68 + DİPTE)', 1, [H(k, s[k]['n'], s[k]['fark'], s[k]['boot_alt'], s[k]['boot_ust']) for k in s if k.split('|')[0] in ('ABD', 'AVR')],
-                 'R15 eşli fark (%)', 100, 'arastirma_cikti/macd_uyum/sonuc.json ana.U1', 'özet', *ETKI2)]
+                 'R15 eşli fark (%)', 100, 'arastirma_cikti/macd_uyum/sonuc.json ana.U1', 'özet', *ETKI2,
+                 bilgi=[H(k, s[k]['n'], s[k]['fark'], s[k]['boot_alt'], s[k]['boot_ust']) for k in s if k.split('|')[0] == 'BIST' and s[k].get('boot_alt') is not None])]
     for i, f, kod, a_, u_ in ((42, 'uyum_n_sonuc.json', 'U1n', 'boot_alt', 'boot_ust'), (43, 'uyum_b_sonuc.json', 'U1b', 'boot_alt', 'boot_ust'),
                               (44, 'uyum_bm_sonuc.json', 'U1bm', 'a', 'u'), (45, 'uyum_t_sonuc.json', 'T (derin toplam)', 'a', 'u')):
         h = J('macd_uyum/' + f)['hucre']
         R[i] = [hip(kod, 1, [H(k.split('|', 1)[1], h[k]['n'], h[k]['fark'], h[k][a_], h[k][u_]) for k in h
-                             if k.split('|')[0] == kod and k.split('|')[1] in ('ABD', 'AVR')], 'R15 eşli fark (%)', 100, 'arastirma_cikti/macd_uyum/%s hucre' % f, 'özet', *ETKI2)]
+                             if k.split('|')[0] == kod and k.split('|')[1] in ('ABD', 'AVR')], 'R15 eşli fark (%)', 100, 'arastirma_cikti/macd_uyum/%s hucre' % f, 'özet', *ETKI2,
+                    bilgi=[H(k.split('|', 1)[1], h[k]['n'], h[k]['fark'], h[k][a_], h[k][u_]) for k in h if k.split('|')[0] == kod and k.split('|')[1] == 'BIST' and h[k].get(a_) is not None])]
     # --- 46-48, 50 GOZ_TESPIT (özet) ---
     k = J('goz_tespit/gt5_sonuc.json')['tablo']['K2']
     R[46] = [hip('ÇÖL-K2 bölge sonu TF15', 1, [H(c, v['n'], v['TF15']['ort'], v['TF15']['alt'], v['TF15']['ust']) for c, v in k.items() if c[:3] in ('ABD', 'AVR')],
                  'TF15 getiri farkı (aynı hisse rastgele günler, %)', 100, 'arastirma_cikti/goz_tespit/gt5_sonuc.json tablo.K2', 'özet', *ETKI_YAPI,
+                 bilgi=[H(c, v['n'], v['TF15']['ort'], v['TF15']['alt'], v['TF15']['ust']) for c, v in k.items() if c[:4] == 'BIST'],
                  notu='dedektörün bulduğu bölgeler (tespit onayı yok); BIST bilgi')]
     g6 = J('goz_tespit/gt6_ozet.json')['tablo']
     R[47] = [hip('ÇÖL-K2 tavan kırılımı TFk15', 1, [H(c, v['n'], v['TFk15']['ort'], v['TFk15']['alt'], v['TFk15']['ust']) for c, v in g6['B']['K2'].items() if c[:3] in ('ABD', 'AVR')],
                  'TFk15 getiri farkı (sıradan tavan kırılımları, %)', 100, 'arastirma_cikti/goz_tespit/gt6_ozet.json tablo.B.K2', 'özet', *ETKI_YAPI,
+                 bilgi=[H(c, v['n'], v['TFk15']['ort'], v['TFk15']['alt'], v['TFk15']['ust']) for c, v in g6['B']['K2'].items() if c[:4] == 'BIST'],
                  notu='dedektörün bulduğu bölgeler; BIST bilgi')]
     R[48] = [hip('ÇÖL-K2 önce tavan kırma payı', 1, [H(c, v['fark']['n'], v['fark']['ort'], v['fark']['alt'], v['fark']['ust']) for c, v in g6['A']['K2'].items() if c[:3] in ('ABD', 'AVR')],
                  P, 100, 'arastirma_cikti/goz_tespit/gt6_ozet.json tablo.A.K2', 'özet',
+                 bilgi=[H(c, v['fark']['n'], v['fark']['ort'], v['fark']['alt'], v['fark']['ust']) for c, v in g6['A']['K2'].items() if c[:4] == 'BIST'],
                  notu="rapor: farkın çoğu mekanik (konum beşliği eşlenince üç kol eşit, +9-10 puan); bu satır kalıp üstünlüğü değil")]
     g8 = J('goz_tespit/gt8_ozet.json')['tablo']
     R[50] = [hip('KURAL-3 bölge sonu TF15', 1, [H(c, v['TF15']['n'], v['TF15']['ort'], v['TF15']['alt'], v['TF15']['ust']) for c, v in g8['A']['ANA'].items() if c[:3] in ('ABD', 'AVR')],
-                 'TF15 getiri farkı (%)', 100, 'arastirma_cikti/goz_tespit/gt8_ozet.json tablo.A.ANA', 'özet', *ETKI_YAPI, notu='dedektörün bulduğu bölgeler'),
+                 'TF15 getiri farkı (%)', 100, 'arastirma_cikti/goz_tespit/gt8_ozet.json tablo.A.ANA', 'özet', *ETKI_YAPI, notu='dedektörün bulduğu bölgeler',
+                 bilgi=[H(c, v['TF15']['n'], v['TF15']['ort'], v['TF15']['alt'], v['TF15']['ust']) for c, v in g8['A']['ANA'].items() if c[:4] == 'BIST']),
              hip('KURAL-3 kırılım TFk15', 1, [H(c, v['TFk15']['n'], v['TFk15']['ort'], v['TFk15']['alt'], v['TFk15']['ust']) for c, v in g8['B']['ANA'].items() if c[:3] in ('ABD', 'AVR')],
-                 'TFk15 getiri farkı (%)', 100, 'arastirma_cikti/goz_tespit/gt8_ozet.json tablo.B.ANA', 'özet', *ETKI_YAPI, notu='dedektörün bulduğu bölgeler')]
+                 'TFk15 getiri farkı (%)', 100, 'arastirma_cikti/goz_tespit/gt8_ozet.json tablo.B.ANA', 'özet', *ETKI_YAPI, notu='dedektörün bulduğu bölgeler',
+                 bilgi=[H(c, v['TFk15']['n'], v['TFk15']['ort'], v['TFk15']['alt'], v['TFk15']['ust']) for c, v in g8['B']['ANA'].items() if c[:4] == 'BIST'])]
     # --- 52 Ç278 ZAMANLAMA (DS ailesi, satır) ---
     R[52] = []
     for kol in sorted([k for k in yt if k.startswith('C202:')] + ['DS_ANA']):
-        hs, b = satir_es('Ç204', kol, 'ZAMANLAMA', ['ABD', 'AVR', 'BIST'])
+        hs, b = satir_es('Ç204', kol, 'ZAMANLAMA', ['ABD', 'AVR'])
         if hs:
             R[52].append(hip(kol + ' ZAMANLAMA', 1, hs, 'ZAMANLAMA (piyasa getirisi - sıradan gün, %)', 100, '/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)',
-                             'satır', birlesik=b, notu='ES_YENIDEN kuralı gibi üç pazar x iki dönem'))
+                             'satır', birlesik=b, bilgi=satir_es('Ç204', kol, 'ZAMANLAMA', ['BIST'])[0],
+                             notu='SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST\'i de birleştiriyordu)'))
     # --- 56 Ç284 hacim ---
     hh = J('goz_tespit/hacim_olcum.json')['h1h2']
     R[56] = [hip('devasa hacim sonrası TF15', 1, [H(c, v['n_kontrollu'], v['TF15'][0], v['TF15'][1], v['TF15'][2]) for c, v in hh.items()],
@@ -428,7 +478,7 @@ def cikar():
     oz[67] = [H(k, v['n_tom'] + v['n_diger'], v['fark'], v['GA'][0], v['GA'][1]) for k, v in ad.items()]
     # --- satır meta ---
     satirlar = []
-    for i, r in enumerate(IK.IK_ILERI):
+    for i, r in enumerate(IK.IK_ILERI[:KAPSAM_N]):  # kapsam: görevin verildiği andaki 68 satır; sonradan eklenen Ç300 (bu puanlamanın Ç124 sonucu) dışarıda
         e = dict(i=i, kod=r['kod'], iddia=r['iddia'], eski=r['karar'], guc=r['guc'])
         x = R.get(i)
         if x is None:
@@ -444,6 +494,11 @@ def cikar():
 # ----------------------------------------------------------------------------------------------------------------------
 # 3. Gömülü hücre tablosu ('cikar' bu bloğu yeniler)
 # ----------------------------------------------------------------------------------------------------------------------
+SURUM1 = json.loads(r"""
+{"0": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "1": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "2": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "3": {"GA": [-0.006775136044200317, 0.018163534913449776], "fark": 0.00569419943462473, "hip_hucre": {"BofA AKD alım (ana, FI dönem)": ["BIST 2023", "BIST 2024-26"]}, "hucre": ["BIST 2023", "BIST 2024-26"], "karar": "ÖLÇÜLEMEDİ", "temsil": "BofA AKD alım (ana, FI dönem)"}, "4": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "5": {"GA": [0.05064345544835838, 0.35553267163017055], "fark": 0.20308806353926445, "hip_hucre": {"-%80 dip kurulumu": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "ADAY-YD", "temsil": "-%80 dip kurulumu"}, "6": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "7": {"GA": [-0.001357108347632238, 0.002745245596760041], "fark": 0.0006940686245639016, "hip_hucre": {"C: yönsüz stoplu kırılım işlem getirisi": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "ÖLÇÜLEMEDİ", "temsil": "C: yönsüz stoplu kırılım işlem getirisi"}, "8": {"GA": [0.07472344099402213, 0.16997701983547092], "fark": 0.12235023041474653, "hip_hucre": {"K45 20 bar +%8 önce (oynaklık eşli rastgele)": ["ABD 2016-26", "AVR 2016-26"]}, "hucre": ["ABD 2016-26", "AVR 2016-26"], "karar": "ADAY-YD", "temsil": "K45 20 bar +%8 önce (oynaklık eşli rastgele)"}, "9": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "10": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "11": {"GA": [-0.01797088267444048, 0.009065086871199297], "fark": -0.0044528979016205915, "hip_hucre": {"K24 iki evre çöl": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "TUTMADI", "temsil": "K24 iki evre çöl"}, "12": {"GA": [-0.019931007383921368, 0.03473393592781001], "fark": 0.00740146427194432, "hip_hucre": {"C - A (r60)": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "C - B (r60)": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "TUTMADI", "temsil": "C - B (r60)"}, "13": {"GA": [-0.017834260837054385, -0.0052610183958819315], "fark": -0.011547639616468158, "hip_hucre": {"D9 uzun çöl": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "TUTMADI", "temsil": "D9 uzun çöl"}, "14": {"GA": [-0.022566089563998595, 0.0010306979529516036], "fark": -0.010767695805523496, "hip_hucre": {"D9 + rüzgâr (T8)": ["ABD 2023", "ABD 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26"], "karar": "TUTMADI", "temsil": "D9 + rüzgâr (T8)"}, "15": {"GA": [0.01868135573722528, 0.049221591161682524], "fark": 0.0339514734494539, "hip_hucre": {"yalnız sektör rüzgârı": ["ABD 2023", "ABD 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26"], "karar": "ADAY-YD", "temsil": "yalnız sektör rüzgârı"}, "16": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "17": {"GA": [-0.005367855161691562, 0.008095081710699645], "fark": 0.001363613274504041, "hip_hucre": {"SM_k10 (k10)": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "SP_k10 (k10)": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "TUTMADI", "temsil": "SM_k10 (k10)"}, "18": {"GA": [-0.034560038703916295, 0.022963844663784195], "fark": -0.005798097020066051, "hip_hucre": {"S+ v2 TAM_DIP": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "TUTMADI", "temsil": "S+ v2 TAM_DIP"}, "19": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "20": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "21": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "22": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "23": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "24": {"GA": [-0.002510774745203755, 0.0003602369501787301], "fark": -0.0010752688975125125, "hip_hucre": {"Y1": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "TUTMADI", "temsil": "Y1"}, "25": {"GA": [-0.014573580361393154, -0.0034169292542099014], "fark": -0.008995254807801528, "hip_hucre": {"Y6": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "Y8": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"]}, "hucre": ["ABD 2023", "ABD 2024-26", "AVR 2023", "AVR 2024-26"], "karar": "ÖLÇÜLEMEDİ", "temsil": "Y6"}, "26": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "27": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "28": {"GA": [-0.02704439520403028, 0.02460018423988605], "fark": -0.0012221054820721147, "hip_hucre": {"C194:Y10": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "ÖLÇÜLEMEDİ", "temsil": "C194:Y10"}, "29": {"GA": [-0.03862352761173134, 0.032150851075067766], "fark": -0.0032363382683317857, "hip_hucre": {"C195:Y11": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "ÖLÇÜLEMEDİ", "temsil": "C195:Y11"}, "30": {"GA": [-0.006843389729632958, 0.011184201445465924], "fark": 0.002170405857916483, "hip_hucre": {"C196:G2": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "TUTMADI", "temsil": "C196:G2"}, "31": {"GA": [-0.005786542581274055, 0.0024422315266195652], "fark": -0.001672155527327245, "hip_hucre": {"C197:P_AB_ust20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C197:P_C_ust20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "TUTMADI", "temsil": "C197:P_AB_ust20"}, "32": {"GA": [-0.0006015923935260817, 0.0050352677610692054], "fark": 0.0022168376837715617, "hip_hucre": {"C198:D1_E2_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2D_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W3t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W6t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "YAKIN", "temsil": "C198:D1_W6t_A"}, "33": {"GA": [-0.01641523257684376, 0.02927374065569358], "fark": 0.00642925403942491, "hip_hucre": {"C199:D2_AYK_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_AYK_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_NR7_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_NR7_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W1_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W1_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W2D_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W2D_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "ÖLÇÜLEMEDİ", "temsil": "C199:D2_W2D_B"}, "34": {"GA": [-0.01641523257684376, 0.02927374065569358], "fark": 0.00642925403942491, "hip_hucre": {"C200:D3_AYK_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_AYK_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_NR7_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_NR7_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W1_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W1_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W2D_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W2D_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "ÖLÇÜLEMEDİ", "temsil": "C200:D3_W2D_B"}, "35": {"GA": [-0.005702972341144426, 0.003329469626124775], "fark": -0.0011867513575098256, "hip_hucre": {"C201:Y13": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "TUTMADI", "temsil": "C201:Y13"}, "36": {"GA": [-0.002208652773230322, 0.012389386932023693], "fark": 0.0050903670793966856, "hip_hucre": {"C202:DS01": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS02": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS03": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS04": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS05": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS06": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS07": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS08": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS09": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS10": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS12": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS13": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS14": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS15": ["ABD egitim", "AVR sinama"], "C202:DS16": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS17": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS18": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS19": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS21": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS22": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS23": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS25": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "DS_ANA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "YAKIN", "temsil": "C202:DS12"}, "37": {"GA": [7.103122361566379e-05, 0.003450592549641863], "fark": 0.0017608118866287634, "hip_hucre": {"C194:Y10": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C194:Y10b": ["ABD egitim", "ABD sinama", "AVR sinama"], "C194:Y10c": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C195:Y11": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C195:Y11b": ["ABD egitim", "ABD sinama", "AVR sinama"], "C195:Y11c": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_F14": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S2": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S3": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S4": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S5": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S6": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S7": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S8": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:B_S9": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:G1": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:G2": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C196:G2u": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C197:P_AB_alt20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C197:P_AB_ust20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C197:P_C_alt20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C197:P_C_ust20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E1_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E1_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E1t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E1t_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E2_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E2_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E2t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_E2t_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W1_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W1_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W1t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W1t_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2D_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2D_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2Dt_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2Dt_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W2t_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W3_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W3_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W3t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W3t_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W4_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W4_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W4t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W4t_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W5a_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W5a_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W5b_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W5b_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W6_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W6_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W6t_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C198:D1_W6t_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_AYK_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_AYK_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_AY_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_AY_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_DT_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_DT_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_NR7_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_NR7_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_PP_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_PP_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_RV_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_RV_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_VCP_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_VCP_B": ["ABD sinama"], "C199:D2_W1_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W1_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W2D_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W2D_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W2_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C199:D2_W2_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_AYK_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_AYK_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_NR7_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_NR7_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W1_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W1_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W2D_A": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C200:D3_W2D_B": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C201:Y13": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C201:Y13b": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C201:Y13c": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS01": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS02": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS03": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS04": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS05": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS06": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS07": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS08": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS09": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS10": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS12": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS13": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS14": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS15": ["ABD egitim", "AVR sinama"], "C202:DS16": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS17": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS18": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS19": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS20": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS21": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS22": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS23": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "C202:DS25": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "DS_ANA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "TUR:T_CEMAL_OLMAZ": ["ABD egitim", "ABD sinama"], "TUR:T_CEMAL_OLUR": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "TUR:T_MODEL_OLMAZ": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "TUR:T_MODEL_OLUR": ["ABD egitim", "ABD sinama", "AVR egitim"], "Y1": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama"], "karar": "ADAY-YD", "temsil": "C198:D1_E1t_A"}, "38": {"GA": [-0.0056417497365266606, 0.08552196801928134], "fark": 0.03994010914137734, "hip_hucre": {"KT00": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT01": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT02": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT03": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT04": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT05": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT06": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT07": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT08": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT09": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "KT10": ["ABD acik", "ABD birikimli"]}, "hucre": ["ABD acik", "ABD birikimli", "AVR acik", "AVR birikimli"], "karar": "YAKIN", "temsil": "KT09"}, "39": {"GA": [-0.013578230505325469, 0.024932368329715054], "fark": 0.005677068912194792, "hip_hucre": {"KT00": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT01": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT02": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT03": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT04": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT05": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT06": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT07": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT08": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT09": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3"], "KT10": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok"], "KT11": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT12": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"], "KT13": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3", "AVR blok"]}, "hucre": ["ABD acik_d1", "ABD acik_d2", "ABD acik_d3", "ABD blok", "AVR acik_d1", "AVR acik_d2", "AVR acik_d3"], "karar": "ÖLÇÜLEMEDİ", "temsil": "KT09"}, "40": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "41": {"GA": [-0.0031942862960704895, 0.0036760016138108684], "fark": 0.00024085765887018926, "hip_hucre": {"U1 (Ş10 + F68 + DİPTE)": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "TUTMADI", "temsil": "U1 (Ş10 + F68 + DİPTE)"}, "42": {"GA": [-0.003319344347526852, 0.004773108228137133], "fark": 0.0007268819403051406, "hip_hucre": {"U1n": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "TUTMADI", "temsil": "U1n"}, "43": {"GA": [-0.004662199308125993, 0.007993256379071344], "fark": 0.001665528535472676, "hip_hucre": {"U1b": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "TUTMADI", "temsil": "U1b"}, "44": {"GA": [-0.005105256219717792, 0.01255382399530151], "fark": 0.0037242838877918584, "hip_hucre": {"U1bm": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "TUTMADI", "temsil": "U1bm"}, "45": {"GA": [-0.0005305028935686847, 0.021507514539467268], "fark": 0.01048850582294929, "hip_hucre": {"T (derin toplam)": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "YAKIN", "temsil": "T (derin toplam)"}, "46": {"GA": [-0.018225859687879823, 0.026543146705483505], "fark": 0.004158643508801842, "hip_hucre": {"ÇÖL-K2 bölge sonu TF15": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "TUTMADI", "temsil": "ÇÖL-K2 bölge sonu TF15"}, "47": {"GA": [-0.0611813897498735, 0.002336073524384766], "fark": -0.029422658112744367, "hip_hucre": {"ÇÖL-K2 tavan kırılımı TFk15": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "TUTMADI", "temsil": "ÇÖL-K2 tavan kırılımı TFk15"}, "48": {"GA": [0.15436911326894642, 0.23076922451402332], "fark": 0.19256916889148487, "hip_hucre": {"ÇÖL-K2 önce tavan kırma payı": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "ADAY-YD", "temsil": "ÇÖL-K2 önce tavan kırma payı"}, "49": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "50": {"GA": [-0.01677446058638888, 0.03505240755044903], "fark": 0.009138973482030075, "hip_hucre": {"KURAL-3 bölge sonu TF15": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "KURAL-3 kırılım TFk15": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "TUTMADI", "temsil": "KURAL-3 bölge sonu TF15"}, "51": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "52": {"GA": [0.0039027205223071126, 0.03319715973914076], "fark": 0.018549940130723936, "hip_hucre": {"C202:DS01 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS02 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS03 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS04 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS05 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS06 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS07 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS08 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS09 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS10 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS11 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS12 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS13 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS14 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS15 ZAMANLAMA": ["ABD egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS16 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS17 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS18 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS19 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS20 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS21 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS22 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS23 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS25 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "C202:DS28 ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "DS_ANA ZAMANLAMA": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"]}, "hucre": ["ABD egitim", "ABD sinama", "AVR egitim", "AVR sinama", "BIST egitim", "BIST sinama"], "karar": "ADAY-YD", "temsil": "C202:DS21 ZAMANLAMA"}, "53": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "54": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "55": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "56": {"GA": [-0.031199424585284734, 0.007191645269944959], "fark": -0.012003889657669888, "hip_hucre": {"devasa hacim sonrası TF15": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "ÖLÇÜLEMEDİ", "temsil": "devasa hacim sonrası TF15"}, "57": {"GA": null, "fark": null, "hip_hucre": {}, "hucre": [], "karar": "PUANLANAMADI", "temsil": null}, "58": {"GA": [-0.012858353122616656, 0.19894288393263101], "fark": 0.09304226540500718, "hip_hucre": {"sektör 50 gün kuralı: getiriyi korumaz": ["d1619", "d2022"]}, "hucre": ["d1619", "d2022"], "karar": "YAKIN", "temsil": "sektör 50 gün kuralı: getiriyi korumaz"}, "59": {"GA": [0.025873127574501782, 0.07287687242549823], "fark": 0.049375, "hip_hucre": {"aynı sektör 4 hisse - farklı 4 hisse (-%50 payı)": ["d1619", "d2022"]}, "hucre": ["d1619", "d2022"], "karar": "ADAY-YD", "temsil": "aynı sektör 4 hisse - farklı 4 hisse (-%50 payı)"}, "60": {"GA": [-0.08830087188984148, 0.024647097124280072], "fark": -0.0318268873827807, "hip_hucre": {"fon alfası": ["P1", "P2"]}, "hucre": ["P1", "P2"], "karar": "ÖLÇÜLEMEDİ", "temsil": "fon alfası"}, "61": {"GA": [-0.08457901499142728, 0.0014569353192834186], "fark": -0.041561039836071935, "hip_hucre": {"fon alfası": ["P0", "P1", "P2"]}, "hucre": ["P0", "P1", "P2"], "karar": "ÖLÇÜLEMEDİ", "temsil": "fon alfası"}, "62": {"GA": [-0.005351602306292629, 0.013442328639718682], "fark": 0.004045363166713027, "hip_hucre": {"MAX üst onluk - en sakin onluk": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"]}, "hucre": ["ABD|d1619", "ABD|d2022", "AVR|d1619", "AVR|d2022"], "karar": "ÖLÇÜLEMEDİ", "temsil": "MAX üst onluk - en sakin onluk"}, "63": {"GA": [-0.017283489256288517, 0.033496395085540115], "fark": 0.0081064529146258, "hip_hucre": {"Ç293 soba (şartsız) V1 günlük": ["2016-19", "2020-22"]}, "hucre": ["2016-19", "2020-22"], "karar": "TUTMADI", "temsil": "Ç293 soba (şartsız) V1 günlük"}, "64": {"GA": [-0.021013738176309256, 0.036659364463580715], "fark": 0.00782281314363573, "hip_hucre": {"Ç294 kapılı V1 günlük": ["2016-19", "2020-22"]}, "hucre": ["2016-19", "2020-22"], "karar": "TUTMADI", "temsil": "Ç294 kapılı V1 günlük"}, "65": {"GA": [-0.06689016924938257, 0.09043492999202457], "fark": 0.011772380371321, "hip_hucre": {"Ç295 BT-2D N=3 V1 günlük": ["2016-19", "2020-22"]}, "hucre": ["2016-19", "2020-22"], "karar": "ÖLÇÜLEMEDİ", "temsil": "Ç295 BT-2D N=3 V1 günlük"}, "66": {"GA": [-0.07189123149282223, 0.1565712572017223], "fark": 0.042340012854450035, "hip_hucre": {"Ç296 çöl içi BT-2D N=3": ["2016-19", "2020-22"]}, "hucre": ["2016-19", "2020-22"], "karar": "ÖLÇÜLEMEDİ", "temsil": "Ç296 çöl içi BT-2D N=3"}, "67": {"GA": [-0.001160428071018383, 0.0016260001328876172], "fark": 0.00023278603093461714, "hip_hucre": {"ay dönümü - öteki günler": ["ABD 2016-19", "ABD 2020-22", "AVR 2016-19", "AVR 2020-22"]}, "hucre": ["ABD 2016-19", "ABD 2020-22", "AVR 2016-19", "AVR 2020-22"], "karar": "ÖLÇÜLEMEDİ", "temsil": "ay dönümü - öteki günler"}}
+""")  # sürüm 1 sonuçları (commit 34660c2): karar, temsil, hücre adları
+
+
 # <HUCRE_VERI>
 HUCRE_VERI = json.loads(r"""
 {
@@ -574,6 +629,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "BofA AKD alım (ana, FI dönem)",
+"bilgi": [],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": null,
@@ -619,11 +675,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "-%80 dip kurulumu",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.1665943766115455,
+"fark": -0.060378934030442595,
+"n": 56,
+"ust": 0.038901555384527234
+},
+{
+"ad": "BIST 2023",
+"alt": -0.44612658905322555,
+"fark": -0.07576334784352923,
+"n": 4,
+"ust": 0.0655228796286716
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.09055283629075397,
+"fark": 0.036985397226744286,
+"n": 28,
+"ust": 0.17485994434936988
+}
+],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": null,
 "etki_kaynak": "",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.1332280690420068,
+"fark": -0.02731674958000215,
+"n": 508,
+"ust": 0.06094655714036092
+},
 {
 "ad": "ABD 2023",
 "alt": 0.08891764402879059,
@@ -637,6 +723,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": 0.20579732698695927,
 "n": 146,
 "ust": 0.4624335919887433
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.06778596399168281,
+"fark": 0.08849246662714685,
+"n": 32,
+"ust": 0.25391315198783343
 },
 {
 "ad": "AVR 2023",
@@ -654,7 +747,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "arastirma_cikti/bofa_izi/bofa_dip_sonuc.json bir.hucre",
-"notu": "karar hücreleri ABD / AVR x 2023 / 2024-26 (AVR n 3 / 8); ortalama kuyruktan: medyan eşli fark ABD 2023 -0.4 / 2024-26 -16.4 (piyango profili; eski kararda sıra ve portföy şartı tutmadı)",
+"notu": "SÜRÜM 2: ölçülmüş bütün dönem hücreleri (ABD / AVR x 2016-22 / 2023 / 2024-26); ortalama kuyruktan: medyan eşli fark ABD 2023 -0.4 / 2024-26 -16.4 (piyango profili; eski kararda sıra ve portföy şartı tutmadı)",
 "olcek": 100,
 "yon": 1,
 "yontem": "özet"
@@ -678,11 +771,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C: yönsüz stoplu kırılım işlem getirisi",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.009494925,
+"fark": -0.0034601574,
+"n": 3145,
+"ust": 0.0023497777
+},
+{
+"ad": "BIST 2023",
+"alt": -0.0105145335,
+"fark": 0.0083113878,
+"n": 327,
+"ust": 0.0318102787
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.0055350651,
+"fark": -0.0011119773,
+"n": 2410,
+"ust": 0.0030508557
+}
+],
 "birim": "işlem getirisi farkı (eşe göre, %)",
 "birlesik": null,
 "etki": null,
 "etki_kaynak": "",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.0011374166,
+"fark": 0.0010408507,
+"n": 9177,
+"ust": 0.0031580512
+},
 {
 "ad": "ABD 2023",
 "alt": -0.0015192292,
@@ -696,6 +819,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": -0.0010820786,
 "n": 2319,
 "ust": 0.003543046
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.0017517079,
+"fark": 0.0005610255,
+"n": 5168,
+"ust": 0.0027770948
 },
 {
 "ad": "AVR 2023",
@@ -713,7 +843,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "arastirma_cikti/sikisma_yeniden/sikisma_sonuc.json C",
-"notu": "B1 büyük gün KAT kısmı fark türü değil (puanlanmadı); 'eğilim ters' iddiası A (KAT) kısmında",
+"notu": "B1 büyük gün KAT kısmı fark türü değil (puanlanmadı); 'eğilim ters' iddiası A (KAT) kısmında; '2023+' havuz hücresi 2023 ve 2024-26 ile örtüştüğü için alınmadı",
 "olcek": 100,
 "yon": 1,
 "yontem": "özet"
@@ -729,6 +859,15 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "K45 20 bar +%8 önce (oynaklık eşli rastgele)",
+"bilgi": [
+{
+"ad": "BIST 2016-26",
+"alt": -0.1602484472049689,
+"fark": -0.0795031055900621,
+"n": 161,
+"ust": 0.0012422360248447
+}
+],
 "birim": "puan (pay farkı x100)",
 "birlesik": null,
 "etki": 0.1,
@@ -782,11 +921,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "K24 iki evre çöl",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.0178749317,
+"fark": 0.0039601234,
+"n": 1113,
+"ust": 0.0256702858
+},
+{
+"ad": "BIST 2023",
+"alt": -0.0644873019,
+"fark": -0.0146390173,
+"n": 373,
+"ust": 0.0131152427
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.0290707124,
+"fark": 0.0029725109,
+"n": 681,
+"ust": 0.0388697586
+}
+],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.0403661797,
+"fark": -0.0055164962,
+"n": 3271,
+"ust": 0.0241563396
+},
 {
 "ad": "ABD 2023",
 "alt": -0.0099788553,
@@ -800,6 +969,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": -0.0108719118,
 "n": 2869,
 "ust": 0.0092057085
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.0026480074,
+"fark": 0.0068551993,
+"n": 931,
+"ust": 0.0200967018
 },
 {
 "ad": "AVR 2023",
@@ -816,7 +992,7 @@ HUCRE_VERI = json.loads(r"""
 "ust": 0.0212279595
 }
 ],
-"kaynak": "arastirma_cikti/k24_yeniden/k24_yeniden_sonuc.json hucre (karar_hucre)",
+"kaynak": "arastirma_cikti/k24_yeniden/k24_yeniden_sonuc.json hucre (bütün dönemler)",
 "notu": "",
 "olcek": 100,
 "yon": 1,
@@ -833,11 +1009,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C - A (r60)",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.08743729420299721,
+"fark": -0.015346016097488964,
+"n": 241,
+"ust": 0.03774060889209797
+},
+{
+"ad": "BIST 2023",
+"alt": -0.21533358366557118,
+"fark": -0.11025283691975146,
+"n": 165,
+"ust": -0.008510515395456405
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.05966778568674579,
+"fark": 0.04025173942252192,
+"n": 134,
+"ust": 0.12139557807303844
+}
+],
 "birim": "r60 farkı C - A (%)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.07792539792164364,
+"fark": -0.021610611553930695,
+"n": 887,
+"ust": 0.0268936431861853
+},
 {
 "ad": "ABD 2023",
 "alt": -0.06382041621773862,
@@ -851,6 +1057,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": -0.0038438466728665625,
 "n": 1059,
 "ust": 0.04172529910846575
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.039082419332554345,
+"fark": -0.008721977719881566,
+"n": 240,
+"ust": 0.032979417448007343
 },
 {
 "ad": "AVR 2023",
@@ -867,7 +1080,7 @@ HUCRE_VERI = json.loads(r"""
 "ust": 0.12699545221383984
 }
 ],
-"kaynak": "arastirma_cikti/dip_col_ayrim/dip_col_ayrim_sonuc.json ayrim",
+"kaynak": "arastirma_cikti/dip_col_ayrim/dip_col_ayrim_sonuc.json ayrim (bütün dönemler)",
 "notu": "n = C kolu olay sayısı",
 "olcek": 100,
 "yon": 1,
@@ -875,11 +1088,41 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "C - B (r60)",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.060163312753698996,
+"fark": 0.0009270859840066739,
+"n": 241,
+"ust": 0.04843938428332357
+},
+{
+"ad": "BIST 2023",
+"alt": -0.1844692745716904,
+"fark": -0.08219218064455064,
+"n": 165,
+"ust": 0.04872371679615356
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.06612361611177427,
+"fark": 0.01401738097322448,
+"n": 134,
+"ust": 0.091897118199234
+}
+],
 "birim": "r60 farkı C - B (%)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.041408167989466,
+"fark": -0.005128423595929244,
+"n": 887,
+"ust": 0.025167914732659537
+},
 {
 "ad": "ABD 2023",
 "alt": -0.06881366913931268,
@@ -893,6 +1136,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": 0.015323747606919824,
 "n": 1059,
 "ust": 0.046452693090845154
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.02236527406401007,
+"fark": -0.0007594591580999963,
+"n": 240,
+"ust": 0.02408694852629204
 },
 {
 "ad": "AVR 2023",
@@ -909,7 +1159,7 @@ HUCRE_VERI = json.loads(r"""
 "ust": 0.07537404817475606
 }
 ],
-"kaynak": "arastirma_cikti/dip_col_ayrim/dip_col_ayrim_sonuc.json ayrim",
+"kaynak": "arastirma_cikti/dip_col_ayrim/dip_col_ayrim_sonuc.json ayrim (bütün dönemler)",
 "notu": "n = C kolu olay sayısı",
 "olcek": 100,
 "yon": 1,
@@ -926,11 +1176,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "D9 uzun çöl",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.0193884103,
+"fark": -0.0073211953,
+"n": 1946,
+"ust": 0.0053251671
+},
+{
+"ad": "BIST 2023",
+"alt": -0.1881534133,
+"fark": -0.0159199399,
+"n": 6,
+"ust": 0.1377891092
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.0404823777,
+"fark": -0.0265533821,
+"n": 896,
+"ust": -0.011368085
+}
+],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.0237521902,
+"fark": -0.0097866811,
+"n": 4696,
+"ust": 0.0019775789
+},
 {
 "ad": "ABD 2023",
 "alt": -0.0205849723,
@@ -944,6 +1224,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": -0.0166809804,
 "n": 4556,
 "ust": -0.0053327135
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.0120995165,
+"fark": -0.0066033156,
+"n": 4023,
+"ust": -0.0011324717
 },
 {
 "ad": "AVR 2023",
@@ -977,11 +1264,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "D9 + rüzgâr (T8)",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.0232494965,
+"fark": -0.00563333,
+"n": 828,
+"ust": 0.0148555862
+},
+{
+"ad": "BIST 2023",
+"alt": -0.1881534133,
+"fark": -0.0649433303,
+"n": 2,
+"ust": 0.0582667527
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.045256399,
+"fark": -0.017865405,
+"n": 383,
+"ust": 0.0155506392
+}
+],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.0289107055,
+"fark": -0.0122575043,
+"n": 1023,
+"ust": 0.004144698
+},
 {
 "ad": "ABD 2023",
 "alt": -0.0289432774,
@@ -1014,11 +1331,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "yalnız sektör rüzgârı",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.0151320644,
+"fark": -0.0049800781,
+"n": 3956,
+"ust": 0.0060220621
+},
+{
+"ad": "BIST 2023",
+"alt": -0.0365085813,
+"fark": -0.0040934823,
+"n": 943,
+"ust": 0.0270623438
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.0067336856,
+"fark": 0.0102630784,
+"n": 2083,
+"ust": 0.0293473274
+}
+],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.0180398585,
+"fark": -0.0039041109,
+"n": 7933,
+"ust": 0.0081178733
+},
 {
 "ad": "ABD 2023",
 "alt": -0.0029164935,
@@ -1059,11 +1406,41 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "SP_k10 (k10)",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.0122364517,
+"fark": -0.0007712028,
+"n": 3725,
+"ust": 0.0106243648
+},
+{
+"ad": "BIST 2023",
+"alt": -0.0218540787,
+"fark": -0.0051890583,
+"n": 719,
+"ust": 0.0121690359
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.0205522854,
+"fark": -0.0076388511,
+"n": 2597,
+"ust": 0.0062412151
+}
+],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.0113123287,
+"fark": -0.0024849909,
+"n": 4367,
+"ust": 0.0057494573
+},
 {
 "ad": "ABD 2023",
 "alt": -0.0111399502,
@@ -1077,6 +1454,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": 0.0030238776,
 "n": 2180,
 "ust": 0.0168150241
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.0075623015,
+"fark": -0.0028515655,
+"n": 3485,
+"ust": 0.0020536266
 },
 {
 "ad": "AVR 2023",
@@ -1101,11 +1485,41 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "SM_k10 (k10)",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.0255037614,
+"fark": -0.0058173202,
+"n": 2068,
+"ust": 0.0131366316
+},
+{
+"ad": "BIST 2023",
+"alt": -0.0828274225,
+"fark": -0.0273227547,
+"n": 292,
+"ust": 0.0223212012
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.0141863397,
+"fark": 0.0218153171,
+"n": 524,
+"ust": 0.0640158221
+}
+],
 "birim": "getiri puanı (eşli fark, %)",
 "birlesik": null,
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.0085081397,
+"fark": -0.0019785481,
+"n": 5975,
+"ust": 0.0041633708
+},
 {
 "ad": "ABD 2023",
 "alt": -0.0095997111,
@@ -1119,6 +1533,13 @@ HUCRE_VERI = json.loads(r"""
 "fark": -0.0027161956,
 "n": 2367,
 "ust": 0.0110220289
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.0023936875,
+"fark": 0.001762181,
+"n": 4583,
+"ust": 0.0057449084
 },
 {
 "ad": "AVR 2023",
@@ -1152,15 +1573,53 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "S+ v2 TAM_DIP",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.05570909822500513,
+"fark": -0.018513197919068636,
+"kume": 61,
+"n": 296,
+"se": 0.01897750015609005,
+"ust": 0.01868270238686786
+},
+{
+"ad": "BIST 2023",
+"alt": -0.10231924216265877,
+"fark": -0.04084983131271686,
+"kume": 9,
+"n": 101,
+"se": 0.03136194431119485,
+"ust": 0.02061957953722504
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.03368068240662862,
+"fark": 0.02156868294530749,
+"kume": 28,
+"n": 387,
+"se": 0.028188451710171487,
+"ust": 0.0768180482972436
+}
+],
 "birim": "getiri puanı (eşli fark, %) 60 gün",
 "birlesik": {
-"fark": -0.005798097020066051,
-"n": 400,
-"se": 0.014674460042780738
+"fark": -0.003144120354468695,
+"n": 839,
+"se": 0.008180873192783858
 },
 "etki": 0.05,
 "etki_kaynak": "ORTAK CETVEL / FI güç tanımı δ = +5 puan (yapı ve 60 gün ölçümleri)",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.017944818380299484,
+"fark": 0.002351987922605937,
+"kume": 63,
+"n": 283,
+"se": 0.010355513419849704,
+"ust": 0.022648794225511356
+},
 {
 "ad": "ABD 2023",
 "alt": -0.07338038694619937,
@@ -1178,6 +1637,15 @@ HUCRE_VERI = json.loads(r"""
 "n": 187,
 "se": 0.024576030153235794,
 "ust": 0.05961082781282181
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.03407507660710923,
+"fark": -0.006309556099168562,
+"kume": 50,
+"n": 156,
+"se": 0.014166081891806463,
+"ust": 0.021455964408772104
 },
 {
 "ad": "AVR 2023",
@@ -1199,7 +1667,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç189.csv.gz (eski_fark)",
-"notu": "karar hücreleri ABD / AVR x 2023 / 2024-26; 2016-22 ve BIST bilgi",
+"notu": "ölçülmüş bütün dönemler (ABD / AVR x 2016-22 / 2023 / 2024-26); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -1255,6 +1723,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "Y1",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.013202903190846129,
+"fark": -0.00804833840497217,
+"kume": 78,
+"n": 2188,
+"se": 0.0026298799927928366,
+"ust": -0.0028937736190982116
+},
+{
+"ad": "BIST sinama",
+"alt": -0.015764199728509606,
+"fark": -0.008225407095497569,
+"kume": 43,
+"n": 1835,
+"se": 0.0038463227719449183,
+"ust": -0.0006866144624855294
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010752688975125125,
@@ -1302,7 +1790,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; Ç190 Y1-Y5 ailesinden yalnız Y1 (taban) Ç204 yeniden koşusunda; Y2-Y5 satırı yok",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; Ç190 Y1-Y5 ailesinden yalnız Y1 (taban) Ç204 yeniden koşusunda; Y2-Y5 satırı yok",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -1318,15 +1806,53 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "Y6",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.0227920285407971,
+"fark": 0.005541229361086371,
+"kume": 40,
+"n": 87,
+"se": 0.014455743827491567,
+"ust": 0.03387448726296984
+},
+{
+"ad": "BIST 2023",
+"alt": -0.18836442345858867,
+"fark": -0.02438704921576968,
+"kume": 3,
+"n": 5,
+"se": 0.08366192563409133,
+"ust": 0.13959032502704932
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.056407835180213875,
+"fark": -0.01616026079378771,
+"kume": 18,
+"n": 41,
+"se": 0.020534476727768456,
+"ust": 0.02408731359263846
+}
+],
 "birim": "R15 - aynı hissenin bütün günleri (ES_YENIDEN TOPLAM, %)",
 "birlesik": {
-"fark": -0.008995254807801528,
-"n": 734,
-"se": 0.002846084466118177
+"fark": -0.008000724760059691,
+"n": 2123,
+"se": 0.0021225073230661173
 },
 "etki": null,
 "etki_kaynak": "",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.01686869771911213,
+"fark": -0.010415896777852776,
+"kume": 73,
+"n": 867,
+"se": 0.0032922453781935473,
+"ust": -0.003963095836593424
+},
 {
 "ad": "ABD 2023",
 "alt": -0.012161566046037443,
@@ -1344,6 +1870,15 @@ HUCRE_VERI = json.loads(r"""
 "n": 310,
 "se": 0.004781835052731956,
 "ust": 0.0024105425649625437
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.009798543913294972,
+"fark": -0.0025908795599272915,
+"kume": 80,
+"n": 522,
+"se": 0.003677379772126368,
+"ust": 0.00461678479344039
 },
 {
 "ad": "AVR 2023",
@@ -1365,22 +1900,60 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç191.csv.gz (TOPLAM)",
-"notu": "eşli fark satırda yok (eski_fark boş); kontrol = aynı hisse bütün günler tabanı (Ç278 ölçüsü); karar hücreleri 2023 / 2024-26",
+"notu": "eşli fark satırda yok (eski_fark boş); kontrol = aynı hisse bütün günler tabanı (Ç278 ölçüsü); ölçülmüş bütün dönemler (2016-22 / 2023 / 2024-26)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "Y8",
+"bilgi": [
+{
+"ad": "BIST 2016-22",
+"alt": -0.04494044895134465,
+"fark": -0.007277334973978058,
+"kume": 30,
+"n": 46,
+"se": 0.019215874478248265,
+"ust": 0.030385779003388538
+},
+{
+"ad": "BIST 2023",
+"alt": -0.2151165260224417,
+"fark": -0.015943710703274223,
+"kume": 3,
+"n": 4,
+"se": 0.10161878332610585,
+"ust": 0.18322910461589326
+},
+{
+"ad": "BIST 2024-26",
+"alt": -0.06646777404176682,
+"fark": -0.015565565904882037,
+"kume": 12,
+"n": 23,
+"se": 0.02597051435555346,
+"ust": 0.03533664223200274
+}
+],
 "birim": "R15 - aynı hissenin bütün günleri (ES_YENIDEN TOPLAM, %)",
 "birlesik": {
-"fark": -0.010168322746259784,
-"n": 475,
-"se": 0.00280108023267283
+"fark": -0.008546523839587537,
+"n": 1595,
+"se": 0.0022970786650972448
 },
 "etki": null,
 "etki_kaynak": "",
 "hucreler": [
+{
+"ad": "ABD 2016-22",
+"alt": -0.017433596936695644,
+"fark": -0.010215555189168207,
+"kume": 72,
+"n": 694,
+"se": 0.003682674360983386,
+"ust": -0.0029975134416407702
+},
 {
 "ad": "ABD 2023",
 "alt": -0.015366340997695802,
@@ -1398,6 +1971,15 @@ HUCRE_VERI = json.loads(r"""
 "n": 194,
 "se": 0.005038702561645602,
 "ust": 0.0022148242332193733
+},
+{
+"ad": "AVR 2016-22",
+"alt": -0.011315416964025144,
+"fark": -0.004019147695741752,
+"kume": 77,
+"n": 426,
+"se": 0.003722586361369078,
+"ust": 0.00327712157254164
 },
 {
 "ad": "AVR 2023",
@@ -1419,7 +2001,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç191.csv.gz (TOPLAM)",
-"notu": "eşli fark satırda yok (eski_fark boş); kontrol = aynı hisse bütün günler tabanı (Ç278 ölçüsü); karar hücreleri 2023 / 2024-26",
+"notu": "eşli fark satırda yok (eski_fark boş); kontrol = aynı hisse bütün günler tabanı (Ç278 ölçüsü); ölçülmüş bütün dönemler (2016-22 / 2023 / 2024-26)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -1451,6 +2033,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C194:Y10",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.04283293380090156,
+"fark": -0.008947915244003856,
+"kume": 17,
+"n": 34,
+"se": 0.017288274773927397,
+"ust": 0.02493710331289384
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04210483640941601,
+"fark": -0.023998862536863726,
+"kume": 20,
+"n": 66,
+"se": 0.009237741771710349,
+"ust": -0.0058928886643114416
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0012221054820721147,
@@ -1498,7 +2100,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -1514,6 +2116,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C195:Y11",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.17274322092438887,
+"fark": -0.054870898057498195,
+"kume": 5,
+"n": 7,
+"se": 0.06013894023820953,
+"ust": 0.06300142480939247
+},
+{
+"ad": "BIST sinama",
+"alt": -0.060375481509232796,
+"fark": -0.03903856505980704,
+"kume": 5,
+"n": 10,
+"se": 0.010886181861951918,
+"ust": -0.01770164861038128
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0032363382683317857,
@@ -1561,7 +2183,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -1577,6 +2199,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C196:G2",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018657124102388317,
+"fark": -0.002258674109004769,
+"kume": 45,
+"n": 205,
+"se": 0.008366556119073238,
+"ust": 0.014139775884378779
+},
+{
+"ad": "BIST sinama",
+"alt": -0.020921590603503057,
+"fark": -0.007496018760150376,
+"kume": 33,
+"n": 334,
+"se": 0.00684978155273096,
+"ust": 0.005929553083202306
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.002170405857916483,
@@ -1624,7 +2266,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -1640,6 +2282,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C197:P_AB_ust20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.027452286400746623,
+"fark": -0.014974280233143782,
+"kume": 72,
+"n": 449,
+"se": 0.00636632967734839,
+"ust": -0.0024962740655409387
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022765774815402207,
+"fark": -0.0036932731455603207,
+"kume": 43,
+"n": 378,
+"se": 0.009730868198898922,
+"ust": 0.015379228524281564
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.001672155527327245,
@@ -1687,13 +2349,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C197:P_C_ust20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032136263642801484,
+"fark": -0.013032350790063088,
+"kume": 44,
+"n": 311,
+"se": 0.00974689431262163,
+"ust": 0.006071562062675307
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03139717491090054,
+"fark": -0.01781665181820142,
+"kume": 43,
+"n": 382,
+"se": 0.006928838312601594,
+"ust": -0.004236128725502296
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.002431029347597639,
@@ -1741,7 +2423,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -1757,6 +2439,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C198:D1_W2_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.033834588239562376,
+"fark": -0.018829645410650436,
+"kume": 16,
+"n": 32,
+"se": 0.007655583075975479,
+"ust": -0.003824702581738497
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03994392790606497,
+"fark": 0.001371107495251604,
+"kume": 12,
+"n": 18,
+"se": 0.021079099694549273,
+"ust": 0.042686142896568184
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.008128464893820363,
@@ -1804,13 +2506,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.028371302000127656,
+"fark": -0.014495367900145236,
+"kume": 68,
+"n": 389,
+"se": 0.007079558214276744,
+"ust": -0.0006194338001628188
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018925563627261627,
+"fark": -0.00022361680610591566,
+"kume": 37,
+"n": 314,
+"se": 0.009541809602630466,
+"ust": 0.0184783300150498
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -3.102574312913924e-05,
@@ -1858,13 +2580,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2D_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032699502300645854,
+"fark": -0.019101164112663688,
+"kume": 68,
+"n": 389,
+"se": 0.006937927646929676,
+"ust": -0.0055028259246815234
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02465734166428865,
+"fark": -0.00590255850167911,
+"kume": 36,
+"n": 273,
+"se": 0.009568766919698745,
+"ust": 0.01285222466093043
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010897923767492082,
@@ -1912,13 +2654,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W3t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015317743835395494,
+"fark": -0.00643176336871844,
+"kume": 66,
+"n": 394,
+"se": 0.00453366350340666,
+"ust": 0.002454217097958614
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012154430920059616,
+"fark": 0.004694923655309008,
+"kume": 38,
+"n": 348,
+"se": 0.00859660947722889,
+"ust": 0.021544278230677633
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -8.840664753691588e-06,
@@ -1966,13 +2728,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W6t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.03281653131348384,
+"fark": -0.022412685966948356,
+"kume": 76,
+"n": 547,
+"se": 0.005308084360477288,
+"ust": -0.012008840620412872
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0283547258822232,
+"fark": -0.014569255336580763,
+"kume": 43,
+"n": 652,
+"se": 0.007033403339613488,
+"ust": -0.0007837847909383262
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0022168376837715617,
@@ -2020,13 +2802,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E2_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.013651951920283904,
+"fark": -0.0076588110676825485,
+"kume": 78,
+"n": 1814,
+"se": 0.0030577249247966103,
+"ust": -0.0016656702150811926
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018186424644219323,
+"fark": -0.009792175365649906,
+"kume": 43,
+"n": 1665,
+"se": 0.004282780244168071,
+"ust": -0.0013979260870804876
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0012802945312073255,
@@ -2074,7 +2876,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -2090,6 +2892,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C199:D2_AYK_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01585260208433694,
+"fark": -0.004950249039851529,
+"kume": 74,
+"n": 541,
+"se": 0.005562425022696639,
+"ust": 0.005952104004633883
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022205260614942362,
+"fark": -0.010636457848989136,
+"kume": 43,
+"n": 595,
+"se": 0.005902450390792462,
+"ust": 0.0009323449169640896
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0018164593602762007,
@@ -2137,13 +2959,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_AYK_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0183348300440728,
+"fark": 0.009142829473107673,
+"kume": 32,
+"n": 93,
+"se": 0.014019214039377793,
+"ust": 0.03662048899028815
+},
+{
+"ad": "BIST sinama",
+"alt": -0.030141173003623664,
+"fark": -0.006419461971457798,
+"kume": 30,
+"n": 175,
+"se": 0.01210291379192136,
+"ust": 0.01730224906070807
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0067064535480478174,
@@ -2191,13 +3033,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_NR7_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015204943769247796,
+"fark": 0.000792366065400597,
+"kume": 71,
+"n": 331,
+"se": 0.008161892772779792,
+"ust": 0.01678967590004899
+},
+{
+"ad": "BIST sinama",
+"alt": -0.025068574591876606,
+"fark": -0.011673390270763346,
+"kume": 39,
+"n": 272,
+"se": 0.006834277714853704,
+"ust": 0.0017217940503499122
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00034569435319420003,
@@ -2245,13 +3107,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_NR7_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018780821136762566,
+"fark": 0.012890930289739363,
+"kume": 21,
+"n": 40,
+"se": 0.016159056850256086,
+"ust": 0.044562681716241295
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04766413256868059,
+"fark": -0.01631988840619739,
+"kume": 15,
+"n": 48,
+"se": 0.015991961307389384,
+"ust": 0.015024355756285804
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0063026988838574575,
@@ -2299,13 +3181,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W2D_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032699502300645854,
+"fark": -0.019101164112663688,
+"kume": 68,
+"n": 389,
+"se": 0.006937927646929676,
+"ust": -0.0055028259246815234
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02465734166428865,
+"fark": -0.00590255850167911,
+"kume": 36,
+"n": 273,
+"se": 0.009568766919698745,
+"ust": 0.01285222466093043
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010897923767492082,
@@ -2353,13 +3255,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W2D_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.030541584298852814,
+"fark": 0.017089571560136248,
+"kume": 16,
+"n": 30,
+"se": 0.024301610132137278,
+"ust": 0.06472072741912531
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05327163283627383,
+"fark": 0.004729132675631419,
+"kume": 18,
+"n": 61,
+"se": 0.029592227301992475,
+"ust": 0.06272989818753667
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00642925403942491,
@@ -2407,13 +3329,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W1_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02079083278979065,
+"fark": -0.005075207617870797,
+"kume": 71,
+"n": 481,
+"se": 0.008018176108122374,
+"ust": 0.010640417554049056
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03065005112710224,
+"fark": -0.017573393081931118,
+"kume": 41,
+"n": 368,
+"se": 0.006671764308760777,
+"ust": -0.004496735036759996
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00027436304172625913,
@@ -2461,13 +3403,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W1_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.038433984475181295,
+"fark": -0.008668238731119875,
+"kume": 25,
+"n": 45,
+"se": 0.015186604971459908,
+"ust": 0.021097507012941545
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02383579774998821,
+"fark": -0.007547181045569268,
+"kume": 22,
+"n": 82,
+"se": 0.008310518726744359,
+"ust": 0.008741435658849675
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.000998479221747053,
@@ -2515,7 +3477,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -2531,6 +3493,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C200:D3_AYK_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01585260208433694,
+"fark": -0.004950249039851529,
+"kume": 74,
+"n": 541,
+"se": 0.005562425022696639,
+"ust": 0.005952104004633883
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022205260614942362,
+"fark": -0.010636457848989136,
+"kume": 43,
+"n": 595,
+"se": 0.005902450390792462,
+"ust": 0.0009323449169640896
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0018164593602762007,
@@ -2578,13 +3560,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_AYK_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0183348300440728,
+"fark": 0.009142829473107673,
+"kume": 32,
+"n": 93,
+"se": 0.014019214039377793,
+"ust": 0.03662048899028815
+},
+{
+"ad": "BIST sinama",
+"alt": -0.030141173003623664,
+"fark": -0.006419461971457798,
+"kume": 30,
+"n": 175,
+"se": 0.01210291379192136,
+"ust": 0.01730224906070807
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0067064535480478174,
@@ -2632,13 +3634,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_NR7_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015204943769247796,
+"fark": 0.000792366065400597,
+"kume": 71,
+"n": 331,
+"se": 0.008161892772779792,
+"ust": 0.01678967590004899
+},
+{
+"ad": "BIST sinama",
+"alt": -0.025068574591876606,
+"fark": -0.011673390270763346,
+"kume": 39,
+"n": 272,
+"se": 0.006834277714853704,
+"ust": 0.0017217940503499122
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00034569435319420003,
@@ -2686,13 +3708,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_NR7_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018780821136762566,
+"fark": 0.012890930289739363,
+"kume": 21,
+"n": 40,
+"se": 0.016159056850256086,
+"ust": 0.044562681716241295
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04766413256868059,
+"fark": -0.01631988840619739,
+"kume": 15,
+"n": 48,
+"se": 0.015991961307389384,
+"ust": 0.015024355756285804
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0063026988838574575,
@@ -2740,13 +3782,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W2D_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032699502300645854,
+"fark": -0.019101164112663688,
+"kume": 68,
+"n": 389,
+"se": 0.006937927646929676,
+"ust": -0.0055028259246815234
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02465734166428865,
+"fark": -0.00590255850167911,
+"kume": 36,
+"n": 273,
+"se": 0.009568766919698745,
+"ust": 0.01285222466093043
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010897923767492082,
@@ -2794,13 +3856,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W2D_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.030541584298852814,
+"fark": 0.017089571560136248,
+"kume": 16,
+"n": 30,
+"se": 0.024301610132137278,
+"ust": 0.06472072741912531
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05327163283627383,
+"fark": 0.004729132675631419,
+"kume": 18,
+"n": 61,
+"se": 0.029592227301992475,
+"ust": 0.06272989818753667
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00642925403942491,
@@ -2848,13 +3930,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W1_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02079083278979065,
+"fark": -0.005075207617870797,
+"kume": 71,
+"n": 481,
+"se": 0.008018176108122374,
+"ust": 0.010640417554049056
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03065005112710224,
+"fark": -0.017573393081931118,
+"kume": 41,
+"n": 368,
+"se": 0.006671764308760777,
+"ust": -0.004496735036759996
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00027436304172625913,
@@ -2902,13 +4004,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W1_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.038433984475181295,
+"fark": -0.008668238731119875,
+"kume": 25,
+"n": 45,
+"se": 0.015186604971459908,
+"ust": 0.021097507012941545
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02383579774998821,
+"fark": -0.007547181045569268,
+"kume": 22,
+"n": 82,
+"se": 0.008310518726744359,
+"ust": 0.008741435658849675
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.000998479221747053,
@@ -2956,7 +4078,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi; kol B satırları Ç199 (D2) ve Ç200 (D3) dosyasında aynı olaylar: iki satırın B sonuçları birebir aynı",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -2972,6 +4094,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C201:Y13",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01503288701112454,
+"fark": -9.474888318883406e-05,
+"kume": 58,
+"n": 268,
+"se": 0.007621499044865157,
+"ust": 0.014843389244746874
+},
+{
+"ad": "BIST sinama",
+"alt": -0.025640797236004143,
+"fark": -0.013174481009332994,
+"kume": 34,
+"n": 322,
+"se": 0.006360365421770995,
+"ust": -0.0007081647826618458
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0011867513575098256,
@@ -3019,7 +4161,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -3035,6 +4177,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C202:DS01",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01653639529653336,
+"fark": -0.005219560219968241,
+"kume": 44,
+"n": 484,
+"se": 0.005773895447227101,
+"ust": 0.0060972748565968765
+},
+{
+"ad": "BIST sinama",
+"alt": -0.013960591829561664,
+"fark": -0.0035780713066116783,
+"kume": 38,
+"n": 812,
+"se": 0.00529720434844387,
+"ust": 0.006804449216338306
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0029733735437977847,
@@ -3082,13 +4244,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS02",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.011269018589495892,
+"fark": 0.004544665922005138,
+"kume": 24,
+"n": 274,
+"se": 0.008068206383418893,
+"ust": 0.02035835043350617
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018934467825590367,
+"fark": -0.005623572550893046,
+"kume": 21,
+"n": 186,
+"se": 0.0067912730993353685,
+"ust": 0.007687322723804276
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0009924932840891297,
@@ -3136,13 +4318,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS03",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0426800666719942,
+"fark": -0.013028808646563833,
+"kume": 39,
+"n": 154,
+"se": 0.015128192870117536,
+"ust": 0.016622449378866536
+},
+{
+"ad": "BIST sinama",
+"alt": -0.029485878778420807,
+"fark": -0.013296278685697068,
+"kume": 37,
+"n": 369,
+"se": 0.00826000004730803,
+"ust": 0.002893321407026672
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0030972368627814606,
@@ -3190,13 +4392,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS04",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.05106882250386047,
+"fark": 0.008927926418080429,
+"kume": 31,
+"n": 113,
+"se": 0.03061058618466372,
+"ust": 0.06892467534002132
+},
+{
+"ad": "BIST sinama",
+"alt": -0.048056180610630404,
+"fark": 0.003235802770131704,
+"kume": 28,
+"n": 67,
+"se": 0.026169379275899036,
+"ust": 0.05452778615089381
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.001887356024590568,
@@ -3244,13 +4466,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS05",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.011473865861072024,
+"fark": -0.0028113750943096222,
+"kume": 57,
+"n": 696,
+"se": 0.004419638146307348,
+"ust": 0.00585111567245278
+},
+{
+"ad": "BIST sinama",
+"alt": -0.007350441561707227,
+"fark": 0.0002039803916243118,
+"kume": 39,
+"n": 1214,
+"se": 0.0038542969149650704,
+"ust": 0.00775840234495585
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0012772948427931757,
@@ -3298,13 +4540,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS06",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.05163104012894776,
+"fark": -0.02484903166935046,
+"kume": 25,
+"n": 44,
+"se": 0.013664290030406784,
+"ust": 0.0019329767902468362
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018612860862096174,
+"fark": -0.00019855648612619416,
+"kume": 28,
+"n": 104,
+"se": 0.00939505325304591,
+"ust": 0.018215747889843786
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.005667900864593774,
@@ -3352,13 +4614,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS07",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02163666230504042,
+"fark": -0.00032273344147150406,
+"kume": 20,
+"n": 46,
+"se": 0.010874453501820876,
+"ust": 0.020991195422097413
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02713135792519481,
+"fark": -0.007626139172487057,
+"kume": 32,
+"n": 150,
+"se": 0.009951642220769262,
+"ust": 0.011879079580220699
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00228016115750266,
@@ -3406,13 +4688,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS08",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.006765994277873529,
+"fark": -0.0008087609146899611,
+"kume": 58,
+"n": 1473,
+"se": 0.0030394047771344734,
+"ust": 0.005148472448493606
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0015905785816100488,
+"fark": 0.002543678863824796,
+"kume": 39,
+"n": 3140,
+"se": 0.0021093150231810435,
+"ust": 0.006677936309259641
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0005676991552275245,
@@ -3460,13 +4762,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS09",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.010869690579922129,
+"fark": 0.0014335725987838835,
+"kume": 56,
+"n": 740,
+"se": 0.006277175091176537,
+"ust": 0.013736835777489895
+},
+{
+"ad": "BIST sinama",
+"alt": -0.010426370029450066,
+"fark": -0.0011759540493571034,
+"kume": 38,
+"n": 1298,
+"se": 0.0047195999898433484,
+"ust": 0.00807446193073586
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0010200208739102185,
@@ -3514,13 +4836,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS10",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.012217695602316081,
+"fark": 0.00015841529039468662,
+"kume": 49,
+"n": 621,
+"se": 0.006314342292199371,
+"ust": 0.012534526183105453
+},
+{
+"ad": "BIST sinama",
+"alt": -0.013771163065569424,
+"fark": -0.003089014884667911,
+"kume": 36,
+"n": 937,
+"se": 0.005450075602500772,
+"ust": 0.007593133296233602
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0003205910937409406,
@@ -3568,7 +4910,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -3579,6 +4921,26 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "C202:DS12",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.017518969240129502,
+"fark": 0.0011345408653627188,
+"kume": 41,
+"n": 164,
+"se": 0.009517096992598072,
+"ust": 0.01978805097085494
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012998103394914829,
+"fark": -0.0033559674747499573,
+"kume": 37,
+"n": 415,
+"se": 0.004919457102124934,
+"ust": 0.006286168445414913
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0050903670793966856,
@@ -3626,13 +4988,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS13",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.031041566108130938,
+"fark": 0.017532919907656933,
+"kume": 21,
+"n": 64,
+"se": 0.0247829010284632,
+"ust": 0.0661074059234448
+},
+{
+"ad": "BIST sinama",
+"alt": -0.007716259177489783,
+"fark": 0.018584351193505964,
+"kume": 31,
+"n": 180,
+"se": 0.013418678760712116,
+"ust": 0.04488496156450171
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.003230832782048266,
@@ -3680,13 +5062,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS14",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.1049267462911051,
+"fark": -0.07656264612645704,
+"kume": 9,
+"n": 14,
+"se": 0.014471479675840846,
+"ust": -0.048198545961808975
+},
+{
+"ad": "BIST sinama",
+"alt": -0.06554590850937453,
+"fark": -0.024083018357925222,
+"kume": 14,
+"n": 29,
+"se": 0.021154535791555774,
+"ust": 0.017379871793524092
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.010519006833161874,
@@ -3734,13 +5136,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS15",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0351514011113453,
+"fark": -0.0351514011113453,
+"kume": 1,
+"n": 1,
+"se": 0.0,
+"ust": -0.0351514011113453
+},
+{
+"ad": "BIST sinama",
+"alt": 0.0550202943510711,
+"fark": 0.0550202943510711,
+"kume": 1,
+"n": 1,
+"se": 0.0,
+"ust": 0.0550202943510711
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0451359596183786,
@@ -3770,13 +5192,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS16",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.008850111998552828,
+"fark": 0.008159560851767035,
+"kume": 35,
+"n": 109,
+"se": 0.008678404515469319,
+"ust": 0.025169233702086898
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012503708173247228,
+"fark": 0.00048044331009580824,
+"kume": 36,
+"n": 216,
+"se": 0.006624567083338284,
+"ust": 0.013464594793438846
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0015706339608027944,
@@ -3824,13 +5266,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS17",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02386559484995906,
+"fark": -0.01165725546438941,
+"kume": 49,
+"n": 586,
+"se": 0.00622874458447431,
+"ust": 0.0005510839211802353
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01313810553503138,
+"fark": -0.0034775447423956167,
+"kume": 39,
+"n": 1239,
+"se": 0.0049288575472631446,
+"ust": 0.006183016050240147
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.005957624595168551,
@@ -3878,13 +5340,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS18",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.009274402469443426,
+"fark": -0.0009508962616898242,
+"kume": 45,
+"n": 541,
+"se": 0.004246686840690613,
+"ust": 0.007372609946063778
+},
+{
+"ad": "BIST sinama",
+"alt": -0.007895302370736426,
+"fark": -0.00048409798768516224,
+"kume": 37,
+"n": 1107,
+"se": 0.003781226726046563,
+"ust": 0.0069271063953661016
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0003621372240281339,
@@ -3932,13 +5414,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS19",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.009022828078999658,
+"fark": 0.005666435059550493,
+"kume": 38,
+"n": 222,
+"se": 0.0074945220094643624,
+"ust": 0.020355698198100642
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0122994108623092,
+"fark": 0.004249492039241634,
+"kume": 36,
+"n": 248,
+"se": 0.008443317806913691,
+"ust": 0.02079839494079247
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.00015370553156861377,
@@ -3986,13 +5488,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.008557378368724503,
+"fark": 0.0027166562626717264,
+"kume": 51,
+"n": 680,
+"se": 0.0057520584854062395,
+"ust": 0.013990690894067955
+},
+{
+"ad": "BIST sinama",
+"alt": -0.013400874488174671,
+"fark": -0.005443103505908817,
+"kume": 37,
+"n": 1208,
+"se": 0.004060087235849926,
+"ust": 0.002514667476357038
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00142183937000186,
@@ -4040,13 +5562,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS21",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01970680805051827,
+"fark": -0.001990682334232496,
+"kume": 38,
+"n": 481,
+"se": 0.009038839651166211,
+"ust": 0.015725443382053277
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02358477881218796,
+"fark": -0.014440627424355295,
+"kume": 38,
+"n": 662,
+"se": 0.004665383361139115,
+"ust": -0.00529647603652263
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0028059890393402594,
@@ -4094,13 +5636,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS22",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02980944567580446,
+"fark": 0.000946487468277189,
+"kume": 20,
+"n": 26,
+"se": 0.015691802624531456,
+"ust": 0.03170242061235884
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04364537681233693,
+"fark": -0.019254274637815857,
+"kume": 19,
+"n": 60,
+"se": 0.01244443988495973,
+"ust": 0.005136827536705215
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0032175767487890674,
@@ -4148,13 +5710,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS23",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015242620400607528,
+"fark": -0.006243020533750016,
+"kume": 55,
+"n": 522,
+"se": 0.0045916325851313835,
+"ust": 0.002756579333107496
+},
+{
+"ad": "BIST sinama",
+"alt": 0.0011890760337921365,
+"fark": 0.005923877902596205,
+"kume": 39,
+"n": 1095,
+"se": 0.0024157152391857495,
+"ust": 0.010658679771400274
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0020881799914714196,
@@ -4202,13 +5784,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS25",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.016661103827973558,
+"fark": -0.004464703105230277,
+"kume": 46,
+"n": 339,
+"se": 0.006222653429971061,
+"ust": 0.007731697617513003
+},
+{
+"ad": "BIST sinama",
+"alt": -0.009714111946663622,
+"fark": -0.003493709835548435,
+"kume": 38,
+"n": 926,
+"se": 0.0031736745464873406,
+"ust": 0.0027266922755667523
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.001184099153292486,
@@ -4256,7 +5858,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -4267,6 +5869,26 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "DS_ANA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.004941379425443987,
+"fark": 0.0015676774726555403,
+"kume": 63,
+"n": 2416,
+"se": 0.0033209473969895553,
+"ust": 0.008076734370755068
+},
+{
+"ad": "BIST sinama",
+"alt": -0.002368903384024392,
+"fark": 0.0009361557518765399,
+"kume": 40,
+"n": 5433,
+"se": 0.001686254661173945,
+"ust": 0.004241214887777471
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0005708230224349823,
@@ -4314,7 +5936,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -4330,6 +5952,26 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C194:Y10",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.04283293380090156,
+"fark": -0.008947915244003856,
+"kume": 17,
+"n": 34,
+"se": 0.017288274773927397,
+"ust": 0.02493710331289384
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04210483640941601,
+"fark": -0.023998862536863726,
+"kume": 20,
+"n": 66,
+"se": 0.009237741771710349,
+"ust": -0.0058928886643114416
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0012221054820721147,
@@ -4377,13 +6019,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C194:Y10b",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.04625372701851396,
+"fark": 0.00020323772389415175,
+"kume": 7,
+"n": 11,
+"se": 0.023702533031840875,
+"ust": 0.04666020246630227
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05424384638819975,
+"fark": -0.027606716475964035,
+"kume": 14,
+"n": 37,
+"se": 0.013590372404201894,
+"ust": -0.0009695865637283224
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.010735109523689257,
@@ -4422,13 +6084,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C194:Y10c",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.024977848018062694,
+"fark": -0.01615958361854233,
+"kume": 68,
+"n": 418,
+"se": 0.004499114489551205,
+"ust": -0.007341319219021968
+},
+{
+"ad": "BIST sinama",
+"alt": -0.023998882409607007,
+"fark": -0.012175214752666912,
+"kume": 41,
+"n": 378,
+"se": 0.006032483498438823,
+"ust": -0.00035154709572681776
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0006143765388559083,
@@ -4476,13 +6158,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C195:Y11",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.17274322092438887,
+"fark": -0.054870898057498195,
+"kume": 5,
+"n": 7,
+"se": 0.06013894023820953,
+"ust": 0.06300142480939247
+},
+{
+"ad": "BIST sinama",
+"alt": -0.060375481509232796,
+"fark": -0.03903856505980704,
+"kume": 5,
+"n": 10,
+"se": 0.010886181861951918,
+"ust": -0.01770164861038128
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0032363382683317857,
@@ -4530,13 +6232,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C195:Y11b",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.3478080587089838,
+"fark": -0.10459508096307046,
+"kume": 3,
+"n": 3,
+"se": 0.12408825395199659,
+"ust": 0.13861789678284284
+},
+{
+"ad": "BIST sinama",
+"alt": -0.07257672429142593,
+"fark": -0.047083026599507825,
+"kume": 5,
+"n": 8,
+"se": 0.013006988618325567,
+"ust": -0.021589328907589717
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.004633850329953976,
@@ -4575,13 +6297,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C195:Y11c",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.03225302692754324,
+"fark": -0.00760439645721973,
+"kume": 39,
+"n": 124,
+"se": 0.012575831872614034,
+"ust": 0.017044234013103777
+},
+{
+"ad": "BIST sinama",
+"alt": -0.024081705446697677,
+"fark": 0.0013925052581639326,
+"kume": 24,
+"n": 141,
+"se": 0.012997046277990618,
+"ust": 0.026866715963025544
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.001584019677456903,
@@ -4629,7 +6371,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -4676,6 +6418,26 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "C196:B_F14",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02575423400030335,
+"fark": -0.0024419297752830992,
+"kume": 33,
+"n": 95,
+"se": 0.011894032767867473,
+"ust": 0.020870374449737147
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03201416041745811,
+"fark": -0.007679404530961005,
+"kume": 31,
+"n": 214,
+"se": 0.012415691778825054,
+"ust": 0.0166553513555361
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.005571577866834016,
@@ -4723,13 +6485,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S2",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.025651871016546673,
+"fark": -0.003975804945738912,
+"kume": 36,
+"n": 121,
+"se": 0.011059217383065183,
+"ust": 0.017700261125068846
+},
+{
+"ad": "BIST sinama",
+"alt": -0.039630071855393204,
+"fark": -0.015187367779528692,
+"kume": 26,
+"n": 191,
+"se": 0.012470767385645159,
+"ust": 0.00925533629633582
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0018817692163356926,
@@ -4777,13 +6559,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S3",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.017603850536275945,
+"fark": -0.0003381675539071439,
+"kume": 43,
+"n": 185,
+"se": 0.008809021929780001,
+"ust": 0.01692751542846166
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01539375735520604,
+"fark": -0.003040272354698551,
+"kume": 33,
+"n": 297,
+"se": 0.0063027984696466775,
+"ust": 0.009313212645808935
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0032586103849971976,
@@ -4831,13 +6633,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S4",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.019044908724664685,
+"fark": -0.0024794482433028652,
+"kume": 45,
+"n": 203,
+"se": 0.008451765551715213,
+"ust": 0.014086012238058953
+},
+{
+"ad": "BIST sinama",
+"alt": -0.021452147135070175,
+"fark": -0.007938206332381828,
+"kume": 33,
+"n": 331,
+"se": 0.0068948677564736474,
+"ust": 0.00557573447030652
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0017433505518469356,
@@ -4885,13 +6707,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S5",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.023827918290228053,
+"fark": -0.004482660526801984,
+"kume": 34,
+"n": 119,
+"se": 0.00987002947113575,
+"ust": 0.014862597236624087
+},
+{
+"ad": "BIST sinama",
+"alt": -0.021163396537495143,
+"fark": -0.011817073804696458,
+"kume": 33,
+"n": 273,
+"se": 0.004768532006529941,
+"ust": -0.0024707510718977727
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.001164635301713056,
@@ -4939,13 +6781,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S6",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.019345272446454613,
+"fark": -0.0026666667975671597,
+"kume": 40,
+"n": 169,
+"se": 0.008509492678003803,
+"ust": 0.014011938851320294
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02114543087110546,
+"fark": -0.006308597298351105,
+"kume": 30,
+"n": 253,
+"se": 0.007569813047323649,
+"ust": 0.008528236274403246
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.006358215270904875,
@@ -4993,13 +6855,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S7",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.024245927294809136,
+"fark": 0.00027138571998198225,
+"kume": 35,
+"n": 111,
+"se": 0.012508833170811796,
+"ust": 0.0247886987347731
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03028019759773236,
+"fark": -0.013547745067688865,
+"kume": 28,
+"n": 168,
+"se": 0.008536965576552803,
+"ust": 0.0031847074623546287
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.010669730829959829,
@@ -5047,13 +6929,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S8",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.017698206657688977,
+"fark": -0.0007771836574887219,
+"kume": 44,
+"n": 201,
+"se": 0.008633175000102172,
+"ust": 0.016143839342711536
+},
+{
+"ad": "BIST sinama",
+"alt": -0.021033095463157427,
+"fark": -0.007234649498364735,
+"kume": 33,
+"n": 333,
+"se": 0.007040023451424842,
+"ust": 0.006563796466427956
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.003227533161051074,
@@ -5101,13 +7003,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:B_S9",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.09457253625183121,
+"fark": -0.029317464357207994,
+"kume": 9,
+"n": 13,
+"se": 0.033293404027868984,
+"ust": 0.03593760753741521
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04721833641175023,
+"fark": -0.012370160804281254,
+"kume": 11,
+"n": 26,
+"se": 0.017779681432382132,
+"ust": 0.022478014803187726
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.002896572093822424,
@@ -5155,13 +7077,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:G1",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.011223097633532526,
+"fark": -0.0023743129728357763,
+"kume": 72,
+"n": 1135,
+"se": 0.004514686051375893,
+"ust": 0.006474471687860973
+},
+{
+"ad": "BIST sinama",
+"alt": -0.023891146043402915,
+"fark": -0.010563612087602944,
+"kume": 43,
+"n": 708,
+"se": 0.006799762222346923,
+"ust": 0.0027639218681970255
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0007397063199501511,
@@ -5209,13 +7151,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:G2",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018657124102388317,
+"fark": -0.002258674109004769,
+"kume": 45,
+"n": 205,
+"se": 0.008366556119073238,
+"ust": 0.014139775884378779
+},
+{
+"ad": "BIST sinama",
+"alt": -0.020921590603503057,
+"fark": -0.007496018760150376,
+"kume": 33,
+"n": 334,
+"se": 0.00684978155273096,
+"ust": 0.005929553083202306
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.002170405857916483,
@@ -5263,13 +7225,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C196:G2u",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.09457253625183121,
+"fark": -0.029317464357207994,
+"kume": 9,
+"n": 13,
+"se": 0.033293404027868984,
+"ust": 0.03593760753741521
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04721833641175023,
+"fark": -0.012370160804281254,
+"kume": 11,
+"n": 26,
+"se": 0.017779681432382132,
+"ust": 0.022478014803187726
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.002896572093822424,
@@ -5317,13 +7299,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C197:P_AB_alt20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.014777982428182495,
+"fark": -0.006660620191660225,
+"kume": 63,
+"n": 439,
+"se": 0.004141511345164424,
+"ust": 0.001456742044862045
+},
+{
+"ad": "BIST sinama",
+"alt": -0.029504500175253474,
+"fark": -0.021666375116724916,
+"kume": 38,
+"n": 346,
+"se": 0.003999043397208448,
+"ust": -0.013828250058196358
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010688123517259497,
@@ -5371,13 +7373,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C197:P_AB_ust20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.027452286400746623,
+"fark": -0.014974280233143782,
+"kume": 72,
+"n": 449,
+"se": 0.00636632967734839,
+"ust": -0.0024962740655409387
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022765774815402207,
+"fark": -0.0036932731455603207,
+"kume": 43,
+"n": 378,
+"se": 0.009730868198898922,
+"ust": 0.015379228524281564
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.001672155527327245,
@@ -5425,13 +7447,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C197:P_C_alt20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01444102843375811,
+"fark": -0.003379052164850883,
+"kume": 44,
+"n": 301,
+"se": 0.005643865443320013,
+"ust": 0.007682924104056342
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022239640074945735,
+"fark": -0.011724742201381646,
+"kume": 39,
+"n": 342,
+"se": 0.005364743813042903,
+"ust": -0.001209844327817556
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.000743275273153816,
@@ -5479,13 +7521,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C197:P_C_ust20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032136263642801484,
+"fark": -0.013032350790063088,
+"kume": 44,
+"n": 311,
+"se": 0.00974689431262163,
+"ust": 0.006071562062675307
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03139717491090054,
+"fark": -0.01781665181820142,
+"kume": 43,
+"n": 382,
+"se": 0.006928838312601594,
+"ust": -0.004236128725502296
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.002431029347597639,
@@ -5533,13 +7595,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E1_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01893873078946842,
+"fark": -0.009530174587833852,
+"kume": 76,
+"n": 955,
+"se": 0.004800283776344167,
+"ust": -0.00012161838619928478
+},
+{
+"ad": "BIST sinama",
+"alt": -0.017933682819597032,
+"fark": -0.005503379159578236,
+"kume": 43,
+"n": 683,
+"se": 0.006341991663274896,
+"ust": 0.006926924500440559
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00016904649780483265,
@@ -5587,13 +7669,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E1_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02194899585227943,
+"fark": -0.00437573013631462,
+"kume": 32,
+"n": 107,
+"se": 0.008965951895900413,
+"ust": 0.013197535579650189
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022885023297924408,
+"fark": -0.005039656711398706,
+"kume": 28,
+"n": 169,
+"se": 0.009104778870676377,
+"ust": 0.012805709875126994
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.008061529724869072,
@@ -5641,13 +7743,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E1t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.013052184819388295,
+"fark": -0.0071725068974076425,
+"kume": 76,
+"n": 1242,
+"se": 0.0029998356744799248,
+"ust": -0.0012928289754269903
+},
+{
+"ad": "BIST sinama",
+"alt": -0.017487659953619894,
+"fark": -0.009853962595580806,
+"kume": 43,
+"n": 1152,
+"se": 0.0038947435500199423,
+"ust": -0.002220265237541719
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0017608118866287634,
@@ -5695,13 +7817,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E1t_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02522325581892172,
+"fark": 9.868447663763387e-05,
+"kume": 33,
+"n": 98,
+"se": 0.012919357293652732,
+"ust": 0.025420624772196986
+},
+{
+"ad": "BIST sinama",
+"alt": -0.023740291782455784,
+"fark": -0.009916435393194882,
+"kume": 29,
+"n": 165,
+"se": 0.007052987953704543,
+"ust": 0.003907420996066021
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.002799148378397153,
@@ -5749,13 +7891,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E2_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.013651951920283904,
+"fark": -0.0076588110676825485,
+"kume": 78,
+"n": 1814,
+"se": 0.0030577249247966103,
+"ust": -0.0016656702150811926
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018186424644219323,
+"fark": -0.009792175365649906,
+"kume": 43,
+"n": 1665,
+"se": 0.004282780244168071,
+"ust": -0.0013979260870804876
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0012802945312073255,
@@ -5803,13 +7965,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E2_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015364588336572865,
+"fark": 0.005154302949684809,
+"kume": 41,
+"n": 150,
+"se": 0.010468822084825344,
+"ust": 0.025673194235942484
+},
+{
+"ad": "BIST sinama",
+"alt": -0.029693018108162453,
+"fark": -0.01074019871557362,
+"kume": 33,
+"n": 266,
+"se": 0.009669805812545323,
+"ust": 0.008212620677015212
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.002323242398389513,
@@ -5857,13 +8039,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E2t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.023596538138186223,
+"fark": -0.010355107905500363,
+"kume": 69,
+"n": 379,
+"se": 0.006755831751370337,
+"ust": 0.0028863223271854976
+},
+{
+"ad": "BIST sinama",
+"alt": -0.009018259187662647,
+"fark": 0.006337293301376771,
+"kume": 29,
+"n": 170,
+"se": 0.007834465555632357,
+"ust": 0.02169284579041619
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0003625702675603036,
@@ -5911,13 +8113,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_E2t_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.05672429783227016,
+"fark": -0.020888154931972994,
+"kume": 27,
+"n": 57,
+"se": 0.018283746377702637,
+"ust": 0.01494798796832417
+},
+{
+"ad": "BIST sinama",
+"alt": -0.020208097170170827,
+"fark": 0.005106727348343121,
+"kume": 18,
+"n": 68,
+"se": 0.012915726795160178,
+"ust": 0.030421551866857067
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0019003626679777543,
@@ -5965,13 +8187,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W1_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02079083278979065,
+"fark": -0.005075207617870797,
+"kume": 71,
+"n": 481,
+"se": 0.008018176108122374,
+"ust": 0.010640417554049056
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03065005112710224,
+"fark": -0.017573393081931118,
+"kume": 41,
+"n": 368,
+"se": 0.006671764308760777,
+"ust": -0.004496735036759996
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00027436304172625913,
@@ -6019,13 +8261,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W1_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.038433984475181295,
+"fark": -0.008668238731119875,
+"kume": 25,
+"n": 45,
+"se": 0.015186604971459908,
+"ust": 0.021097507012941545
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02383579774998821,
+"fark": -0.007547181045569268,
+"kume": 22,
+"n": 82,
+"se": 0.008310518726744359,
+"ust": 0.008741435658849675
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.000998479221747053,
@@ -6073,13 +8335,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W1t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.022472506297680807,
+"fark": -0.014387458012170793,
+"kume": 73,
+"n": 488,
+"se": 0.004125024635464294,
+"ust": -0.006302409726660777
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02146312345705536,
+"fark": -0.006242196211873592,
+"kume": 43,
+"n": 422,
+"se": 0.007765779206725391,
+"ust": 0.008978731033308174
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0013701263467401092,
@@ -6127,13 +8409,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W1t_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.04233419781328475,
+"fark": -0.014805010937203095,
+"kume": 25,
+"n": 48,
+"se": 0.014045503508204925,
+"ust": 0.012724175938878557
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05018552649143735,
+"fark": -0.0009937539956391369,
+"kume": 20,
+"n": 65,
+"se": 0.02509784311010113,
+"ust": 0.04819801850015908
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.012169839819226065,
@@ -6181,13 +8483,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2D_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032699502300645854,
+"fark": -0.019101164112663688,
+"kume": 68,
+"n": 389,
+"se": 0.006937927646929676,
+"ust": -0.0055028259246815234
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02465734166428865,
+"fark": -0.00590255850167911,
+"kume": 36,
+"n": 273,
+"se": 0.009568766919698745,
+"ust": 0.01285222466093043
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010897923767492082,
@@ -6235,13 +8557,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2D_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.030541584298852814,
+"fark": 0.017089571560136248,
+"kume": 16,
+"n": 30,
+"se": 0.024301610132137278,
+"ust": 0.06472072741912531
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05327163283627383,
+"fark": 0.004729132675631419,
+"kume": 18,
+"n": 61,
+"se": 0.029592227301992475,
+"ust": 0.06272989818753667
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00642925403942491,
@@ -6289,13 +8631,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2Dt_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01206136274461891,
+"fark": -0.0008565751423379757,
+"kume": 66,
+"n": 409,
+"se": 0.005716728368510681,
+"ust": 0.010348212459942958
+},
+{
+"ad": "BIST sinama",
+"alt": -0.015259631696209464,
+"fark": 0.0006169711583793242,
+"kume": 39,
+"n": 203,
+"se": 0.008100307578871832,
+"ust": 0.016493574012968113
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0006779037562505769,
@@ -6343,13 +8705,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2Dt_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.028904578796625974,
+"fark": -0.008883848161921082,
+"kume": 16,
+"n": 44,
+"se": 0.010214658487094332,
+"ust": 0.011136882472783808
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05849769914128275,
+"fark": -0.01040291442867189,
+"kume": 13,
+"n": 22,
+"se": 0.024538155465617786,
+"ust": 0.03769187028393897
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.006516860746066702,
@@ -6397,13 +8779,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015526195369200316,
+"fark": -0.004261657830278488,
+"kume": 66,
+"n": 408,
+"se": 0.005747213030062158,
+"ust": 0.007002879708643341
+},
+{
+"ad": "BIST sinama",
+"alt": -0.015101246406354882,
+"fark": 0.005907422630918022,
+"kume": 39,
+"n": 215,
+"se": 0.010718708692486176,
+"ust": 0.026916091668190926
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00025167307336077546,
@@ -6451,13 +8853,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.033834588239562376,
+"fark": -0.018829645410650436,
+"kume": 16,
+"n": 32,
+"se": 0.007655583075975479,
+"ust": -0.003824702581738497
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03994392790606497,
+"fark": 0.001371107495251604,
+"kume": 12,
+"n": 18,
+"se": 0.021079099694549273,
+"ust": 0.042686142896568184
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.008128464893820363,
@@ -6505,13 +8927,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.028371302000127656,
+"fark": -0.014495367900145236,
+"kume": 68,
+"n": 389,
+"se": 0.007079558214276744,
+"ust": -0.0006194338001628188
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018925563627261627,
+"fark": -0.00022361680610591566,
+"kume": 37,
+"n": 314,
+"se": 0.009541809602630466,
+"ust": 0.0184783300150498
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -3.102574312913924e-05,
@@ -6559,13 +9001,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W2t_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.038075488726049725,
+"fark": 0.013650024179515278,
+"kume": 19,
+"n": 39,
+"se": 0.026390567808961735,
+"ust": 0.06537553708508027
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05132312652721485,
+"fark": -0.0012639122774047219,
+"kume": 21,
+"n": 80,
+"se": 0.025540415433576595,
+"ust": 0.048795301972405405
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.003921717217208953,
@@ -6613,13 +9075,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W3_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.033166849963589914,
+"fark": -0.018219371073579006,
+"kume": 58,
+"n": 395,
+"se": 0.007626264739801484,
+"ust": -0.0032718921835680984
+},
+{
+"ad": "BIST sinama",
+"alt": -0.029281023827162245,
+"fark": -0.0009091058924125006,
+"kume": 33,
+"n": 156,
+"se": 0.014475468334055991,
+"ust": 0.02746281204233724
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.00037889958091565383,
@@ -6667,13 +9149,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W3_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.06893157388258497,
+"fark": -0.028267072753140034,
+"kume": 11,
+"n": 15,
+"se": 0.020747194453798436,
+"ust": 0.012397428376304899
+},
+{
+"ad": "BIST sinama",
+"alt": -0.08631778159131845,
+"fark": -0.016946254278854937,
+"kume": 6,
+"n": 6,
+"se": 0.03539363638390996,
+"ust": 0.05242527303360858
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0037633162487868445,
@@ -6721,13 +9223,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W3t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015317743835395494,
+"fark": -0.00643176336871844,
+"kume": 66,
+"n": 394,
+"se": 0.00453366350340666,
+"ust": 0.002454217097958614
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012154430920059616,
+"fark": 0.004694923655309008,
+"kume": 38,
+"n": 348,
+"se": 0.00859660947722889,
+"ust": 0.021544278230677633
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -8.840664753691588e-06,
@@ -6775,13 +9297,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W3t_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02161880427000128,
+"fark": 0.006133374658967741,
+"kume": 27,
+"n": 61,
+"se": 0.014159274963759705,
+"ust": 0.03388555358793676
+},
+{
+"ad": "BIST sinama",
+"alt": -0.020811948261165884,
+"fark": 0.013536020507480415,
+"kume": 19,
+"n": 95,
+"se": 0.017524473861554233,
+"ust": 0.047883989276126714
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -5.933686508942958e-05,
@@ -6829,13 +9371,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W4_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.011334170942097956,
+"fark": -0.0012632200864491087,
+"kume": 72,
+"n": 531,
+"se": 0.005138240232473902,
+"ust": 0.008807730769199738
+},
+{
+"ad": "BIST sinama",
+"alt": -0.010835933051989047,
+"fark": -0.0015068733482645116,
+"kume": 42,
+"n": 388,
+"se": 0.004759724338634967,
+"ust": 0.007822186355460024
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.00048499826151994437,
@@ -6883,13 +9445,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W4_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.034561951615671084,
+"fark": -0.0010305712164083145,
+"kume": 22,
+"n": 41,
+"se": 0.017107847142481005,
+"ust": 0.03250080918285445
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022775958065518905,
+"fark": 8.84674802116968e-05,
+"kume": 19,
+"n": 59,
+"se": 0.011665523237617654,
+"ust": 0.022952893025942295
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0030844288547254876,
@@ -6937,13 +9519,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W4t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.028725672305928734,
+"fark": -0.013205719499271896,
+"kume": 67,
+"n": 391,
+"se": 0.00791834326870247,
+"ust": 0.0023142333073849445
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03436481574160091,
+"fark": 0.00019453805297488735,
+"kume": 38,
+"n": 142,
+"se": 0.01763232336457949,
+"ust": 0.03475389184755069
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 1.7667678040285275e-06,
@@ -6991,13 +9593,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W4t_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.04604679879063975,
+"fark": -0.008428533310352313,
+"kume": 24,
+"n": 43,
+"se": 0.019192992591983385,
+"ust": 0.029189732169935118
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05242034878445981,
+"fark": 0.01857650319500975,
+"kume": 15,
+"n": 33,
+"se": 0.03622288366299468,
+"ust": 0.08957335517447931
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0007820404702534513,
@@ -7045,13 +9667,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W5a_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02727415832486088,
+"fark": -0.016151583962271315,
+"kume": 67,
+"n": 402,
+"se": 0.0056747828380559005,
+"ust": -0.005029009599681751
+},
+{
+"ad": "BIST sinama",
+"alt": -0.019947572263322177,
+"fark": -0.007746655874562977,
+"kume": 38,
+"n": 268,
+"se": 0.0062249573412036735,
+"ust": 0.004454260514196223
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0010403980031841887,
@@ -7099,13 +9741,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W5a_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0049970651357440984,
+"fark": 0.03463633278398898,
+"kume": 17,
+"n": 40,
+"se": 0.020221121387618918,
+"ust": 0.07426973070372206
+},
+{
+"ad": "BIST sinama",
+"alt": -0.014575721138202918,
+"fark": 0.008488467725065854,
+"kume": 18,
+"n": 45,
+"se": 0.011767443297586107,
+"ust": 0.03155265658833463
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.004771783508735084,
@@ -7153,13 +9815,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W5b_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.019156190539282393,
+"fark": -0.010071576128656903,
+"kume": 71,
+"n": 559,
+"se": 0.004635007352359945,
+"ust": -0.0009869617180314118
+},
+{
+"ad": "BIST sinama",
+"alt": -0.025035593682301346,
+"fark": -0.010229013932897876,
+"kume": 38,
+"n": 342,
+"se": 0.007554377423165036,
+"ust": 0.0045775658165055945
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.000701322275074649,
@@ -7207,13 +9889,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W5b_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.017732359919521698,
+"fark": 0.0080648484325436,
+"kume": 25,
+"n": 61,
+"se": 0.013161840995951682,
+"ust": 0.03386205678460889
+},
+{
+"ad": "BIST sinama",
+"alt": -0.034115534000319137,
+"fark": -0.009196961147779691,
+"kume": 18,
+"n": 62,
+"se": 0.012713557577826247,
+"ust": 0.015721611704759754
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0013390215507761223,
@@ -7261,13 +9963,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W6_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.012243205916149625,
+"fark": -0.00350607640807534,
+"kume": 67,
+"n": 562,
+"se": 0.004457719136772595,
+"ust": 0.005231053099998946
+},
+{
+"ad": "BIST sinama",
+"alt": -0.030992580928831434,
+"fark": -0.01788473073219299,
+"kume": 38,
+"n": 327,
+"se": 0.006687678671754308,
+"ust": -0.004776880535554548
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0006968427666221783,
@@ -7315,13 +10037,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W6_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0006283472628643288,
+"fark": 0.03199982802042504,
+"kume": 10,
+"n": 15,
+"se": 0.016647028205759883,
+"ust": 0.0646280033037144
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05812836414045301,
+"fark": -0.009210264364316014,
+"kume": 5,
+"n": 9,
+"se": 0.02495821417149847,
+"ust": 0.03970783541182099
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00953786298356189,
@@ -7369,13 +10111,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W6t_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.03281653131348384,
+"fark": -0.022412685966948356,
+"kume": 76,
+"n": 547,
+"se": 0.005308084360477288,
+"ust": -0.012008840620412872
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0283547258822232,
+"fark": -0.014569255336580763,
+"kume": 43,
+"n": 652,
+"se": 0.007033403339613488,
+"ust": -0.0007837847909383262
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0022168376837715617,
@@ -7423,13 +10185,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C198:D1_W6t_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.027854589519850155,
+"fark": -0.009098444013943179,
+"kume": 37,
+"n": 108,
+"se": 0.009569461992809683,
+"ust": 0.009657701491963799
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02897958408253815,
+"fark": -0.006345735525406689,
+"kume": 31,
+"n": 218,
+"se": 0.011547881916903806,
+"ust": 0.016288113031724772
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0019300796162383038,
@@ -7477,13 +10259,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_AYK_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01585260208433694,
+"fark": -0.004950249039851529,
+"kume": 74,
+"n": 541,
+"se": 0.005562425022696639,
+"ust": 0.005952104004633883
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022205260614942362,
+"fark": -0.010636457848989136,
+"kume": 43,
+"n": 595,
+"se": 0.005902450390792462,
+"ust": 0.0009323449169640896
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0018164593602762007,
@@ -7531,13 +10333,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_AYK_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0183348300440728,
+"fark": 0.009142829473107673,
+"kume": 32,
+"n": 93,
+"se": 0.014019214039377793,
+"ust": 0.03662048899028815
+},
+{
+"ad": "BIST sinama",
+"alt": -0.030141173003623664,
+"fark": -0.006419461971457798,
+"kume": 30,
+"n": 175,
+"se": 0.01210291379192136,
+"ust": 0.01730224906070807
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0067064535480478174,
@@ -7585,13 +10407,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_AY_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018471595136016858,
+"fark": -0.005761896291876333,
+"kume": 68,
+"n": 387,
+"se": 0.006484540226602309,
+"ust": 0.006947802552264194
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01992251672313665,
+"fark": -0.006561367143342874,
+"kume": 43,
+"n": 564,
+"se": 0.00681691305091519,
+"ust": 0.006799782436450899
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0034089601103894735,
@@ -7639,13 +10481,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_AY_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02308928581044302,
+"fark": -0.004752706576836773,
+"kume": 23,
+"n": 66,
+"se": 0.009355397568166451,
+"ust": 0.01358387265676947
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04084182082076969,
+"fark": -0.02125569088536207,
+"kume": 26,
+"n": 121,
+"se": 0.009992923436432457,
+"ust": -0.0016695609499544524
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.005669002221062757,
@@ -7693,13 +10555,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_DT_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02243348503444436,
+"fark": -0.011467568468509472,
+"kume": 63,
+"n": 332,
+"se": 0.005594855390783106,
+"ust": -0.000501651902574585
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018597525023834834,
+"fark": -0.004724720586064747,
+"kume": 30,
+"n": 161,
+"se": 0.0070779614478418814,
+"ust": 0.00914808385170534
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -2.674445077438544e-05,
@@ -7747,13 +10629,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_DT_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.057607555932918574,
+"fark": -0.017075117273866833,
+"kume": 16,
+"n": 27,
+"se": 0.02067981564237334,
+"ust": 0.023457321385184908
+},
+{
+"ad": "BIST sinama",
+"alt": -0.055890575345158844,
+"fark": -0.0040855748360702805,
+"kume": 5,
+"n": 15,
+"se": 0.026431122708718658,
+"ust": 0.04771942567301829
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.006177372142048116,
@@ -7801,13 +10703,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_NR7_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015204943769247796,
+"fark": 0.000792366065400597,
+"kume": 71,
+"n": 331,
+"se": 0.008161892772779792,
+"ust": 0.01678967590004899
+},
+{
+"ad": "BIST sinama",
+"alt": -0.025068574591876606,
+"fark": -0.011673390270763346,
+"kume": 39,
+"n": 272,
+"se": 0.006834277714853704,
+"ust": 0.0017217940503499122
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00034569435319420003,
@@ -7855,13 +10777,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_NR7_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018780821136762566,
+"fark": 0.012890930289739363,
+"kume": 21,
+"n": 40,
+"se": 0.016159056850256086,
+"ust": 0.044562681716241295
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04766413256868059,
+"fark": -0.01631988840619739,
+"kume": 15,
+"n": 48,
+"se": 0.015991961307389384,
+"ust": 0.015024355756285804
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0063026988838574575,
@@ -7909,13 +10851,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_PP_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01341273995486332,
+"fark": -0.007645275948226599,
+"kume": 78,
+"n": 1915,
+"se": 0.0029425836768554705,
+"ust": -0.0018778119415898764
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01690015854605245,
+"fark": -0.009197137162899752,
+"kume": 43,
+"n": 1501,
+"se": 0.003930112950588112,
+"ust": -0.0014941157797470524
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0018622809020089372,
@@ -7963,13 +10925,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_PP_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.020086453374742144,
+"fark": -0.0020775500333963704,
+"kume": 44,
+"n": 178,
+"se": 0.009188215990482538,
+"ust": 0.015931353307949404
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02445760632506138,
+"fark": -0.009079825337446855,
+"kume": 32,
+"n": 273,
+"se": 0.007845806626333942,
+"ust": 0.006297955650167671
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.005471773054989803,
@@ -8017,13 +10999,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_RV_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018882841380272228,
+"fark": -0.008608618729771223,
+"kume": 76,
+"n": 914,
+"se": 0.005241950331888268,
+"ust": 0.0016656039207297822
+},
+{
+"ad": "BIST sinama",
+"alt": -0.026207141060059662,
+"fark": -0.01333749314640279,
+"kume": 43,
+"n": 473,
+"se": 0.006566146894722894,
+"ust": -0.00046784523274591774
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.005223758827729891,
@@ -8071,13 +11073,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_RV_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032467453689051885,
+"fark": -0.008187546944662437,
+"kume": 37,
+"n": 98,
+"se": 0.012387707522647676,
+"ust": 0.016092359799727007
+},
+{
+"ad": "BIST sinama",
+"alt": -0.046985604700964315,
+"fark": -0.014354180151596821,
+"kume": 26,
+"n": 102,
+"se": 0.016648685994575252,
+"ust": 0.018277244397770676
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 4.191554295789078e-05,
@@ -8125,13 +11147,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_VCP_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.057785683325432706,
+"fark": 0.007096461898569976,
+"kume": 9,
+"n": 9,
+"se": 0.03310313531836871,
+"ust": 0.07197860712257266
+},
+{
+"ad": "BIST sinama",
+"alt": -0.06433157549571736,
+"fark": -0.009800046778962101,
+"kume": 8,
+"n": 12,
+"se": 0.02782220852895677,
+"ust": 0.04473148193779316
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.004358848860067798,
@@ -8179,13 +11221,14 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_VCP_B",
+"bilgi": [],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0268176829977197,
@@ -8206,13 +11249,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W1_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02079083278979065,
+"fark": -0.005075207617870797,
+"kume": 71,
+"n": 481,
+"se": 0.008018176108122374,
+"ust": 0.010640417554049056
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03065005112710224,
+"fark": -0.017573393081931118,
+"kume": 41,
+"n": 368,
+"se": 0.006671764308760777,
+"ust": -0.004496735036759996
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00027436304172625913,
@@ -8260,13 +11323,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W1_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.038433984475181295,
+"fark": -0.008668238731119875,
+"kume": 25,
+"n": 45,
+"se": 0.015186604971459908,
+"ust": 0.021097507012941545
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02383579774998821,
+"fark": -0.007547181045569268,
+"kume": 22,
+"n": 82,
+"se": 0.008310518726744359,
+"ust": 0.008741435658849675
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.000998479221747053,
@@ -8314,13 +11397,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W2D_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032699502300645854,
+"fark": -0.019101164112663688,
+"kume": 68,
+"n": 389,
+"se": 0.006937927646929676,
+"ust": -0.0055028259246815234
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02465734166428865,
+"fark": -0.00590255850167911,
+"kume": 36,
+"n": 273,
+"se": 0.009568766919698745,
+"ust": 0.01285222466093043
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010897923767492082,
@@ -8368,13 +11471,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W2D_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.030541584298852814,
+"fark": 0.017089571560136248,
+"kume": 16,
+"n": 30,
+"se": 0.024301610132137278,
+"ust": 0.06472072741912531
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05327163283627383,
+"fark": 0.004729132675631419,
+"kume": 18,
+"n": 61,
+"se": 0.029592227301992475,
+"ust": 0.06272989818753667
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00642925403942491,
@@ -8422,13 +11545,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W2_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015526195369200316,
+"fark": -0.004261657830278488,
+"kume": 66,
+"n": 408,
+"se": 0.005747213030062158,
+"ust": 0.007002879708643341
+},
+{
+"ad": "BIST sinama",
+"alt": -0.015101246406354882,
+"fark": 0.005907422630918022,
+"kume": 39,
+"n": 215,
+"se": 0.010718708692486176,
+"ust": 0.026916091668190926
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00025167307336077546,
@@ -8476,13 +11619,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C199:D2_W2_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.033834588239562376,
+"fark": -0.018829645410650436,
+"kume": 16,
+"n": 32,
+"se": 0.007655583075975479,
+"ust": -0.003824702581738497
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03994392790606497,
+"fark": 0.001371107495251604,
+"kume": 12,
+"n": 18,
+"se": 0.021079099694549273,
+"ust": 0.042686142896568184
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.008128464893820363,
@@ -8530,13 +11693,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_AYK_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01585260208433694,
+"fark": -0.004950249039851529,
+"kume": 74,
+"n": 541,
+"se": 0.005562425022696639,
+"ust": 0.005952104004633883
+},
+{
+"ad": "BIST sinama",
+"alt": -0.022205260614942362,
+"fark": -0.010636457848989136,
+"kume": 43,
+"n": 595,
+"se": 0.005902450390792462,
+"ust": 0.0009323449169640896
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0018164593602762007,
@@ -8584,13 +11767,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_AYK_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0183348300440728,
+"fark": 0.009142829473107673,
+"kume": 32,
+"n": 93,
+"se": 0.014019214039377793,
+"ust": 0.03662048899028815
+},
+{
+"ad": "BIST sinama",
+"alt": -0.030141173003623664,
+"fark": -0.006419461971457798,
+"kume": 30,
+"n": 175,
+"se": 0.01210291379192136,
+"ust": 0.01730224906070807
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0067064535480478174,
@@ -8638,13 +11841,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_NR7_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015204943769247796,
+"fark": 0.000792366065400597,
+"kume": 71,
+"n": 331,
+"se": 0.008161892772779792,
+"ust": 0.01678967590004899
+},
+{
+"ad": "BIST sinama",
+"alt": -0.025068574591876606,
+"fark": -0.011673390270763346,
+"kume": 39,
+"n": 272,
+"se": 0.006834277714853704,
+"ust": 0.0017217940503499122
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00034569435319420003,
@@ -8692,13 +11915,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_NR7_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018780821136762566,
+"fark": 0.012890930289739363,
+"kume": 21,
+"n": 40,
+"se": 0.016159056850256086,
+"ust": 0.044562681716241295
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04766413256868059,
+"fark": -0.01631988840619739,
+"kume": 15,
+"n": 48,
+"se": 0.015991961307389384,
+"ust": 0.015024355756285804
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0063026988838574575,
@@ -8746,13 +11989,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W1_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02079083278979065,
+"fark": -0.005075207617870797,
+"kume": 71,
+"n": 481,
+"se": 0.008018176108122374,
+"ust": 0.010640417554049056
+},
+{
+"ad": "BIST sinama",
+"alt": -0.03065005112710224,
+"fark": -0.017573393081931118,
+"kume": 41,
+"n": 368,
+"se": 0.006671764308760777,
+"ust": -0.004496735036759996
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00027436304172625913,
@@ -8800,13 +12063,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W1_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.038433984475181295,
+"fark": -0.008668238731119875,
+"kume": 25,
+"n": 45,
+"se": 0.015186604971459908,
+"ust": 0.021097507012941545
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02383579774998821,
+"fark": -0.007547181045569268,
+"kume": 22,
+"n": 82,
+"se": 0.008310518726744359,
+"ust": 0.008741435658849675
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.000998479221747053,
@@ -8854,13 +12137,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W2D_A",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.032699502300645854,
+"fark": -0.019101164112663688,
+"kume": 68,
+"n": 389,
+"se": 0.006937927646929676,
+"ust": -0.0055028259246815234
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02465734166428865,
+"fark": -0.00590255850167911,
+"kume": 36,
+"n": 273,
+"se": 0.009568766919698745,
+"ust": 0.01285222466093043
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010897923767492082,
@@ -8908,13 +12211,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C200:D3_W2D_B",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.030541584298852814,
+"fark": 0.017089571560136248,
+"kume": 16,
+"n": 30,
+"se": 0.024301610132137278,
+"ust": 0.06472072741912531
+},
+{
+"ad": "BIST sinama",
+"alt": -0.05327163283627383,
+"fark": 0.004729132675631419,
+"kume": 18,
+"n": 61,
+"se": 0.029592227301992475,
+"ust": 0.06272989818753667
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00642925403942491,
@@ -8962,13 +12285,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C201:Y13",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01503288701112454,
+"fark": -9.474888318883406e-05,
+"kume": 58,
+"n": 268,
+"se": 0.007621499044865157,
+"ust": 0.014843389244746874
+},
+{
+"ad": "BIST sinama",
+"alt": -0.025640797236004143,
+"fark": -0.013174481009332994,
+"kume": 34,
+"n": 322,
+"se": 0.006360365421770995,
+"ust": -0.0007081647826618458
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0011867513575098256,
@@ -9016,13 +12359,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C201:Y13b",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.03029478932150675,
+"fark": 0.005580479811555811,
+"kume": 30,
+"n": 88,
+"se": 0.01830370874135845,
+"ust": 0.04145574894461837
+},
+{
+"ad": "BIST sinama",
+"alt": -0.023793113870723918,
+"fark": -0.00729423087156689,
+"kume": 25,
+"n": 142,
+"se": 0.008417797448549504,
+"ust": 0.009204652127590137
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0009574057174596703,
@@ -9070,13 +12433,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C201:Y13c",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015610294505988559,
+"fark": -0.0008482331423175949,
+"kume": 58,
+"n": 266,
+"se": 0.007531663961056614,
+"ust": 0.013913828221353368
+},
+{
+"ad": "BIST sinama",
+"alt": -0.024180890694863982,
+"fark": -0.011782097309328176,
+"kume": 34,
+"n": 320,
+"se": 0.00632591499262031,
+"ust": 0.0006166960762076304
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0007826791808441636,
@@ -9124,13 +12507,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS01",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01653639529653336,
+"fark": -0.005219560219968241,
+"kume": 44,
+"n": 484,
+"se": 0.005773895447227101,
+"ust": 0.0060972748565968765
+},
+{
+"ad": "BIST sinama",
+"alt": -0.013960591829561664,
+"fark": -0.0035780713066116783,
+"kume": 38,
+"n": 812,
+"se": 0.00529720434844387,
+"ust": 0.006804449216338306
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0029733735437977847,
@@ -9178,13 +12581,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS02",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.011269018589495892,
+"fark": 0.004544665922005138,
+"kume": 24,
+"n": 274,
+"se": 0.008068206383418893,
+"ust": 0.02035835043350617
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018934467825590367,
+"fark": -0.005623572550893046,
+"kume": 21,
+"n": 186,
+"se": 0.0067912730993353685,
+"ust": 0.007687322723804276
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0009924932840891297,
@@ -9232,13 +12655,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS03",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0426800666719942,
+"fark": -0.013028808646563833,
+"kume": 39,
+"n": 154,
+"se": 0.015128192870117536,
+"ust": 0.016622449378866536
+},
+{
+"ad": "BIST sinama",
+"alt": -0.029485878778420807,
+"fark": -0.013296278685697068,
+"kume": 37,
+"n": 369,
+"se": 0.00826000004730803,
+"ust": 0.002893321407026672
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0030972368627814606,
@@ -9286,13 +12729,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS04",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.05106882250386047,
+"fark": 0.008927926418080429,
+"kume": 31,
+"n": 113,
+"se": 0.03061058618466372,
+"ust": 0.06892467534002132
+},
+{
+"ad": "BIST sinama",
+"alt": -0.048056180610630404,
+"fark": 0.003235802770131704,
+"kume": 28,
+"n": 67,
+"se": 0.026169379275899036,
+"ust": 0.05452778615089381
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.001887356024590568,
@@ -9340,13 +12803,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS05",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.011473865861072024,
+"fark": -0.0028113750943096222,
+"kume": 57,
+"n": 696,
+"se": 0.004419638146307348,
+"ust": 0.00585111567245278
+},
+{
+"ad": "BIST sinama",
+"alt": -0.007350441561707227,
+"fark": 0.0002039803916243118,
+"kume": 39,
+"n": 1214,
+"se": 0.0038542969149650704,
+"ust": 0.00775840234495585
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0012772948427931757,
@@ -9394,13 +12877,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS06",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.05163104012894776,
+"fark": -0.02484903166935046,
+"kume": 25,
+"n": 44,
+"se": 0.013664290030406784,
+"ust": 0.0019329767902468362
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018612860862096174,
+"fark": -0.00019855648612619416,
+"kume": 28,
+"n": 104,
+"se": 0.00939505325304591,
+"ust": 0.018215747889843786
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.005667900864593774,
@@ -9448,13 +12951,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS07",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02163666230504042,
+"fark": -0.00032273344147150406,
+"kume": 20,
+"n": 46,
+"se": 0.010874453501820876,
+"ust": 0.020991195422097413
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02713135792519481,
+"fark": -0.007626139172487057,
+"kume": 32,
+"n": 150,
+"se": 0.009951642220769262,
+"ust": 0.011879079580220699
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00228016115750266,
@@ -9502,13 +13025,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS08",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.006765994277873529,
+"fark": -0.0008087609146899611,
+"kume": 58,
+"n": 1473,
+"se": 0.0030394047771344734,
+"ust": 0.005148472448493606
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0015905785816100488,
+"fark": 0.002543678863824796,
+"kume": 39,
+"n": 3140,
+"se": 0.0021093150231810435,
+"ust": 0.006677936309259641
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0005676991552275245,
@@ -9556,13 +13099,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS09",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.010869690579922129,
+"fark": 0.0014335725987838835,
+"kume": 56,
+"n": 740,
+"se": 0.006277175091176537,
+"ust": 0.013736835777489895
+},
+{
+"ad": "BIST sinama",
+"alt": -0.010426370029450066,
+"fark": -0.0011759540493571034,
+"kume": 38,
+"n": 1298,
+"se": 0.0047195999898433484,
+"ust": 0.00807446193073586
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0010200208739102185,
@@ -9610,13 +13173,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS10",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.012217695602316081,
+"fark": 0.00015841529039468662,
+"kume": 49,
+"n": 621,
+"se": 0.006314342292199371,
+"ust": 0.012534526183105453
+},
+{
+"ad": "BIST sinama",
+"alt": -0.013771163065569424,
+"fark": -0.003089014884667911,
+"kume": 36,
+"n": 937,
+"se": 0.005450075602500772,
+"ust": 0.007593133296233602
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0003205910937409406,
@@ -9664,7 +13247,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -9675,6 +13258,26 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "C202:DS12",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.017518969240129502,
+"fark": 0.0011345408653627188,
+"kume": 41,
+"n": 164,
+"se": 0.009517096992598072,
+"ust": 0.01978805097085494
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012998103394914829,
+"fark": -0.0033559674747499573,
+"kume": 37,
+"n": 415,
+"se": 0.004919457102124934,
+"ust": 0.006286168445414913
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0050903670793966856,
@@ -9722,13 +13325,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS13",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.031041566108130938,
+"fark": 0.017532919907656933,
+"kume": 21,
+"n": 64,
+"se": 0.0247829010284632,
+"ust": 0.0661074059234448
+},
+{
+"ad": "BIST sinama",
+"alt": -0.007716259177489783,
+"fark": 0.018584351193505964,
+"kume": 31,
+"n": 180,
+"se": 0.013418678760712116,
+"ust": 0.04488496156450171
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.003230832782048266,
@@ -9776,13 +13399,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS14",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.1049267462911051,
+"fark": -0.07656264612645704,
+"kume": 9,
+"n": 14,
+"se": 0.014471479675840846,
+"ust": -0.048198545961808975
+},
+{
+"ad": "BIST sinama",
+"alt": -0.06554590850937453,
+"fark": -0.024083018357925222,
+"kume": 14,
+"n": 29,
+"se": 0.021154535791555774,
+"ust": 0.017379871793524092
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.010519006833161874,
@@ -9830,13 +13473,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS15",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0351514011113453,
+"fark": -0.0351514011113453,
+"kume": 1,
+"n": 1,
+"se": 0.0,
+"ust": -0.0351514011113453
+},
+{
+"ad": "BIST sinama",
+"alt": 0.0550202943510711,
+"fark": 0.0550202943510711,
+"kume": 1,
+"n": 1,
+"se": 0.0,
+"ust": 0.0550202943510711
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0451359596183786,
@@ -9866,13 +13529,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS16",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.008850111998552828,
+"fark": 0.008159560851767035,
+"kume": 35,
+"n": 109,
+"se": 0.008678404515469319,
+"ust": 0.025169233702086898
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012503708173247228,
+"fark": 0.00048044331009580824,
+"kume": 36,
+"n": 216,
+"se": 0.006624567083338284,
+"ust": 0.013464594793438846
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0015706339608027944,
@@ -9920,13 +13603,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS17",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02386559484995906,
+"fark": -0.01165725546438941,
+"kume": 49,
+"n": 586,
+"se": 0.00622874458447431,
+"ust": 0.0005510839211802353
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01313810553503138,
+"fark": -0.0034775447423956167,
+"kume": 39,
+"n": 1239,
+"se": 0.0049288575472631446,
+"ust": 0.006183016050240147
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.005957624595168551,
@@ -9974,13 +13677,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS18",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.009274402469443426,
+"fark": -0.0009508962616898242,
+"kume": 45,
+"n": 541,
+"se": 0.004246686840690613,
+"ust": 0.007372609946063778
+},
+{
+"ad": "BIST sinama",
+"alt": -0.007895302370736426,
+"fark": -0.00048409798768516224,
+"kume": 37,
+"n": 1107,
+"se": 0.003781226726046563,
+"ust": 0.0069271063953661016
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0003621372240281339,
@@ -10028,13 +13751,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS19",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.009022828078999658,
+"fark": 0.005666435059550493,
+"kume": 38,
+"n": 222,
+"se": 0.0074945220094643624,
+"ust": 0.020355698198100642
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0122994108623092,
+"fark": 0.004249492039241634,
+"kume": 36,
+"n": 248,
+"se": 0.008443317806913691,
+"ust": 0.02079839494079247
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.00015370553156861377,
@@ -10082,13 +13825,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS20",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.008557378368724503,
+"fark": 0.0027166562626717264,
+"kume": 51,
+"n": 680,
+"se": 0.0057520584854062395,
+"ust": 0.013990690894067955
+},
+{
+"ad": "BIST sinama",
+"alt": -0.013400874488174671,
+"fark": -0.005443103505908817,
+"kume": 37,
+"n": 1208,
+"se": 0.004060087235849926,
+"ust": 0.002514667476357038
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.00142183937000186,
@@ -10136,13 +13899,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS21",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01970680805051827,
+"fark": -0.001990682334232496,
+"kume": 38,
+"n": 481,
+"se": 0.009038839651166211,
+"ust": 0.015725443382053277
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02358477881218796,
+"fark": -0.014440627424355295,
+"kume": 38,
+"n": 662,
+"se": 0.004665383361139115,
+"ust": -0.00529647603652263
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0028059890393402594,
@@ -10190,13 +13973,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS22",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02980944567580446,
+"fark": 0.000946487468277189,
+"kume": 20,
+"n": 26,
+"se": 0.015691802624531456,
+"ust": 0.03170242061235884
+},
+{
+"ad": "BIST sinama",
+"alt": -0.04364537681233693,
+"fark": -0.019254274637815857,
+"kume": 19,
+"n": 60,
+"se": 0.01244443988495973,
+"ust": 0.005136827536705215
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0032175767487890674,
@@ -10244,13 +14047,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS23",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.015242620400607528,
+"fark": -0.006243020533750016,
+"kume": 55,
+"n": 522,
+"se": 0.0045916325851313835,
+"ust": 0.002756579333107496
+},
+{
+"ad": "BIST sinama",
+"alt": 0.0011890760337921365,
+"fark": 0.005923877902596205,
+"kume": 39,
+"n": 1095,
+"se": 0.0024157152391857495,
+"ust": 0.010658679771400274
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0020881799914714196,
@@ -10298,13 +14121,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS25",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.016661103827973558,
+"fark": -0.004464703105230277,
+"kume": 46,
+"n": 339,
+"se": 0.006222653429971061,
+"ust": 0.007731697617513003
+},
+{
+"ad": "BIST sinama",
+"alt": -0.009714111946663622,
+"fark": -0.003493709835548435,
+"kume": 38,
+"n": 926,
+"se": 0.0031736745464873406,
+"ust": 0.0027266922755667523
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.001184099153292486,
@@ -10352,7 +14195,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -10363,6 +14206,26 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "DS_ANA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.004941379425443987,
+"fark": 0.0015676774726555403,
+"kume": 63,
+"n": 2416,
+"se": 0.0033209473969895553,
+"ust": 0.008076734370755068
+},
+{
+"ad": "BIST sinama",
+"alt": -0.002368903384024392,
+"fark": 0.0009361557518765399,
+"kume": 40,
+"n": 5433,
+"se": 0.001686254661173945,
+"ust": 0.004241214887777471
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0005708230224349823,
@@ -10410,13 +14273,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "TUR:T_CEMAL_OLMAZ",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.1049750056945147,
+"fark": -0.011160470135834122,
+"kume": 3,
+"n": 5,
+"se": 0.0478645589585105,
+"ust": 0.08265406542284645
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0648821597031847,
+"fark": 0.00464662679908516,
+"kume": 4,
+"n": 5,
+"se": 0.035473870664423396,
+"ust": 0.07417541330135502
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0182059577213436,
@@ -10446,13 +14329,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "TUR:T_CEMAL_OLUR",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0817745312286702,
+"fark": -0.02323979232463168,
+"kume": 6,
+"n": 6,
+"se": 0.029864662706142103,
+"ust": 0.035294946579406836
+},
+{
+"ad": "BIST sinama",
+"alt": 0.02429362427563242,
+"fark": 0.11830989989243139,
+"kume": 6,
+"n": 7,
+"se": 0.047967487559591314,
+"ust": 0.21232617550923036
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.027379523328316606,
@@ -10500,13 +14403,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "TUR:T_MODEL_OLMAZ",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.10366833766046918,
+"fark": -0.03407077531572659,
+"kume": 7,
+"n": 10,
+"se": 0.03550896037997071,
+"ust": 0.035526787029015995
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01916983936782636,
+"fark": 0.04258620374712528,
+"kume": 9,
+"n": 16,
+"se": 0.03150818526273043,
+"ust": 0.10434224686207692
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": 0.0020525358876169334,
@@ -10554,13 +14477,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": -1,
 "yontem": "satır"
 },
 {
 "ad": "TUR:T_MODEL_OLUR",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.08349601413677366,
+"fark": -0.03682806272976182,
+"kume": 4,
+"n": 4,
+"se": 0.023810179289291755,
+"ust": 0.009839888677250018
+},
+{
+"ad": "BIST sinama",
+"alt": -0.035708994276757194,
+"fark": -0.010359443824967993,
+"kume": 5,
+"n": 10,
+"se": 0.012933444108055714,
+"ust": 0.014990106626821206
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.032905993874640216,
@@ -10599,13 +14542,33 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "Y1",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.013202903190846129,
+"fark": -0.00804833840497217,
+"kume": 78,
+"n": 2188,
+"se": 0.0026298799927928366,
+"ust": -0.0028937736190982116
+},
+{
+"ad": "BIST sinama",
+"alt": -0.015764199728509606,
+"fark": -0.008225407095497569,
+"kume": 43,
+"n": 1835,
+"se": 0.0038463227719449183,
+"ust": -0.0006866144624855294
+}
+],
 "birim": "R15 eşli fark (CETVEL2 v2.1, konum eşi)",
 "birlesik": {
 "fark": -0.0010752688975125125,
@@ -10653,7 +14616,7 @@ HUCRE_VERI = json.loads(r"""
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (eski_fark = yeniden_kosu.json fark)",
-"notu": "karar hücreleri ABD / AVR x eğitim 2016-22 / sınama 2023-26; BIST bilgi, dışarıda",
+"notu": "hücreler ABD / AVR x eğitim 2016-22 / sınama 2023-26 (ölçülmüş bütün dönemler); BIST bilgi",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -10669,6 +14632,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "KT00",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.003120978908201197,
@@ -10723,6 +14687,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT01",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0012074742414802115,
@@ -10777,6 +14742,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT02",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.0012196072695783496,
@@ -10831,6 +14797,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT03",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0011868441773220022,
@@ -10885,6 +14852,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT04",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.00154981421243312,
@@ -10939,6 +14907,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT05",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0013306199185766272,
@@ -10993,6 +14962,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT06",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.00025743026245200144,
@@ -11047,6 +15017,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT07",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.004664222371474518,
@@ -11101,6 +15072,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT08",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.0010706819673228442,
@@ -11155,6 +15127,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT09",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.03994010914137734,
@@ -11209,6 +15182,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT10",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.00035489230779858446,
@@ -11254,6 +15228,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "KT00",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.0016206799825578986,
@@ -11344,6 +15319,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT01",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.000960881562805911,
@@ -11434,6 +15410,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT02",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.004953877709708418,
@@ -11524,6 +15501,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT03",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0009343239572100553,
@@ -11614,6 +15592,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT04",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0009813730494711427,
@@ -11704,6 +15683,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT05",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0010573420374656456,
@@ -11794,6 +15774,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT06",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0011606730678929234,
@@ -11884,6 +15865,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT07",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.005511710708544664,
@@ -11974,6 +15956,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT08",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.001676778973257683,
@@ -12064,6 +16047,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT09",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.005677068912194792,
@@ -12145,6 +16129,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT10",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.0010755280889391393,
@@ -12199,6 +16184,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT11",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.0033219894037973072,
@@ -12289,6 +16275,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT12",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": -0.0006338258630348173,
@@ -12379,6 +16366,7 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KT13",
+"bilgi": [],
 "birim": "R15 eşli fark (%)",
 "birlesik": {
 "fark": 0.0004954125537513669,
@@ -12486,6 +16474,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "U1 (Ş10 + F68 + DİPTE)",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.00864301825518034,
+"fark": 0.0028256485106571082,
+"n": 659,
+"ust": 0.016395850178020217
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.023935480170661286,
+"fark": -0.0073608226624080324,
+"n": 320,
+"ust": 0.004696990208933753
+}
+],
 "birim": "R15 eşli fark (%)",
 "birlesik": null,
 "etki": 0.02,
@@ -12537,6 +16541,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "U1n",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.008057132164489616,
+"fark": 0.006317322340454201,
+"n": 503,
+"ust": 0.024136882336755806
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.03540955307443744,
+"fark": -0.012740545848776649,
+"n": 236,
+"ust": 0.0036913305272990495
+}
+],
 "birim": "R15 eşli fark (%)",
 "birlesik": null,
 "etki": 0.02,
@@ -12588,6 +16608,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "U1b",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.010800742866570378,
+"fark": 0.013792995921083162,
+"n": 271,
+"ust": 0.04972722378406323
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.030395438398818662,
+"fark": -0.013796658733398194,
+"n": 114,
+"ust": -0.0002447282236569192
+}
+],
 "birim": "R15 eşli fark (%)",
 "birlesik": null,
 "etki": 0.02,
@@ -12639,6 +16675,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "U1bm",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.014749726486984067,
+"fark": 0.0064190092271974464,
+"n": 121,
+"ust": 0.025538089465893768
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.02216024401038045,
+"fark": -0.0024605837717659265,
+"n": 65,
+"ust": 0.020318280134118016
+}
+],
 "birim": "R15 eşli fark (%)",
 "birlesik": null,
 "etki": 0.02,
@@ -12690,6 +16742,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "T (derin toplam)",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.011225741247093596,
+"fark": 0.02719175626793129,
+"n": 85,
+"ust": 0.06890038314364709
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.009598544484821515,
+"fark": 0.004319633651709672,
+"n": 61,
+"ust": 0.017163593926894552
+}
+],
 "birim": "R15 eşli fark (%)",
 "birlesik": null,
 "etki": 0.02,
@@ -12741,6 +16809,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "ÇÖL-K2 bölge sonu TF15",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.030517707549085855,
+"fark": -0.009490600583434764,
+"n": 79,
+"ust": 0.01376683543150098
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.07590261713275989,
+"fark": -0.037253782339383326,
+"n": 92,
+"ust": 0.00011496241897039862
+}
+],
 "birim": "TF15 getiri farkı (aynı hisse rastgele günler, %)",
 "birlesik": null,
 "etki": 0.05,
@@ -12792,6 +16876,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "ÇÖL-K2 tavan kırılımı TFk15",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.12287555493507926,
+"fark": -0.047327397158864734,
+"n": 30,
+"ust": 0.03629636712950554
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.14588365626828298,
+"fark": -0.1151398125899827,
+"n": 46,
+"ust": -0.06358018229988441
+}
+],
 "birim": "TFk15 getiri farkı (sıradan tavan kırılımları, %)",
 "birlesik": null,
 "etki": 0.05,
@@ -12843,6 +16943,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "ÇÖL-K2 önce tavan kırma payı",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.07085677758731607,
+"fark": 0.05056354881659808,
+"n": 79,
+"ust": 0.17733320513120202
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.07110801198379893,
+"fark": 0.0853633294423122,
+"n": 91,
+"ust": 0.20399590315533656
+}
+],
 "birim": "puan (pay farkı x100)",
 "birlesik": null,
 "etki": null,
@@ -12902,6 +17018,22 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "KURAL-3 bölge sonu TF15",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.0392533319973586,
+"fark": -0.008733918066738075,
+"n": 109,
+"ust": 0.029101057198985637
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.08647211807210621,
+"fark": -0.051016645842195195,
+"n": 128,
+"ust": -0.015242963199246872
+}
+],
 "birim": "TF15 getiri farkı (%)",
 "birlesik": null,
 "etki": 0.05,
@@ -12944,6 +17076,22 @@ HUCRE_VERI = json.loads(r"""
 },
 {
 "ad": "KURAL-3 kırılım TFk15",
+"bilgi": [
+{
+"ad": "BIST|d1619",
+"alt": -0.08247374784823272,
+"fark": -0.041928964913627784,
+"n": 35,
+"ust": 0.004671785220767907
+},
+{
+"ad": "BIST|d2022",
+"alt": -0.12500530884564948,
+"fark": -0.08688002472515245,
+"n": 47,
+"ust": -0.046929738115970836
+}
+],
 "birim": "TFk15 getiri farkı (%)",
 "birlesik": null,
 "etki": 0.05,
@@ -13003,11 +17151,31 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "C202:DS01 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.014010481174909462,
+"fark": 0.015093229735804013,
+"kume": 68,
+"n": 590,
+"se": 0.014848832097302794,
+"ust": 0.04419694064651749
+},
+{
+"ad": "BIST sinama",
+"alt": -0.008587130381044798,
+"fark": 0.020824909285351093,
+"kume": 42,
+"n": 872,
+"se": 0.01500614268693668,
+"ust": 0.05023694895174698
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.010568006873661188,
-"n": 7153,
-"se": 0.008992514813646362
+"fark": 0.008527258254497972,
+"n": 5691,
+"se": 0.011619413500542387
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13047,39 +17215,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 285,
 "se": 0.00790506246868636,
 "ust": 0.026009088010274694
-},
-{
-"ad": "BIST egitim",
-"alt": -0.014010481174909462,
-"fark": 0.015093229735804013,
-"kume": 68,
-"n": 590,
-"se": 0.014848832097302794,
-"ust": 0.04419694064651749
-},
-{
-"ad": "BIST sinama",
-"alt": -0.008587130381044798,
-"fark": 0.020824909285351093,
-"kume": 42,
-"n": 872,
-"se": 0.01500614268693668,
-"ust": 0.05023694895174698
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS02 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0472397960547056,
+"fark": -0.02800674265728848,
+"kume": 27,
+"n": 283,
+"se": 0.009812782345620979,
+"ust": -0.008773689259871365
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01603791238312132,
+"fark": 0.029684261627097967,
+"kume": 21,
+"n": 191,
+"se": 0.02332763980113229,
+"ust": 0.07540643563731725
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.0009529496310077037,
-"n": 3127,
-"se": 0.005355346774731292
+"fark": 0.0019736478316615224,
+"n": 2653,
+"se": 0.005658237560623168
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13119,39 +17289,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 132,
 "se": 0.004198804689225185,
 "ust": 0.010637511569116107
-},
-{
-"ad": "BIST egitim",
-"alt": -0.0472397960547056,
-"fark": -0.02800674265728848,
-"kume": 27,
-"n": 283,
-"se": 0.009812782345620979,
-"ust": -0.008773689259871365
-},
-{
-"ad": "BIST sinama",
-"alt": -0.01603791238312132,
-"fark": 0.029684261627097967,
-"kume": 21,
-"n": 191,
-"se": 0.02332763980113229,
-"ust": 0.07540643563731725
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS03 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.01824489772190316,
+"fark": 0.002556613232652107,
+"kume": 69,
+"n": 295,
+"se": 0.01061301579314044,
+"ust": 0.02335812418720737
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012326109304704977,
+"fark": 0.005644673669062137,
+"kume": 41,
+"n": 431,
+"se": 0.009168766823350568,
+"ust": 0.023615456642829248
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.004748886658226636,
-"n": 4451,
-"se": 0.004363931692619588
+"fark": 0.0048188561773875455,
+"n": 3725,
+"se": 0.004645244435892835
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13191,39 +17363,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 305,
 "se": 0.0036233569060078576,
 "ust": 0.008596183076739951
-},
-{
-"ad": "BIST egitim",
-"alt": -0.01824489772190316,
-"fark": 0.002556613232652107,
-"kume": 69,
-"n": 295,
-"se": 0.01061301579314044,
-"ust": 0.02335812418720737
-},
-{
-"ad": "BIST sinama",
-"alt": -0.012326109304704977,
-"fark": 0.005644673669062137,
-"kume": 41,
-"n": 431,
-"se": 0.009168766823350568,
-"ust": 0.023615456642829248
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS04 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.024363491980056336,
+"fark": 0.04584841348015677,
+"kume": 54,
+"n": 159,
+"se": 0.035822400745006686,
+"ust": 0.11606031894036989
+},
+{
+"ad": "BIST sinama",
+"alt": -0.005308333675157609,
+"fark": 0.018774959127139054,
+"kume": 30,
+"n": 77,
+"se": 0.012287394286886053,
+"ust": 0.042858251929435716
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.024601605672458296,
-"n": 3422,
-"se": 0.0144811708055507
+"fark": 0.023682085692095935,
+"n": 3186,
+"se": 0.014084513395769523
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13263,39 +17437,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 181,
 "se": 0.004846921935783129,
 "ust": 0.01350615418951771
-},
-{
-"ad": "BIST egitim",
-"alt": -0.024363491980056336,
-"fark": 0.04584841348015677,
-"kume": 54,
-"n": 159,
-"se": 0.035822400745006686,
-"ust": 0.11606031894036989
-},
-{
-"ad": "BIST sinama",
-"alt": -0.005308333675157609,
-"fark": 0.018774959127139054,
-"kume": 30,
-"n": 77,
-"se": 0.012287394286886053,
-"ust": 0.042858251929435716
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS05 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.020197188906774806,
+"fark": 0.002176144184017509,
+"kume": 80,
+"n": 876,
+"se": 0.01141496586264914,
+"ust": 0.02454947727480982
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01638862900660202,
+"fark": 0.006121296216358698,
+"kume": 42,
+"n": 1299,
+"se": 0.011484655726000366,
+"ust": 0.028631221439319413
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.008714829238815076,
-"n": 15130,
-"se": 0.005801202346194548
+"fark": 0.009417020478041127,
+"n": 12955,
+"se": 0.0065874584656916155
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13335,39 +17511,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 902,
 "se": 0.005597156309666089,
 "ust": 0.018746127274629827
-},
-{
-"ad": "BIST egitim",
-"alt": -0.020197188906774806,
-"fark": 0.002176144184017509,
-"kume": 80,
-"n": 876,
-"se": 0.01141496586264914,
-"ust": 0.02454947727480982
-},
-{
-"ad": "BIST sinama",
-"alt": -0.01638862900660202,
-"fark": 0.006121296216358698,
-"kume": 42,
-"n": 1299,
-"se": 0.011484655726000366,
-"ust": 0.028631221439319413
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS06 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.018548484188281054,
+"fark": 0.009792214225966727,
+"kume": 31,
+"n": 54,
+"se": 0.014459540007269277,
+"ust": 0.03813291264021451
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0261176079669721,
+"fark": -0.0016406103800725806,
+"kume": 30,
+"n": 108,
+"se": 0.012488264074948734,
+"ust": 0.022836387206826937
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.004800256711228161,
-"n": 887,
-"se": 0.005904406920519379
+"fark": 0.0053879090423517425,
+"n": 725,
+"se": 0.007048944372131572
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13407,39 +17585,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 38,
 "se": 0.005927946667940061,
 "ust": 0.0170502606228755
-},
-{
-"ad": "BIST egitim",
-"alt": -0.018548484188281054,
-"fark": 0.009792214225966727,
-"kume": 31,
-"n": 54,
-"se": 0.014459540007269277,
-"ust": 0.03813291264021451
-},
-{
-"ad": "BIST sinama",
-"alt": -0.0261176079669721,
-"fark": -0.0016406103800725806,
-"kume": 30,
-"n": 108,
-"se": 0.012488264074948734,
-"ust": 0.022836387206826937
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS07 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.028154987899645087,
+"fark": -0.0032905509757435837,
+"kume": 28,
+"n": 55,
+"se": 0.012685937206072197,
+"ust": 0.02157388594815792
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018847430038808333,
+"fark": 0.016883119917053147,
+"kume": 34,
+"n": 157,
+"se": 0.018229872426459938,
+"ust": 0.05261366987291463
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.014094433886050035,
-"n": 1148,
-"se": 0.006751540536544439
+"fark": 0.014648227113113243,
+"n": 936,
+"se": 0.0073844743408925115
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13479,39 +17659,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 63,
 "se": 0.009632777868627799,
 "ust": 0.03432588689373672
-},
-{
-"ad": "BIST egitim",
-"alt": -0.028154987899645087,
-"fark": -0.0032905509757435837,
-"kume": 28,
-"n": 55,
-"se": 0.012685937206072197,
-"ust": 0.02157388594815792
-},
-{
-"ad": "BIST sinama",
-"alt": -0.018847430038808333,
-"fark": 0.016883119917053147,
-"kume": 34,
-"n": 157,
-"se": 0.018229872426459938,
-"ust": 0.05261366987291463
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS08 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.021415977213124663,
+"fark": -0.0058410351440292526,
+"kume": 74,
+"n": 1701,
+"se": 0.007946399014844598,
+"ust": 0.00973390692506616
+},
+{
+"ad": "BIST sinama",
+"alt": -0.012774317407347762,
+"fark": 0.011372490850983843,
+"kume": 42,
+"n": 3342,
+"se": 0.012319800131801839,
+"ust": 0.03551929910931545
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.007793244965212118,
-"n": 29691,
-"se": 0.005386245338725727
+"fark": 0.00824886289427616,
+"n": 24648,
+"se": 0.00605061961690795
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13551,39 +17733,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 1726,
 "se": 0.004466948270835677,
 "ust": 0.014369662818754788
-},
-{
-"ad": "BIST egitim",
-"alt": -0.021415977213124663,
-"fark": -0.0058410351440292526,
-"kume": 74,
-"n": 1701,
-"se": 0.007946399014844598,
-"ust": 0.00973390692506616
-},
-{
-"ad": "BIST sinama",
-"alt": -0.012774317407347762,
-"fark": 0.011372490850983843,
-"kume": 42,
-"n": 3342,
-"se": 0.012319800131801839,
-"ust": 0.03551929910931545
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS09 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.016449509379333628,
+"fark": 0.0062355809471725315,
+"kume": 76,
+"n": 890,
+"se": 0.011574025676788858,
+"ust": 0.028920671273678693
+},
+{
+"ad": "BIST sinama",
+"alt": -0.015382640173266869,
+"fark": 0.0028399051269210984,
+"kume": 42,
+"n": 1381,
+"se": 0.00929721698989182,
+"ust": 0.021062450427109067
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.0016978355956311717,
-"n": 9898,
-"se": 0.0066999881277347
+"fark": 0.0009615314936797884,
+"n": 7627,
+"se": 0.009265709135683588
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13623,39 +17807,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 525,
 "se": 0.007902755426454982,
 "ust": 0.027486142055142153
-},
-{
-"ad": "BIST egitim",
-"alt": -0.016449509379333628,
-"fark": 0.0062355809471725315,
-"kume": 76,
-"n": 890,
-"se": 0.011574025676788858,
-"ust": 0.028920671273678693
-},
-{
-"ad": "BIST sinama",
-"alt": -0.015382640173266869,
-"fark": 0.0028399051269210984,
-"kume": 42,
-"n": 1381,
-"se": 0.00929721698989182,
-"ust": 0.021062450427109067
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS10 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.017489282659123043,
+"fark": 0.019768054022392012,
+"kume": 69,
+"n": 733,
+"se": 0.019008845245670945,
+"ust": 0.05702539070390707
+},
+{
+"ad": "BIST sinama",
+"alt": -0.011320771320584202,
+"fark": 0.01896723925877175,
+"kume": 42,
+"n": 993,
+"se": 0.015453066622120384,
+"ust": 0.04925524983812771
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.011512071758930317,
-"n": 10213,
-"se": 0.006890273791560608
+"fark": 0.009926751112475742,
+"n": 8487,
+"se": 0.008660395930741723
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13695,39 +17881,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 515,
 "se": 0.0078383589936477,
 "ust": 0.02738726299367436
-},
-{
-"ad": "BIST egitim",
-"alt": -0.017489282659123043,
-"fark": 0.019768054022392012,
-"kume": 69,
-"n": 733,
-"se": 0.019008845245670945,
-"ust": 0.05702539070390707
-},
-{
-"ad": "BIST sinama",
-"alt": -0.011320771320584202,
-"fark": 0.01896723925877175,
-"kume": 42,
-"n": 993,
-"se": 0.015453066622120384,
-"ust": 0.04925524983812771
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS11 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.020304388298519854,
+"fark": 0.004615787980601438,
+"kume": 80,
+"n": 1624,
+"se": 0.012714375652612903,
+"ust": 0.029535964259722727
+},
+{
+"ad": "BIST sinama",
+"alt": -0.015454377242987299,
+"fark": 0.005027283468583758,
+"kume": 42,
+"n": 2923,
+"se": 0.010449826893658703,
+"ust": 0.025508944180154817
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.005227713178773026,
-"n": 21096,
-"se": 0.005274107661797934
+"fark": 0.005323164418407681,
+"n": 16549,
+"se": 0.006832706174058534
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13767,39 +17955,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 1017,
 "se": 0.0054940895996646935,
 "ust": 0.018957927731960714
-},
-{
-"ad": "BIST egitim",
-"alt": -0.020304388298519854,
-"fark": 0.004615787980601438,
-"kume": 80,
-"n": 1624,
-"se": 0.012714375652612903,
-"ust": 0.029535964259722727
-},
-{
-"ad": "BIST sinama",
-"alt": -0.015454377242987299,
-"fark": 0.005027283468583758,
-"kume": 42,
-"n": 2923,
-"se": 0.010449826893658703,
-"ust": 0.025508944180154817
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS12 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.024225474052081385,
+"fark": -0.005728850775716473,
+"kume": 52,
+"n": 199,
+"se": 0.009437052692022914,
+"ust": 0.012767772500648438
+},
+{
+"ad": "BIST sinama",
+"alt": -0.019385674203078553,
+"fark": 0.010674908880002262,
+"kume": 41,
+"n": 442,
+"se": 0.015337032185245314,
+"ust": 0.04073549196308308
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.009573946379482657,
-"n": 2886,
-"se": 0.006228124486728453
+"fark": 0.010713648476879077,
+"n": 2245,
+"se": 0.007010275933987365
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13839,39 +18029,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 131,
 "se": 0.004572575351561875,
 "ust": 0.019651941787781763
-},
-{
-"ad": "BIST egitim",
-"alt": -0.024225474052081385,
-"fark": -0.005728850775716473,
-"kume": 52,
-"n": 199,
-"se": 0.009437052692022914,
-"ust": 0.012767772500648438
-},
-{
-"ad": "BIST sinama",
-"alt": -0.019385674203078553,
-"fark": 0.010674908880002262,
-"kume": 41,
-"n": 442,
-"se": 0.015337032185245314,
-"ust": 0.04073549196308308
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS13 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.022470362619388944,
+"fark": 0.017156506803176597,
+"kume": 29,
+"n": 81,
+"se": 0.020217790521717113,
+"ust": 0.05678337622574214
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018567611006520046,
+"fark": -0.0022718072993514835,
+"kume": 31,
+"n": 186,
+"se": 0.008314185564881919,
+"ust": 0.014023996407817077
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.011808897180258618,
-"n": 1007,
-"se": 0.00782016657674187
+"fark": 0.014762754820462836,
+"n": 740,
+"se": 0.008546708339300851
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13911,39 +18103,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 46,
 "se": 0.006615338035859767,
 "ust": 0.02292020317320466
-},
-{
-"ad": "BIST egitim",
-"alt": -0.022470362619388944,
-"fark": 0.017156506803176597,
-"kume": 29,
-"n": 81,
-"se": 0.020217790521717113,
-"ust": 0.05678337622574214
-},
-{
-"ad": "BIST sinama",
-"alt": -0.018567611006520046,
-"fark": -0.0022718072993514835,
-"kume": 31,
-"n": 186,
-"se": 0.008314185564881919,
-"ust": 0.014023996407817077
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS14 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.030721024218948702,
+"fark": 0.0048490937235299405,
+"kume": 12,
+"n": 17,
+"se": 0.01814801935840747,
+"ust": 0.040419211666008585
+},
+{
+"ad": "BIST sinama",
+"alt": 0.006657319884681073,
+"fark": 0.030969616962650125,
+"kume": 17,
+"n": 33,
+"se": 0.012404233203045435,
+"ust": 0.055281914040619176
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.00812412459099741,
-"n": 194,
-"se": 0.006687206541235486
+"fark": 0.0032753348443474617,
+"n": 144,
+"se": 0.007752188234204486
 },
 "etki": null,
 "etki_kaynak": "",
@@ -13983,39 +18177,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 13,
 "se": 0.007150479180076009,
 "ust": 0.013076010432833516
-},
-{
-"ad": "BIST egitim",
-"alt": -0.030721024218948702,
-"fark": 0.0048490937235299405,
-"kume": 12,
-"n": 17,
-"se": 0.01814801935840747,
-"ust": 0.040419211666008585
-},
-{
-"ad": "BIST sinama",
-"alt": 0.006657319884681073,
-"fark": 0.030969616962650125,
-"kume": 17,
-"n": 33,
-"se": 0.012404233203045435,
-"ust": 0.055281914040619176
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS15 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.0313251333873113,
+"fark": -0.0313251333873113,
+"kume": 1,
+"n": 1,
+"se": 0.0,
+"ust": -0.0313251333873113
+},
+{
+"ad": "BIST sinama",
+"alt": 0.04948264994542348,
+"fark": 0.06194417694331545,
+"kume": 2,
+"n": 2,
+"se": 0.006357921937699987,
+"ust": 0.07440570394120742
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.02674974345814594,
-"n": 5,
-"se": 0.018538699050061194
+"fark": 0.020592748395705053,
+"n": 2,
+"se": 0.02502292240405804
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14037,39 +18233,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 1,
 "se": 0.0,
 "ust": 0.0559805046297335
-},
-{
-"ad": "BIST egitim",
-"alt": -0.0313251333873113,
-"fark": -0.0313251333873113,
-"kume": 1,
-"n": 1,
-"se": 0.0,
-"ust": -0.0313251333873113
-},
-{
-"ad": "BIST sinama",
-"alt": 0.04948264994542348,
-"fark": 0.06194417694331545,
-"kume": 2,
-"n": 2,
-"se": 0.006357921937699987,
-"ust": 0.07440570394120742
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS16 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.028878636597643392,
+"fark": -0.013942028390351933,
+"kume": 47,
+"n": 134,
+"se": 0.007620718473107888,
+"ust": 0.000994579816939527
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02791664673841509,
+"fark": 0.00015529386652499957,
+"kume": 38,
+"n": 232,
+"se": 0.01432241867598984,
+"ust": 0.028227234471465086
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.0013547843594385756,
-"n": 3648,
-"se": 0.003920426447980463
+"fark": 0.0020641246101478616,
+"n": 3282,
+"se": 0.004020629404169124
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14109,39 +18307,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 333,
 "se": 0.004031873710535584,
 "ust": 0.01275448022312236
-},
-{
-"ad": "BIST egitim",
-"alt": -0.028878636597643392,
-"fark": -0.013942028390351933,
-"kume": 47,
-"n": 134,
-"se": 0.007620718473107888,
-"ust": 0.000994579816939527
-},
-{
-"ad": "BIST sinama",
-"alt": -0.02791664673841509,
-"fark": 0.00015529386652499957,
-"kume": 38,
-"n": 232,
-"se": 0.01432241867598984,
-"ust": 0.028227234471465086
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS17 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.020809989894212587,
+"fark": 0.013467916665138026,
+"kume": 67,
+"n": 737,
+"se": 0.017488727836403373,
+"ust": 0.047745823224488636
+},
+{
+"ad": "BIST sinama",
+"alt": -0.02023080445657336,
+"fark": 0.01435328248462659,
+"kume": 42,
+"n": 1343,
+"se": 0.01764494231693875,
+"ust": 0.04893736942582654
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.013958117443805353,
-"n": 9618,
-"se": 0.005937171236135293
+"fark": 0.013935640835163124,
+"n": 7538,
+"se": 0.006333725447862824
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14181,39 +18381,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 393,
 "se": 0.00733649199705331,
 "ust": 0.02458154687680967
-},
-{
-"ad": "BIST egitim",
-"alt": -0.020809989894212587,
-"fark": 0.013467916665138026,
-"kume": 67,
-"n": 737,
-"se": 0.017488727836403373,
-"ust": 0.047745823224488636
-},
-{
-"ad": "BIST sinama",
-"alt": -0.02023080445657336,
-"fark": 0.01435328248462659,
-"kume": 42,
-"n": 1343,
-"se": 0.01764494231693875,
-"ust": 0.04893736942582654
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS18 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.03563408900234198,
+"fark": 0.004856597371755989,
+"kume": 62,
+"n": 622,
+"se": 0.020658513456172437,
+"ust": 0.045347283745853964
+},
+{
+"ad": "BIST sinama",
+"alt": -0.023440391003250474,
+"fark": 0.015375937021804446,
+"kume": 40,
+"n": 1158,
+"se": 0.01980424899237496,
+"ust": 0.05419226504685937
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.013279047227864639,
-"n": 7861,
-"se": 0.0069547262136798885
+"fark": 0.013741235260937703,
+"n": 6081,
+"se": 0.006915550157365116
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14253,39 +18455,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 331,
 "se": 0.0052937413256121495,
 "ust": 0.019914522752486674
-},
-{
-"ad": "BIST egitim",
-"alt": -0.03563408900234198,
-"fark": 0.004856597371755989,
-"kume": 62,
-"n": 622,
-"se": 0.020658513456172437,
-"ust": 0.045347283745853964
-},
-{
-"ad": "BIST sinama",
-"alt": -0.023440391003250474,
-"fark": 0.015375937021804446,
-"kume": 40,
-"n": 1158,
-"se": 0.01980424899237496,
-"ust": 0.05419226504685937
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS19 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.049679860083044376,
+"fark": -0.004729853322336308,
+"kume": 46,
+"n": 245,
+"se": 0.022933676918728607,
+"ust": 0.04022015343837176
+},
+{
+"ad": "BIST sinama",
+"alt": -0.018482320584402682,
+"fark": 0.007888217754567826,
+"kume": 38,
+"n": 255,
+"se": 0.013454356295393115,
+"ust": 0.03425875609353833
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.006410916664335607,
-"n": 2702,
-"se": 0.005051062545855536
+"fark": 0.007479389356763129,
+"n": 2202,
+"se": 0.005009097656047604
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14325,39 +18529,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 139,
 "se": 0.00481790540308737,
 "ust": 0.01728033940605942
-},
-{
-"ad": "BIST egitim",
-"alt": -0.049679860083044376,
-"fark": -0.004729853322336308,
-"kume": 46,
-"n": 245,
-"se": 0.022933676918728607,
-"ust": 0.04022015343837176
-},
-{
-"ad": "BIST sinama",
-"alt": -0.018482320584402682,
-"fark": 0.007888217754567826,
-"kume": 38,
-"n": 255,
-"se": 0.013454356295393115,
-"ust": 0.03425875609353833
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS20 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.024181363641659712,
+"fark": 0.01698970775129997,
+"kume": 70,
+"n": 778,
+"se": 0.021005648669877388,
+"ust": 0.058160779144259656
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01110404616901902,
+"fark": 0.014613928434207037,
+"kume": 41,
+"n": 1261,
+"se": 0.013121415613890845,
+"ust": 0.040331903037433094
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.008139405745011553,
-"n": 10617,
-"se": 0.006029181454791342
+"fark": 0.006384928236038843,
+"n": 8578,
+"se": 0.008077931620641805
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14397,39 +18603,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 566,
 "se": 0.008975607893566996,
 "ust": 0.030531089147400693
-},
-{
-"ad": "BIST egitim",
-"alt": -0.024181363641659712,
-"fark": 0.01698970775129997,
-"kume": 70,
-"n": 778,
-"se": 0.021005648669877388,
-"ust": 0.058160779144259656
-},
-{
-"ad": "BIST sinama",
-"alt": -0.01110404616901902,
-"fark": 0.014613928434207037,
-"kume": 41,
-"n": 1261,
-"se": 0.013121415613890845,
-"ust": 0.040331903037433094
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS21 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.019771884524054817,
+"fark": 0.03147632476907378,
+"kume": 62,
+"n": 573,
+"se": 0.02614704555771867,
+"ust": 0.08272453406220237
+},
+{
+"ad": "BIST sinama",
+"alt": -0.004327853129560737,
+"fark": 0.024904221216695728,
+"kume": 41,
+"n": 690,
+"se": 0.014914323646049218,
+"ust": 0.05413629556295219
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.018549940130723936,
-"n": 7543,
-"se": 0.007473071228784094
+"fark": 0.016672348992651482,
+"n": 6280,
+"se": 0.008687554766653414
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14469,39 +18677,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 503,
 "se": 0.00581545275190504,
 "ust": 0.0223628930124546
-},
-{
-"ad": "BIST egitim",
-"alt": -0.019771884524054817,
-"fark": 0.03147632476907378,
-"kume": 62,
-"n": 573,
-"se": 0.02614704555771867,
-"ust": 0.08272453406220237
-},
-{
-"ad": "BIST sinama",
-"alt": -0.004327853129560737,
-"fark": 0.024904221216695728,
-"kume": 41,
-"n": 690,
-"se": 0.014914323646049218,
-"ust": 0.05413629556295219
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS22 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.03886653660603853,
+"fark": -0.004460018807070854,
+"kume": 23,
+"n": 31,
+"se": 0.017554345815799836,
+"ust": 0.029946498991896827
+},
+{
+"ad": "BIST sinama",
+"alt": -0.0049624561441778126,
+"fark": 0.04153889357529151,
+"kume": 20,
+"n": 61,
+"se": 0.023725178428300676,
+"ust": 0.08804024329476083
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.018744364797856797,
-"n": 360,
-"se": 0.009074011987762452
+"fark": 0.016240147022965903,
+"n": 268,
+"se": 0.0089087488152391
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14541,39 +18751,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 23,
 "se": 0.009840667653338783,
 "ust": 0.028202827450817924
-},
-{
-"ad": "BIST egitim",
-"alt": -0.03886653660603853,
-"fark": -0.004460018807070854,
-"kume": 23,
-"n": 31,
-"se": 0.017554345815799836,
-"ust": 0.029946498991896827
-},
-{
-"ad": "BIST sinama",
-"alt": -0.0049624561441778126,
-"fark": 0.04153889357529151,
-"kume": 20,
-"n": 61,
-"se": 0.023725178428300676,
-"ust": 0.08804024329476083
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS23 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02138032369883009,
+"fark": -0.005262407072657375,
+"kume": 72,
+"n": 597,
+"se": 0.00822342685008812,
+"ust": 0.010855509553515342
+},
+{
+"ad": "BIST sinama",
+"alt": -0.009088047047796772,
+"fark": 0.017913462318817925,
+"kume": 42,
+"n": 1158,
+"se": 0.013776280289089131,
+"ust": 0.044914971685432625
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.0050656358970278354,
-"n": 7853,
-"se": 0.005462549724757324
+"fark": 0.003636980379886011,
+"n": 6098,
+"se": 0.006221407699721498
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14613,39 +18825,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 487,
 "se": 0.007438858391866645,
 "ust": 0.02500786159693759
-},
-{
-"ad": "BIST egitim",
-"alt": -0.02138032369883009,
-"fark": -0.005262407072657375,
-"kume": 72,
-"n": 597,
-"se": 0.00822342685008812,
-"ust": 0.010855509553515342
-},
-{
-"ad": "BIST sinama",
-"alt": -0.009088047047796772,
-"fark": 0.017913462318817925,
-"kume": 42,
-"n": 1158,
-"se": 0.013776280289089131,
-"ust": 0.044914971685432625
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS25 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.030121133133931825,
+"fark": -0.0030446139195520966,
+"kume": 61,
+"n": 393,
+"se": 0.013814550619581496,
+"ust": 0.024031905294827634
+},
+{
+"ad": "BIST sinama",
+"alt": -0.01380030124623255,
+"fark": 0.023294140363319032,
+"kume": 42,
+"n": 956,
+"se": 0.018925735515077338,
+"ust": 0.060388581972870614
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.011151084243108731,
-"n": 7100,
-"se": 0.006167910083601052
+"fark": 0.01010259662825995,
+"n": 5751,
+"se": 0.006304943480209965
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14685,39 +18899,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 357,
 "se": 0.0071504766640458,
 "ust": 0.025415095456122153
-},
-{
-"ad": "BIST egitim",
-"alt": -0.030121133133931825,
-"fark": -0.0030446139195520966,
-"kume": 61,
-"n": 393,
-"se": 0.013814550619581496,
-"ust": 0.024031905294827634
-},
-{
-"ad": "BIST sinama",
-"alt": -0.01380030124623255,
-"fark": 0.023294140363319032,
-"kume": 42,
-"n": 956,
-"se": 0.018925735515077338,
-"ust": 0.060388581972870614
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "C202:DS28 ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.022639540482783153,
+"fark": -0.007704500595096204,
+"kume": 65,
+"n": 472,
+"se": 0.0076199183100443615,
+"ust": 0.007230539292590745
+},
+{
+"ad": "BIST sinama",
+"alt": -0.011409919577432074,
+"fark": 0.013040763729750207,
+"kume": 42,
+"n": 684,
+"se": 0.012474838422031776,
+"ust": 0.03749144703693249
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.008192945435187816,
-"n": 6422,
-"se": 0.006028381274266439
+"fark": 0.008988176504844745,
+"n": 5266,
+"se": 0.0069369523600681365
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14757,39 +18973,41 @@ HUCRE_VERI = json.loads(r"""
 "n": 197,
 "se": 0.003930092602872095,
 "ust": 0.011508212967150025
-},
-{
-"ad": "BIST egitim",
-"alt": -0.022639540482783153,
-"fark": -0.007704500595096204,
-"kume": 65,
-"n": 472,
-"se": 0.0076199183100443615,
-"ust": 0.007230539292590745
-},
-{
-"ad": "BIST sinama",
-"alt": -0.011409919577432074,
-"fark": 0.013040763729750207,
-"kume": 42,
-"n": 684,
-"se": 0.012474838422031776,
-"ust": 0.03749144703693249
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
 },
 {
 "ad": "DS_ANA ZAMANLAMA",
+"bilgi": [
+{
+"ad": "BIST egitim",
+"alt": -0.02033471229785422,
+"fark": 0.0007444689942159604,
+"kume": 81,
+"n": 2947,
+"se": 0.010754684332688867,
+"ust": 0.02182365028628614
+},
+{
+"ad": "BIST sinama",
+"alt": -0.016892580588529462,
+"fark": 0.010402142934927985,
+"kume": 42,
+"n": 5827,
+"se": 0.013925879348702779,
+"ust": 0.037696866458385436
+}
+],
 "birim": "ZAMANLAMA (piyasa getirisi - sıradan gün, %)",
 "birlesik": {
-"fark": 0.007110883338594881,
-"n": 39260,
-"se": 0.00513120403735458
+"fark": 0.007097226361787548,
+"n": 30486,
+"se": 0.00578762720829149
 },
 "etki": null,
 "etki_kaynak": "",
@@ -14829,28 +19047,10 @@ HUCRE_VERI = json.loads(r"""
 "n": 1913,
 "se": 0.004912805775279024,
 "ust": 0.016264509053833837
-},
-{
-"ad": "BIST egitim",
-"alt": -0.02033471229785422,
-"fark": 0.0007444689942159604,
-"kume": 81,
-"n": 2947,
-"se": 0.010754684332688867,
-"ust": 0.02182365028628614
-},
-{
-"ad": "BIST sinama",
-"alt": -0.016892580588529462,
-"fark": 0.010402142934927985,
-"kume": 42,
-"n": 5827,
-"se": 0.013925879348702779,
-"ust": 0.037696866458385436
 }
 ],
 "kaynak": "/root/.kasa/ham/es_yeniden/es_satir_Ç204.csv.gz (ZAMANLAMA)",
-"notu": "ES_YENIDEN kuralı gibi üç pazar x iki dönem",
+"notu": "SÜRÜM 2: ABD / AVR x iki dönem birleşik; BIST bilgi (sürüm 1 ES_YENIDEN gibi BIST'i de birleştiriyordu)",
 "olcek": 100,
 "yon": 1,
 "yontem": "satır"
@@ -14890,6 +19090,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "devasa hacim sonrası TF15",
+"bilgi": [],
 "birim": "R15 - kontrol R15 (%)",
 "birlesik": null,
 "etki": null,
@@ -14949,6 +19150,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "sektör 50 gün kuralı: getiriyi korumaz",
+"bilgi": [],
 "birim": "getiri farkı (kural - hep tut, puan / yıl)",
 "birlesik": null,
 "etki": null,
@@ -14986,6 +19188,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "aynı sektör 4 hisse - farklı 4 hisse (-%50 payı)",
+"bilgi": [],
 "birim": "puan (pay farkı x100)",
 "birlesik": null,
 "etki": null,
@@ -15023,6 +19226,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "fon alfası",
+"bilgi": [],
 "birim": "alfa (puan / yıl)",
 "birlesik": null,
 "etki": null,
@@ -15060,6 +19264,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "fon alfası",
+"bilgi": [],
 "birim": "alfa (puan / yıl)",
 "birlesik": null,
 "etki": null,
@@ -15104,6 +19309,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "MAX üst onluk - en sakin onluk",
+"bilgi": [],
 "birim": "fark (% / ay)",
 "birlesik": null,
 "etki": null,
@@ -15155,6 +19361,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "Ç293 soba (şartsız) V1 günlük",
+"bilgi": [],
 "birim": "puan (pay farkı x100) önce +%5",
 "birlesik": {
 "fark": 0.0081064529146258,
@@ -15200,6 +19407,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "Ç294 kapılı V1 günlük",
+"bilgi": [],
 "birim": "puan (pay farkı x100) önce +%5",
 "birlesik": {
 "fark": 0.00782281314363573,
@@ -15245,6 +19453,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "Ç295 BT-2D N=3 V1 günlük",
+"bilgi": [],
 "birim": "puan (pay farkı x100) önce +%5",
 "birlesik": {
 "fark": 0.011772380371321,
@@ -15290,6 +19499,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "Ç296 çöl içi BT-2D N=3",
+"bilgi": [],
 "birim": "puan (pay farkı x100) önce +%5",
 "birlesik": {
 "fark": 0.042340012854450035,
@@ -15335,6 +19545,7 @@ HUCRE_VERI = json.loads(r"""
 "hipotez": [
 {
 "ad": "ay dönümü - öteki günler",
+"bilgi": [],
 "birim": "baz puan / gün",
 "birlesik": {
 "fark": 0.00023278603093461714,
@@ -15432,6 +19643,7 @@ def puanla(veri):
             say[h['karar']] = say.get(h['karar'], 0) + 1
         r.update(yeni_karar=en['karar'], temsil=en['ad'], yontem=en['yontem'], kaynak=en['kaynak'], hipotezler=hs, aile_sayim=say, aile_n=len(puanli),
                  birlesik_fark=en['fark'], GA=[en['alt'], en['ust']], yon_ayni=en['yon_ayni'], fark_se=en['z'], olcek=en['olcek'], birim=en['birim'],
+                 ters_yok=en['ters_yok'], ters_hucre=en['ters_hucre'], donem_z=en['donem_z'], etki_hucre=en['etki_hucre'], bilgi=en['bilgi_isaretli'],
                  hucreler=en['hucre_isaretli'], isaret_cevrildi=(en['yon'] < 0), notu=en['notu'] + ((' | ' + en['ek']) if en['ek'] else ''),
                  etki=en['etki'], etki_kaynak=en['etki_kaynak'])
         out.append(r)
@@ -15451,11 +19663,45 @@ def oz_denetim(veri, puan):
     return res
 
 
+def surum2(A, puan):
+    """SÜRÜM 2 bölümü: iki değişiklik + sürüm 1'e göre hücre kümesi ve kararı değişen satırlar."""
+    A('## SÜRÜM 2 (2 Aralık 2026)\n')
+    A('1. **Hücre düzeltmesi** (ana model denetimi): birleştirmeye o ölçüyle ölçülmüş BÜTÜN dönem hücreleri girer; eski karar_hucre süzgeci (2016-22 dışarıda) kaldırıldı. Yalnız BIST hücreleri karar dışıdır ve bilgi olarak ayrı yazılır. '
+      'Sürüm 1\'de Ç173 (2016-22) ve Ç181c (ABD 2016-22) gibi satırlarda ölçülmüş hücreler atlanmıştı; Ç278 ZAMANLAMA ise BIST\'i birleştiriyordu (şimdi bilgi).')
+    A('2. **Yön şartı** (Cemal, 2 Ara; commit c813aaa): "n >= 30 hücrelerin hepsinde fark > 0" yerine "n >= 30 olan hiçbir hücre anlamlı ters değil (hücre %95 üst ucu < 0 değil)". '
+      'Yeni etiket DÖNEMSEL ADAY-YD: en yüksek ve en düşük (n >= 30) hücre farkı arasında z = (f_a − f_b) / sqrt(se_a² + se_b²) >= 1,96.\n')
+    deg_h, deg_k = [], []
+    for r in puan:
+        s1 = SURUM1.get(str(r['i'])) or {}
+        yeni = sorted(h['ad'] for h in r.get('hucreler') or [])
+        hip1 = s1.get('hip_hucre') or {}
+        degisen_hip = [h['ad'] for h in r.get('hipotezler', []) if h.get('hucre_isaretli') is not None and h['ad'] in hip1
+                       and sorted(x['ad'] for x in h['hucre_isaretli']) != hip1[h['ad']]]
+        if degisen_hip:
+            ek = sorted(set(x['ad'] for h in r['hipotezler'] if h['ad'] in degisen_hip for x in h['hucre_isaretli']) - set(c for a in degisen_hip for c in hip1[a]))
+            cik = sorted(set(c for a in degisen_hip for c in hip1[a]) - set(x['ad'] for h in r['hipotezler'] if h['ad'] in degisen_hip for x in h['hucre_isaretli']))
+            deg_h.append('%s (satır %d; %d hipotez): eklenen %s%s' % (r['kod'], r['i'], len(degisen_hip), ', '.join(ek) or '—', ('; çıkan (BIST -> bilgi) ' + ', '.join(cik)) if cik else ''))
+        if s1 and s1.get('karar') != r['yeni_karar']:
+            o = r.get('olcek') or 100
+            eski = ('%s %s [%s; %s]' % (s1['karar'], fmt(s1['fark'], o), fmt(s1['GA'][0], o), fmt(s1['GA'][1], o))) if s1.get('fark') is not None else s1['karar']
+            yeni_ = ('%s %s [%s; %s]' % (r['yeni_karar'], fmt(r['birlesik_fark'], o), fmt(r['GA'][0], o), fmt(r['GA'][1], o))) if r.get('birlesik_fark') is not None else r['yeni_karar']
+            deg_k.append('%s (satır %d; temsil %s -> %s): %s -> %s' % (r['kod'], r['i'], s1.get('temsil'), r.get('temsil'), eski, yeni_))
+    A('**Hücre kümesi değişen satırlar (%d):**\n' % len(deg_h))
+    for x in deg_h:
+        A('- ' + x)
+    A('\n**Kararı değişen satırlar (%d):**\n' % len(deg_k))
+    for x in deg_k:
+        A('- ' + x)
+    A('')
+
+
 def rapor(veri, puan, oz):
     L = []; A = L.append
     A('# ESKİ SONUÇLAR YENİ KARAR KURALIYLA (yöntem değişikliği sonrası; 2 Aralık 2026)\n')
-    A('Kural (CLAUDE.md KARAR KURALI DEĞİŞTİ): hücreler birleştirilir; olay ağırlıklı tek fark, ay kümeli %95 GA alt ucu > 0 ve n >= 30 hücrelerin hepsinde fark > 0 -> **ADAY-YD** (iz değil; ileri test ve kasa kuralı aynen). '
-      'YAKIN: fark > 0, yön aynı, fark / se >= 1,0, alt uç <= 0. TUTMADI: üst uç yazılı anlamlı etkinin altında (yazılı değilse verilmez). Öteki ÖLÇÜLEMEDİ. '
+    surum2(A, puan)
+    A('Kural (CLAUDE.md KARAR KURALI DEĞİŞTİ, sürüm 2): ölçülmüş BÜTÜN dönem hücreleri (BIST hariç; BIST bilgi) birleştirilir; olay ağırlıklı tek fark, ay kümeli %95 GA alt ucu > 0 ve n >= 30 olan hiçbir hücre anlamlı ters değil (hücre üst ucu < 0 değil) -> **ADAY-YD** (iz değil; ileri test ve kasa kuralı aynen). '
+      'n >= 30 hücrelerin en yüksek ve en düşük farkı arasında z >= 1,96 ise **DÖNEMSEL ADAY-YD** (etki hücreleri yazılır). '
+      'YAKIN: fark > 0, anlamlı ters hücre yok, fark / se >= 1,0, alt uç <= 0. TUTMADI: üst uç yazılı anlamlı etkinin altında (yazılı değilse verilmez). Öteki ÖLÇÜLEMEDİ. '
       'Fark iddianın lehine artı olacak biçimde işaretlenir. Kaynak sırası: satır > özet > metin > PUANLANAMADI. Komut: `python arastirma_cikti/yontem_kalibrasyon/yeniden_puan.py`.\n')
     say = {}
     for r in puan:
@@ -15477,8 +19723,8 @@ def rapor(veri, puan, oz):
     A('Aile satırlarında (birden çok hipotez) satır kararı EN İYİ hipotezin kararıdır ve aile sayımı yanında yazılır. Yeni kural tek hipotez için yanlış alarm ~%2,7 (kalibrasyon); '
       'N hipotezlik ailede şans beklentisi ~0,027 x N ADAY-YD (BH yok). Aile içi ADAY-YD tek başına bulgu sayılmaz.\n')
     sirali = sorted(puan, key=lambda r: (SIRA[r['yeni_karar']], r['i']))
-    A('## Tablo (önce ADAY-YD, sonra YAKIN, sonra ötekiler)\n')
-    A('| # | Kod | İddia (kısa) | Eski | Yeni | Temsil hipotezi | Hücreler (n: fark [GA]) | Birleşik fark [%95 GA] | fark/se | Yön aynı | Birim | Yöntem | Kaynak | Not |')
+    A('## Tablo (önce ADAY-YD, DÖNEMSEL ADAY-YD, YAKIN, sonra ötekiler)\n')
+    A('| # | Kod | İddia (kısa) | Eski | Yeni | Temsil hipotezi | Hücreler (n: fark [GA]) | Birleşik fark [%95 GA] | fark/se | Anlamlı ters hücre yok | Birim | Yöntem | Kaynak | Not (BIST bilgi dahil) |')
     A('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     for r in sirali:
         idd = r['iddia'][:90].replace('|', '/') + ('…' if len(r['iddia']) > 90 else '')
@@ -15490,13 +19736,20 @@ def rapor(veri, puan, oz):
         aile = (' (aile %d: %s)' % (r['aile_n'], ', '.join('%s %d' % (k, v) for k, v in sorted(r['aile_sayim'].items(), key=lambda x: SIRA[x[0]])))) if r['aile_n'] > 1 else ''
         isr = ' [işaret çevrildi]' if r['isaret_cevrildi'] else ''
         etk = (' Anlamlı etki %s (%s).' % (fmt(r['etki'], o), r['etki_kaynak'])) if r.get('etki') is not None else ' Anlamlı etki yazılı değil.'
+        if r.get('bilgi'):
+            etk += ' BIST (bilgi, karar dışı): ' + '; '.join('%s n %s %s [%s; %s]' % (h['ad'], h['n'] if h['n'] else '?', fmt(h['fark'], o), fmt(h['alt'], o), fmt(h['ust'], o)) for h in r['bilgi']) + '.'
         A('| %d | %s | %s | %s | **%s** | %s%s%s | %s | %s [%s; %s] | %.2f | %s | %s | %s | %s | %s |' % (
             r['i'], r['kod'], idd, r['eski_karar'], r['yeni_karar'], r['temsil'], aile, isr, hc, fmt(r['birlesik_fark'], o), fmt(r['GA'][0], o), fmt(r['GA'][1], o),
-            r['fark_se'], 'evet' if r['yon_ayni'] else 'hayır', r['birim'], r['yontem'], r['kaynak'], (r['notu'] + etk).replace('|', '/')))
-    A('\n## Aile içi ADAY-YD ve YAKIN hipotezler (çoklu karşılaştırma uyarısıyla)\n')
+            r['fark_se'], 'evet' if r['ters_yok'] else 'hayır (%s)' % ', '.join(r['ters_hucre']), r['birim'], r['yontem'], r['kaynak'], (r['notu'] + etk).replace('|', '/')))
+    A('\n## Aile içi ADAY-YD / DÖNEMSEL ADAY-YD / YAKIN hipotezler (çoklu karşılaştırma uyarısıyla)\n')
+    for r in sirali:
+        if r.get('aile_n', 0) > 1:
+            k_ = sum(v for kk, v in r['aile_sayim'].items() if 'ADAY' in kk)
+            A('- %s ailesi: %d hipotezden %d ADAY-YD / DÖNEMSEL ADAY-YD; şans beklentisi ~0,027 x %d = %.1f.' % (r['kod'], r['aile_n'], k_, r['aile_n'], 0.027 * r['aile_n']))
+    A('')
     for r in sirali:
         for h in r.get('hipotezler', []):
-            if h.get('karar') in ('ADAY-YD', 'YAKIN'):
+            if h.get('karar') in ('ADAY-YD', 'DÖNEMSEL ADAY-YD', 'YAKIN'):
                 o = h['olcek']
                 A('- %s / %s: **%s** %s [%s; %s] %s, fark/se %.2f; hücreler: %s' % (
                     r['kod'], h['ad'], h['karar'], fmt(h['fark'], o), fmt(h['alt'], o), fmt(h['ust'], o), h['birim'], h['z'],
@@ -15521,7 +19774,9 @@ def sinirlar_hata(L, puan):
     A('- Özet yaklaşımında dönem / pazar hücreleri bağımsız sayıldı (dönemlerin ay kümeleri ayrık; aynı dönemde iki pazar da bağımsız sayıldı: aynı ayın ABD ve AVR olayları ilişkili olabilir, se biraz küçük kalabilir).')
     A('- Özet GA\'ları kaynağın kendi bootstrap\'ıdır; se_i = (üst - alt) / 3,92 simetri varsayar. Bazı çıktılarda bootstrap türü (ay kümeli mi olay mı) yazılı değil (K45 Ç124, boyut Ç287, sektör Ç286); bu satırlarda se olduğundan küçük olabilir.')
     A('- Satır yaklaşımında küme = takvim ayı; iki pazar aynı ayda tek küme (temkinli). Eş payı sabit sayıldı (eş gürültüsü se\'ye girmez).')
-    A('- Karar hücreleri her kaydın kendi ön kaydındaki gibi alındı (çoğunda ABD / AVR; BIST bilgi, birleşime girmedi). BofA (Ç171-Ç172) BIST tek pazar.')
+    A('- SÜRÜM 2: ölçülmüş bütün dönem hücreleri birleşti (2016-22 dahil); BIST hücreleri karar dışı, tabloda Not sütununda bilgi olarak. BofA (Ç171-Ç172) yalnız BIST ölçüldüğü için sonucu bilgi düzeyindedir.')
+    A('- Kapsam görev anındaki 68 IK_ILERI satırıdır; sonradan eklenen satır 68 (Ç300: bu puanlamanın Ç124 sonucu, satır 8 ile aynı ölçü) puanlanmadı.')
+    A('- Birleşik sonucu tek bir küçük hücreden gelen (n >= 30 hücresi olmayan ya da se hesaplanamayan) hipoteze ADAY / YAKIN verilmez (sürüm 1\'de yön şartı bunu örtük sağlıyordu; sürüm 2\'de açık kural).')
     A('- Anlamlı etki yalnız ön kayıtta / güç tanımında yazılıysa kullanıldı (FI / ORTAK CETVEL 5 puan; CETVEL2 R15 2 puan; BT 5 puan; K45 10 puan; ay dönümü 10 bp; GOZ_TESPIT yapı 5 puan). Öteki satırlarda TUTMADI verilmedi.')
     A('- Eski karar ölçüleri farklı (KAT, 60 gün, 15 bar, aylık alfa); yeni kural yalnız FARK türü ölçüye uygulandı. Ç194-Ç202 satırları ilk raporlarındaki KAT ölçüsüyle değil, Ç204 yeniden koşusunun R15 eşli farkıyla puanlandı.')
     A('- Hayatta kalma (K7): evrenler bugün işlem gören hisseler; dipte ölçülen farklar yukarı yanlı okunmalı.')
@@ -15534,9 +19789,13 @@ def sinirlar_hata(L, puan):
     A('- Ç190 (satır 24): Y1-Y5 ailesinden yalnız Y1 Ç204 satırında var; Y2-Y5 için satır / özet hücre farkı bulunamadı.')
     A("- Ç284 (satır 56): ön kayıt ayarındaki 'fark 0,04' anlamlı etki mi belirsiz; TUTMADI etiketi bu yüzden verilmedi.")
     A('- Ç204 (satır 37): 118 puanlanabilir hipotezden 1 ADAY-YD (C198:D1_E1t_A, +0,18 puan [+0,01; +0,35]; etki anlamlı etkinin (2 puan) çok altında); kalibrasyondaki ~%2,7 yanlış alarmla şans beklentisi ~3,2: aile şanstan fazlasını vermiyor. Satır kararı ADAY-YD yazılsa da Ç204 iddiası (+2 puan ve üstü etki yok) yeni kuralla da ayakta.')
-    A('- Ç278 (satır 52): DS ailesi ZAMANLAMA 26 koldan 2 ADAY-YD (şans beklentisi ~0,7) ve 8 YAKIN; kolların olayları büyük ölçüde örtüşür (aynı dip günleri), kollar bağımsız değil: aile sayımı abartılı okunmamalı. ZAMANLAMA formasyon değil piyasa zamanlamasıdır.')
+    A('- Ç278 (satır 52; sürüm 2, BIST çıkarıldı): DS ailesi ZAMANLAMA 26 koldan 3 ADAY-YD (DS07, DS17, DS18; şans beklentisi ~0,7) ve 13 YAKIN; kolların olayları büyük ölçüde örtüşür (aynı dip günleri), kollar bağımsız değil: aile sayımı abartılı okunmamalı. ZAMANLAMA formasyon değil piyasa zamanlamasıdır.')
     A('- Ç199 / Ç200 (satır 33-34): kol B (dipte) satırları iki dosyada birebir aynı olaylar; aynı sonuç iki satırda sayıldı.')
-    A('- Ç173 (satır 5): ADAY-YD ortalamadan geliyor; medyan eşli fark ABD 2023 -0,4 / 2024-26 -16,4 puan (piyango profili): ortalama farkı birkaç büyük sıçrama taşıyor. Eski kararda sıra ve portföy şartları tutmamıştı; yeni kural yalnız ortalamaya bakar (sınır).')
+    A('- Ç173 (satır 5): sürüm 1 ADAY-YD (yalnız 2023 / 2024-26) HATALIYDI: ölçülmüş ABD 2016-22 (n 508, -2,7 [-13,3; +6,1]) ve AVR 2016-22 (n 32, +8,8) dışarıda kalmıştı. Sürüm 2 birleşik +4,8 [-3,1; +12,7] (ABD üç dönem yalnız: ~+4,9) -> YAKIN. Ayrıca ortalama kuyruktan gelir: medyan eşli fark ABD 2023 -0,4 / 2024-26 -16,4 (piyango profili).')
+    A('- Ç181c (satır 15): sürüm 1 ADAY-YD (+3,4) ABD 2016-22 (n 7.933, -0,4) atlanarak bulunmuştu (HATA, sürüm 1). Sürüm 2: +1,5 [+0,5; +2,5], DÖNEMSEL ADAY-YD (dönem z 3,54). Spesifikasyondaki etki hücresi tanımıyla (fark > 0 VE alt uç > 0) etki yalnız ABD 2024-26; ABD 2023 +2,8 artı ama alt ucu -0,3 (anlamlı değil). Üst uç (2,5) 5 puanlık anlamlı etkinin altında.')
+    A('- Ç174 (satır 7): kaynakta \'2023+\' havuz hücresi 2023 ve 2024-26 ile örtüşüyor; çift sayım olmasın diye alınmadı. Sürüm 2\'de YAKIN çıkması +0,08 puanlık (anlamsız büyüklükte) farktan; anlamlı etki yazılı değil.')
+    A('- Sürüm 2 ilk koşusunda yeni yön şartı tek olaylı hücreyi (C199:D2_VCP_B, n 1, se 0) ADAY-YD sayıyordu; n >= 30 hücresi ve se > 0 şartı eklendi (yukarıda Sınırlar).')
+    A('- Ç209 (satır 39): KT11 DÖNEMSEL ADAY-YD +0,3 [+0,0; +0,7] (14 kartlık ailede tek; şans beklentisi 0,4); etki yalnız AVR acik_d3 hücresinde anlamlı, büyüklük 2 puanlık anlamlı etkinin çok altında.')
     A('- Ç181a (satır 13) ve Ç191 (satır 25): birleşik üst uç < 0, yani iddianın tersi yönde anlamlı (D9 uzun çöl eşlerden KÖTÜ; Y6 aynı hissenin günlerinden KÖTÜ). Ç191 için anlamlı etki yazılı olmadığından etiket ÖLÇÜLEMEDİ kaldı.')
     A('- Ç174 (satır 7): iddianın iki parçası var (B1 büyük gün KAT; C yönsüz stoplu kırılım). Yalnız C (fark türü) puanlandı.')
     A('- Ç286 (satır 58) ve Ç291 (satır 62): iddia yönü olumsuz (getiriyi korumaz / kötü gider); işaret çevrildi. Ç171-Ç172 ve öteki İZ DEĞİL satırlarında yön = sinyalin lehine (+), yani ADAY-YD çıkarsa eski "farksız" hükmü yeni kuralla tersine döner.')
