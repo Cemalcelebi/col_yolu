@@ -25,6 +25,7 @@ def kos():
         sat = pd.read_pickle(K + 'bt2_satir.pkl'); oc = pd.read_pickle(K + 'bt2_olay_col.pkl'); kon = pd.read_pickle(K + 'bt2_kon_col.pkl')
         ev = sat[(sat.zd == 'gunluk') & (sat.grup == 'V1')].merge(oc[['tanim', 'N', 'sembol', 't', 'COL']], on=['tanim', 'N', 'sembol', 't'], how='left')
         assert ev.COL.notna().all(), 'çöl bayrağı eksik olay var'
+        ev = ev.rename(columns={'KPk': 'KPk_eski', 'ZPk': 'ZPk_eski'})  # Ç295 eşli payları; burada çöl içi / dışı kontrolle yeniden eşlenir
         for df in (ev, kon):
             df['K'] = (df.sinif5 == 0).astype(float); df['Z'] = (df.sinif5 == 1).astype(float); df['K10'] = (df.sinif10 == 0).astype(float); df['Z10'] = (df.sinif10 == 1).astype(float)
             df['ay'] = df.ay.astype(str); df['ceyrek'] = pd.PeriodIndex(df.ay, freq='M').asfreq('Q').astype(str); df['yil'] = df.ay.str[:4]
