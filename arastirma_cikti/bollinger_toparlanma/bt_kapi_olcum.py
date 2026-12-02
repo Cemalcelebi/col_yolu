@@ -23,9 +23,10 @@ def kos():
         IK.ik_kontrol_kapisi(os.path.join(BURASI, 'BT_KAPI_ON_KAYIT.md'))
         sat = pd.read_pickle(K + 'sat_kapi.pkl'); kon = pd.read_pickle(K + 'kon_kapi.pkl')
         for df in (sat, kon):
-            df['K'] = (df.sinif5 == 'KAR_ONCE').astype(float); df['Z'] = (df.sinif5 == 'ZARAR_ONCE').astype(float)
-            df['K10'] = (df.sinif10 == 'KAR_ONCE').astype(float); df['Z10'] = (df.sinif10 == 'ZARAR_ONCE').astype(float)
-        assert set(sat.sinif5.unique()) <= {'KAR_ONCE', 'ZARAR_ONCE', 'AYNI_MUM', 'HICBIRI'}, sat.sinif5.unique()
+            df['K'] = (df.sinif5 == 0).astype(float); df['Z'] = (df.sinif5 == 1).astype(float)  # bt_sonrasi.BTS_SINIF sırası: 0 KAR_ONCE, 1 ZARAR_ONCE, 2 AYNI_MUM, 3 HICBIRI
+            df['K10'] = (df.sinif10 == 0).astype(float); df['Z10'] = (df.sinif10 == 1).astype(float)
+        assert set(sat.sinif5.unique()) <= {0, 1, 2, 3}, sat.sinif5.unique()
+        _d1 = sat[(sat.grup == 'V1') & (sat.zd == 'gunluk') & (sat.donem == 'D1')]; assert abs(_d1.K.mean() - 0.477) < 0.002 and abs(_d1.Z.mean() - 0.493) < 0.002, ('sınıf kodu eşlemesi Ç293 raporuyla uyuşmuyor', _d1.K.mean(), _d1.Z.mean())
         kk = kon[kon.KAPI]
         g = kk.groupby(['zd', 'ay', 'kova']).agg(es_n=('K', 'size'), KPk=('K', 'mean'), ZPk=('Z', 'mean'), KP10k=('K10', 'mean'), ZP10k=('Z10', 'mean'), R15k=('R15', 'median')).reset_index()
         eski = sat.rename(columns={'KPk': 'KPk_eski', 'ZPk': 'ZPk_eski'}).drop(columns=['es_hucre_n'])
