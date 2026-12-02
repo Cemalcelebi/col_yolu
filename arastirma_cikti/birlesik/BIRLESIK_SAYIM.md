@@ -1,6 +1,6 @@
 # BİRLEŞİK SAYIM — K45 kutu çıkışı (Ç124) x sektör rüzgârı (Ç181c) x K47 T
 
-Koşu: 2026-12-02 19:19:26 UTC · kasa kesiği 2022-12-31 (fiyatlar bu günde kesildi; kapı açık: en geç {'V_ABD.pkl': '2022-12-30', 'V_AVR.pkl': '2022-12-30', 'k34_yahoo.pkl': '2022-12-30'}) · YALNIZ SAYIM: olay sonrası hiçbir getiri / hedef / sınıf hesaplanmadı.
+Koşu: 2026-12-02 19:20:55 UTC · kasa kesiği 2022-12-31 (fiyatlar bu günde kesildi; kapı açık: en geç {'V_ABD.pkl': '2022-12-30', 'V_AVR.pkl': '2022-12-30', 'k34_yahoo.pkl': '2022-12-30'}) · YALNIZ SAYIM: olay sonrası hiçbir getiri / hedef / sınıf hesaplanmadı.
 
 ## K45 olay listesi
 
@@ -51,3 +51,5 @@ Avrupa: sektör listesi yok (D9_YENIDEN: 'AVRUPA VERİSİ YOK'), rüzgâr bayra�
 - Rüzgâr evreni (OC.oc_veri: V_ABD + k34) ile K45 evreni (V_ABD) farklı; K45 olayı fon / ETF ise rüzgâr evreninde yoktur -> BİLİNMİYOR.
 - Rüzgâr bayrağı gun (bölge sonu) kapanışında; görevdeki 'giriş günü' ifadesi giriş açılışı öncesi bilgi diye yorumlandı (giriş kapanışı kullanılsaydı bir günlük geleceğe bakma olurdu).
 - AVR: K44 AVR pencere 20 band 0,125; AVR rüzgâr yok.
+- Rüzgâr evreni kesik veride kuruldu: OC min_bar (80) süzgeci 2022 sonu kesikli seride uygulandı; D9_YENIDEN koşusu tam seride uyguladı (2016-22 içinde küçük evren farkı olabilir; piyasa medyanı ve sepet buna duyarlı).
+- SEKTÖR BİLİNMİYOR olaylarının hepsinin sektörü listede var; ruz NaN çünkü alt sektörde (endustri) hisse hariç 4'ten az taze üye (Conglomerates, Mortgage Finance, Coking Coal ... gibi küçük sektörler).
