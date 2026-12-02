@@ -1,0 +1,235 @@
+{
+ "surum": "DIP_TEMEL v1.0 (2026-12-02): -%80 dip kurulumu x SEC temel sınıfı (SAĞLAM / ZAYIF), ABD, giriş 2021-2022, kasa <= 2022-12-31",
+ "esik_sha256": "2226f55bdb16e7c1a145e1a564a3e173523220bd4ed6c5af6fab450c69ea4ca3",
+ "kasa_en_gec_fiyat": "2022-12-30",
+ "sec_en_gec_filed": "2022-12-30",
+ "olay": 278,
+ "hisse": 145,
+ "bar_gecersiz": 2,
+ "varyant": {
+  "A": {
+   "2021": {
+    "olay": 16,
+    "hisse": 13,
+    "olculebilir": 16,
+    "sinif": {
+     "EKSIK": 9,
+     "VERI_YOK": 5,
+     "ZAYIF": 2
+    },
+    "sinif_olculebilir": {
+     "EKSIK": 9,
+     "VERI_YOK": 5,
+     "ZAYIF": 2
+    },
+    "T": {
+     "T1": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 16
+     },
+     "T2": {
+      "sag": 9,
+      "sagmaz": 2,
+      "yok": 5
+     },
+     "T3": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 16
+     }
+    },
+    "es_n_ortanca": 96.5,
+    "es_saglam_ortanca": 0.0,
+    "saglam_olay_es_saglam_ortanca": null,
+    "saglam_olay_es_saglam_lt5": 0
+   },
+   "2022": {
+    "olay": 262,
+    "hisse": 143,
+    "olculebilir": 191,
+    "sinif": {
+     "EKSIK": 126,
+     "ZAYIF": 112,
+     "VERI_YOK": 24
+    },
+    "sinif_olculebilir": {
+     "EKSIK": 93,
+     "ZAYIF": 80,
+     "VERI_YOK": 18
+    },
+    "T": {
+     "T1": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 262
+     },
+     "T2": {
+      "sag": 152,
+      "sagmaz": 84,
+      "yok": 26
+     },
+     "T3": {
+      "sag": 138,
+      "sagmaz": 51,
+      "yok": 73
+     }
+    },
+    "es_n_ortanca": 112.0,
+    "es_saglam_ortanca": 0.0,
+    "saglam_olay_es_saglam_ortanca": null,
+    "saglam_olay_es_saglam_lt5": 0
+   },
+   "toplam": {
+    "olay": 278,
+    "hisse": 145,
+    "olculebilir": 207,
+    "sinif": {
+     "EKSIK": 135,
+     "ZAYIF": 114,
+     "VERI_YOK": 29
+    },
+    "sinif_olculebilir": {
+     "EKSIK": 102,
+     "ZAYIF": 82,
+     "VERI_YOK": 23
+    },
+    "T": {
+     "T1": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 278
+     },
+     "T2": {
+      "sag": 161,
+      "sagmaz": 86,
+      "yok": 31
+     },
+     "T3": {
+      "sag": 138,
+      "sagmaz": 51,
+      "yok": 89
+     }
+    },
+    "es_n_ortanca": 110.0,
+    "es_saglam_ortanca": 0.0,
+    "saglam_olay_es_saglam_ortanca": null,
+    "saglam_olay_es_saglam_lt5": 0
+   }
+  },
+  "B": {
+   "2021": {
+    "olay": 16,
+    "hisse": 13,
+    "olculebilir": 16,
+    "sinif": {
+     "EKSIK": 9,
+     "VERI_YOK": 5,
+     "ZAYIF": 2
+    },
+    "sinif_olculebilir": {
+     "EKSIK": 9,
+     "VERI_YOK": 5,
+     "ZAYIF": 2
+    },
+    "T": {
+     "T1": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 16
+     },
+     "T2": {
+      "sag": 9,
+      "sagmaz": 2,
+      "yok": 5
+     },
+     "T3": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 16
+     }
+    },
+    "es_n_ortanca": 96.5,
+    "es_saglam_ortanca": 0.0,
+    "saglam_olay_es_saglam_ortanca": null,
+    "saglam_olay_es_saglam_lt5": 0
+   },
+   "2022": {
+    "olay": 262,
+    "hisse": 143,
+    "olculebilir": 191,
+    "sinif": {
+     "ZAYIF": 112,
+     "SAGLAM": 86,
+     "EKSIK": 40,
+     "VERI_YOK": 24
+    },
+    "sinif_olculebilir": {
+     "ZAYIF": 80,
+     "SAGLAM": 58,
+     "EKSIK": 35,
+     "VERI_YOK": 18
+    },
+    "T": {
+     "T1": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 262
+     },
+     "T2": {
+      "sag": 152,
+      "sagmaz": 84,
+      "yok": 26
+     },
+     "T3": {
+      "sag": 138,
+      "sagmaz": 51,
+      "yok": 73
+     }
+    },
+    "es_n_ortanca": 112.0,
+    "es_saglam_ortanca": 38.0,
+    "saglam_olay_es_saglam_ortanca": 41.0,
+    "saglam_olay_es_saglam_lt5": 0
+   },
+   "toplam": {
+    "olay": 278,
+    "hisse": 145,
+    "olculebilir": 207,
+    "sinif": {
+     "ZAYIF": 114,
+     "SAGLAM": 86,
+     "EKSIK": 49,
+     "VERI_YOK": 29
+    },
+    "sinif_olculebilir": {
+     "ZAYIF": 82,
+     "SAGLAM": 58,
+     "EKSIK": 44,
+     "VERI_YOK": 23
+    },
+    "T": {
+     "T1": {
+      "sag": 0,
+      "sagmaz": 0,
+      "yok": 278
+     },
+     "T2": {
+      "sag": 161,
+      "sagmaz": 86,
+      "yok": 31
+     },
+     "T3": {
+      "sag": 138,
+      "sagmaz": 51,
+      "yok": 89
+     }
+    },
+    "es_n_ortanca": 110.0,
+    "es_saglam_ortanca": 38.0,
+    "saglam_olay_es_saglam_ortanca": 41.0,
+    "saglam_olay_es_saglam_lt5": 0
+   }
+  }
+ }
+}
