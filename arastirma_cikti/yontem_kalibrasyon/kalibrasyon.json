@@ -1,0 +1,116 @@
+{
+ "guc": {
+  "GENİŞ (1.844 olay) | gerçek üstünlük 0 puan": {
+   "eski": 0.002,
+   "oneri": 0.027
+  },
+  "GENİŞ (1.844 olay) | gerçek üstünlük 3 puan": {
+   "eski": 0.1975,
+   "oneri": 0.722
+  },
+  "GENİŞ (1.844 olay) | gerçek üstünlük 5 puan": {
+   "eski": 0.6565,
+   "oneri": 0.9845
+  },
+  "GENİŞ (1.844 olay) | gerçek üstünlük 10 puan": {
+   "eski": 0.998,
+   "oneri": 1.0
+  },
+  "GENİŞ (1.844 olay) | gerçek üstünlük 15 puan": {
+   "eski": 1.0,
+   "oneri": 1.0
+  },
+  "DAR (son soba tanımı; 681 olay) | gerçek üstünlük 0 puan": {
+   "eski": 0.003,
+   "oneri": 0.036
+  },
+  "DAR (son soba tanımı; 681 olay) | gerçek üstünlük 3 puan": {
+   "eski": 0.035,
+   "oneri": 0.303
+  },
+  "DAR (son soba tanımı; 681 olay) | gerçek üstünlük 5 puan": {
+   "eski": 0.168,
+   "oneri": 0.6475
+  },
+  "DAR (son soba tanımı; 681 olay) | gerçek üstünlük 10 puan": {
+   "eski": 0.731,
+   "oneri": 0.9915
+  },
+  "DAR (son soba tanımı; 681 olay) | gerçek üstünlük 15 puan": {
+   "eski": 0.9735,
+   "oneri": 1.0
+  }
+ },
+ "gercek": {
+  "Ç293 soba (şartsız)": {
+   "n": 1844,
+   "birlesik_fark": 0.0081064529146258,
+   "GA": [
+    -0.017283489256288517,
+    0.033496395085540115
+   ],
+   "donem_fark": {
+    "D1": 0.003662654422397316,
+    "D2": 0.010084570111793336
+   },
+   "eski": false,
+   "oneri": false
+  },
+  "soba BT-2 N=1": {
+   "n": 1227,
+   "birlesik_fark": 0.015924744287200608,
+   "GA": [
+    -0.012088605239091301,
+    0.04393809381349252
+   ],
+   "donem_fark": {
+    "D1": 0.0054727863233630086,
+    "D2": 0.021563818220011355
+   },
+   "eski": false,
+   "oneri": false
+  },
+  "soba BT-2D N=1": {
+   "n": 890,
+   "birlesik_fark": 0.006271556462479085,
+   "GA": [
+    -0.02480167520589912,
+    0.03734478813085729
+   ],
+   "donem_fark": {
+    "D1": -0.008377711759520234,
+    "D2": 0.01364568134449901
+   },
+   "eski": false,
+   "oneri": false
+  },
+  "soba BT-2D N=3": {
+   "n": 681,
+   "birlesik_fark": 0.011772380371321,
+   "GA": [
+    -0.06689016924938257,
+    0.09043492999202457
+   ],
+   "donem_fark": {
+    "D1": 0.004208553280719513,
+    "D2": 0.014785486029589354
+   },
+   "eski": false,
+   "oneri": false
+  },
+  "soba BT-2D N=5": {
+   "n": 490,
+   "birlesik_fark": 0.024061386066973077,
+   "GA": [
+    -0.023235359510459873,
+    0.07135813164440602
+   ],
+   "donem_fark": {
+    "D1": 0.023479498631923845,
+    "D2": 0.024250106316178237
+   },
+   "eski": false,
+   "oneri": false
+  }
+ }
+}
