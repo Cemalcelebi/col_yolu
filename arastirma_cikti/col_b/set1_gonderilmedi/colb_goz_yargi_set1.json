@@ -1,0 +1,111 @@
+{
+ "set": "COLB_ONAY ilk seçim (tohum 2922; ÇÖL-B60; GÖNDERİLMEDİ)",
+ "tarih": "2026-12-02",
+ "bakan": "ana model; LEVHA_1 / LEVHA_2; anahtar açılmadan",
+ "sayim": {
+  "HAYIR": 12,
+  "BOZUK": 1,
+  "KISMEN": 7,
+  "EVET": 4
+ },
+ "kural_kusuru": "bant genişliğinin yarıya inmesi sert hareketten (çöküş ya da sıçrama) sonra kendiliğinden sağlanıyor; bölge yatay / dipte olmadan da çöl sayılıyor: V dönüşleri, yükseliş trendleri ve tepedeki raflar (ana modelce 12 HAYIR). Kapı yalnız bölge başında ölçülüyor. Sayfa ölçeği öndeki dev sıçramada bozuluyor (s. 2).",
+ "duzeltme": "ÇÖL-B2: + İNCE ŞERİT (bölge yüksekliği / görünen pencere yüksekliği <= 0,35) + DİPTE (bölgenin en yüksek kapanışı pencerenin alt %45'inde) + pencerenin zirvesi bölgeden önce; sayfa y ekseni üstten kesilir. Sayfalar tek tek atılmadı; kural değişti.",
+ "sayfa": {
+  "1": {
+   "etiket": "HAYIR",
+   "neden": "bölge içinde düşüş sürüyor (basamak basamak iniş); dip savunulmuyor"
+  },
+  "2": {
+   "etiket": "BOZUK",
+   "neden": "ölçek bozuk: öndeki dev sıçrama yüzünden bölge düz çizgi, mumlar görünmüyor"
+  },
+  "3": {
+   "etiket": "HAYIR",
+   "neden": "çöküş sonrası V dönüşü; bölge yükseliş, sıkışma değil"
+  },
+  "4": {
+   "etiket": "KISMEN",
+   "neden": "düşüş sonrası yatay taban ama oynak, sıçramalı"
+  },
+  "5": {
+   "etiket": "HAYIR",
+   "neden": "düşüş sonrası dip değil; aralığın üst yarısında oynak yatay"
+  },
+  "6": {
+   "etiket": "HAYIR",
+   "neden": "yükselişin tepesindeki raf"
+  },
+  "7": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş trendi; bölge tepe"
+  },
+  "8": {
+   "etiket": "HAYIR",
+   "neden": "bölge V yükselişi"
+  },
+  "9": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş sonrası tepedeki oynak raf"
+  },
+  "10": {
+   "etiket": "KISMEN",
+   "neden": "çöküş sonrası taban; hafif yükselen, V izli"
+  },
+  "11": {
+   "etiket": "KISMEN",
+   "neden": "taban ama içinde büyük sıçrama ve sönme"
+  },
+  "12": {
+   "etiket": "EVET",
+   "neden": "boşluklu çöküş sonrası dipte dar yatay şerit, küçük mumlar"
+  },
+  "13": {
+   "etiket": "EVET",
+   "neden": "düşüş sonrası dipte yatay taban, küçük mumlar"
+  },
+  "14": {
+   "etiket": "HAYIR",
+   "neden": "çöküş sonrası kesintisiz toparlanma yükselişi"
+  },
+  "15": {
+   "etiket": "KISMEN",
+   "neden": "oynak yatay; düşüş sonrası dip görünümü zayıf"
+  },
+  "16": {
+   "etiket": "EVET",
+   "neden": "düşüş sonrası dipte hafif eğimli dar şerit"
+  },
+  "17": {
+   "etiket": "KISMEN",
+   "neden": "yuvarlak dip ve yükseliş; şerit kalın"
+  },
+  "18": {
+   "etiket": "EVET",
+   "neden": "uzun düşüş sonrası dipte dar yatay şerit"
+  },
+  "19": {
+   "etiket": "HAYIR",
+   "neden": "dev yükseliş sonrası tepede oynak raf"
+  },
+  "20": {
+   "etiket": "HAYIR",
+   "neden": "V dönüşü ve geri düşüş"
+  },
+  "21": {
+   "etiket": "HAYIR",
+   "neden": "yükselişin tepesi"
+  },
+  "22": {
+   "etiket": "KISMEN",
+   "neden": "V dip ve yükseliş"
+  },
+  "23": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş trendi"
+  },
+  "24": {
+   "etiket": "KISMEN",
+   "neden": "küçük düşüş sonrası oynak aralık; mumlar büyük"
+  }
+ }
+}

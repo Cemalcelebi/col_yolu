@@ -37,3 +37,17 @@ Bollinger 20 bar, 2 sapma (ddof 0). gen = (üst − alt) / orta.
 ## Teslim
 Dosyalar: COL_B.py, test_col_b.py, arastirma_cikti/col_b/ (COLB_ONAY.pdf, COLB_onay_anahtar.json, COLB_RAPOR.md: sayımlar, huni, sentetik sonuçlar, rastgele - gerçek, KONTROL LİSTESİ, HATA). Commit yok.
 Ana modele rapor (kısa; anahtar içeriği YAZILMAZ): olay sayıları (yıl yıl; hisse), huni, 40 bar tutarlılık denetimi, sentetik yakalama ve beş eksi türünün kabul payı, rastgele - gerçek sıklık oranı, uygularken verilen kararlar, testlerin sonucu, HATA (kendi hataları + bu iş tanımındaki kurgu hataları).
+
+## DEĞİŞİKLİK 1 (ana modelin göz kapısı, 2 Ara; ilk set GÖNDERİLMEDİ)
+
+Ana model ilk seçimin 24 sayfasına anahtar açılmadan baktı (set1_gonderilmedi/colb_goz_yargi_set1.json): EVET 4, KISMEN 7, HAYIR 12, bozuk ölçek 1. KURAL KUSURU: bant genişliğinin yarıya inmesi sert hareketten sonra kendiliğinden sağlanıyor; bölge yatay ve dipte olmadan da çöl sayılıyor (V dönüşleri, yükseliş trendleri, tepedeki raflar). Cemal'in tanımı: 'düşüş sonrası DİPTE aylarca süren SIKIŞMA; tepede oluşan sıkışma çöl değil'. Sayfalar tek tek atılmaz; kural değişir.
+
+TANIM ÇÖL-B2 = ÇÖL-B60 + üç şart (hepsi <= t verisiyle; görünen pencere = [s−120, t]; Y = pencerenin en yüksek High'ı − en düşük Low'u; Lwin = pencerenin en düşük Low'u):
+- İNCE ŞERİT: (en yüksek High[s..t] − en düşük Low[s..t]) / Y <= 0,35.
+- DİPTE: (en yüksek Close[s..t] − Lwin) / Y <= 0,45.
+- DÜŞÜŞ ÖNCE: pencerenin en yüksek High'ı s'den önceki bir barda.
+Sayım (getiri okunmadan; ana model): ÇÖL-B60'ın 1.293 olayından 569'u (478 hisse) geçiyor (2016: 55, 2017: 40, 2018: 36, 2019: 88, 2020: 189, 2021: 54, 2022: 107).
+
+SENTETİK: iki eksi türü eklenir (her biri >= 30 seri; kabul <= %10): (f) çöküş sonrası V dönüşü (bant yarıya iner ama fiyat pencerenin %45'inden yukarı çıkar); (g) yükseliş sonrası tepedeki raf. Artı yakalama eşiği aynı (>= %80).
+
+KÖR SET (tohum 2922; yeniden): 24 sayfa = 20 ÇÖL-B2 olayı + 2 'şartsız kalan' (ÇÖL-B60 olup İNCE ŞERİT ya da DİPTE şartından geçmeyen; rastgele) + 2 rastgele pencere (eski kontrol tanımı). Anahtarda tür üç değerli: OLAY / SARTSIZ / RASTGELE. SAYFA: y ekseni üst sınırı en çok Lwin + 8 x bölge yüksekliği (pencere daha yüksekse üstü kesilir; grafiğin üst kenarına küçük 'üstü kesik' notu). Öteki her şey aynı. İlk set dosyaları set1_gonderilmedi/ altında saklanır (ana model kopyaladı); COLB_ONAY.pdf, anahtar ve levhalar yeni setle yeniden yazılır.
