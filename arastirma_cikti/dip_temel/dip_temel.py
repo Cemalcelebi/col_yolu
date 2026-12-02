@@ -220,7 +220,7 @@ def dt_sinifla(X: pd.DataFrame, P: Dict[str, Any], D: Dict[str, Any], varyant: s
             es_sinif = [dt_sinif(*dt_bilesen(D, S[k], r.kurulum_gunu), varyant) for k in es_idx]
             es_s = sum(x == "SAGLAM" for x in es_sinif)
         sat.append({"T1": t1, "T2": t2, "T3": t3, "sinif": dt_sinif(t1, t2, t3, varyant), "olculur": olc, "d": d, "j": j,
-                    "es_n": es_n, "es_saglam": es_s, "_es_idx": es_idx, "_es_sinif": es_sinif})
+                    "es_n": es_n, "es_saglam": es_s, "es_idx": es_idx, "es_sinif": es_sinif})
     return pd.concat([X.reset_index(drop=True), pd.DataFrame(sat)], axis=1)
 
 
@@ -280,7 +280,7 @@ def dt_olc(Y: pd.DataFrame, P: Dict[str, Any]) -> pd.DataFrame:
     Z["r60"], Z["esli_r60"], Z["sira"], Z["fark"], Z["_esler"] = W.r60, W.esli_r60, W.sira, W.fark, W._esler
     R = P["R"]; a_es, a_r, a_sira, a_tur, a_n = [], [], [], [], []
     for r in Z.itertuples():
-        idx = np.array(r._es_idx, int); sn = np.array(r._es_sinif)
+        idx = np.array(r.es_idx, int); sn = np.array(r.es_sinif)
         sec = idx[sn == "SAGLAM"] if (sn == "SAGLAM").sum() >= DT_ESIK["es_saglam_min"] else idx
         tur = "saglam" if (sn == "SAGLAM").sum() >= DT_ESIK["es_saglam_min"] else "butun"
         e = R[r.d, sec] if len(sec) else np.array([])
@@ -403,7 +403,7 @@ def dt_kos() -> Dict[str, Any]:
         S["bilgi"]["T"][b]["yok"] = _dt_bilgi(Z[Z[b].isna()])
     S["oz_denetim"] = dt_oz_denetim(Z, V)
     os.makedirs(DT_YOL["kasa"], exist_ok=True)
-    Z.drop(columns=["_es_idx", "_es_sinif"]).to_pickle(os.path.join(DT_YOL["kasa"], "dt_satir.pkl"))
+    Z.drop(columns=["es_idx", "es_sinif"]).to_pickle(os.path.join(DT_YOL["kasa"], "dt_satir.pkl"))
     json.dump(S, open(DT_YOL["sonuc"], "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)
     dtlog.info("sonuç: %s | KARAR %s", DT_YOL["sonuc"], S["karar"]["karar"])
     dt_rapor(S)

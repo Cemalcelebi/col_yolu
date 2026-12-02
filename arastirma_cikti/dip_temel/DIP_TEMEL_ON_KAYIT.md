@@ -6,7 +6,7 @@ eşlerinden iyi getiriyor mu; temeli zayıf olanlardan ayrışıyor mu?
 
 Bu dosya getiri OKUNMADAN yazıldı. Sayım (`say`) yalnız olay / sınıf / eş sayılarını üretir; r60 değeri okunmaz (FI_OLCUT 'ok' maskesi = ölçülebilirlik).
 
-- Kod: `arastirma_cikti/dip_temel/dip_temel.py` (komutlar `say`, `kos`, `sha`), sha256 `fb6011fe03fa8e58f36ab72c3612784caed10caebe9a62550106bb3797241295`
+- Kod: `arastirma_cikti/dip_temel/dip_temel.py` (komutlar `say`, `kos`, `sha`), sha256 `ba7c27182f6877aad306f02875c0197f2acab3c3b8176854c60875c1802090a1`
 - Eşik mührü (DT_ESIK sha256): `2226f55bdb16e7c1a145e1a564a3e173523220bd4ed6c5af6fab450c69ea4ca3` (kos, ön kayıtta bu mühür yoksa ya da ön kayıt git'te değilse durur)
 - Okunan modüller (değiştirilmez): BOFA_IZI.py sha256 `fdbf98df…87b6`, FON_IZI.py `ce23940d…49afb`; veri V_ABD.pkl `82871d2c…8d19e` (islenmis-veri), secfs fs_2021q1..fs_2022q4
 - Sayım çıktısı: `arastirma_cikti/dip_temel/dt_sayim.json`
