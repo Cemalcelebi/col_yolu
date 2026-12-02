@@ -236,3 +236,118 @@ def test_dip_kip_varsayilan_ayni():
     assert all("dip_kirik" not in o for o in B.bt_tespit(d, "gunluk", filtre=False))
     with pytest.raises(B.BTHata):
         B.bt_tespit(d, "gunluk", filtre=False, dip_kip="yok")
+
+
+# ---------------------------------------------------------------- BT-2: S'de kalıcılık (s_kalici) + büyük düşüş kapısı (buyuk_dusus); varsayılan değişmez
+def _bayrak_elle(H, C, i, zd):
+    """bt_kapi_bayrak.bayrak'ın bağımsız kopyası (karşılaştırma için)."""
+    a = {"gunluk": dict(L=500, yas=120, yil=250), "haftalik": dict(L=104, yas=26, yil=52)}[zd]
+    lo = max(0, i - a["L"]); seg = H[lo:i]
+    if len(seg) < 1 or i - a["yil"] < 0:
+        return None
+    j = lo + int(np.argmax(seg)); dd2 = C[i] / seg.max() - 1; r1y = C[i] / C[i - a["yil"]] - 1
+    return dd2, i - j, r1y, bool(dd2 <= -0.50 and i - j >= a["yas"] and r1y <= -0.30)
+
+
+def _cokus_seri(n: int = 1500, tohum: int = 21) -> pd.DataFrame:
+    """Uzun düşüşlü rastgele seri (büyük düşüş kapısı sık sağlansın diye eğim negatif)."""
+    rng = np.random.default_rng(tohum); oyn = 0.03
+    c = 100 * np.exp(np.cumsum(rng.normal(-0.0025, oyn, n)))
+    o = np.r_[c[0], c[:-1]] * (1 + rng.normal(0, oyn * 0.3, n))
+    h = np.maximum(o, c) * (1 + np.abs(rng.normal(0, oyn * 0.5, n))); l_ = np.minimum(o, c) * (1 - np.abs(rng.normal(0, oyn * 0.5, n)))
+    d = pd.DataFrame({"Open": o, "High": h, "Low": l_, "Close": c, "Volume": 1e7}, index=pd.bdate_range("2012-01-02", periods=n))
+    d["Deger"] = d.Close * d.Volume
+    return d
+
+
+def _ani_cokus_seri(n: int = 1500, tohum: int = 31) -> pd.DataFrame:
+    """Yatay seyir + ani çöküş (zirve yeni: büyük düşüş kapısının b şartı ilk aylarda sağlanmaz) + dipte oynak yatay."""
+    rng = np.random.default_rng(tohum); oyn = 0.03; k = 300
+    r = np.r_[rng.normal(0, 0.01, k), np.full(10, np.log(0.35) / 10), rng.normal(0, oyn, n - k - 10)]
+    c = 100 * np.exp(np.cumsum(r))
+    o = np.r_[c[0], c[:-1]] * (1 + rng.normal(0, oyn * 0.3, n))
+    h = np.maximum(o, c) * (1 + np.abs(rng.normal(0, oyn * 0.5, n))); l_ = np.minimum(o, c) * (1 - np.abs(rng.normal(0, oyn * 0.5, n)))
+    d = pd.DataFrame({"Open": o, "High": h, "Low": l_, "Close": c, "Volume": 1e7}, index=pd.bdate_range("2012-01-02", periods=n))
+    d["Deger"] = d.Close * d.Volume
+    return d
+
+
+def _seriler():
+    return ([_rasgele_seri(1500, tohum=k) for k in (11, 12, 13)] + [_cokus_seri(1500, tohum=k) for k in (21, 22, 23)]
+            + [_ani_cokus_seri(1500, tohum=k) for k in (31, 32, 33, 34, 35, 36)])
+
+
+def test_bt2_ayar_ayri_ve_varsayilan_ayni():
+    assert "buyuk_dusus" not in B.BT_AYAR and "s_kalici_izin" not in B.BT_AYAR
+    for d in _seriler():
+        for zd in B.BT_ZD:
+            w = B.bt_seri(d, zd)
+            for filtre in (False, True):
+                a = B.bt_tespit(w, zd, filtre=filtre)
+                assert a == B.bt_tespit(w, zd, filtre=filtre, s_kalici=1, buyuk_dusus=False)
+                assert all("t1" not in o and "s_kalici" not in o for o in a)
+    with pytest.raises(B.BTHata):
+        B.bt_tespit(_rasgele_seri(600), "gunluk", filtre=False, s_kalici=2)
+
+
+@pytest.mark.parametrize("N", [3, 5])
+def test_bt2_s_kalici_tanimi(N):
+    n_olay = 0
+    for d in _seriler():
+        for zd in B.BT_ZD:
+            w = B.bt_seri(d, zd); O, H, L, C = (w[c].to_numpy(float) for c in ("Open", "High", "Low", "Close"))
+            orta = B.bt_bant(C)["orta"]
+            e1 = {o["b1"]: o for o in B.bt_tespit_dizi(O, H, L, C, zd)}
+            for o in B.bt_tespit_dizi(O, H, L, C, zd, s_kalici=N):
+                n_olay += 1
+                b2s, t = o["b2s"], o["t"]
+                assert b2s + N <= t <= b2s + 15 and o["s_kalici"] == N
+                assert (C[t - N + 1:t + 1] > orta[t - N + 1:t + 1]).all()
+                for k in range(b2s + N, t):                               # daha erken N'li koşu yok
+                    assert not (C[k - N + 1:k + 1] > orta[k - N + 1:k + 1]).all()
+                assert o["t1"] == next(k for k in range(b2s + 1, t + 1) if C[k] > orta[k])
+                # soba / 1 / 2 aynı; N=1 olayı aynı b1'de var ve t'si t1
+                p = e1[o["b1"]]
+                assert all(p[c] == o[c] for c in ("s", "e", "b1s", "b2", "b2s")) and p["t"] == o["t1"] <= o["t"]
+    assert n_olay >= 3
+
+
+def test_bt2_buyuk_dusus_kapisi():
+    n_gecen = n_kalan = 0
+    for d in _seriler():
+        for zd in B.BT_ZD:
+            w = B.bt_seri(d, zd); O, H, L, C = (w[c].to_numpy(float) for c in ("Open", "High", "Low", "Close"))
+            ham = B.bt_tespit_dizi(O, H, L, C, zd)
+            kap = B.bt_tespit_dizi(O, H, L, C, zd, buyuk_dusus=True)
+            bek = [o for o in ham if _bayrak_elle(H, C, o["s"], zd) and _bayrak_elle(H, C, o["s"], zd)[3]]
+            strip = lambda o: {k: v for k, v in o.items() if k not in ("t1", "s_kalici", "buyuk_dusus", "kapi_dd2", "kapi_zirve_yas", "kapi_r1y")}
+            assert [strip(o) for o in kap] == bek
+            for o in kap:
+                r = _bayrak_elle(H, C, o["s"], zd)
+                assert np.isclose(o["kapi_dd2"], r[0]) and o["kapi_zirve_yas"] == r[1] and np.isclose(o["kapi_r1y"], r[2])
+            n_gecen += len(kap); n_kalan += len(ham) - len(kap)
+            for i in range(0, len(C), 37):                                # fonksiyon = bağımsız kopya
+                r = _bayrak_elle(H, C, i, zd); q = B.bt_buyuk_dusus(H, C, i, zd)
+                assert (r is None and not q[3] and np.isnan(q[0])) or (r is not None and q[3] == r[3] and np.isclose(q[0], r[0]))
+    assert n_gecen >= 1 and n_kalan >= 1
+
+
+@pytest.mark.parametrize("N", [1, 3, 5])
+def test_bt2_gelecege_bakma(N):
+    n_olay = 0
+    for d in _seriler()[3:]:
+        for zd in B.BT_ZD:
+            for o in B.bt_tespit(d, zd, filtre=False, s_kalici=N, buyuk_dusus=True):
+                k = [x for x in B.bt_tespit(d.iloc[:o["t"] + 1], zd, filtre=False, s_kalici=N, buyuk_dusus=True) if x["t"] == o["t"]]
+                assert k and all(k[0][c] == o[c] for c in ("s", "e", "b1", "b1s", "b2", "b2s", "t1"))
+                d2 = _bozuk_sonrasi(d, o["t"])
+                a = [x for x in B.bt_tespit(d, zd, filtre=False, s_kalici=N, buyuk_dusus=True) if x["t"] <= o["t"]]
+                b = [x for x in B.bt_tespit(d2, zd, filtre=False, s_kalici=N, buyuk_dusus=True) if x["t"] <= o["t"]]
+                assert a == b
+                n_olay += 1
+    assert n_olay >= 1
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(pytest.main([__file__, "-q"]))

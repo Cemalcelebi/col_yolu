@@ -195,17 +195,45 @@ def bt_bant(C: np.ndarray) -> Dict[str, np.ndarray]:
 BT_HUNI = ["aday", "on_kosul", "soba", "b1", "b2", "dip", "t"]
 BT_DIP_KIP = ("korundu", "kirik")
 
+# BT-2 (ön kayıt arastirma_cikti/bollinger_toparlanma/BT2_ON_KAYIT.md, commit 0bb29ab): YENİ AYARLAR, ayrı sözlük (BT_AYAR ve sha'sı değişmez).
+# Varsayılan (s_kalici=1, buyuk_dusus=False) eski tanımın birebir aynısıdır.
+BT2_AYAR: Dict[str, Any] = {
+    # büyük düşüş kapısı (soba başı s'de; arastirma_cikti/bollinger_toparlanma/bt_kapi_bayrak.py bayrak() ile AYNI formül)
+    "buyuk_dusus": {"gunluk": {"L": 500, "yas": 120, "yil": 250}, "haftalik": {"L": 104, "yas": 26, "yil": 52},
+                    "dd_esik": -0.50, "r1y_esik": -0.30},
+    "s_kalici_izin": (1, 3, 5),
+}
+
+
+def bt_buyuk_dusus(H: np.ndarray, C: np.ndarray, i: int, zd: str) -> Tuple[float, float, float, bool]:
+    """Büyük düşüş kapısı bar i'de (yalnız geçmiş: H[lo:i], C[i - yil]). bt_kapi_bayrak.bayrak ile aynı:
+    dd2 = C[i] / max(H[max(0, i-L):i]) - 1 <= -0,50; zirve yaşı (ilk en büyük) >= yas; r1y = C[i] / C[i-yil] - 1 <= -0,30.
+    Döner (dd2, zirve_yas, r1y, KAPI); hesaplanamazsa (nan, nan, nan, False)."""
+    A = BT2_AYAR["buyuk_dusus"]; a = A[zd]
+    lo = max(0, i - a["L"]); seg = H[lo:i]
+    if len(seg) < 1 or i - a["yil"] < 0:
+        return (float("nan"), float("nan"), float("nan"), False)
+    j = lo + int(np.argmax(seg))
+    dd2 = float(C[i] / seg.max() - 1); yas = float(i - j); r1y = float(C[i] / C[i - a["yil"]] - 1)
+    return (dd2, yas, r1y, bool(dd2 <= A["dd_esik"] and yas >= a["yas"] and r1y <= A["r1y_esik"]))
+
 
 def bt_tespit_dizi(O: np.ndarray, H: np.ndarray, L: np.ndarray, C: np.ndarray, zd: str, kip: str = "yeni",
                    huni: Optional[Dict[str, int]] = None, huni_maske: Optional[np.ndarray] = None,
-                   dip_kip: str = "korundu") -> List[Dict[str, int]]:
+                   dip_kip: str = "korundu", s_kalici: int = 1, buyuk_dusus: bool = False) -> List[Dict[str, int]]:
     """Ham olaylar (filtresiz, çakışma ayıklamasız): her b1 adayı için en çok bir olay. Bar i'nin kararı yalnız <= i'yi okur.
+    BT-2 ayarları (varsayılan eski davranış): s_kalici=N -> t = b2s'den sonra başlayan, kapanışı orta bandın üstünde ART ARDA N barın
+    N'incisi (t <= b2s + 15; N=1 eski S); buyuk_dusus=True -> seçilmiş soba başı s'de büyük düşüş kapısı (bt_buyuk_dusus) zorunlu.
+    Ayarlardan biri varsayılan değilse satıra t1 (ilk orta üstü kapanış), s_kalici ve kapı değerleri eklenir.
     kip 'yeni' (DEĞİŞİKLİK 1: %B toleranslı, art arda dokunuş tek) / 'eski' (tam dokunuş; yalnız sayım). huni verilirse kapı sayaçları
     (aday = b1 adayı; huni_maske[b1] True olanlar sayılır).
     dip_kip 'korundu' (varsayılan; tanım) / 'kirik' (BT SONRASI V2, Cemal 2 Ara 'olmamasını da test et': yalnız dip kapısı TERS çevrilir,
     b1..b2s arasında en az bir kapanış soba dibinin altında olan olaylar; öteki bütün şartlar aynı; satıra dip_kirik=1 eklenir)."""
     if dip_kip not in BT_DIP_KIP:
         raise BTHata(f"dip_kip bilinmiyor: {dip_kip}")
+    if s_kalici not in BT2_AYAR["s_kalici_izin"]:
+        raise BTHata(f"s_kalici izinli değil: {s_kalici} (izinli {BT2_AYAR['s_kalici_izin']})")
+    bt2 = s_kalici != 1 or bool(buyuk_dusus)
     A = BT_AYAR; S = A["soba"]; n = len(C); D = A["dokunus"][kip]
     B = bt_bant(C); orta, ust, alt, gen, pb = B["orta"], B["ust"], B["alt"], B["gen"], B["pb"]
     gecerli = np.isfinite(alt); gw = ust - alt
@@ -262,6 +290,11 @@ def bt_tespit_dizi(O: np.ndarray, H: np.ndarray, L: np.ndarray, C: np.ndarray, z
             continue
         say("soba", b1)
         s, e = bulundu
+        if buyuk_dusus:                                                   # BT-2: büyük düşüş kapısı seçilmiş soba başı s'de (yalnız <= s)
+            kp = bt_buyuk_dusus(H, C, s, zd)
+            if not kp[3]:
+                continue
+            say("buyuk_dusus", b1)
         if b1 - e > A["b1_en_cok"]:
             continue
         say("b1", b1)
@@ -283,10 +316,17 @@ def bt_tespit_dizi(O: np.ndarray, H: np.ndarray, L: np.ndarray, C: np.ndarray, z
             continue
         say("dip", b1)
         t = None
-        for k in range(b2s + 1, min(b2s + A["t_en_cok"], n - 1) + 1):
-            if C[k] > orta[k]:
-                t = k
-                break
+        if s_kalici == 1:
+            for k in range(b2s + 1, min(b2s + A["t_en_cok"], n - 1) + 1):
+                if C[k] > orta[k]:
+                    t = k
+                    break
+        else:                                                             # BT-2 S-N: koşunun ilk barı >= b2s + 1, N'inci bar <= b2s + 15
+            for k in range(b2s + s_kalici, min(b2s + A["t_en_cok"], n - 1) + 1):
+                with np.errstate(invalid="ignore"):
+                    if bool((C[k - s_kalici + 1:k + 1] > orta[k - s_kalici + 1:k + 1]).all()):
+                        t = k
+                        break
         if t is None:
             continue
         say("t", b1)
@@ -296,6 +336,11 @@ def bt_tespit_dizi(O: np.ndarray, H: np.ndarray, L: np.ndarray, C: np.ndarray, z
                     "b1_bar": int(b1s - b1 + 1), "b2_bar": int(b2s - b2 + 1)})
         if dip_kip == "kirik":
             out[-1]["dip_kirik"] = 1
+        if bt2:
+            t1 = next(k for k in range(b2s + 1, t + 1) if C[k] > orta[k])  # ilk orta üstü kapanış (<= t; yalnız geçmiş)
+            kp = bt_buyuk_dusus(H, C, s, zd)
+            out[-1].update({"t1": int(t1), "s_kalici": int(s_kalici), "buyuk_dusus": int(bool(buyuk_dusus)),
+                            "kapi_dd2": kp[0], "kapi_zirve_yas": kp[1], "kapi_r1y": kp[2]})
     return out
 
 
@@ -309,11 +354,13 @@ def bt_cakisma_ayikla(olay: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def bt_tespit(d: pd.DataFrame, zd: str, filtre: bool = True, kip: str = "yeni", huni: Optional[Dict[str, int]] = None,
-              huni_maske: Optional[np.ndarray] = None, dip_kip: str = "korundu") -> List[Dict[str, Any]]:
+              huni_maske: Optional[np.ndarray] = None, dip_kip: str = "korundu", s_kalici: int = 1,
+              buyuk_dusus: bool = False) -> List[Dict[str, Any]]:
     """Bir seride olaylar. filtre=True: dönem, t sonrası >= 15 bar (yalnız SAYI), likidite, fiyat; sonra çakışma ayıklaması.
-    dip_kip='kirik': dip kapısından geçemeyen, öteki bütün şartları sağlayan olaylar (AYRI liste; varsayılan davranış değişmez)."""
+    dip_kip='kirik': dip kapısından geçemeyen, öteki bütün şartları sağlayan olaylar (AYRI liste; varsayılan davranış değişmez).
+    BT-2: s_kalici (S'de art arda N kapanış), buyuk_dusus (soba başında büyük düşüş kapısı); kapı ham listede, süzgeçten ÖNCE (BT2 U1)."""
     O, H, L, C = (d[c].to_numpy(float) for c in ("Open", "High", "Low", "Close"))
-    ham = bt_tespit_dizi(O, H, L, C, zd, kip=kip, huni=huni, huni_maske=huni_maske, dip_kip=dip_kip)
+    ham = bt_tespit_dizi(O, H, L, C, zd, kip=kip, huni=huni, huni_maske=huni_maske, dip_kip=dip_kip, s_kalici=s_kalici, buyuk_dusus=buyuk_dusus)
     if not filtre:
         return bt_cakisma_ayikla(ham)
     A = BT_AYAR; Lq = A["likidite"]; n = len(d); tar = d.index

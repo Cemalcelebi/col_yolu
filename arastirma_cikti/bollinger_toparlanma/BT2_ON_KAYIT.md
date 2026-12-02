@@ -52,3 +52,14 @@ Cemal (2 Ara; işaretli BT_ONAY seti): "Çoğu kalıp iyi; ancak S bölümü: ya
 | K12 | ifade | EVET | sonuç 'dedektör (BT-2) bölgeleri' için; S-N için Cemal'in ayrı görsel onayı yok; sayı ile yorum ayrı cümle; 'iz' sözü kullanılmaz |
 | K13 | süreç | EVET | kontrol kapısı bt2_olcum.py kos başında (ik_kontrol_kapisi); çakışma kapısı korunur; yasak defter dosyalarına ve mevcut çıktılara dokunulmaz; yalnız kendi dosyaları adıyla commit; sızıntı taraması bt_yaz; dedektör değişince çalışma zamanını yeniden başlat |
 | K14 | boyut (gerçek para) | UYGULANMAZ | öneri / gerçek para kararı değil; araştırma ölçümü |
+
+## DEĞİŞİKLİK 1 (Cemal, 2 Ara; ÖLÇÜMDEN ÖNCE): DARALMA ORANI zorunlu
+
+Cemal: "Sabit bir eşik yok; düşüş bölgesindeki Bollinger bant genişliği ile sobadan sonraki bölge arasındaki farkı esas almalısın; oradan bir eşik oluştur; yarıya düşüş gibi. Her enstrümanın kendine has bant genişliği vardır."
+
+- Genişlik gen = (üst − alt) / orta. DARALMA ORANI (olay) DO = ortanca(gen[e+1 .. t]) / en büyük(gen[s−60 .. s−1]) (sobadan sonraki bölgenin tipik genişliği / sobadan önceki 60 barın, yani düşüş bölgesinin en geniş bandı). ŞART: DO <= 0,50 (Cemal'in 'yarıya düşüş'ü). Yalnız <= t verisi.
+- Sonuç okunmadan sayfa denetimi (eski S ile; ana model): Cemal'in 'daralma yok' yazdığı sayfa 6'da DO 0,62 (elenir); büyük düşüş kapısından geçen 13 olay sayfasında DO <= 0,50 olan 12 sayfa: 11 ✓, 1 K; DO > 0,50 olan 1 sayfa ✓ (0,53). Eski S ile kapılı olaylarda DO <= 0,50 payı günlük %72 (912), haftalık %64 (120).
+- TANIM BT-2D = BT-2 + DO <= 0,50. ANA KARAR artık BT-2D, V1, günlük, N = 3 (kural aynı: iki dönemde TUTAR -> ADAY; bir dönemde tutmuyor ve güç >= 0,80 -> TUTMADI; öteki -> ÖLÇÜLEMEDİ). İkinciller: BT-2D günlük N = 5; BT-2D haftalık N = 3 / N = 5. DO şartsız BT-2 hücreleri ve N = 1 satırları BİLGİ olur.
+- Çakışmasızlık BT-2D olayları üzerinde (DO şartı çakışma ayıklamasından ÖNCE uygulanır).
+- KONTROL (aynı bağlam): kontrol barı u için DOk = ortanca(gen[u−24 .. u]) / en büyük(gen[u−84 .. u−25]) <= 0,50 de aranır (olaylarda sobadan sonraki bölge ortanca 25 bar; düşüş penceresi 60 bar). BT-2D olayları yalnız DOk şartlı kontrollerle eşlenir (ay x düşüş kovası; < 10 -> eşsiz). DO şartsız BT-2 bilgi satırları DOk şartsız kontrollerle (ilk metindeki gibi).
+- Bilgi satırı: DO > 0,50 olaylar (n, KP, eşli fark; DOk şartsız kontrolle).
