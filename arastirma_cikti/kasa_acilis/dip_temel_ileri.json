@@ -1,0 +1,21 @@
+{
+ "surum": "DIP_TEMEL_ILERI v1.0 (2026-12-02): DIP_TEMEL2 tanımı aynen; giriş 2023-01-01+, r60 penceresi <= 2026-08-31; hücreler 2023-24 / 2025-26",
+ "sahte": false,
+ "ayar_sha256": "c021f080616fe027be406e4043309ea2cd720207b8b3ebf70757093d92865bc7",
+ "dt2_esik_sha256": "afebc12525f26e245272d20123648b42b8dbafb5ca46687d9d68ecac39f6f83b",
+ "onkayit_git": "08007fbd8ff7a39a9cf0874d208dc4e6383ab74f 2026-12-02T20:53:09+00:00",
+ "kod_sha256": "7268374749b8a34e7b500658c763ae0cf24ee6af014fcbdaa7e40eb81e1f1edb",
+ "dip_temel_sha256": "de96253e44e4118e727095d27ac12f1f537837f9f32d216d7232078f4913323f",
+ "onkayit_sha256": "235586e9644b25f299be579fa6f84f9f949854b392011c1bbcf55813f3930cab",
+ "fiyat_kopya_sha256": "f79b76839ff12bd83109a6f08aefb4c9d43bcddb12dba06971f40ee15e6c26ef",
+ "fiyat_kaynak_sha256": "cd91b9991d3680157394144b95c4461cfcf2b57aa8843a8b5000655ff1dd8786",
+ "sec_tam_sha256": "1a534bb242171f94d62a28811422fc55da26e8efe9275846681ce3e060eec390",
+ "en_gec_fiyat": "2026-08-31",
+ "sec_kullanilan_en_gec_filed": "2026-08-31",
+ "n_saglam_olculebilir": 23,
+ "zaman": "2026-12-02 20:54:53.821021",
+ "karar": {
+  "karar": "DUR: ÖLÇÜLMEZ",
+  "neden": "SAĞLAM ölçülebilir dip olayı 23 < 30"
+ }
+}
