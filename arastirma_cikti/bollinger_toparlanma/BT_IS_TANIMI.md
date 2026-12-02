@@ -35,3 +35,16 @@ Bollinger: 20 bar ortalama (orta bant), 2 standart sapma. %B = (Close - alt) / (
 ## Teslim ve rapor
 Dosyalar: BT_IS_TANIMI.md, BOLLINGER_TOPARLANMA.py, test_bollinger_toparlanma.py, BT_ONAY.pdf, BT_onay_anahtar.json, BT_RAPOR.md (sayımlar, sentetik sonuçlar, rastgele - gerçek sıklık karşılaştırması, KONTROL LİSTESİ, HATA). Commit + push (yalnız bu dosyalar).
 BANA RAPOR (kısa; anahtarın içeriğini YAZMA: hangi sayfanın olay / kontrol olduğunu bana söyleme): olay sayıları (günlük / haftalık; yıl yıl; hisse sayısı); sentetik yakalama ve beş eksi türünün kabul payları; rastgele yürüyüş sıklığı - gerçek sıklık; tanımda uygularken yaptığın yorumlar / belirsizlikler; testlerin sonucu; HATA (kendi hataların ve bu iş tanımındaki kurgu hataları); commit sha. Uzun işi arka plana atıp bekleme; ön planda koş.
+
+## DEĞİŞİKLİK 1 (Cemal, 2 Ara)
+TANIM DEĞİŞİKLİĞİ 1 (Cemal, 2 Ara, iş sürerken; hemen uygula, set üretildiyse YENİDEN üret).
+Cemal'in sözü: "Üstteki Bollinger dokunuşu fitil de olur, üst üste iki üç gün dokunuş da sayılır; çok farklı dokunuşları kabul et, burada fazla titizlik yok; alt banda geri dönüşte de öyle titizlik yok."
+
+Uygula (parametreler ayar sözlüğünde, SABİT):
+1. ÜST DOKUNUŞ (1): High >= üst − 0,10 × (üst − alt) yeter (High'a göre %B >= 0,90); fitil ya da kapanış fark etmez. Art arda dokunan barlar TEK dokunuştur: b1 = ilk dokunan bar, b1s = art arda dokunuşun son barı. (2) araması b1s'den SONRA başlar ("en çok 30 bar" b1s'den sayılır).
+2. ALT DOKUNUŞ (2): Low <= alt + 0,10 × (üst − alt) yeter (Low'a göre %B <= 0,10). Art arda dokunuşlar tek dokunuş: b2 = ilk, b2s = son. (3) SİNYAL araması b2s'den sonraki en çok 15 barda Close > orta bant.
+3. DEĞİŞMEYENLER: SOBA şartları (soba barlarında Low > alt bant, tolerans YOK: Cemal "banda değmeden" diyor); soba sonu ile b1 arasında Low <= alt bant olursa kalıp bozulur; dip şartı (b1..b2s arasında Close soba dibinin altına inmez; fitil serbest); ön koşul, likidite, çakışmasızlık, t sonrası okunmaz.
+4. SENTETİK: artı örneklere 'yakın dokunuş' (banda tam değmeyen; %B 0,90-0,99 / 0,01-0,10) ve 'çok barlı dokunuş' (2-3 bar üst üste) çeşitleri ekle (yakalama eşiği yine >= %80). Eksi (b) '(2) yok' serilerinde b1s sonrasında Low'a göre %B hiçbir barda 0,10'un altına inmesin (yoksa eksi örnek değil). Eksi kabul eşikleri aynı (<= %10); rastgele yürüyüş sıklığı - gerçek sıklık karşılaştırması yeni tanımla yeniden.
+5. RAPORA HUNİ TABLOSU (günlük / haftalık ayrı): ön koşul -> soba -> (1) -> (2) -> dip korundu -> (3) -> likidite; her kapıdan sonra kalan aday sayısı. Yanına eski (tam dokunuş: High >= üst, Low <= alt) tanımla olay sayısı (yalnız sayı; set yeni tanımla).
+6. SAYFA: '1' b1'in, '2' b2'nin üstünde / altında; çok barlı dokunuşta ayrıca işaret gerekmez. Set tohumu aynı (2921); PDF, anahtar ve iki levha yeni tanımla üretilir.
+7. BT_IS_TANIMI.md'ye bu metni "DEĞİŞİKLİK 1 (Cemal, 2 Ara)" başlığıyla ekle; BT_RAPOR.md'de 'tanım değişikliği' diye belirt. Yasaklar aynı (defter dosyalarına dokunma, getiri / sonrası hesabı yok, anahtar içeriğini bana yazma).
