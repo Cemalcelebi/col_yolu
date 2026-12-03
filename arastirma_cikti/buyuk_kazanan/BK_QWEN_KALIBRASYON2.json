@@ -1,0 +1,71 @@
+{
+ "zaman_utc": "2026-12-03 13:47:58 UTC",
+ "yontem": "EK-1 ay katmanlı",
+ "B": 1000,
+ "n": 4666,
+ "a": {
+  "tekrar": 2000,
+  "en_az_bir_ADAY_orani": 0.0555,
+  "kural_ADAY_orani": {
+   "R1": 0.0115,
+   "R2": 0.011,
+   "R3": 0.0125,
+   "R4": 0.0135,
+   "R5": 0.0115
+  },
+  "ortalama_NET_yanlilik": {
+   "R1": 0.000252939852530678,
+   "R2": 2.3512911618600308e-05,
+   "R3": -0.00012708277400979952,
+   "R4": 5.4762606990995636e-05,
+   "R5": -9.686415895833133e-06
+  },
+  "ortalama_para_fark_yanlilik": {
+   "R1": 0.00032340662353558643,
+   "R2": -9.475813752291928e-05,
+   "R3": -0.0004443977412727744,
+   "R4": 0.00019109662319730504,
+   "R5": 0.00022137270722578665
+  },
+  "kusurlu": false,
+  "para_yanlilik_esik_ustu": []
+ },
+ "b": {
+  "tekrar": 500,
+  "kapsama_R1": 0.6408058294042006,
+  "yakalama": {
+   "+3": 0.506,
+   "+5": 0.94
+  },
+  "plus5_yetersiz": false
+ },
+ "c": {
+  "tekrar": 500,
+  "KARAR1_ADAY_orani": {
+   "R1": 0.996,
+   "R2": 0.996,
+   "R3": 0.006,
+   "R4": 0.902,
+   "R5": 0.69
+  },
+  "KARAR2_VAR_orani": {
+   "R1": 0.156,
+   "R3": 0.014,
+   "R4": 0.072,
+   "R5": 0.046
+  },
+  "KARAR2_okunmaz": [
+   "R1"
+  ]
+ },
+ "kapi": {
+  "yol": "arastirma_cikti/buyuk_kazanan/BK_QWEN_ON_KAYIT.md",
+  "kontrol": true,
+  "git": {
+   "commit": "242746c94b30f4009d96c88caa2a120ed279a6f4",
+   "zaman": "2026-12-03T13:45:23+00:00",
+   "degismis": false
+  },
+  "sha": "94f3b92dbbd995ae336de80c2f54f7bd0af695f7d33c5e69909ba6ccd891e996"
+ }
+}
