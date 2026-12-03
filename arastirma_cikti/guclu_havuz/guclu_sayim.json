@@ -1,0 +1,294 @@
+{
+ "surum": "guclu_havuz v1.0 (2026-12-03)",
+ "zaman": "2026-12-03 06:58:30",
+ "evren": {
+  "hisse_oc_veri": 2876,
+  "kaynak": {
+   "k34_yahoo": 1465,
+   "V_ABD": 1411
+  },
+  "fiyat_kaynagi": "ORTAK_CETVEL.oc_veri('ABD'): /tmp/veri/V_ABD.pkl + /tmp/veri2/k34_yahoo.pkl (k34 hisseleri evren_bas = ilk_giris gününden önce rüzgârsız), fon / ETF evren dışı; bt_ileri.bi_ruzgar_panel aracılığıyla",
+  "V_ABD_sha": "82871d2c7c28ca939da3217a597864f11fcfa1fd1db7d85f7a8ccd609248d19e",
+  "k34_sha": "eab8e2147cd13ecc268b4c92148a4877e3a359f78d5bb3a30e76c9cda413636a",
+  "sektor_listesi": 1416,
+  "sektorlu_hisse": 1410,
+  "acilis_kirpilan": 3,
+  "en_gec": "2026-08-31",
+  "panel_gun": 2830,
+  "temel_suzgec_bar": 4089947,
+  "temel_suzgec_hisse": 2756
+ },
+ "ruzgar_denetim": {
+  "denetlenen": 3000,
+  "esit": 3000
+ },
+ "olay": {
+  "y1_ham_bar": 42909,
+  "tekil_olay": 41682,
+  "tablo": [
+   {
+    "ruzgar": "VAR",
+    "hucre": "2016-19",
+    "olay": 976,
+    "olculebilir": 976,
+    "hisse": 465,
+    "ay": 48,
+    "en_kalabalik_ay_payi": 0.05635245901639344,
+    "en_kalabalik_ay": "2019-03"
+   },
+   {
+    "ruzgar": "VAR",
+    "hucre": "2020-22",
+    "olay": 1726,
+    "olculebilir": 1726,
+    "hisse": 756,
+    "ay": 36,
+    "en_kalabalik_ay_payi": 0.10023174971031286,
+    "en_kalabalik_ay": "2020-07"
+   },
+   {
+    "ruzgar": "VAR",
+    "hucre": "2023-24",
+    "olay": 1688,
+    "olculebilir": 1688,
+    "hisse": 832,
+    "ay": 24,
+    "en_kalabalik_ay_payi": 0.0835308056872038,
+    "en_kalabalik_ay": "2023-07"
+   },
+   {
+    "ruzgar": "VAR",
+    "hucre": "2025-26",
+    "olay": 1849,
+    "olculebilir": 1849,
+    "hisse": 856,
+    "ay": 20,
+    "en_kalabalik_ay_payi": 0.09734991887506761,
+    "en_kalabalik_ay": "2025-07"
+   },
+   {
+    "ruzgar": "VAR",
+    "hucre": "TOPLAM",
+    "olay": 6239,
+    "olculebilir": 6239,
+    "hisse": 1094,
+    "ay": 128,
+    "en_kalabalik_ay_payi": 0.028850777368167976,
+    "en_kalabalik_ay": "2025-07"
+   },
+   {
+    "ruzgar": "YOK",
+    "hucre": "2016-19",
+    "olay": 6524,
+    "olculebilir": 6524,
+    "hisse": 766,
+    "ay": 48,
+    "en_kalabalik_ay_payi": 0.0407725321888412,
+    "en_kalabalik_ay": "2019-12"
+   },
+   {
+    "ruzgar": "YOK",
+    "hucre": "2020-22",
+    "olay": 5039,
+    "olculebilir": 5039,
+    "hisse": 1029,
+    "ay": 36,
+    "en_kalabalik_ay_payi": 0.08434213137527287,
+    "en_kalabalik_ay": "2022-07"
+   },
+   {
+    "ruzgar": "YOK",
+    "hucre": "2023-24",
+    "olay": 4137,
+    "olculebilir": 4137,
+    "hisse": 1063,
+    "ay": 24,
+    "en_kalabalik_ay_payi": 0.09451293207638385,
+    "en_kalabalik_ay": "2023-01"
+   },
+   {
+    "ruzgar": "YOK",
+    "hucre": "2025-26",
+    "olay": 2870,
+    "olculebilir": 2870,
+    "hisse": 1035,
+    "ay": 20,
+    "en_kalabalik_ay_payi": 0.09477351916376307,
+    "en_kalabalik_ay": "2025-01"
+   },
+   {
+    "ruzgar": "YOK",
+    "hucre": "TOPLAM",
+    "olay": 18570,
+    "olculebilir": 18570,
+    "hisse": 1121,
+    "ay": 128,
+    "en_kalabalik_ay_payi": 0.022886375875067314,
+    "en_kalabalik_ay": "2022-07"
+   },
+   {
+    "ruzgar": "BİLİNMİYOR",
+    "hucre": "2016-19",
+    "olay": 2576,
+    "olculebilir": null,
+    "hisse": 274,
+    "ay": 48,
+    "en_kalabalik_ay_payi": null,
+    "en_kalabalik_ay": null
+   },
+   {
+    "ruzgar": "BİLİNMİYOR",
+    "hucre": "2020-22",
+    "olay": 5018,
+    "olculebilir": null,
+    "hisse": 1230,
+    "ay": 35,
+    "en_kalabalik_ay_payi": null,
+    "en_kalabalik_ay": null
+   },
+   {
+    "ruzgar": "BİLİNMİYOR",
+    "hucre": "2023-24",
+    "olay": 4730,
+    "olculebilir": null,
+    "hisse": 1077,
+    "ay": 24,
+    "en_kalabalik_ay_payi": null,
+    "en_kalabalik_ay": null
+   },
+   {
+    "ruzgar": "BİLİNMİYOR",
+    "hucre": "2025-26",
+    "olay": 4549,
+    "olculebilir": null,
+    "hisse": 1267,
+    "ay": 20,
+    "en_kalabalik_ay_payi": null,
+    "en_kalabalik_ay": null
+   },
+   {
+    "ruzgar": "BİLİNMİYOR",
+    "hucre": "TOPLAM",
+    "olay": 16873,
+    "olculebilir": null,
+    "hisse": 1542,
+    "ay": 127,
+    "en_kalabalik_ay_payi": null,
+    "en_kalabalik_ay": null
+   }
+  ]
+ },
+ "es": {
+  "es_A1": {
+   "aday": 531990,
+   "secilen": 313228,
+   "ay": 128,
+   "hucre": {
+    "2016-19": 81114,
+    "2020-22": 102732,
+    "2023-24": 69631,
+    "2025-26": 59751
+   }
+  },
+  "es_A2": {
+   "aday": 6327,
+   "secilen": 6327,
+   "ay": 128,
+   "hucre": {
+    "2016-19": 932,
+    "2020-22": 1773,
+    "2023-24": 1602,
+    "2025-26": 2020
+   }
+  },
+  "B_olay": {
+   "aday": 538426,
+   "secilen": 314478,
+   "ay": 128,
+   "hucre": {
+    "2016-19": 82051,
+    "2020-22": 102950,
+    "2023-24": 69649,
+    "2025-26": 59828
+   }
+  },
+  "B_es": {
+   "aday": 1821803,
+   "secilen": 384000,
+   "ay": 128,
+   "hucre": {
+    "2016-19": 144000,
+    "2020-22": 108000,
+    "2023-24": 72000,
+    "2025-26": 60000
+   }
+  },
+  "es_C": {
+   "aday": 1802674,
+   "secilen": 384000,
+   "ay": 128,
+   "hucre": {
+    "2016-19": 144000,
+    "2020-22": 108000,
+    "2023-24": 72000,
+    "2025-26": 60000
+   }
+  },
+  "olay_VAR_es_n_ortanca": 3000.0,
+  "olay_YOK_es_n_ortanca": 3000.0,
+  "A2_olculebilir": 6169
+ },
+ "pay": {
+  "daralma_hesaplanabilir": 0.9783341935726796,
+  "DARALMA": 0.21234700596364697,
+  "DARALMA_hesaplanabilirde": 0.21704955970944698,
+  "KIRILIM": 0.02251300566975562,
+  "Y1_ham": 0.010491333995281602,
+  "ruzgar_VAR": 0.13164620470632016,
+  "ruzgar_YOK": 0.4454343784895012,
+  "ruzgar_BIL": 0.42291941680417866,
+  "ruzgar_VAR_hucre": {
+   "2016-19": 0.08874981425208738,
+   "2020-22": 0.12172660830543722,
+   "2023-24": 0.1436298420226077,
+   "2025-26": 0.17712844616664664
+  }
+ },
+ "sektor_disi_hisse": 137,
+ "DUR": false,
+ "A1_olculebilir": 6239,
+ "sektor_VAR": {
+  "sektor_sayisi": 81,
+  "en_kalabalik_5": [
+   [
+    "Biotechnology",
+    949,
+    0.15210770956884115
+   ],
+   [
+    "Software - Infrastructure",
+    309,
+    0.049527167815355023
+   ],
+   [
+    "Software - Application",
+    270,
+    0.043276166052251965
+   ],
+   [
+    "Semiconductors",
+    258,
+    0.0413527808943741
+   ],
+   [
+    "Oil & Gas E&P",
+    181,
+    0.029011059464657797
+   ]
+  ],
+  "ilk5_toplam_pay": 0.31527488379548
+ },
+ "kod_sha": "308f46793c70b77b8cd530ca20ec9d348c33665f3453d5969b840c3323e18c24",
+ "olay_sha": "de33072fc34a2c0d27fc606a6eadc366e7a44b6256303e92260b77c89ad56bc6",
+ "es_sha": "c339cdfcce6345e30b587bbcb208f6c4604dcc75bfe7f27eb0bfc9a75888299a"
+}

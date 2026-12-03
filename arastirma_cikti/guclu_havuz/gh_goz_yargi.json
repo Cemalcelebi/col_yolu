@@ -1,0 +1,116 @@
+{
+ "aciklama": "Ana modelin göz yargısı (sonuç okunmadan; grafikler t barında biter). Soru: panelde 'bant daralması + kırılım' var mı.",
+ "surum1": {
+  "tanim": "DARALMA = DOk(t-1) = ortanca(gen[t-25..t-1]) / en buyuk(gen[t-85..t-26]) <= 0,50; KIRILIM = Close[t] > onceki 20 kapanisin en yuksegi (ilk)",
+  "levha": "guclu_levha_surum1.png (sha 0954633010058 ile baslar)",
+  "yargi": {
+   "1": [
+    "KISMEN",
+    "kirilim var; bant son 30 mumda genis, gorunur daralma yok"
+   ],
+   "2": [
+    "EVET",
+    "yukselis sonrasi dar raf, ust kenar kirilimi"
+   ],
+   "3": [
+    "KISMEN",
+    "tepe rafi; bant orta genislikte"
+   ],
+   "4": [
+    "EVET",
+    "toparlanma sonrasi dar yatay bant, kirilim"
+   ],
+   "5": [
+    "KISMEN",
+    "sert yukselis sonrasi genis salinim; bant dar degil"
+   ],
+   "6": [
+    "EVET",
+    "dar bant, kirilim zayif ama var"
+   ],
+   "7": [
+    "HAYIR",
+    "bant sonda genisliyor; daralma yok"
+   ],
+   "8": [
+    "EVET",
+    "tepe yakininda dar raf, kirilim"
+   ],
+   "9": [
+    "HAYIR",
+    "son 30 mum genis salinim; bant genis"
+   ],
+   "10": [
+    "HAYIR",
+    "son mumda buyuk sicrama, oncesinde dusus; bant genis"
+   ],
+   "11": [
+    "KISMEN",
+    "bant dar ama fiyat asagi kayiyor; kirilim kil payi"
+   ],
+   "12": [
+    "HAYIR",
+    "sona yakin asagi sicrayan barlar (veri supheli); bant genis"
+   ]
+  },
+  "ozet": "EVET 4, KISMEN 4, HAYIR 4 (12 panel)",
+  "kural_kusuru": "DOk goreli bir oran: onceki 60 barin EN GENIS bandina gore yariya inis. Derin dusus sonrasi sobada anlamliydi (Cemal'in sozu: dusus bolgesindeki genislige gore). Siradan hissede barlarin %45,7'si bu sarttan geciyor; sert bir hareketten sonra bant hala genisken de 'daralma' sayiliyor. Ortanca 25 bar uzerinden hesaplandigi icin t-1'de bandin genislemekte olmasi da engellenmiyor.",
+  "karar": "KURAL DEGISIR (olcumden once; sonuc okunmadi): DARALMA = gen[t-1], kendi [t-120..t-1] penceresindeki gen degerlerinin 20. yuzdeliginin altinda ya da esit (en az 100 gecerli bar). DOk sarti kalkar. Sayfa tek tek atilmaz."
+ },
+ "surum2": {
+  "tanim": "DARALMA = gen[t-1] <= kendi [t-120..t-1] penceresinin 20. yuzdeligi; KIRILIM ayni",
+  "levha": "guclu_levha.png (sha 5ef45b6cc70c ile baslar; tohum 20261220)",
+  "yargi": {
+   "1": [
+    "EVET",
+    "sonda dar bant, ust kenar kirilimi"
+   ],
+   "2": [
+    "EVET",
+    "dusus sonrasi yatay dar bant, kucuk yukari kirilim"
+   ],
+   "3": [
+    "EVET",
+    "dar raf, guclu kirilim mumu"
+   ],
+   "4": [
+    "KISMEN",
+    "salinim genis; bant orta (yuzdelik 13)"
+   ],
+   "5": [
+    "KISMEN",
+    "sinirda (yuzdelik 20); kirilim kil payi"
+   ],
+   "6": [
+    "KISMEN",
+    "geri cekilme sonrasi donus; yatay sikisma degil"
+   ],
+   "7": [
+    "EVET",
+    "dar raf, kirilim"
+   ],
+   "8": [
+    "EVET",
+    "dipte dar bant, kucuk kirilim"
+   ],
+   "9": [
+    "EVET",
+    "dipte uzun yatay dar bant, sicrama"
+   ],
+   "10": [
+    "EVET",
+    "yukselis icinde dar raf, kirilim"
+   ],
+   "11": [
+    "EVET",
+    "dar raf, kirilim"
+   ],
+   "12": [
+    "KISMEN",
+    "yukselis sonrasi bant orta genislikte; kirilim var"
+   ]
+  },
+  "ozet": "EVET 8, KISMEN 4, HAYIR 0 (12 panel)",
+  "karar": "Tanim sozu karsiliyor (mekanik tanim; Cemal'in gorsel onayi yok). Olcume gecilir."
+ }
+}
