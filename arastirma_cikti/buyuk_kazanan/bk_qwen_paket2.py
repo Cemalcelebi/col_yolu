@@ -557,6 +557,351 @@ def _bkq2_gorev_md(oku: List[str], oz: Dict[str, Any]) -> None:
         f.write("\n".join(L))
 
 
+# ======================================================================================== TEK DOSYA SÜRÜMÜ (komut: tek)
+# Qwen'in yükleme ortamı .csv.gz almadı (yalnız xlsx ulaştı). Bu sürüm: eğitim (K1) RÜZGÂR olaylarından ham sg60 >= 0,03 olanlar;
+# pencereler aynı üretim fonksiyonundan (bkq2_tablolar), CSV -> xz (lzma preset 6) -> xlsx ZIP kabına EK ÜYE (ZIP_STORED).
+BKQ2_TEK: Dict[str, Any] = {
+    "ad": "BK_QWEN_R2_TEK.xlsx", "parca_ad": "BK_QWEN_R2_TEK_{k}of{n}.xlsx",
+    "uye": "data/windows_wind_volatile.csv.xz", "preset": 6,
+    "beklenen": {"olay": 2836, "BIG_WINNER": 186, "BIG_LOSER": 220, "NONE": 2430, "satir": 678669},
+    "azami_mb": 9.5, "parca_azami_mb": 5.0,
+    "zip_zaman": (1980, 1, 1, 0, 0, 0),
+    "okuma_yolu": "/home/workspace/",
+}
+
+
+def bkq2_kor_kimlik(yol: Optional[str] = None) -> set:
+    """KÖR-48 olay kimlikleri (anahtar.json 'kor'): YALNIZ olay_id alanı okunur."""
+    yol = yol or BKQ2_AYAR["anahtar"]
+    try:
+        with open(yol, encoding="utf-8") as f:
+            k = json.load(f)["kor"]
+    except Exception as e:
+        _bkq2_log.error("KÖR-48 kimlikleri okunamadı: %s", e)
+        raise BKQ2Hata(f"KÖR-48 kimlikleri okunamadı: {e}") from e
+    return {str(v["olay_id"]) for v in (k.values() if isinstance(k, dict) else k)}
+
+
+def bkq2_csv_metin(W: pd.DataFrame) -> bytes:
+    """Pencere CSV'si (_bkq2_csv ile aynı biçim, sıkıştırmasız bayt)."""
+    return W.to_csv(index=False, float_format="%.6g").encode("utf-8")
+
+
+def bkq2_zip_gom(xlsx: str, veri: bytes, uye: Optional[str] = None) -> None:
+    """xlsx (ZIP) kabına xz üyesini ZIP_STORED olarak gömer; [Content_Types].xml'e xz Default ekler; üye zamanları sabit."""
+    import zipfile
+    uye = uye or BKQ2_TEK["uye"]
+    zt = BKQ2_TEK["zip_zaman"]
+    with zipfile.ZipFile(xlsx) as z:
+        uyeler = [(i.filename, z.read(i.filename)) for i in z.infolist() if i.filename != uye]
+    cikti: List[Tuple[str, bytes]] = []
+    ct_var = False
+    for ad, b in uyeler:
+        if ad == "[Content_Types].xml":
+            ct_var = True
+            m = b.decode("utf-8")
+            if 'Extension="xz"' not in m:
+                if "</Types>" not in m:
+                    raise BKQ2Hata("[Content_Types].xml beklenen biçimde değil")
+                m = m.replace("</Types>", '<Default Extension="xz" ContentType="application/x-xz"/></Types>')
+            b = m.encode("utf-8")
+        cikti.append((ad, b))
+    if not ct_var:
+        raise BKQ2Hata("[Content_Types].xml yok")
+    gecici = xlsx + ".gecici"
+    with zipfile.ZipFile(gecici, "w") as z:
+        for ad, b in cikti:
+            zi = zipfile.ZipInfo(ad, date_time=zt); zi.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(zi, b)
+        zi = zipfile.ZipInfo(uye, date_time=zt); zi.compress_type = zipfile.ZIP_STORED
+        z.writestr(zi, veri)
+    os.replace(gecici, xlsx)
+
+
+def bkq2_tek_oku_veri(yol: str, uye: Optional[str] = None) -> Tuple[pd.DataFrame, float]:
+    """Gömülü pencereyi okur (zipfile + lzma + pandas); süre sn."""
+    import io
+    import lzma
+    import zipfile
+    t0 = time.time()
+    with zipfile.ZipFile(yol) as z:
+        raw = z.read(uye or BKQ2_TEK["uye"])
+    W = pd.read_csv(io.BytesIO(lzma.decompress(raw)))
+    return W, time.time() - t0
+
+
+def _bkq2_bolum(L: List[str], harf: str) -> List[str]:
+    """bkq2_oku çıktısından bir bölümü (başlık 'X. ' ile başlayan satırdan sonraki başlığa kadar) alır."""
+    bas = [i for i, x in enumerate(L) if len(x) > 2 and x[0].isupper() and x[1] == "." and x[2] == " "]
+    for k, i in enumerate(bas):
+        if L[i].startswith(harf + ". "):
+            son = bas[k + 1] if k + 1 < len(bas) else len(L)
+            return L[i:son]
+    raise BKQ2Hata(f"README bölümü yok: {harf}")
+
+
+def bkq2_oku_tek(Ev: pd.DataFrame, E_tum: pd.DataFrame, W_tum: Dict[str, pd.DataFrame], s1: Dict[str, Any], s2: Dict[str, Any],
+                 kt: Dict[str, Any], say: Dict[str, Any], dosya_adi: str, n_satir: int, okuma_sn: Optional[float],
+                 parca: Optional[Tuple[int, int]] = None, n_k2: Optional[int] = None) -> List[str]:
+    """TEK dosyanın OKU metni. A, D, E bölümleri tam README'den (aynı kaynak); B, C, F, G tek dosyaya göre."""
+    tam = bkq2_oku(E_tum, W_tum, s1, s2, kt, {"xlsx": BKQ2_AYAR["dosya"]["xlsx"], "wind": BKQ2_AYAR["dosya"]["wind"],
+                                                "control": BKQ2_AYAR["dosya"]["control"]}, say)
+    Ew_tum = E_tum[E_tum.kind == "wind"]
+    def cs(D: pd.DataFrame, c: str) -> int:
+        return int((D["class"] == c).sum())
+    nbk_t, nby_t = cs(Ew_tum, "BIG_WINNER"), cs(Ew_tum, "BIG_LOSER")
+    nbk, nby, nno = cs(Ev, "BIG_WINNER"), cs(Ev, "BIG_LOSER"), cs(Ev, "NONE")
+    uye = BKQ2_TEK["uye"]
+    pt = f" (part {parca[0]} of {parca[1]})" if parca else ""
+    L: List[str] = [f"ROUND 2, SINGLE-FILE VERSION{pt}: LEARN FROM THE VOLATILE WIND EVENTS (training data 2016-2022; test data kept by us)", "",
+                    "HOW TO READ THIS FILE",
+                    "This xlsx is also a ZIP archive. Besides the sheets OKU and EVENTS it contains the price windows as an embedded, xz-compressed CSV "
+                    f"(member '{uye}'). Read it in one pass:",
+                    "import zipfile, lzma, io, pandas as pd",
+                    f'path = "{BKQ2_TEK["okuma_yolu"]}{dosya_adi}"   # change if the file is elsewhere',
+                    f'with zipfile.ZipFile(path) as z: raw = z.read("{uye}")',
+                    f"W = pd.read_csv(io.BytesIO(lzma.decompress(raw)))   # {n_satir:,} rows; columns event_id,bar,o,h,l,c,dv",
+                    f'E = pd.read_excel(path, sheet_name="EVENTS")         # {len(Ev):,} events, one row each',
+                    (f"Measured on our side: reading W takes {okuma_sn:.1f} seconds." if okuma_sn is not None else "Reading W takes about one second."),
+                    "",
+                    "SCOPE OF THIS FILE",
+                    f"Only volatile wind events (daily_vol_60d_pct >= 3) of the training period: {len(Ev):,} events "
+                    f"({nbk} BIG_WINNER, {nby} BIG_LOSER, {nno} NONE).",
+                    f"Reason: upload size limit. This subset holds {nbk} of the {nbk_t} big winners ({100 * nbk / max(nbk_t, 1):.0f}%) and "
+                    f"{nby} of the {nby_t} big losers ({100 * nby / max(nby_t, 1):.0f}%) among all {len(Ew_tum):,} training wind events in our full set. "
+                    "The round-1 test was also on this volatile subset.",
+                    "The control windows and the full universe (calm stocks included) are available on request, in parts.", ""]
+    if parca:
+        L += [f"This is part {parca[0]} of {parca[1]}: events are split by event_id in sorted order; each part has its own EVENTS sheet and embedded windows.", ""]
+    L += _bkq2_bolum(tam, "A")
+    # B
+    L += ["B. ROUND 2 DATA (training set: signals 2016 .. 2022; volatile wind events only)",
+          f"Sheet OKU (this text) and sheet EVENTS (one row per event). Embedded member {uye}: one row per bar, sorted by event_id, bar; header row, no index.",
+          "EVENTS columns: event_id (a plain sequence number; it carries no information and is not contiguous in this file), kind (always 'wind' = sector-wind signal day), "
+          "symbol, signal_date (bar 0), entry_date, year and quarter (of signal_date), "
+          + ("sector, " if "sector" in Ev.columns else "") +
+          "daily_vol_60d_pct (standard deviation of daily log returns over the 60 bars up to bar 0, in %), r60_pct, "
+          "excess_r60_pct (r60 minus the mean r60 of matched peer stocks with the same entry day and similar 60-day momentum and liquidity), "
+          "class, n_bars (number of bars in the window).",
+          "Window columns: event_id, bar, o, h, l, c, dv. bar = -249 .. 0; 0 = signal day. Bars are the last 250 trading days with a price "
+          "(fewer if the stock is younger). No bar after the signal day is included.",
+          "o, h, l, c are scaled so that the signal-day close = 100 (5 significant digits), because adjusted price LEVELS leak later stock splits. "
+          "Ratios (returns, ranges, candle shapes) are unchanged by this scaling. Share volume is not given.",
+          "dv = dollar volume of that day in thousand USD, rounded to an integer (close x shares; not affected by splits). "
+          "dv = 0 can mean a very small amount (< 500 USD) or a day without trades; an empty dv means volume was missing.",
+          "Label rule (exact): entry = OPEN of the first trading day after the signal day; r60 = CLOSE of the 60th trading day (entry day = day 1) / entry - 1.",
+          "BIG_WINNER: r60 >= +50%. BIG_LOSER: r60 <= -33.3%. NONE otherwise. Closing basis, not an intraday touch.",
+          f"Counts in this file: {len(Ev):,} events (BIG_WINNER {nbk}, BIG_LOSER {nby}, NONE {nno}); {n_satir:,} window rows."]
+    nl = [x for x in _bkq2_bolum(tam, "B") if x.startswith("Note: ")]
+    L += nl
+    L += [f"Signal dates: {Ev.signal_date.min()} .. {Ev.signal_date.max()}. Latest entry date: {Ev.entry_date.max()}.", ""]
+    # C
+    nk2 = n_k2 if n_k2 is not None else 0
+    L += ["C. HOW WE WILL TEST",
+          f"Your rules, with your exact thresholds, on the 2023-2024 VOLATILE wind events you do not have (same definition; about {int(round(nk2, -1)):,} events; "
+          "exact n fixed in our pre-registration).",
+          "Every comparison is made INSIDE the same entry month (rule vs not-rule within the month; months combined with weights n1*n0/(n1+n0)). "
+          "Uncertainty by month-clustered bootstrap. Bonferroni correction for the number of rules.",
+          "Primary measure: NET = [P(winner) - P(loser)] rule minus not-rule. Also: winner ratio (Mantel-Haenszel), loser ratio, mean excess return difference.",
+          "Why within the month: a pooled comparison carried a month-composition bias of 0.5-1.1 points in round 1 (placebo test).",
+          "A rule that passes there is then tested on other markets and on new data as it arrives; 2025-26 stays sealed.", ""]
+    D = _bkq2_bolum(tam, "D")
+    D = [x.replace("(from the files you have):", f"(all {len(Ew_tum):,} training wind events of our full set; this file holds only the bands >= 3):")
+         for x in D]
+    L += D
+    L += _bkq2_bolum(tam, "E")
+    L += ["F. YOUR TASK",
+          "Develop on this training set. Do your own internal check: develop on signals 2016-2020, check on 2021-2022, comparisons inside the same entry month; report both.",
+          "At most 5 rules. Each rule = a formula computable from o, h, l, c, dv for bars <= 0, with explicit windows and fixed thresholds "
+          "(absolute thresholds or ratios inside the window; no ranks across stocks).",
+          "Each rule applies to these volatile events (you may narrow it further, e.g. daily_vol_60d_pct >= 5; say so). "
+          "Coverage between 5% and 40% of these volatile events.",
+          "symbol, dates and sector may be used only for validation splits, never inside a rule.",
+          "For each rule give: (1) a python-style definition; (2) the number of training events in this file that satisfy it and how many of them are "
+          "winners / losers (we use these counts to check that our implementation matches yours); (3) NET and mean excess return difference on your 2021-2022 check.",
+          "Be honest about how many features and thresholds you tried.", ""]
+    L += ["G. LIMITS",
+          f"{len(Ev):,} windows, one market (US), volatile stocks only. No delisted stocks in the universe, so the loser share is biased down.",
+          "A rule found here is a hypothesis until it passes on 2023-24."]
+    return L
+
+
+def _bkq2_tek_yaz1(yol: str, Ev: pd.DataFrame, Wv: pd.DataFrame, oku_f) -> Dict[str, Any]:
+    """Tek xlsx: iki geçiş (önce yaz ve okuma süresini ölç, sonra OKU'ya ölçülen süreyi koyup yeniden yaz)."""
+    import lzma
+    veri = lzma.compress(bkq2_csv_metin(Wv), preset=BKQ2_TEK["preset"])
+    sure: Optional[float] = None
+    oku: List[str] = []
+    for _ in range(2):
+        oku = oku_f(sure)                     # dosyaya giden metin (2. geçişte 1. geçişin ölçtüğü süreyle)
+        _bkq2_xlsx(yol, oku, Ev)
+        bkq2_zip_gom(yol, veri)
+        _, sure = bkq2_tek_oku_veri(yol)
+    return {"yol": yol, "mb": round(os.path.getsize(yol) / 1e6, 3), "sha256": _bkq2_sha(yol), "xz_mb": round(len(veri) / 1e6, 3),
+            "okuma_sn_OKU": round(sure, 2), "oku": oku}
+
+
+def bkq2_tek_sagla(yol: str, Ev_ic: pd.DataFrame, W_ref: pd.DataFrame, gizli: set) -> Dict[str, Any]:
+    """Tek dosya sağlamaları: openpyxl, gömülü veri, eşitlik, gizli kimlik, yasaklı metin, R3, LibreOffice."""
+    import lzma
+    import shutil
+    import subprocess
+    import tempfile
+    import zipfile
+    from openpyxl import load_workbook
+    A = BKQ2_AYAR
+    S: Dict[str, Any] = {}
+    wb = load_workbook(yol, read_only=True)
+    S["sayfalar"] = wb.sheetnames
+    S["events_satir_openpyxl"] = int(wb["EVENTS"].max_row) - 1
+    wb.close()
+    E = pd.read_excel(yol, sheet_name="EVENTS")
+    W, sn = bkq2_tek_oku_veri(yol)
+    S["gomulu_okuma_sn"] = round(sn, 2)
+    S["gomulu_satir"] = int(len(W))
+    S["event_kumesi_esit"] = set(W.event_id.unique()) == set(E.event_id)
+    S["bar_max"] = int(W.bar.max())
+    S["bar0_c100"] = bool(np.allclose(W.loc[W.bar == 0, "c"].to_numpy(float), 100.0)) and int((W.bar == 0).sum()) == len(E)
+    ref = W_ref[W_ref.event_id.isin(set(E.event_id))].reset_index(drop=True)
+    S["csvgz_ile_birebir"] = bool(W.reset_index(drop=True).equals(ref))
+    S["kapi"] = bkq2_sizinti_kapisi(E, {"wind": W})
+    S["gizli_kimlik"] = int(Ev_ic["_olay_id"].astype(str).isin(gizli).sum())
+    yas = A["yasakli"]; bul = {}
+    with zipfile.ZipFile(yol) as z:
+        for ad in z.namelist():
+            b = z.read(ad)
+            if ad == BKQ2_TEK["uye"]:
+                b = lzma.decompress(b)
+            m = b.decode("utf-8", "ignore")
+            x = [y for y in yas if y in m]
+            if x:
+                bul[ad] = x
+        S["zip_uyeler"] = len(z.namelist())
+        S["xz_stored"] = z.getinfo(BKQ2_TEK["uye"]).compress_type == zipfile.ZIP_STORED
+        S["content_types_xz"] = 'Extension="xz"' in z.read("[Content_Types].xml").decode("utf-8")
+        S["zip_zaman_sabit"] = all(i.date_time == BKQ2_TEK["zip_zaman"] for i in z.infolist())
+    S["yasakli_metin"] = bul
+    try:
+        Q = pd.read_pickle(A["satir"]).set_index("olay_id")
+        son20 = W[W.bar > -20]
+        g20 = (son20["c"] > son20["o"]).groupby(son20["event_id"]).mean().where(son20.groupby("event_id").size() >= 20)
+        bay_p = (g20.reindex(Ev_ic.event_id.to_numpy()) <= A["r3_esik"]).to_numpy()
+        bay_q = (Q.reindex(Ev_ic._olay_id.to_numpy())["R3"] == 1).to_numpy()
+        S["R3"] = {"dosya": int(bay_p.sum()), "satir": int(bay_q.sum()), "uyusmayan": int((bay_p != bay_q).sum())}
+    except Exception as e:  # noqa: BLE001
+        S["R3"] = {"hata": str(e)}
+    so = shutil.which("soffice") or shutil.which("libreoffice")
+    if so:
+        d = tempfile.mkdtemp()
+        try:
+            r = subprocess.run([so, "--headless", "--convert-to", "csv", "--outdir", d, yol], capture_output=True, text=True, timeout=180)
+            cik = [f for f in os.listdir(d) if f.endswith(".csv")]
+            S["libreoffice"] = {"rc": r.returncode, "csv": cik, "hata": (r.stderr or "").strip()[:300],
+                                "ilk_satir": open(os.path.join(d, cik[0]), encoding="utf-8", errors="ignore").readline().strip()[:80] if cik else None}
+        except Exception as e:  # noqa: BLE001
+            S["libreoffice"] = {"hata": str(e)}
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+    else:
+        S["libreoffice"] = "soffice yok"
+    return S
+
+
+def bkq2_tek(cikti: str, parca: int = 1, kesif: Optional[str] = None) -> Dict[str, Any]:
+    """Komut 'tek': tek xlsx (OKU + EVENTS + gömülü xz pencere); parca 2 ise yedek iki dosya da. Sayı / boyut tutmazsa durur."""
+    A, T = BKQ2_AYAR, BKQ2_TEK
+    cikti = os.path.abspath(cikti)
+    if cikti == _BKQ2_REPO or cikti.startswith(_BKQ2_REPO + os.sep):
+        raise BKQ2Hata("çıktı ham fiyat içerir; repo içine yazılmaz")
+    if parca not in (1, 2):
+        raise BKQ2Hata("--parca yalnız 2 olabilir")
+    os.makedirs(cikti, exist_ok=True)
+    t0 = time.time()
+    V = bkq2_veri(kesif)
+    V["muhurlu"] = bkq2_muhurlu()
+    kor = bkq2_kor_kimlik()
+    tb = bkq2_tablolar(V)
+    E_ic, W = tb["E"], tb["W"]
+    bkq2_sizinti_kapisi(bkq2_yayin(E_ic), W)
+    Ev_ic = E_ic[(E_ic.kind == "wind") & (E_ic._sg60 >= A["oynak"])].sort_values("event_id").reset_index(drop=True)
+    Ev = bkq2_yayin(Ev_ic)
+    sinif = Ev["class"].value_counts().to_dict()
+    bek = T["beklenen"]
+    bulunan = {"olay": int(len(Ev)), **{k: int(sinif.get(k, 0)) for k in ("BIG_WINNER", "BIG_LOSER", "NONE")}}
+    ids = set(Ev.event_id)
+    Wv = W["wind"][W["wind"].event_id.isin(ids)].reset_index(drop=True)
+    bulunan["satir"] = int(len(Wv))
+    if any(bulunan[k] != bek[k] for k in bek):
+        raise BKQ2Hata(f"beklenen sayılar tutmadı: beklenen {bek}, bulunan {bulunan}")
+    gizli = set(V["muhurlu"]) | kor
+    if Ev_ic["_olay_id"].astype(str).isin(gizli).any():
+        raise BKQ2Hata("tek dosyada mühürlü / KÖR-48 olayı var")
+    s1, s2 = _bkq2_json(A["sonuc1"]), _bkq2_json(A["sonuc2"])
+    kt = _bkq2_kesif_sayim(V["R"])
+    R = V["R"]
+    n_k2 = int(((R.tur == "ruzgar") & (R.hucre == "K2") & (R.sg60 >= A["oynak"]) & ~R.olay_id.astype(str).isin(kor)).sum())
+    n_k2_gizlisiz = int(((R.tur == "ruzgar") & (R.hucre == "K2") & (R.sg60 >= A["oynak"]) & ~R.olay_id.astype(str).isin(gizli)).sum())
+    E_tum = bkq2_yayin(E_ic)
+    ref_yol = os.path.join(cikti, A["dosya"]["wind"])
+    W_ref = pd.read_csv(ref_yol) if os.path.isfile(ref_yol) else W["wind"]
+    oz: Dict[str, Any] = {"surum": A["surum"] + " / tek", "zaman_utc": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+                          "sayim": bulunan, "K2_oynak_kor48_haric": n_k2, "K2_oynak_muhurlu_haric": n_k2_gizlisiz,
+                          "esitlik_referansi": ref_yol if os.path.isfile(ref_yol) else "bellek (csv.gz yok)", "dosyalar": []}
+    isler: List[Tuple[str, pd.DataFrame, Optional[Tuple[int, int]], float]] = [(T["ad"], Ev_ic, None, T["azami_mb"])]
+    if parca == 2:
+        yari = (len(Ev_ic) + 1) // 2
+        isler += [(T["parca_ad"].format(k=1, n=2), Ev_ic.iloc[:yari], (1, 2), T["parca_azami_mb"]),
+                  (T["parca_ad"].format(k=2, n=2), Ev_ic.iloc[yari:], (2, 2), T["parca_azami_mb"])]
+    elif parca != 1:
+        raise BKQ2Hata("--parca yalnız 2 olabilir")
+    for ad, Ep_ic, pt, azami in isler:
+        Ep = bkq2_yayin(Ep_ic)
+        Wp = Wv[Wv.event_id.isin(set(Ep.event_id))].reset_index(drop=True)
+        yol = os.path.join(cikti, ad)
+        f = (lambda s, Ep=Ep, Wp=Wp, ad=ad, pt=pt: bkq2_oku_tek(Ep, E_tum, W, s1, s2, kt, tb["say"], ad, len(Wp), s, pt, n_k2))
+        r = _bkq2_tek_yaz1(yol, Ep, Wp, f)
+        if r["mb"] > azami:
+            raise BKQ2Hata(f"{ad}: {r['mb']} MB > {azami} MB (hassasiyet / pencere düşürülmez)")
+        r["sagla"] = bkq2_tek_sagla(yol, Ep_ic, W_ref, gizli)
+        r["olay"] = int(len(Ep)); r["satir"] = int(len(Wp))
+        oz["dosyalar"].append(r)
+    if parca == 2:
+        k1 = set(isler[1][1].event_id); k2 = set(isler[2][1].event_id)
+        oz["parca_ayrik"] = not (k1 & k2); oz["parca_birlesim_tam"] = (k1 | k2) == ids
+    oz["sure_sn"] = round(time.time() - t0, 1)
+    oz["kod_sha"] = _bkq2_sha(os.path.abspath(__file__))
+    _bkq2_gorev_md_tek(oz)
+    return oz
+
+
+def _bkq2_gorev_md_tek(oz: Dict[str, Any]) -> None:
+    """BK_QWEN2_GOREV.md'ye 'TEK DOSYA SÜRÜMÜ' bölümü (varsa yenilenir; öncesine dokunulmaz)."""
+    yol = os.path.join(_BKQ2_DIZIN, BKQ2_AYAR["gorev_md"])
+    eski = open(yol, encoding="utf-8").read() if os.path.isfile(yol) else ""
+    bas = "\n## TEK DOSYA SÜRÜMÜ"
+    if bas in eski:
+        eski = eski[: eski.index(bas)]
+    d0 = oz["dosyalar"][0]
+    L = [bas.strip(), "",
+         f"Üretim: {oz['surum']}, {oz['zaman_utc']}; kod sha256 {oz['kod_sha']}. Kapsam: eğitim (K1) rüzgâr olayları, ham sg60 >= 0,03; "
+         "mühürlü set ve KÖR-48 hariç; kontrol yok. Pencere CSV'si xz (preset 6) ile xlsx ZIP kabına ZIP_STORED üye olarak gömülü.", "",
+         f"- Sayılar: {json.dumps(oz['sayim'], ensure_ascii=False)}.",
+         f"- Sınama (C) sayısı: K2 oynak rüzgâr, KÖR-48 hariç {oz['K2_oynak_kor48_haric']}; mühürlü setin tamamı hariç {oz['K2_oynak_muhurlu_haric']}.",
+         "", "| dosya | MB | sha256 | olay | satır |", "|---|---|---|---|---|"]
+    for r in oz["dosyalar"]:
+        L.append(f"| {os.path.basename(r['yol'])} | {r['mb']} | {r['sha256']} | {r['olay']} | {r['satir']} |")
+    for r in oz["dosyalar"]:
+        S = r["sagla"]
+        L.append(f"- {os.path.basename(r['yol'])}: gömülü okuma {S['gomulu_okuma_sn']} sn; csv.gz ile birebir {S['csvgz_ile_birebir']}; "
+                 f"bar en büyük {S['bar_max']}; bar 0 c == 100 {S['bar0_c100']}; gizli kimlik {S['gizli_kimlik']}; R3 {S['R3']}; "
+                 f"yasaklı metin {S['yasakli_metin'] or 'yok'}; LibreOffice rc {S['libreoffice'].get('rc') if isinstance(S['libreoffice'], dict) else S['libreoffice']}.")
+    if "parca_ayrik" in oz:
+        L.append(f"- Parçalar ayrık {oz['parca_ayrik']}, birleşim tam {oz['parca_birlesim_tam']} (yedek; gönderilmez).")
+    L += ["", f"### OKU sayfası ({os.path.basename(d0['yol'])}; Qwen'e giden metin, aynısı)", "", "```"] + d0["oku"] + ["```", ""]
+    with open(yol, "w", encoding="utf-8") as f:
+        f.write(eski.rstrip("\n") + "\n\n" + "\n".join(L))
+
+
 def _cakisma_kontrol_bkq2(_once=_CK_ONCE_BKQ2, _dosya="bk_qwen_paket2.py"):
     g = globals()
     atla = ("_CK_ONCE_BKQ2", "_cakisma_kontrol_bkq2", "In", "Out", "_", "get_ipython", "exit", "quit")
@@ -570,11 +915,18 @@ _cakisma_kontrol_bkq2()
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    if len(sys.argv) != 2:
-        print("kullanım: python bk_qwen_paket2.py <cikti_klasoru>")
+    _arg = sys.argv[1:]
+    if not (len(_arg) == 1 or (len(_arg) in (2, 4) and _arg[0] == "tek" and (len(_arg) == 2 or _arg[2] == "--parca"))):
+        print("kullanım: python bk_qwen_paket2.py <cikti_klasoru>  |  python bk_qwen_paket2.py tek <cikti_klasoru> [--parca 2]")
         sys.exit(2)
     try:
-        print(json.dumps(bkq2_yaz(sys.argv[1]), ensure_ascii=False, indent=1, default=str))
+        if _arg[0] == "tek":
+            _oz = bkq2_tek(_arg[1], parca=int(_arg[3]) if len(_arg) == 4 else 1)
+            for _r in _oz["dosyalar"]:
+                _r.pop("oku", None)
+            print(json.dumps(_oz, ensure_ascii=False, indent=1, default=str))
+        else:
+            print(json.dumps(bkq2_yaz(sys.argv[1]), ensure_ascii=False, indent=1, default=str))
     except Exception as _e:
         _bkq2_log.exception("%s", _e)
         sys.exit(1)

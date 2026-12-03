@@ -366,8 +366,64 @@ def test_paket2():
         kontrol("P2 repo içi çıktı durur", not os.path.exists(os.path.join(KOK, "gecici_cikti_deneme")))
 
 
+def test_tek():
+    """bk_qwen_paket2 'tek': xz gömme + geri okuma + Content_Types + ZIP zamanı + kapılar + repo içi çıktı (sentetik)."""
+    import lzma
+    import zipfile
+    import bk_qwen_paket2 as P2
+    d = tempfile.mkdtemp()
+    try:
+        E = pd.DataFrame({"event_id": [3, 7], "kind": ["wind", "wind"], "signal_date": ["2021-03-01", "2022-12-29"],
+                          "entry_date": ["2021-03-02", "2022-12-30"], "class": ["NONE", "BIG_WINNER"]})
+        W = pd.DataFrame({"event_id": [3, 3, 7, 7, 7], "bar": [-1, 0, -2, -1, 0], "o": [99.5, 100.2, 0.0012346, 98.0, 101.0],
+                          "h": [101.0, 101.0, 0.0013, 99.0, 102.0], "l": [98.0, 99.0, 0.0011, 97.0, 99.5], "c": [99.0, 100.0, 0.0012, 98.5, 100.0],
+                          "dv": pd.array([12, 0, None, 5, 7], dtype="Int64")})
+        yol = os.path.join(d, "t.xlsx")
+        P2._bkq2_xlsx(yol, ["OKU satırı"], E)
+        veri = lzma.compress(P2.bkq2_csv_metin(W), preset=6)
+        P2.bkq2_zip_gom(yol, veri)
+        P2.bkq2_zip_gom(yol, veri)                     # ikinci gömme: tek üye, tek Default
+        Wr, _ = P2.bkq2_tek_oku_veri(yol)
+        kontrol("TEK gömülü veri geri okunur (birebir)", Wr.equals(W.astype({"dv": "Int64"})) or Wr.astype({"dv": "Int64"}).equals(W))
+        with zipfile.ZipFile(yol) as z:
+            ct = z.read("[Content_Types].xml").decode("utf-8")
+            ad = [i.filename for i in z.infolist()]
+            kontrol("TEK Content_Types xz Default tek kez", ct.count('Extension="xz"') == 1)
+            kontrol("TEK üye tek ve ZIP_STORED", ad.count(P2.BKQ2_TEK["uye"]) == 1 and z.getinfo(P2.BKQ2_TEK["uye"]).compress_type == zipfile.ZIP_STORED)
+            kontrol("TEK ZIP zamanları sabit", all(i.date_time == P2.BKQ2_TEK["zip_zaman"] for i in z.infolist()))
+        from openpyxl import load_workbook
+        wb = load_workbook(yol, read_only=True)
+        kontrol("TEK openpyxl açar (OKU, EVENTS)", wb.sheetnames == ["OKU", "EVENTS"] and wb["EVENTS"].max_row == 3)
+        wb.close()
+        kontrol("TEK kapı temiz veride geçer", P2.bkq2_sizinti_kapisi(E, {"wind": Wr})["tuttu"])
+        def durur(E_, W_):
+            try:
+                P2.bkq2_sizinti_kapisi(E_, {"wind": W_})
+                return False
+            except P2.BKQ2Hata:
+                return True
+        W2 = Wr.copy(); W2.loc[4, "bar"] = 1
+        E2 = E.copy(); E2.loc[1, "signal_date"] = "2023-01-02"
+        kontrol("TEK kapı: bar > 0 durdurur", durur(E, W2))
+        kontrol("TEK kapı: 2023 sinyali durdurur", durur(E2, Wr))
+        try:
+            P2.bkq2_tek(os.path.join(KOK, "gecici_tek_deneme"))
+            kontrol("TEK repo içi çıktı durur", False)
+        except P2.BKQ2Hata:
+            kontrol("TEK repo içi çıktı durur", not os.path.exists(os.path.join(KOK, "gecici_tek_deneme")))
+        try:
+            P2.bkq2_tek(d, parca=3)
+            kontrol("TEK --parca yalnız 2", False)
+        except P2.BKQ2Hata:
+            kontrol("TEK --parca yalnız 2", True)
+        except Exception as e:  # noqa: BLE001
+            kontrol("TEK --parca yalnız 2", False, str(e))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == "__main__":
-    for f in (test_ozellik, test_gelecek, test_bayrak, test_olculer, test_karar, test_mekanik, test_kapi, test_kor48, test_surec, test_ek1, test_paket2):
+    for f in (test_ozellik, test_gelecek, test_bayrak, test_olculer, test_karar, test_mekanik, test_kapi, test_kor48, test_surec, test_ek1, test_paket2, test_tek):
         try:
             f()
         except Exception as e:  # noqa: BLE001
