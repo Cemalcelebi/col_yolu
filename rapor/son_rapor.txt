@@ -1,27 +1,26 @@
-COL GUNLUK RAPOR — 2026-12-02 17:06 (TR)
+COL GUNLUK RAPOR — 2026-12-03 21:27 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
 Onbellek: sarildi (586 hisse)
-Veri: 586 hisse | son bar 2026-12-01
-Ozet: aday 8 | pozisyon 3 | kapanan 18 | sure 61 sn
-UYARI: bugunun bari yok (son bar 2026-12-01). Yahoo gecikmis olabilir.
+Veri: 586 hisse | son bar 2026-12-03
+Ozet: aday 8 | pozisyon 2 | kapanan 19 | sure 55 sn
 ============================================================
 
-== 2026-12-01  CDS 0.84 -> 1.5x
-aday 8 | poz 3 | kapanan 18
+== 2026-12-03  CDS 0.84 -> 1.5x
+aday 8 | poz 2 | kapanan 19
+
+SAT  (hisse  kar%  endeks%)
+  BIOEN  +0%  ?  maliyet
 
 TUT  (hisse  kar%  durum  tabana%)
-  BIOEN    +4%  111g  taban -37%  stop=maliyet
-  HKTM     -5%  114g  taban -27%
-  YKBNK   -13%  61g  taban -2%
+  HKTM     -2%  112g  taban -29%
+  YKBNK   -13%  59g  taban -2%
 
 BEKLE  (hisse  tavana%  girilecek%  doji  fitil  uzun  ruz%)   [tavana -8% icindekiler, toplam aday 8]
-  HUNER    -6%   %4.4   nan  nan  -       -3  (serbest)
-  ONCSM    -6%   %12.0   0.0  0.115  -       +2  
+  HUNER    -5%   %4.4   nan  nan  -       -3  (serbest)
+  CMENT    -8%   %9.4   0.089  0.289  6ay     +2  
 
-COL BOZULDU (taban kirildi, aday dustu): ALBRK
+KAPANAN 19: kazanan %5  ort -19.5% | acilis->acilis ort -20.8% (n=18)
 
-KAPANAN 18: kazanan %6  ort -20.6% | acilis->acilis ort -20.8% (n=18)
-
-=== D9 RUZGAR LISTESI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-35.5
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-26, XULAS %-28
+=== D9 RUZGAR LISTESI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-37.9
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-28, XULAS %-29
   ruzgarli sektorde uzun colde hisse yok
