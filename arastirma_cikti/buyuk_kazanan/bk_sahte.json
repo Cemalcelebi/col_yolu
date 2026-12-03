@@ -1,0 +1,26 @@
+{
+ "pozitif": {
+  "deneme": 100,
+  "S1_S4_gecme": 1.0,
+  "KAT_ortanca": 1.988452078966435
+ },
+ "negatif1_sentetik": {
+  "deneme": 200,
+  "p_KAT_le_005": 0.04,
+  "nan": 0
+ },
+ "negatif1_gercek_olay": {
+  "deneme": 200,
+  "p_KAT_le_005": 0.07,
+  "p_NET_le_005": 0.05,
+  "not": "rastgele özellik; gerçek keşif olay sonuçları"
+ },
+ "negatif2_oynaklik": {
+  "deneme": 200,
+  "KAT_gt_1": 1.0,
+  "S2_gecme": 0.06,
+  "S4_gecme": 1.0,
+  "S2_ve_S4": 0.06,
+  "S1_S4_hepsi": 0.06
+ }
+}

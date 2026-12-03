@@ -1,0 +1,158 @@
+{
+ "zaman_utc": "2026-12-03 08:53:20 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "kesif": {
+  "ruzgar|K1": {
+   "n": 7696,
+   "sembol": 1047,
+   "ay": 85,
+   "BK": 270,
+   "CBK": 59,
+   "BKy": 354,
+   "CBKy": 94,
+   "P_BK": 0.035083160083160085,
+   "P_CBK": 0.007666320166320167,
+   "P_BKy": 0.045997920997921,
+   "P_CBKy": 0.012214137214137215
+  },
+  "ruzgar|K2": {
+   "n": 3861,
+   "sembol": 1025,
+   "ay": 25,
+   "BK": 203,
+   "CBK": 73,
+   "BKy": 234,
+   "CBKy": 60,
+   "P_BK": 0.05257705257705258,
+   "P_CBK": 0.018907018907018906,
+   "P_BKy": 0.06060606060606061,
+   "P_CBKy": 0.01554001554001554
+  },
+  "ruzgar|toplam": {
+   "n": 11557,
+   "sembol": 1114,
+   "ay": 109,
+   "BK": 473,
+   "CBK": 132,
+   "BKy": 588,
+   "CBKy": 154,
+   "P_BK": 0.04092757636064723,
+   "P_CBK": 0.011421649216924807,
+   "P_BKy": 0.050878255602665054,
+   "P_CBKy": 0.013325257419745608
+  },
+  "kontrol|K1": {
+   "n": 7694,
+   "sembol": 1016,
+   "ay": 85,
+   "BK": 246,
+   "CBK": 41,
+   "BKy": 327,
+   "CBKy": 92,
+   "P_BK": 0.03197296594749155,
+   "P_CBK": 0.005328827657915258,
+   "P_BKy": 0.042500649857031454,
+   "P_CBKy": 0.011957369378736678
+  },
+  "kontrol|K2": {
+   "n": 3857,
+   "sembol": 1058,
+   "ay": 25,
+   "BK": 173,
+   "CBK": 53,
+   "BKy": 150,
+   "CBKy": 30,
+   "P_BK": 0.04485351309307752,
+   "P_CBK": 0.013741249675913923,
+   "P_BKy": 0.0388903292714545,
+   "P_CBKy": 0.0077780658542909
+  },
+  "kontrol|toplam": {
+   "n": 11551,
+   "sembol": 1099,
+   "ay": 109,
+   "BK": 419,
+   "CBK": 94,
+   "BKy": 477,
+   "CBKy": 122,
+   "P_BK": 0.03627391567829625,
+   "P_CBK": 0.008137823565059302,
+   "P_BKy": 0.04129512596312008,
+   "P_CBKy": 0.010561856116353562
+  }
+ },
+ "muhur_olay_sayisi": {
+  "kontrol|ambargo": 530,
+  "kontrol|dogrulama": 2858,
+  "kontrol|kesif": 11551,
+  "ruzgar|ambargo": 531,
+  "ruzgar|dogrulama": 2858,
+  "ruzgar|kesif": 11557
+ },
+ "kesif_manifest": {
+  "kesik": "2025-03-31",
+  "satir": 2474,
+  "sembol": 2876,
+  "olay": {
+   "kontrol|kesif": 11551,
+   "ruzgar|kesif": 11557
+  },
+  "yan": {
+   "sec_temel": {
+    "satir": 920916,
+    "yayin_min": "2009-04-15",
+    "yayin_max": "2025-03-31"
+   },
+   "k31_fin": {
+    "satir": 40648,
+    "yayin_min": "2021-01-04",
+    "yayin_max": "2025-03-31"
+   },
+   "k34_bildirim": {
+    "satir": 41646,
+    "yayin_min": "2021-01-04",
+    "yayin_max": "2025-03-31"
+   },
+   "k30_alim": {
+    "satir": 5894,
+    "yayin_min": "2022-01-03",
+    "yayin_max": "2025-03-31"
+   },
+   "k28_bilanco": {
+    "satir": 12154,
+    "yayin_min": "2022-12-02",
+    "yayin_max": "2025-03-31"
+   },
+   "sec_bildirim": {
+    "satir": 3290263,
+    "yayin_min": "1993-08-13",
+    "yayin_max": "2025-03-31"
+   },
+   "k40_saatlik": {
+    "satir": 11280,
+    "yayin_min": "2023-11-24",
+    "yayin_max": "2025-03-31"
+   },
+   "k36_surucu": {
+    "satir": 24066,
+    "yayin_min": "2015-01-01",
+    "yayin_max": "2025-03-31"
+   }
+  },
+  "ruzgar_nedensellik": {
+   "ruz_fark": 0,
+   "sepet_fark": 0,
+   "ruzgar_fark": 0,
+   "piy_fark": 0
+  },
+  "kontrol_cekim": {
+   "tur": 10,
+   "cekim": 45462,
+   "gecerli": 14939,
+   "aday_yok": 0,
+   "eksik": 7
+  },
+  "olay_ruzgar_bayrak_var": 14946,
+  "olay_n": 14946
+ }
+}
