@@ -1,0 +1,67 @@
+{
+ "zaman_utc": "2026-12-03 19:10:17 UTC",
+ "yontem": "EK-1 ay katmanlı, alfa 0,05/3",
+ "B": 1000,
+ "n": 1571,
+ "kurallar": [
+  "R1",
+  "R2",
+  "R3"
+ ],
+ "a": {
+  "tekrar": 2000,
+  "en_az_bir_ADAY_orani": 0.0805,
+  "kural_ADAY_orani": {
+   "R1": 0.0275,
+   "R2": 0.035,
+   "R3": 0.032
+  },
+  "ortalama_NET_yanlilik": {
+   "R1": 6.999997579131157e-05,
+   "R2": 0.00080063091645028,
+   "R3": -0.0001809937728856155
+  },
+  "ortalama_para_fark_yanlilik": {
+   "R1": 1.1366369698995238e-05,
+   "R2": 0.0005935543751564759,
+   "R3": -0.00033747880328395183
+  },
+  "kusurlu": false
+ },
+ "b": {
+  "tekrar": 500,
+  "kural": {
+   "R1": {
+    "kapsama": 0.10248249522597072,
+    "yakalama": {
+     "+3": 0.12,
+     "+5": 0.246
+    }
+   },
+   "R2": {
+    "kapsama": 0.07574793125397836,
+    "yakalama": {
+     "+3": 0.092,
+     "+5": 0.166
+    }
+   },
+   "R3": {
+    "kapsama": 0.20942075111394018,
+    "yakalama": {
+     "+3": 0.188,
+     "+5": 0.34
+    }
+   }
+  }
+ },
+ "kapi": {
+  "yol": "arastirma_cikti/buyuk_kazanan/BK_QWEN2_ON_KAYIT.md",
+  "kontrol": true,
+  "git": {
+   "commit": "fc786abc26f319217e22aecb0d37f411554a7acd",
+   "zaman": "2026-12-03T19:08:24+00:00",
+   "degismis": false
+  },
+  "sha": "5323491f4e3f124e7aa5c7bbf9d3ba50fdcbc9f5a14193eb0b6495de878ce19c"
+ }
+}
