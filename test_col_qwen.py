@@ -18,7 +18,9 @@ KOK = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(KOK, "arastirma_cikti", "col_qwen"))
 import col_qwen_paket as Q  # noqa: E402
 
-PAKET = sys.argv[1] if len(sys.argv) > 1 else os.path.join(Q.CQ_HAM, "COL_QWEN_R1.xlsx")
+# 'kesif' bölüm seçicidir (yalnız COL_QWEN_R1 keşif sınamaları + defter); paket yolu değildir
+_ARG = [a for a in sys.argv[1:] if a != "kesif"]
+PAKET = _ARG[0] if _ARG else os.path.join(Q.CQ_HAM, "COL_QWEN_R1.xlsx")
 SONUC = {"GECTI": 0, "ATLANDI": 0, "KALDI": 0}
 
 
@@ -277,13 +279,79 @@ def t_defter():
     assert r.stdout.strip() == "", f"defter dosyaları değişmiş: {r.stdout}"
 
 
+# ---------------------------------------------------------------- COL_QWEN_R1 keşif (col_qwen_kesif.py): Qwen U1-U5 + bölge bulucu
+def _qk():
+    import col_qwen_kesif as QK
+    return QK
+
+
+def t_kesif_ozsinama():
+    S = _qk().ozsinama()
+    return f"{sum(1 for v in S.values() if v is True)} iddia; rastgele yürüyüş 50 tohumda ateşleme {S['rastgele_yuruyus_50_atesleme']}"
+
+
+def t_kesif_sinav_kapali():
+    QK = _qk()
+    kay = open(QK.__file__, encoding="utf-8").read()
+    assert ("sinav" + "_bars") not in kay, "keşif kodunda sınav dosyası adı geçiyor"
+    assert not re.search(r"sinav_(gt|ds|kalibre)", kay), "keşif kodu BOLME sınav bölümlerine atıf yapıyor"
+    for y in ("/root/.kasa/ham/col_qwen/" + "sinav" + "_bars.pkl", "/x/GT11_a.json", "/x/COLB_onay_anahtar.json", "/root/.kasa/ham/bk/a"):
+        try:
+            QK._kapi_yol(y); raise AssertionError(f"yol kapısı durdurmadı: {y}")
+        except QK.QKHata:
+            pass
+
+
+def t_kesif_esik_yanit():
+    """Qwen eşikleri yanıt metniyle aynı (eşik DEĞİŞMEZ)."""
+    QK = _qk(); E = QK.QK_ESIK
+    m = open(QK.QK_YOL["yanit"], encoding="utf-8").read()
+    for parca in ("Δclv >= +0.10", "mean(clv, son 1/3) >= 0.55", "min_low_zone + 0.5*ATR30", "gaps[-1] >= 8", "1.5*median(gaps[:-1])",
+                  "<= 0.70", "<= 0.50 * zone_height", ">= 1.20", "<= 1.00", "|gapdown| >= 3", ">= 0.60", "pos120 > 0.35",
+                  "< 2.0 * max(high,Z)", "> 6*ATR30", "> 0.70: continue", "> 0.5*n", "< 0.95 *", "min(low,Z)*1.001", "score >= 3",
+                  "[20,24,28,32,40,48,64,80,96,128]"):
+        assert parca in m, f"yanıtta yok: {parca}"
+    assert (E["U1_dclv"], E["U1_son"], E["U2_son_aralik"], E["U2_kat"], E["U3_tr_oran"], E["U3_yuk_oran"], E["U4_yon"], E["U4_hacim"],
+            E["U5_n"], E["U5_pay"], E["B_pos120"], E["B_tepe_kat"], E["B_yuk_atr"], E["B_tr_oran"], E["B_ikinci_yari"], E["B_son10_kat"],
+            E["B_skor"], E["B_n"]) == (0.10, 0.55, 8, 1.5, 0.70, 0.50, 1.20, 1.00, 3, 0.60, 0.35, 2.0, 6.0, 0.70, 0.95, 1.001, 3,
+                                        [20, 24, 28, 32, 40, 48, 64, 80, 96, 128])
+
+
+def t_kesif_paket_sha():
+    QK = _qk()
+    if not var(QK.QK_YOL["paket"]):
+        return "ATLANDI"
+    assert QK._sha(QK.QK_YOL["paket"]) == QK.QK_PAKET_SHA, "paket sha keşif ön kaydıyla aynı değil"
+
+
+def t_kesif_yanit_degismedi():
+    r = subprocess.run(["git", "status", "--porcelain", "--", "arastirma_cikti/col_qwen/COL_QWEN_R1_YANIT.md", "arastirma_cikti/col_qwen/col_qwen_paket.py"],
+                       cwd=KOK, capture_output=True, text=True)
+    degisen = [x for x in r.stdout.splitlines() if x.strip() and not x.startswith("??")]
+    assert not degisen, f"Qwen yanıtı / paket kodu değişmiş: {degisen}"
+    QK = _qk()
+    assert QK._sha(QK.QK_YOL["yanit"]) == QK.QK_YANIT_SHA, "Qwen yanıt dosyasının sha'sı değişmiş"
+
+
+KESIF_SINAMALAR = [("keşif: öz sınama (U1-U5, yapı kapıları, bulucu, geleceğe bakma)", t_kesif_ozsinama),
+                   ("keşif: saklı sınav kapalı", t_kesif_sinav_kapali), ("keşif: eşikler Qwen yanıtıyla aynı", t_kesif_esik_yanit),
+                   ("keşif: paket sha", t_kesif_paket_sha), ("keşif: Qwen yanıtı / paket kodu değişmedi", t_kesif_yanit_degismedi)]
+
+
+if __name__ == "__main__" and "kesif" in sys.argv[1:]:
+    for ad, f in KESIF_SINAMALAR + [("defter dosyaları değişmedi", t_defter)]:
+        sina(ad, f)
+    print(SONUC)
+    sys.exit(1 if SONUC["KALDI"] else 0)
+
+
 if __name__ == "__main__":
     for ad, f in [("kod GT11 / COLB okumuyor", t_kod_yasak), ("OKU okuma kodu çalışıyor", t_oku_kodu), ("kimlik / sembol / tarih yok", t_kimlik),
                   ("ölçek ve bölge", t_olcek_bolge), ("sayımlar BOLME / PAKET ile aynı", t_sayim), ("LIBRARY bölge uzunlukları", t_lib_uzunluk),
                   ("sınav pencereleri pakette yok", t_sinav_sizinti), ("arka plan sembol / tarih", t_bg_sembol_tarih),
                   ("bölme belirlenimci", t_bolme_belirlenimci), ("LIB_NO kaynağı", t_lib_no), ("src sütunu", t_src),
                   ("TR arka planda > %25 yok", t_tr_bg_25), ("reader2_view / lib_key pakette yok", t_reader2_libkey), ("etiket kaynağı Cemal", t_etiket_kaynagi), ("PRIOR_WORK", t_prior_work),
-                  ("defter dosyaları değişmedi", t_defter)]:
+                  ("defter dosyaları değişmedi", t_defter)] + KESIF_SINAMALAR:
         sina(ad, f)
     print(SONUC)
     sys.exit(1 if SONUC["KALDI"] else 0)
