@@ -1,0 +1,245 @@
+{
+ "surum": "cetvel_duyarlilik v1.0 (2026-12-03)",
+ "kontrol_tutarlilik": {
+  "tarih_esit_degil": 0,
+  "E_esit_degil": 0
+ },
+ "olay": [
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2016-19",
+   "olay": 449,
+   "sg_yok": 0,
+   "esli": 430,
+   "essiz": 19,
+   "es_ortanca": 51.0
+  },
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2020-22",
+   "olay": 820,
+   "sg_yok": 0,
+   "esli": 797,
+   "essiz": 23,
+   "es_ortanca": 166.0
+  },
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2023-24",
+   "olay": 605,
+   "sg_yok": 0,
+   "esli": 568,
+   "essiz": 37,
+   "es_ortanca": 134.0
+  },
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2025-26",
+   "olay": 544,
+   "sg_yok": 0,
+   "esli": 522,
+   "essiz": 22,
+   "es_ortanca": 158.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2016-19",
+   "olay": 255,
+   "sg_yok": 0,
+   "esli": 194,
+   "essiz": 61,
+   "es_ortanca": 17.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2020-22",
+   "olay": 508,
+   "sg_yok": 0,
+   "esli": 487,
+   "essiz": 21,
+   "es_ortanca": 52.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2023-24",
+   "olay": 322,
+   "sg_yok": 0,
+   "esli": 307,
+   "essiz": 15,
+   "es_ortanca": 39.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2025-26",
+   "olay": 335,
+   "sg_yok": 0,
+   "esli": 307,
+   "essiz": 28,
+   "es_ortanca": 47.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2016-19",
+   "olay": 202,
+   "sg_yok": 0,
+   "esli": 120,
+   "essiz": 82,
+   "es_ortanca": 12.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2020-22",
+   "olay": 408,
+   "sg_yok": 0,
+   "esli": 370,
+   "essiz": 38,
+   "es_ortanca": 45.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2023-24",
+   "olay": 253,
+   "sg_yok": 0,
+   "esli": 229,
+   "essiz": 24,
+   "es_ortanca": 30.0
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2025-26",
+   "olay": 267,
+   "sg_yok": 0,
+   "esli": 240,
+   "essiz": 27,
+   "es_ortanca": 32.0
+  }
+ ],
+ "havuz": [
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2016-19",
+   "kontrol_bar": 6769,
+   "sg_yok": 0,
+   "sg_ortanca": 0.039181534585768465
+  },
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2020-22",
+   "kontrol_bar": 15300,
+   "sg_yok": 0,
+   "sg_ortanca": 0.049621564022765
+  },
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2023-24",
+   "kontrol_bar": 10261,
+   "sg_yok": 0,
+   "sg_ortanca": 0.043621329514533284
+  },
+  {
+   "tanim": "BT-2",
+   "N": 1,
+   "hucre": "2025-26",
+   "kontrol_bar": 8856,
+   "sg_yok": 0,
+   "sg_ortanca": 0.04627871261743269
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2016-19",
+   "kontrol_bar": 1930,
+   "sg_yok": 0,
+   "sg_ortanca": 0.039311272371944705
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2020-22",
+   "kontrol_bar": 4062,
+   "sg_yok": 0,
+   "sg_ortanca": 0.05004677420563746
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2023-24",
+   "kontrol_bar": 2739,
+   "sg_yok": 0,
+   "sg_ortanca": 0.04394082461062912
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 3,
+   "hucre": "2025-26",
+   "kontrol_bar": 2402,
+   "sg_yok": 0,
+   "sg_ortanca": 0.04604894968272734
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2016-19",
+   "kontrol_bar": 1494,
+   "sg_yok": 0,
+   "sg_ortanca": 0.03998218838708591
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2020-22",
+   "kontrol_bar": 3015,
+   "sg_yok": 0,
+   "sg_ortanca": 0.051892912878379924
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2023-24",
+   "kontrol_bar": 2012,
+   "sg_yok": 0,
+   "sg_ortanca": 0.04495022665608707
+  },
+  {
+   "tanim": "BT-2D",
+   "N": 5,
+   "hucre": "2025-26",
+   "kontrol_bar": 1832,
+   "sg_yok": 0,
+   "sg_ortanca": 0.04718014074037312
+  }
+ ],
+ "M0_sinif5_esit": true,
+ "kontrol_kaynak": {
+  "N=1|bt2": 22069,
+  "N=1|bt_ileri": 19117,
+  "N=3|bt2": 12015,
+  "N=3|bt_ileri": 10531,
+  "N=5|bt2": 8911,
+  "N=5|bt_ileri": 7816
+ },
+ "sure_sn": 34.7,
+ "kod_sha": "10b0ca0a377d964500dabb1d0a8b94edf08d70d0cfd5e57037ff4ace28203683",
+ "git": {
+  "HEAD": "7e7f89dae8341d3c1eea964f277116f132d508ec",
+  "klasor_degisik": [
+   "?? arastirma_cikti/cetvel_duyarlilik/"
+  ]
+ },
+ "zaman": "2026-12-03 05:54:13"
+}
