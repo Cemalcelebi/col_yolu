@@ -1,0 +1,398 @@
+{
+ "surum": "RUZGAR_BILINMIYOR v1.0 (2026-12-03): Ç181c sektör rüzgârı ABD, 'BILINMIYOR' yer tutucu etiketi sektör sayılmadan yeniden hesap",
+ "kapi": {
+  "yol": "/home/user/col_yolu/arastirma_cikti/guclu_havuz/RUZGAR_BILINMIYOR_ON_KAYIT.md",
+  "kontrol": true,
+  "sha": {
+   "esik": "157969363dabc8bafceb075ad7a8abd64c428c5c30e5c4aa5a0071228ad9bfb8",
+   "kod": "b3ba9d831344dec8d453e5a79c363c4f4fb226a3d85e3c5c23afb5986fb94f8e",
+   "d9": "a759d916915f2fc97f8258933fc5ce7d1b2cb8f6036691e1531e5d140c6bb80c",
+   "d9a": "c7d10777805cd9969ffe02ad56b74d2ea49faa84a5db48dd7ad45fe3e7fbc3b0",
+   "sr": "b39439f193d8c5daa520544621f61372c724d20aaf0f5fcf87ccfcf464e4b20c",
+   "oc": "7bd6f6db4bbc10b83ba926ddbbfb74556909400f73f10168e8a5124ccc6e28eb",
+   "sektor": "f715c532d83cce13c53927a8134442f5f1be60c65322ecc60321f0ad355eef32",
+   "vabd": "82871d2c7c28ca939da3217a597864f11fcfa1fd1db7d85f7a8ccd609248d19e"
+  },
+  "git_onkayit": {
+   "commit": "33b85ae7b8b705a60b5a1f4558ef0fbed3069aa0",
+   "commit_zamani": "2026-12-03T07:19:21+00:00"
+  },
+  "git_kod": {
+   "commit": "33b85ae7b8b705a60b5a1f4558ef0fbed3069aa0",
+   "commit_zamani": "2026-12-03T07:19:21+00:00"
+  }
+ },
+ "kos_zaman_utc": "2026-12-03 07:19:31 UTC",
+ "esik_sha": "157969363dabc8bafceb075ad7a8abd64c428c5c30e5c4aa5a0071228ad9bfb8",
+ "sektor": {
+  "satir": 1416,
+  "tarama": {
+   "nan": 0,
+   "bos": 0,
+   "NAN": 0,
+   "NONE": 0,
+   "NULL": 0,
+   "N/A": 0,
+   "NA": 0,
+   "-": 0,
+   "?": 0,
+   "UNKNOWN": 0,
+   "BILINMIYOR": 138,
+   "BİLİNMİYOR": 0,
+   "DIGER": 0,
+   "DİĞER": 0,
+   "OTHER": 0,
+   "BOS": 0,
+   "BOŞ": 0
+  },
+  "benzer_etiket": [
+   "BILINMIYOR"
+  ],
+  "bilinmiyor_satir": 138,
+  "bilinmiyor_sektor_sutunu": {
+   "BILINMIYOR": 138
+  },
+  "ornek": [
+   {
+    "sembol": "FISV.AM",
+    "sektor": "BILINMIYOR",
+    "endustri": "BILINMIYOR"
+   },
+   {
+    "sembol": "LION.AM",
+    "sektor": "BILINMIYOR",
+    "endustri": "BILINMIYOR"
+   },
+   {
+    "sembol": "UAA.AM",
+    "sektor": "BILINMIYOR",
+    "endustri": "BILINMIYOR"
+   },
+   {
+    "sembol": "UAL.AM",
+    "sektor": "BILINMIYOR",
+    "endustri": "BILINMIYOR"
+   },
+   {
+    "sembol": "UAMY.AM",
+    "sektor": "BILINMIYOR",
+    "endustri": "BILINMIYOR"
+   }
+  ],
+  "turev": "/root/.kasa/ham/guclu/rb_sektor_abd_duzeltilmis.csv",
+  "etiket_sayisi_once": 134,
+  "etiket_sayisi_sonra": 133
+ },
+ "bilinmiyor_sembol_n": 138,
+ "saglama": {
+  "tablo": [
+   {
+    "donem": "2016-22",
+    "n": 7933,
+    "n_ref": 7933,
+    "fark": -0.0039041108640954013,
+    "fark_ref": -0.0039041109,
+    "alt95": -0.01803985849579661,
+    "alt_ref": -0.0180398585,
+    "ust95": 0.008117873261336648,
+    "ust_ref": 0.0081178733,
+    "birebir": true
+   },
+   {
+    "donem": "2023",
+    "n": 2001,
+    "n_ref": 2001,
+    "fark": 0.028387609965833834,
+    "fark_ref": 0.02838761,
+    "alt95": -0.002916493538139285,
+    "alt_ref": -0.0029164935,
+    "ust95": 0.05724831746841959,
+    "ust_ref": 0.0572483175,
+    "birebir": true
+   },
+   {
+    "donem": "2024-26",
+    "n": 5873,
+    "n_ref": 5873,
+    "fark": 0.035847147043735934,
+    "fark_ref": 0.035847147,
+    "alt95": 0.019006990922323393,
+    "alt_ref": 0.0190069909,
+    "ust95": 0.05445192391692028,
+    "ust_ref": 0.0544519239,
+    "birebir": true
+   }
+  ],
+  "hepsi_birebir": true,
+  "sayim_birebir": true
+ },
+ "i_oldugu_gibi": {
+  "hucre": [
+   {
+    "donem": "2016-22",
+    "n": 7933,
+    "ort_fark": -0.0039041109,
+    "medyan_fark": -0.015064279,
+    "alt95": -0.0180398585,
+    "ust95": 0.0081178733,
+    "ay": 84,
+    "sira": 0.4950424686,
+    "ort_r60": 0.0376123482,
+    "ort_esli": 0.041516459
+   },
+   {
+    "donem": "2023",
+    "n": 2001,
+    "ort_fark": 0.02838761,
+    "medyan_fark": -0.0087128822,
+    "alt95": -0.0029164935,
+    "ust95": 0.0572483175,
+    "ay": 12,
+    "sira": 0.5129158342,
+    "ort_r60": 0.0301339437,
+    "ort_esli": 0.0017463338
+   },
+   {
+    "donem": "2024-26",
+    "n": 5873,
+    "ort_fark": 0.035847147,
+    "medyan_fark": -0.0183083015,
+    "alt95": 0.0190069909,
+    "ust95": 0.0544519239,
+    "ay": 30,
+    "sira": 0.5156180395,
+    "ort_r60": 0.0723839515,
+    "ort_esli": 0.0365368044
+   }
+  ],
+  "birlesik_2023_26": {
+   "n": 7874,
+   "fark": 0.03395147347339277,
+   "alt95": 0.019348697628259814,
+   "ust95": 0.049481226087912694,
+   "medyan": -0.016153294910252552,
+   "ay": 42,
+   "se_analitik": 0.007783827377136107,
+   "alt_analitik": 0.018695171814206005,
+   "ust_analitik": 0.04920777513257954
+  },
+  "birlesik_uc": {
+   "n": 16054,
+   "fark": 0.014409669376239075,
+   "alt95": 0.003515704010488385,
+   "ust95": 0.02476431934875,
+   "medyan": -0.015345742026176966,
+   "ay": 131,
+   "se_analitik": 0.0055482755658120275,
+   "alt_analitik": 0.0035350492672475003,
+   "ust_analitik": 0.02528428948523065
+  },
+  "z": {
+   "z": 3.5373030069899265,
+   "yuksek": "2024-26",
+   "dusuk": "2016-22",
+   "donemsel": true
+  },
+  "karar": {
+   "etiket": "DÖNEMSEL ADAY",
+   "ters_hucre": [],
+   "birlesik_alt": 0.003515704010488385,
+   "birlesik_ust": 0.02476431934875,
+   "z": 3.5373030069899265
+  },
+  "sayim": {
+   "girdi": 503299,
+   "sembol_yok": 0,
+   "sinyal_bar_gecersiz": 0,
+   "giris_yok": 418,
+   "giris_gec": 28,
+   "likidite_alt20": 40158,
+   "bolunme_gecmis": 5957,
+   "evren_once": 0,
+   "gecmis_eksik": 857,
+   "havuz_az": 0,
+   "havuz_disi": 46972,
+   "tekil": 439067,
+   "r60_olculemedi": 760,
+   "es_az": 0
+  }
+ },
+ "ii_duzeltilmis": {
+  "hucre": [
+   {
+    "donem": "2016-22",
+    "n": 7696,
+    "ort_fark": -0.0040501953,
+    "medyan_fark": -0.0152326142,
+    "alt95": -0.0184294352,
+    "ust95": 0.0078541856,
+    "ay": 84,
+    "sira": 0.4950091905,
+    "ort_r60": 0.0366855901,
+    "ort_esli": 0.0407357854
+   },
+   {
+    "donem": "2023",
+    "n": 1917,
+    "ort_fark": 0.0276393719,
+    "medyan_fark": -0.011921598,
+    "alt95": -0.0035147302,
+    "ust95": 0.0578044619,
+    "ay": 12,
+    "sira": 0.5104209459,
+    "ort_r60": 0.0363356166,
+    "ort_esli": 0.0086962447
+   },
+   {
+    "donem": "2024-26",
+    "n": 5333,
+    "ort_fark": 0.037889573,
+    "medyan_fark": -0.0182527765,
+    "alt95": 0.0200418928,
+    "ust95": 0.0571961225,
+    "ay": 30,
+    "sira": 0.5166942417,
+    "ort_r60": 0.0772722399,
+    "ort_esli": 0.0393826669
+   }
+  ],
+  "birlesik_2023_26": {
+   "n": 7250,
+   "fark": 0.03517927844950347,
+   "alt95": 0.019523324489209376,
+   "ust95": 0.05165318839590189,
+   "medyan": -0.016673833740107714,
+   "ay": 42,
+   "se_analitik": 0.008154967092839834,
+   "alt_analitik": 0.019195542947537395,
+   "ust_analitik": 0.05116301395146955
+  },
+  "birlesik_uc": {
+   "n": 15193,
+   "fark": 0.01440464076450076,
+   "alt95": 0.0031137346757523373,
+   "ust95": 0.024999303541519635,
+   "medyan": -0.015634166994248182,
+   "ay": 131,
+   "se_analitik": 0.0056847204272439545,
+   "alt_analitik": 0.0032625887271026093,
+   "ust_analitik": 0.02554669280189891
+  },
+  "z": {
+   "z": 3.612386473644384,
+   "yuksek": "2024-26",
+   "dusuk": "2016-22",
+   "donemsel": true
+  },
+  "karar": {
+   "etiket": "DÖNEMSEL ADAY",
+   "ters_hucre": [],
+   "birlesik_alt": 0.0031137346757523373,
+   "birlesik_ust": 0.024999303541519635,
+   "z": 3.612386473644384
+  },
+  "sayim": {
+   "girdi": 490302,
+   "sembol_yok": 0,
+   "sinyal_bar_gecersiz": 0,
+   "giris_yok": 418,
+   "giris_gec": 28,
+   "likidite_alt20": 39975,
+   "bolunme_gecmis": 5795,
+   "evren_once": 0,
+   "gecmis_eksik": 856,
+   "havuz_az": 0,
+   "havuz_disi": 46626,
+   "tekil": 427396,
+   "r60_olculemedi": 641,
+   "es_az": 0
+  }
+ },
+ "dusen": {
+  "hucre": [
+   {
+    "donem": "2016-22",
+    "hisse": 115,
+    "n": 237,
+    "fark": 0.0008396272594410114,
+    "alt95": -0.04196894380969093,
+    "ust95": 0.0322044016317194,
+    "medyan": -0.009417600311844285,
+    "ay": 3,
+    "se_analitik": 0.02002921795390257,
+    "alt_analitik": -0.03841763993020803,
+    "ust_analitik": 0.040096894449090044
+   },
+   {
+    "donem": "2023",
+    "hisse": 84,
+    "n": 84,
+    "fark": 0.0454634708200534,
+    "alt95": 0.0454634708200534,
+    "ust95": 0.0454634708200534,
+    "medyan": 0.03980089515946455,
+    "ay": 1,
+    "se_analitik": 4.295505750037808e-18,
+    "alt_analitik": 0.045463470820053385,
+    "ust_analitik": 0.0454634708200534
+   },
+   {
+    "donem": "2024-26",
+    "hisse": 133,
+    "n": 540,
+    "fark": 0.015676299669833388,
+    "alt95": -0.005102403779697949,
+    "ust95": 0.04819852338771073,
+    "medyan": -0.019733300278380456,
+    "ay": 11,
+    "se_analitik": 0.011258732592781179,
+    "alt_analitik": -0.006390816212017727,
+    "ust_analitik": 0.03774341555168449
+   }
+  ],
+  "toplam": {
+   "n": 861,
+   "fark": 0.014498403055844409,
+   "alt95": -0.004394054523272718,
+   "ust95": 0.035475506350132385,
+   "medyan": -0.008541665910699575,
+   "ay": 15,
+   "se_analitik": 0.009708875515439195,
+   "alt_analitik": -0.004530992954416417,
+   "ust_analitik": 0.03352779906610523
+  },
+  "hisse": 137
+ },
+ "kalan": {
+  "n_i_kalan": 15834,
+  "n_ii": 15834,
+  "anahtar_ayni": true,
+  "fark_degisen": 0,
+  "c_durum_gercek_sektorlu_ayni": true,
+  "c_durum_n": [
+   503299,
+   490302,
+   490302
+  ]
+ },
+ "gelecek_denetimi": 30,
+ "oz_denetim": {
+  "hucre": [
+   {
+    "donem": "2023",
+    "n": 1917,
+    "fark": 0.027639371931533138
+   },
+   {
+    "donem": "2024-26",
+    "n": 5333,
+    "fark": 0.03788957299196533
+   }
+  ],
+  "esit": true
+ },
+ "karar": "DÖNEMSEL ADAY",
+ "karar_i": "DÖNEMSEL ADAY",
+ "satir": "/root/.kasa/ham/guclu/rb_satir.pkl",
+ "sure_sn": 300.0
+}
