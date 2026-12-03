@@ -1,0 +1,56 @@
+{
+ "aile": "F11",
+ "zaman_utc": "2026-12-03 10:16:31 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "bosluk_tutunma",
+   "formul": "G1: son 40 geçerli barda en az bir gün g: O_g / H_(g-1) - 1 > 0,10 VE V_g > 5 x ortalama(V, g'den önceki 50 geçerli bar) VE C_t > C_(g-1) (birden çok gün varsa en sonuncusu için); 1 / 0; t >= 89. geçerli bar (yoksa NaN). geçerli bar = O, H, L, C, V beşi sonlu; 'son N bar' = hissenin son N geçerli barı (t dahil); g-1 = g'den önceki geçerli bar",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "okuyucu fark 1 (en güçlü): hacimli yukarı boşluk sonrası tutunma; sayım A 4 (+1 emin değil), B 0-1. Kaynak: etiketli_opus.md (24 etiketli grafik; A = büyük kazanan 12, B = öteki 12; okuyucu gözle saydı; 24 olay keşif kümesinin içinde)"
+  },
+  {
+   "ad": "kosu_sonrasi_bayrak",
+   "formul": "G3: M = son 40 barın en yüksek kapanışı; 1,10 <= M / C_t <= 1,50 VE M >= 1,40 x (son 60 barın en düşük kapanışı); 1 / 0; t >= 59. geçerli bar (yoksa NaN). geçerli bar = O, H, L, C, V beşi sonlu; 'son N bar' = hissenin son N geçerli barı (t dahil); g-1 = g'den önceki geçerli bar",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "okuyucu fark 3: yükseliş sonrası geri çekilme / bayrak; sayım A 5, B 3. Kaynak: etiketli_opus.md (24 etiketli grafik; A = büyük kazanan 12, B = öteki 12; okuyucu gözle saydı; 24 olay keşif kümesinin içinde)"
+  },
+  {
+   "ad": "dikey_kosu",
+   "formul": "G4: C_t / C_(t-20) - 1 > 0,30 VE C_t >= 0,95 x (son 120 barın en yüksek kapanışı); 1 / 0; t >= 119. geçerli bar (yoksa NaN). geçerli bar = O, H, L, C, V beşi sonlu; 'son N bar' = hissenin son N geçerli barı (t dahil); g-1 = g'den önceki geçerli bar",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "okuyucu fark 4: bar 0'a dikey koşu; sayım A 2, B 4 (ters yön); yön belirsiz -> iki. Kaynak: etiketli_opus.md (24 etiketli grafik; A = büyük kazanan 12, B = öteki 12; okuyucu gözle saydı; 24 olay keşif kümesinin içinde)"
+  },
+  {
+   "ad": "cokus",
+   "formul": "G5: (son 10 barın en düşük kapanışı) / (son 40 barın en yüksek kapanışı) < 0,60 VE C_t < SMA50_t VE C_t < SMA200_t (SMA = son 50 / 200 geçerli kapanış ortalaması); 1 / 0; t >= 199. geçerli bar (yoksa NaN). geçerli bar = O, H, L, C, V beşi sonlu; 'son N bar' = hissenin son N geçerli barı (t dahil); g-1 = g'den önceki geçerli bar",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "okuyucu fark 5: son 40 barda çöküş; sayım A 1, B 3; yön belirsiz -> iki. Kaynak: etiketli_opus.md (24 etiketli grafik; A = büyük kazanan 12, B = öteki 12; okuyucu gözle saydı; 24 olay keşif kümesinin içinde)"
+  },
+  {
+   "ad": "hacimli_sert_dusus",
+   "formul": "G6: son 40 geçerli barda en az bir gün g: C_g / C_(g-1) - 1 < -0,15 VE V_g > 3 x ortalama(V, g'den önceki 50 geçerli bar); 1 / 0; t >= 89. geçerli bar (yoksa NaN). geçerli bar = O, H, L, C, V beşi sonlu; 'son N bar' = hissenin son N geçerli barı (t dahil); g-1 = g'den önceki geçerli bar",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "okuyucu fark 6: hacimli büyük kırmızı mum / aşağı boşluk; sayım A 0, B 2-3; yön belirsiz -> iki. Kaynak: etiketli_opus.md (24 etiketli grafik; A = büyük kazanan 12, B = öteki 12; okuyucu gözle saydı; 24 olay keşif kümesinin içinde)"
+  },
+  {
+   "ad": "bosluk_tutunma_genis",
+   "formul": "G1b: G1 ile aynı tanım, boşluk eşiği 0,05 ve hacim katı 3 (O_g / H_(g-1) - 1 > 0,05 VE V_g > 3 x ortalama); G1'in tek ön kayıtlı gevşek hali (seyreklik için); 1 / 0; t >= 89. geçerli bar (yoksa NaN). geçerli bar = O, H, L, C, V beşi sonlu; 'son N bar' = hissenin son N geçerli barı (t dahil); g-1 = g'den önceki geçerli bar",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "okuyucu fark 1'in gevşek hali (G1 seyrek olabilir; eşik önceden sabit, aranmadı). Kaynak: etiketli_opus.md (24 etiketli grafik; A = büyük kazanan 12, B = öteki 12; okuyucu gözle saydı; 24 olay keşif kümesinin içinde)"
+  }
+ ],
+ "sha": "b0479035f4eaa17e7b35710f136fb766a650f2df075b0dca31e3e7a16e87982d"
+}
