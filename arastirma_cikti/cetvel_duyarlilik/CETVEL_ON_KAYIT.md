@@ -88,3 +88,13 @@ ANA eşli toplam 1.295 (2023-26 kısmı BT_ILERI sayımıyla birebir: 307 / 307)
 | K12 | ifade | EVET | sonuç 'dedektörün (BT-2 / BT-2D) bölgeleri' için; kör değil (M0 ile görüldü) yazılı; geçen sonuç ADAY (yöntem 2), iz değil; sayı ile yorum ayrı cümle |
 | K13 | süreç | EVET | IZ_KARNE kontrol kapısı kalibre ve olc başında; çakışma kapısı (_cakisma_kontrol_cv); yasak defter dosyaları ve mevcut modüller değişmez; commit ana modelde; json / md yazımında e-posta / anahtar sızıntı taraması; ağ yok |
 | K14 | boyut (gerçek para) | UYGULANMAZ | öneri / gerçek para kararı değil; yöntem kalibrasyonu ve araştırma ölçümü |
+
+## SEÇİM (kalibrasyondan; Aşama B'den önce)
+
+Kaynak: cetvel_kalibrasyon.json (sha 45f0b918d369; `kalibre` tek koşu, 2026-12-03; gerçek olay sonucu okunmadı). Seçim kuralı §3 mekanik uygulandı:
+
+1. Yanlış alarm (S0, üç boyutun en yükseği): M0 %3,1, M0b %3,8, M1a %3,6, M1b %2,7, M2 %2,8, M2r %3,0, M3 %3,2; %5'i aşan yok, elenen yok.
+2. (ii) boyutunda 'DÜZGÜN +%5' yakalama: M2r, M2, M3, M1b, M1a, M0 hepsi %100,0 (doygun). Hepsi en yükseğe 3 puandan yakın; öncelik sırasıyla **KARAR ÖLÇÜSÜ: M2r (hücre içi sıra)**.
+3. İkinci ölçü ((ii) 'GEÇ +%5'): M2r %100, M2 %100, M3 %100, M1b %99,4, M1a %89,8, M0 %22,2 -> öncelikle **M2r** (seçilenle aynı). M2 ve M3 tablolarda bilgi olarak yazılır; M0 hep yanında.
+4. ANLAMLI ETKİ ((ii), d = +%5 DÜZGÜN ortalama fark): M2r +0,101 (sıra − 0,50); M2 +0,293; M3 +1,088; M1b +0,114; M1a +0,101; M0b +0,102; M0 +0,086 (pay farkı). B1 etiketi: seçilen ölçünün birleşik %95 üst ucu < +0,101 ise TUTMADI (yöntem 2), değilse ÖLÇÜLEMEDİ (yöntem 2).
+5. Not (yorum, kuralı değiştirmez): seçim noktası (ii) DÜZGÜN +%5 doygun çıktı (bütün ölçüler %100); seçim bu yüzden öncelik sırasından geldi. Doygun olmayan noktalarda da M2r en yüksek ya da en yükseğe eşit: (ii) DÜZGÜN +%3 M2r %100 / M0 %87; (iii) DÜZGÜN +%5 M2r %94,4 / M2 %88,2 / M3 %83,6 / M0 %50,2; (ii) GEÇ +%5 M0 %22,2.

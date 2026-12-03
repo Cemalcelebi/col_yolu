@@ -651,11 +651,11 @@ def cv_kal_md(J: Dict[str, Any]) -> str:
     for bad, R in K["boyut"].items():
         L += [f"## Boyut ({bad}): hedef sahte olay {R['hedef_toplam']} ({', '.join(f'{h} {v}' for h, v in R['hucre_hedef'].items() if v)})", "",
               "Yakalama oranı (karar kuralı 'geçti' payı; S0 = yanlış alarm):", "",
-              "| ölçü | " + " | ".join(K["senaryo"]) + " |", "|---|" + "---|" * len(K["senaryo"])]
+              "| ölçü | " + " | ".join(x.replace("|", " ") for x in K["senaryo"]) + " |", "|---|" + "---|" * len(K["senaryo"])]
         for m in A["olcu"]:
             L.append(f"| {_OAD[m]} | " + " | ".join(_yz(R["sen"][s]["yakalama"][m]) for s in K["senaryo"]) + " |")
         L += ["", "Ortalama fark (ölçü biriminde; gösterge ölçülerinde pay farkı, M2 / M3 sg birimi, M2r sıra − 0,50):", "",
-              "| ölçü | " + " | ".join(K["senaryo"]) + " |", "|---|" + "---|" * len(K["senaryo"])]
+              "| ölçü | " + " | ".join(x.replace("|", " ") for x in K["senaryo"]) + " |", "|---|" + "---|" * len(K["senaryo"])]
         for m in A["olcu"]:
             L.append(f"| {_OAD[m]} | " + " | ".join(_sy(R["sen"][s]["ort_fark"][m]) for s in K["senaryo"]) + " |")
         L.append(f"\nOrtalama gerçekleşen sahte olay: " + ", ".join(f"{s} {R['sen'][s]['n_ort']:.0f}" for s in K["senaryo"][:1]) + "\n")
