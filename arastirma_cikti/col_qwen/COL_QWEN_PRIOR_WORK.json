@@ -1,0 +1,476 @@
+{
+  "rows": [
+    {
+      "id": "P01",
+      "family": "SEGMENT",
+      "what_was_measured": "Current production zone: d = bar of the lowest Low in the last 120 bars; zone = [d, today]. Needs >=15 bars since d, d not in the first 3 bars of the window, decline into d (max close before d / Low(d) - 1) >= 10%, a quadratic fit to the Lows after d with curvature > 0 and positive end slope, and >=2 clusters of >=3 consecutive bars with range <= the zone median range. Zone also >=20 bars and <=6 ATR. No position or small-candle cutoff active.",
+      "result": "Against the analyst's 29 hand-marked deserts it finds 17 (previous version 16); flags 2 of 29 'not desert' zones (previous 8). Eight deserts are never found (fewer than 15 bars since the low, or no parabola). A later audit showed the first claimed edge (+12 to +26 pts buy rate vs baseline) used a non-comparable baseline; distance-matched difference was +0.5 to +3.8 pts.",
+      "lesson": "Rule-built zones copy the analyst's eye only partly, and the baseline for the first edge claim was built wrongly.",
+      "ref": "Ç47, Ç84; COL_OZET.md 9.5 (D13); COL_v1.py col_dip2 / D13_* constants"
+    },
+    {
+      "id": "P02",
+      "family": "SEGMENT",
+      "what_was_measured": "Chart-by-chart review (by a model eye) of the production detector's zones in TR 2024-26: 3,100 zones, 746 after production gates. Classes: desert, borderline, not desert (one-month pause, V-bounce off the low, too wide, inside a trend, rise), data error. Then the analyst himself marked 150 zones yes/no.",
+      "result": "Model eye on 746: desert 45 (6%), borderline 105 (14%), not 568 (76%: 252 one-month pauses, 155 V-bounces, 70 too wide, 75 inside a trend, 16 rises), data error 28. Analyst marks on 150 zones: 88 yes, 62 no; shape measures (bar count, height, flat bars, candle smallness) separated them only at AUC 0.45-0.53 (closing position 0.62).",
+      "lesson": "The code marks only the last piece of a flat region; the analyst's yes/no tracked whether a breakout followed, so outcome-aware labels cannot teach a shape detector.",
+      "ref": "COL_OZET.md 9.8 (COL_GOZ); arastirma_cikti/col_goz/COL_GOZ_rapor.md"
+    },
+    {
+      "id": "P03",
+      "family": "SEGMENT",
+      "what_was_measured": "Old zone (col_segment): small candle = (High - Low) <= 0.65 x ATR30 of the 30 bars before each bar (older version used |Close - Open|); core needs >=5 small candles in the window with tolerance 2; zone resets when price makes a new low within the last 5 bars; zone >=20 bars and <=6 ATR high; ceiling = highest body top; at most 120 bars.",
+      "result": "First eye check: 13 of 26 hand-marked deserts became candidates (6 had no zone at all, 8 were too short, 2 too far left); the reset rule fired in 11 of 26. In the later 29-desert eye test only 1 was found.",
+      "lesson": "A reset on a small dip inside the base, and an ATR inflated by the preceding crash, both erase real deserts.",
+      "ref": "COL_OZET.md section 7 and 9.1; COL_v1.py col_segment"
+    },
+    {
+      "id": "P04",
+      "family": "SEGMENT",
+      "what_was_measured": "Calibrated variant v3: local-low rule 8 bars, core 3 small candles, plus a left cut: calm ATR = ATR of the last 20 bars of the desert (median TR); band = [min Low, max body top] +/- 1.0 x calm ATR; the last close outside the band marks the left edge.",
+      "result": "Candidates 23/26 (old 13/26); wrong ceiling 4 -> 2; start within +/-3 bars 8 -> 11. On 8 negatives the old rule found a zone in 3, v3 in 6; doji share, wick and narrow-week values sat in the same band for deserts and negatives. Never made permanent.",
+      "lesson": "Fixing the left edge raised recall, but shape values still did not separate negatives; only the breakout and the trailing exit did.",
+      "ref": "COL_OZET.md section 7 (KALIBRE.py)"
+    },
+    {
+      "id": "P05",
+      "family": "SEGMENT",
+      "what_was_measured": "Dip desert (D12): zone rule + zone median in the bottom 35% of the (zone + prior 250 bars) range + no new low in the last 40% of the zone + at least 3 of 4 signatures: >=60% of zone bars smaller than the stock's normal daily range; narrowest Bollinger width in the lowest 15% of the last 250 days; doji share >= prior-250 share x 1.0; median volume <= 90% of the prior-60-bar median.",
+      "result": "Eye test (37 labels): 12 of 29 deserts with the full window (+4 partial) vs 1 of 29 for the old rule; 4 of 8 negatives also flagged. Diagnosis of 29: 16 caught; misses = 5 'not at the low' (0.38-0.57 vs cutoff 0.35), 6 'too few signatures', 3 short data. Beat the floor-break baseline in only 3 of 6 periods.",
+      "lesson": "Looser position/candle references would catch more deserts, but nothing separated them from the analyst's negatives.",
+      "ref": "COL_OZET.md 9.5 (D12), 9.8; Ç41; COL_v1.py col_dip"
+    },
+    {
+      "id": "P06",
+      "family": "SEGMENT",
+      "what_was_measured": "Floor segment (S6): over the latest n bars (n = 8..70, largest n that passes) band max High/min Low - 1 <= 0.12; |Close_last / Close_first - 1| <= 0.03; defence: min Low of the second half >= 0.95 x min Low of the first half; median (H-L)/Close <= 0.9 x ATR% of the 250 bars before the window (>=120 needed); Bollinger(20, 2 sd) width percentile vs previous 250 days <= 0.30. Buy = close above window max High; broken = close below floor x 0.98.",
+      "result": "Class DIP = 120-bar position <= 0.25 and >=10% below the 120-bar high. 58% of floor-break events sat at the top of their range, 7% at the bottom. 15-bar share reaching +5% before the stop: all breaks 43% vs matched 42%; dip class 54% vs 45% (US 2024-26); tighter rule stacks reached 60% vs 43-44% with n falling from 4,083 to 15.",
+      "lesson": "Nearly all of the gain came from being at the bottom of the range, not from the extra shape rules.",
+      "ref": "Ç192-Ç196; S6_TABAN.py; arastirma_cikti/yapi_hedef/ON_KAYIT.md"
+    },
+    {
+      "id": "P07",
+      "family": "SEGMENT",
+      "what_was_measured": "Compression S1 = 10-day mean (TR/Close) <= the stock's 20th percentile of 250 days and band <= 6% (TR 8%). S4 = 15 days of small candles (250-day 20th pct) + narrow Bollinger width (20, 2 sd; 20th pct) + flat (|net| <= 3%, band <= 8%/6%, gap-down share <= 50%) + length >= 10 consecutive days. Outcome: a day with range >= 3 x ATR250 within 20 days, vs matched controls.",
+      "result": "S1 ratio to controls: US 2023 0.98 [0.86,1.12], US 2024-26 0.78, EU 0.87 / 0.75 (trend below 1; with a second control of equally calmed stocks ~1.00 in the US, 0.79 in EU). Relative definition (3x the zone's own candles) gives 1.6-1.9 but is tautological. S4 fires 2-4x less than S1 (US 843 / 787 events); ratios 1.01 (US) and 0.92 (EU), pooled from 2023 onward.",
+      "lesson": "S4's length rule counted the preceding decline in its averages and missed the analyst's own example; 'a big candle follows a quiet zone' holds only relative to the zone's own candles.",
+      "ref": "Ç174, Ç176, Ç183"
+    },
+    {
+      "id": "P08",
+      "family": "SEGMENT",
+      "what_was_measured": "Cluster zone S5: 15 bars; median candle excluding the single largest <= 0.75 x ATR250; close band excluding one extreme day <= 8% (TR) / 6%; slope -2%..+10%; gap-down share <= 50%; Bollinger width percentile <= 0.20; classes DIP (120-bar position <= 0.25, >=10% below high) and ON-ROAD (above rising SMA50).",
+      "result": "Design tested on 3 chosen + 4 rejected examples over a 72-point parameter grid. Big-day ratio vs matched: all zones US 2023 1.13 [1.03,1.22], US 2024-26 0.99, EU 0.93-0.94; DIP class US 1.14 / 1.17 (n 579 / 649), EU 0.99; ON-ROAD no. 60-day matched return +0.2% (lower bound below 0).",
+      "lesson": "A small, consistent volatility hint in US dips only: no direction, nothing in EU, no return edge.",
+      "ref": "Ç184"
+    },
+    {
+      "id": "P09",
+      "family": "SEGMENT",
+      "what_was_measured": "Narrowing zone B2: band width <= 0.50 x the widest band of the previous 120 bars (fixed at the start); >=60 consecutive bars; first-20-bar low not broken on close; big drop before; + thin strip (zone height / height of the window from 120 bars before the zone start to its end <= 0.35) + at the bottom (highest zone close - window low <= 0.45 x window height) + data filter (no >3x jump between closes).",
+      "result": "US 2016-22: 533 zones / 455 stocks (funnel 133,750 -> 23,245 drop gate -> 2,187 -> 602 thin -> 533). First version without flatness: model eye 4 yes / 7 partly / 12 no / 1 bad (V-rebounds, uptrends, top shelves): sheet NOT sent. B2 sheet: model eye 10 yes / 12 partly / 2 no. Synthetic: V-reversal accepted 10%, random walk 3.2%. 24.6% of zones rose >20% inside.",
+      "lesson": "Width narrowing alone finds V-rebounds and uptrend shelves; flatness, thin strip and bottom position are needed, and rising floors inside the zone remain a defect.",
+      "ref": "Ç298; arastirma_cikti/col_b/COLB_RAPOR.md, COLB_IS_TANIMI.md"
+    },
+    {
+      "id": "P10",
+      "family": "SEGMENT",
+      "what_was_measured": "Rounding cluster after a low: 10-25 bars, low within the first 40%, no new low afterwards, lows rounding upward, candles small vs the previous 60 days, narrow window. Buy = green candle closing above the cluster top; entry next open. About 77,000 cluster signals in four periods, compared with matched floor baselines (same distance to the zone edges).",
+      "result": "Buy followed a cluster 70 / 78 / 67 / 71% of the time vs matched baseline 67 / 76 / 70 / 67%. After the buy, share seeing +8% before the stop: 69 / 81 / 77 / 72% vs baseline 73 / 83 / 84 / 72%; stopped first 26 / 16 / 22 / 25% vs 17 / 12 / 13 / 21%.",
+      "lesson": "A cluster does not beat a matched baseline once distance to the zone edge is matched; the baseline must match that distance.",
+      "ref": "COL_OZET.md 9.8 (COL_OBEK v1.4); Ç44, Ç84"
+    },
+    {
+      "id": "P11",
+      "family": "SMALL_CANDLE",
+      "what_was_measured": "28 hand-marked deserts vs 29 non-deserts: separating AUC of zone measures: low position in zone (0.09 vs 0.76; AUC 0.20), drop before the low (4% vs 14%; 0.21), bars after the low (26 vs 12; 0.79), cluster count (2 vs 0; 0.74), retest (0.71), end slope (+3.5 vs -2.9; 0.69), 60-day volume ratio (0.91 vs 0.72; 0.71).",
+      "result": "Not separating: reference range vs 250 days (0.38), small-candle share vs 250 days (0.58), absolute range % (0.58). Rule 'low in first half + >=15 bars after + >=1 cluster' caught 21/28 deserts vs 7/29 non-deserts; the then-current candle-size signature 15/28 vs 15/29. A later audit removed several of the separating measures.",
+      "lesson": "The analyst's desert is 'low early, defended, rolling up', not 'small candles'; the code's candle-size measure did not match his eye.",
+      "ref": "COL_OZET.md 9.8 (COL_SEKIL); Ç84"
+    },
+    {
+      "id": "P12",
+      "family": "SMALL_CANDLE",
+      "what_was_measured": "Own-history candle shrinkage: range of the last 3-4 candles as a percentile of the stock's own 250-day distribution (no fixed cutoff, valid bars only); 'floor mode': 4/5/6 consecutive candles with aligned lows, no gaps, after a sharp drop at a 60-bar low; 24 variants x US/TR x 2016-21 / 2022-26.",
+      "result": "No variant reached 1.3x the matched baseline in any slice (mean ratio 0.96-1.04). Floor mode k=5: US 1.24 / 0.93, TR 1.08 / 1.13; 10-bar first +3% before -3%: 1.26 / 1.01 / 1.23 / 1.19. 60-day return in US worse than baseline.",
+      "lesson": "Quiet candles after a drop mostly shrink the downside, not the upside.",
+      "ref": "Ç49-Ç51; COL_OZET.md 9.8 (MUM_SUKUN)"
+    },
+    {
+      "id": "P13",
+      "family": "SMALL_CANDLE",
+      "what_was_measured": "Same small-candle signature measured against a 250-day vs a prior-60-day reference. Also a 'clearly small' gate: zone median candle size (% of price) / the stock's previous 120 candles <= 0.70 (stricter 0.65), used with analyst approval sheets.",
+      "result": "60-day reference lifted three failing deserts (0.14 -> 0.80, 0.22 -> 0.61, 0.08 -> 0.58; cutoff 0.60), three still failed. Gate <=0.70 occurs in 6.6% of daily and 10.8% of weekly candidate zones (<=0.85 ~30%, <=0.50 0.4%). Approval: 6 of 12 yes (50%), then 7 of 24 (30%); ratio <=0.65 vs above: 2/12 vs 5/11 yes. Gate vs no gate after-effect -0.88 pts [-2.44,+0.55] daily.",
+      "lesson": "A candle-size gate lifted the analyst's yes-rate only to 30-50% and did not change what happened next; the reference window decides what counts as small.",
+      "ref": "COL_OZET.md 9.8; Ç245-Ç248, Ç251, Ç252"
+    },
+    {
+      "id": "P14",
+      "family": "SMALL_CANDLE",
+      "what_was_measured": "Extreme tails of candle shape: smallest 10% and 2% of candle size vs the stock's usual, wick extremes (upper, lower, upper > lower share, last third), Bollinger narrowing extreme, all six conditions at once; 12 measures + 4 composites, daily and weekly, discovery and validation eras (US).",
+      "result": "128 trials: 0 hold, 96 not, 20 reverse, 12 unmeasurable. Smallest-10% candles: -0.85 pts [-1.52,-0.17] and -1.95 [-3.53,-0.09] vs a random day; +5% reached 41.6% vs 52.7%; dose-response reversed (smaller candles, worse after). All six conditions: n 104 / 99, -2.3 / -3.0. Only consistent plus: a preceding deep drop (deepest 10%: +0.68 / +0.78, intervals include 0).",
+      "lesson": "Extremely small candles are the wrong direction; depth of the preceding fall is the only tail with a positive sign.",
+      "ref": "Ç256"
+    },
+    {
+      "id": "P15",
+      "family": "SMALL_CANDLE",
+      "what_was_measured": "Reverse fingerprint: from 17,735 single big-range candles back to the bars before them, vs 88,675 controls; then a forward test of the discovered profile (2023, 2024-26; US, EU).",
+      "result": "The zone before a big candle is not a quiet small-candle zone but one whose candles had already grown (last candle 1.31 x ATR vs 1.13 controls; near the 250-day top; no recent small-candle run). Volume dryness, wicks, body ratio did not separate; small-candle measures all pointed negative. Forward test of the expansion profile: ratio US 1.69 / 1.62, EU 1.30 / 1.27.",
+      "lesson": "Big candles follow expansion, not stillness; the stillness the eye reads as 'about to move' carries no information about size or direction.",
+      "ref": "Ç182"
+    },
+    {
+      "id": "P16",
+      "family": "SMALL_CANDLE",
+      "what_was_measured": "Doji tests: doji = body/range < 0.15 (production) or < 0.40 (library measure); doji box at a dip; doji clusters of 2, 3, 4+; doji share as a sizing multiplier.",
+      "result": "Doji share of the library deserts: median rank 58% (6/16), not separating; doji core (5-8 dojis) no; doji box -> sharp rise ratio 0.96 / 1.06 / 1.01, sharp fall 1.09 / 1.13 / 0.94 (TR); clusters at 3-5 bar horizon -0.09..+0.24. As a sizing multiplier doji share looked monotonic (+11.8 -> +17.4) but did not separate deserts in a later re-check.",
+      "lesson": "Doji count is not what distinguishes the analyst's deserts.",
+      "ref": "Ç38, Ç39, Ç263; COL_OZET.md 3 and 9.2"
+    },
+    {
+      "id": "P17",
+      "family": "LOW_DEFENCE",
+      "what_was_measured": "Code's first 'low defended' formula tested against the analyst's yes/no on 40 blind pages (US 30, EU 5, TR 5; all near a low): defence F2 = last touch Low / first touch Low - 1 >= -0.01; short lower wick F4 <= 0.25 (F4 = median lower-wick share of the candle range); four cells of 10 pages.",
+      "result": "Defence formula: agreement 70%, kappa 0.40 [0.11,0.65] (borderline); short-wick kappa 0.20; both 0.29. When the code said 'no defence' the analyst agreed on 17 of 20; when it said 'defence' only on 11 of 20. The analyst said yes to 14 of 40; the formula says yes for ~90% of dip events.",
+      "lesson": "The formula only checks that the low was not broken; the analyst's defence is a stricter, repeated-hold structure.",
+      "ref": "Ç210; arastirma_cikti/goz_uyum/GOZ_UYUM_SONUC.md"
+    },
+    {
+      "id": "P18",
+      "family": "LOW_DEFENCE",
+      "what_was_measured": "Defence v3, written from the analyst's sentence with labels unseen: in the last 60 candles (a) drop >= 20% before the low; (b) last low = lowest Low with >= 5 candles after; (c) no lower Low after, least-squares line through post-low Lows flat or rising and >= 80% of body bottoms above it; (d) lower wick / ATR14 shrinking (negative slope, last third < first third). V1 = all; V2 = no line; V3 = no wick.",
+      "result": "Two blind sets, 79 decisions: V1 kappa -0.150 [-0.281,-0.006] (set 1 -0.007, set 2 -0.288); V1 flagged 9 of 79 and the analyst said yes to 30; V2 0.102, V3 -0.223.",
+      "lesson": "Own formula error found afterwards: 'body bottoms above the low line' and 'shrinking wicks' contradict each other (small wicks put body bottoms on the Lows).",
+      "ref": "Ç212; arastirma_cikti/goz_uyum/DS3_SONUC.md, DS3_ON_KAYIT.md"
+    },
+    {
+      "id": "P19",
+      "family": "LOW_DEFENCE",
+      "what_was_measured": "Iterations v4-v7 on the same 80 pages: v4 drop >=20% + falling line through pivot highs broken by a close + 3 confirmed turn lows (each >= low + 0.5 ATR); v5 line through body bottoms from the low (>= 3 body touches per half) + falling line broken by >= 3 closes; v6 cleaner line choice, flat if total drop <= 0.5 ATR; v7 main trend from the pre-drop high, news-spike forgiveness (<= 3 candles, <= 0.25 ATR), break = last close above line.",
+      "result": "Combined kappa: v4 0.126 [-0.084,0.336]; v5 0.196 [-0.020,0.403]; v6 0.036 [-0.121,0.221]; v7 0.230 [0.007,0.441]; target 0.60. Simple 'wick low within 0.40 ATR of body low' stayed best at 0.354 [0.176,0.530].",
+      "lesson": "Each patch fixed pages the analyst objected to and broke pages he had accepted; tuning on the same pages never converged.",
+      "ref": "Ç213-Ç216; arastirma_cikti/goz_uyum/DS4..DS7_SONUC.md"
+    },
+    {
+      "id": "P20",
+      "family": "LOW_DEFENCE",
+      "what_was_measured": "Second blind set (40 pages, 39 decisions, analyst yes 16) for candidates fitted on the first set's labels: ADAY_1 = >= 19 of the last 40 bars inside the bottom 20% zone; ADAY_2 = ADAY_1 or rising floor line; GOVDE_1 = wick low within 0.40 ATR of body low (reaction by body, not wick); GOVDE_2 = GOVDE_1 and low not pierced.",
+      "result": "Second-set kappa: ADAY_1 0.227, ADAY_2 0.183, GOVDE_1 0.323 [0.066,0.585], GOVDE_2 0.305, old formula 0.124. On the first set the same candidates had 0.63 / 0.77 (old 0.40): overfit after 70 rules were tried on 40 pages.",
+      "lesson": "A rule picked on 40 labelled pages does not survive new pages; the body-based reaction was the only part with partial agreement.",
+      "ref": "Ç211; arastirma_cikti/goz_uyum/TANIM2_SONUC.md, GOVDE_SONUC.md"
+    },
+    {
+      "id": "P21",
+      "family": "ROUNDING",
+      "what_was_measured": "Rolling-up (bowl) measures after the low: (i) quadratic fit to Lows from the low to now, curvature > 0 and end slope > 0; (ii) median of the last third of normalised lows > middle third > 0; (iii) 10-bar SMA of closes falling over the first third then rising over the last. Compared inside 3,456 detector variants.",
+      "result": "The bowl condition cut false alarms most (none 6.0 -> parabola 3.0 of 29 negatives); a 120-bar window was cleaner than 60 (2.9 vs 5.9); position, small-candle and retest conditions did not separate. Best variant: 17 of 29 deserts, 2 of 29 false alarms.",
+      "lesson": "Requiring the lows to curve upward is the single most useful shape filter found, but it was never validated on unseen pages.",
+      "ref": "COL_OZET.md 9.5 (COL_TESPIT); Ç47"
+    },
+    {
+      "id": "P22",
+      "family": "ROUNDING",
+      "what_was_measured": "Dip parabola: quadratic through candle LOWS of the last third of the region (>= 10 candles); curvature > 0; rising at the end; vertex inside the section; deepest low not in the last 3 candles; last-third lowest low >= 5% of section range above the deepest low; R2 >= 0.60; rise from low to end >= 25% of section range. Thresholds picked only on synthetic negatives.",
+      "result": "Synthetic acceptance: U-turn 100%; U + deeper late low 0%; flat 0%; steady slide 0%; decelerating slide 0%; dome 0%; random walk 4-6% (limit 10%). A first version fitted to candle mids passed 24% of random walks and 24-25% of place-only windows and was dropped. With the place rule: 16 regions, model eye 9 desert (56%), 5 partly, 2 early, 0 not; 4 random: 0 desert.",
+      "lesson": "Fit the lows, not the mids; the parabola cut the 'early' share from 42% to 12% but 'desert' stayed below the 70% target.",
+      "ref": "Ç269; arastirma_cikti/goz_tespit/goz2/parabol.py, dip_sina.py"
+    },
+    {
+      "id": "P23",
+      "family": "ROUNDING",
+      "what_was_measured": "(a) Mechanical 'rounding complete': no new low in the last 10 candles and mean of the last 10 closes >= 99% of the previous 10's mean. (b) Two-round shape after a crash low: an arch (down) then immediately a bowl (up); (c) U-bottom: quadratic on the last 40 valid Lows, a > 0, vertex at window position 0.20-0.75, R2 >= 0.40, left depth >= 1 ATR, right lift >= 0.5 ATR.",
+      "result": "(a) did not separate marked pages: 11 satisfying pages had 4 yes / 5 no, 13 not satisfying had 6 yes. (b) TR 735 / US 2,471 events, most cells 0.85-1.25 of baseline, best US 2023 1.41 / 1.37 (one cell). (c) very rare (n 3 / 15 with dip context); alone n 143 / 211 / 52 / 109, ratio 0.94 / 1.07 / 0.84 / 1.06.",
+      "lesson": "Mechanical definitions of 'rounding finished' have not matched the analyst's reading, and a strict U-shape is too rare to evaluate.",
+      "ref": "Ç267, Ç78, Ç195"
+    },
+    {
+      "id": "P24",
+      "family": "LOCATION",
+      "what_was_measured": "Place rule K1 (from the analyst's first marked set): zone height <= 22% of visible chart height; zone position <= 0.35 (near the bottom of the chart); previous 120-candle peak >= 2x zone top.",
+      "result": "K1 passes 1.4% of TR and 2.9% of US windows. 24 K1 regions judged by a model eye: 6 desert (25%), 3 partly, 10 early (42%), 5 not; 8 random windows 0 desert. Old-score + K1 (15 pages): 7 desert (47%), 5 early. Place right in 4 of 5 regions, timing not.",
+      "lesson": "Place can be coded; whether the rounding is already finished is the missing piece.",
+      "ref": "Ç268; arastirma_cikti/goz_tespit/goz2/k1.py"
+    },
+    {
+      "id": "P25",
+      "family": "LOCATION",
+      "what_was_measured": "Long desert + sector wind: window 250 bars; 95th/5th percentile of closes <= 1.50; mean daily range / mean price <= 0.04; window median in the lower half of the previous 500-bar range; wind = basket (excluding the stock, >= 4 members) 60-day return minus market median >= 10% and basket return > 0. Outcome: first +20% vs -10% within 120 bars.",
+      "result": "Wind sectors with a long desert: 61% (2016-19), 58% (2020-22), 56% (2023-26) vs market 58 / 54 / 44 and wind sectors without a desert 45-55 / 49-55 / 41-46. After rebuilding controls from the same universe the wind component was -0.02 pts [-1.63,+1.36]; the earlier +3.5 came from controls with cash-burning and sector-less stocks (false-alarm rate 32-42%).",
+      "lesson": "Conditioning on place is sound, but the baseline must come from the same universe as the event.",
+      "ref": "COL_OZET.md 9.1; Ç37, Ç302, Ç315 (CLAUDE.md placebo rule)"
+    },
+    {
+      "id": "P26",
+      "family": "LOCATION",
+      "what_was_measured": "Context filters on floor breaks (15 bars, +5% before stop): Y9 at dip (120-bar position <= 0.25, >= 20% drop in prior 60 days); Y9b + >= 3 touches + break >= 1%; Y9c at top (position >= 0.75); shelf inside a trend vs shelf after a drop vs random.",
+      "result": "Dip context US 2023 1.15 [1.05,1.29], 2024-26 1.21 [1.06,1.36] (position-matched 1.15 / 1.20), but outside sample US 2016-22 1.06 [0.97,1.20] (1.02 matched), EU 1.17, TR ~1.00; placebo failed. Top context 0.86-0.96, ~1.00 once position-matched. Shelf after a drop beat shelf inside a trend by +18/+27/+13 pts (US) and +22/+34/+18 (EU). 8 of 16 unfiltered picks were top shelves.",
+      "lesson": "Weakness at the top comes from being at the top, not from the pattern; a break at a low is better than at a top, but not reliably.",
+      "ref": "Ç193, Ç196; CLAUDE.md goz kapisi (GT5 ilk secim)"
+    },
+    {
+      "id": "P27",
+      "family": "DETECTOR",
+      "what_was_measured": "Fingerprint of the analyst's desert library: 16 regions with data, 40 measures (old six-measure score F1-F6, candle-fingerprint measures needing 120 bars of history, rise-precursor measures, extras). Each region ranked inside windows of the same length class (20/40/80 bars, ~125k windows each; TR 2016-22). Pre-written signature rule: consistency >= 75%, median rank >= 75% or <= 25%, measure present in >= 12 of 16.",
+      "result": "No signature measure. Closest: small body vs prior 120 (median rank 20%, 10/14), small candle-height ratio (22%, 9/14), deep left-leg drop (87%, 10/16), wide prior volatility (79%, 10/16). Not separating: doji share 58% (6/16), compression 52%, volume decline 60% (7 deserts had volume rising), upper wick 65%, dip touch 65% (7/16). Low in the first third in 12/16, but common in ordinary windows.",
+      "lesson": "The library holds at least two kinds of regions (lengths 5-190 bars); the shared thread, hard drop then smaller candles, holds in only ~10 of 16.",
+      "ref": "Ç264; arastirma_cikti/goz_tespit/GT_PARMAK_IZI.md"
+    },
+    {
+      "id": "P28",
+      "family": "DETECTOR",
+      "what_was_measured": "Three detectors fixed before any labels: D1 = old six-measure score in the top 10% of its market and window length; D2 = 'near signature' (small body vs prior 120 low, left-leg drop high, candle-height ratio low), each on the library side and within the loosest 20% of library values; D3 = nearest neighbour in rank space over 12 measures (>= 8 common) to each library desert. Pool: windows with >= 120 prior bars and <= 30% zero-body bars, 2016-22.",
+      "result": "Pool TR 343,032 / US 3,314,920 windows. D1 selects 9.87% / 9.51%, D2 16.41% / 12.63%. Library self-capture: D1 top-10% for 3 of 16; D2 passes 7 of 16 (in-sample).",
+      "lesson": "D2 and D3 were built after the fingerprint table was seen (documented deviation), so their library capture is in-sample.",
+      "ref": "Ç264; arastirma_cikti/goz_tespit/GT_DEDEKTOR.md, GT_RAPOR.md"
+    },
+    {
+      "id": "P29",
+      "family": "DETECTOR",
+      "what_was_measured": "First blind sheet: 30 pages (D1 6, D2 8, D3 6, random 6, library 4; TR 17, US 13; no stock, date or outcome), analyst marked yes / partly / no. Pre-written rule: a detector 'tracks the eye' if its yes-share >= 70% and >= 40 pts above random.",
+      "result": "Analyst: 10 yes, 5 partly, 15 no. D1 4 of 6 yes + 2 partly (67%, zero 'no'); D2 2 of 8 (25%); D3 2 of 6 (33%); random 0 of 6; library 2 of 4. Rule missed (67% < 70%).",
+      "lesson": "The old score finds the right place; the new signature-based detectors added little.",
+      "ref": "Ç266; arastirma_cikti/goz_tespit/GT_RAPOR.md"
+    },
+    {
+      "id": "P30",
+      "family": "DETECTOR",
+      "what_was_measured": "Four-box pages (desert / partly / early = place right but not rounded yet / not): old score D1 on 24 new pages (TR 12 + US 12), 4 random, 4 library. A model-eye pre-label was sealed before the analyst answered.",
+      "result": "Old code 24 pages: 12 yes (50%), 1 partly, 11 early, 0 not; random 0 of 4. Across the first two sets D1's 30 pages: 16 yes, 2 partly, 12 early, no 'not'. Model pre-label of 32 pages: 10 yes / 7 partly / 8 early / 7 no.",
+      "lesson": "The old score finds the right place nearly always; its leak is timing ('early').",
+      "ref": "Ç267, Ç275; arastirma_cikti/goz_tespit/goz2/set3.py"
+    },
+    {
+      "id": "P31",
+      "family": "DETECTOR",
+      "what_was_measured": "Five-condition rule K2: place (K1) + small candle (median candle size and body <= 0.80 of the previous 120) + defence (>= 3 separate touches of the bottom zone [low, low + 25% of box], gaps >= 3 candles, first-to-last touch >= 25% of region) + deeper low finished (deepest low of region and prior 20 bars >= 5 bars before region end) + dip parabola. Y and M thresholds came from the first set (in-sample).",
+      "result": "First set: 11 pages meeting four conditions (no parabola): 7 yes, 3 partly, 1 no; 13 not meeting: 3 yes, 3 early, 7 no. Later pages reversed: 7 pages meeting had 2 yes, 17 not meeting had 10. All five on 9 pages 5 yes (56%) vs 3 of 7 (43%). Random pages never met place + small candle.",
+      "lesson": "Conditions that look strong together on the fitting pages were weak on new ones.",
+      "ref": "Ç270, Ç274, Ç275; arastirma_cikti/goz_tespit/goz2/k2.py"
+    },
+    {
+      "id": "P32",
+      "family": "DETECTOR",
+      "what_was_measured": "Rule-3 = old score rank >= 0.90 AND place K1 AND time (deepest low in the first half of the region: bars since deepest low / region length >= 0.5; chosen from three sets, best single measure AUC 0.78, per set 0.64 / 0.91 / 0.73). Pre-written pass mark: >= 70% yes and >= 40 pts above random.",
+      "result": "Rule pages on new sheets: 7 of 11 yes (64%), 6 of 15 (40%), 8 of 16 (50%); 21 of 42 yes (50%) combined; 26 random pages in six sets: 1 yes. An earlier in-sample figure of 81% (13/16) was later corrected to 8 of 9. A US-only sheet gave 15 of 20 (75%) once, where the analyst counted 'structure right, entry on a buy candle' as yes. Never met 70% on a mixed sheet.",
+      "lesson": "Place + time + old score doubles a random pick's hit rate but stays around 50% on unseen pages.",
+      "ref": "Ç275, Ç276, Ç279, Ç281, Ç283"
+    },
+    {
+      "id": "P33",
+      "family": "DETECTOR",
+      "what_was_measured": "Rule-4: learn from four marked sets, test on the fifth (126 pages, 39 measures); three families: one measure + threshold, up to 3 conditions ANDed, logistic with <= 4 measures; labels shuffled 1,000 times through the whole pipeline; no returns used.",
+      "result": "Out-of-set yes share of accepted pages: single measure 43% (37 accepted), three conditions 43% (21), logistic 53% (32; range 35-70%), accept-all 38%; target 70%. Shuffled-label 95th percentile 56%: best family not distinguishable from chance (p ~ 0.10). Best candidate (logistic on largest candle, strip thinness, share of closes in upper half, location of deepest low) failed on the next sheet (3/8 vs 5/8).",
+      "lesson": "With 126 pages these measures do not reproduce the analyst's eye; 'erroneous early' vs 'yes' is the part still unexplained.",
+      "ref": "Ç280, Ç281; arastirma_cikti/goz_tespit/ (GT10_RAPOR.md)"
+    },
+    {
+      "id": "P34",
+      "family": "DETECTOR",
+      "what_was_measured": "Pattern-fingerprint #1: a 20-bar region marked by the analyst was digitised; 33 scale-free measures; similarity score S; full (20-bar) and no-peak (17-bar) templates, S cutoffs 0.59 / 0.56; synthetic embedding test; frequency, position and next-15-bar returns in open data.",
+      "result": "Synthetic capture at 20% noise 83% / 85%; scale and time stretch did not matter. In real data (2016-22) the pattern appears 3.3 / 2.6 / 6.1 times per 1,000 bars (US / EU / TR; random walk 3.3) so it is not rare, 69-86% sit away from the top, and next-15-bar matched difference was -0.25..-0.05 pts. The detection was later declared invalid, so no verdict on the pattern itself was kept.",
+      "lesson": "The detector found 'walk from lower band to upper band' rather than the candle structure (small candles, long upper wicks); the analyst later rejected its matches.",
+      "ref": "Ç227; MUM_IZI (arastirma_cikti/mum_izi/)"
+    },
+    {
+      "id": "P35",
+      "family": "DETECTOR",
+      "what_was_measured": "Pattern-fingerprint #2 and weekly version: a second digitised 12-month chart measured with the same 35 measures; weekly bars built from daily data with the same template; v2 added 7 mandatory candle-structure gates; all v1 matches compared measure by measure.",
+      "result": "Shared measures between the two fingerprints: 13 of 35 vs 4.5 for random pairs (95% upper 12); paths opposite (R2 0.84 rising vs 0.14 flat). v1 matches carried a median 8 of the pattern's 15 distinguishing measures; all 15 in 0.01% (2 of 19,368 daily, 1 of 8,794 weekly). In a disputed region 20 of 39 measures failed, all candle structure (small-candle share 0.31 vs 0.55). Counter-example with same path and 2x candles: S 0.87, 70% accepted.",
+      "lesson": "A mean-distance score lets one feature's closeness cover another's absence; the distinguishing features must be mandatory gates.",
+      "ref": "Ç228-Ç230"
+    },
+    {
+      "id": "P36",
+      "family": "DETECTOR",
+      "what_was_measured": "Phase rule v4 (from the analyst's cover note): E1 one-two oscillations in the lower band; E2 sustained green-candle pass of the mid band (SMA); E3 orderly climb to the upper band by bead-like small candles from inside; E4 long upper wick in most candles. Later v5/v6 added gates: small candle K3 = zone candle size / previous 60 bars <= 1.14; linear climb R2 >= 0.60; narrowing minimum mid-zone.",
+      "result": "v4 flagged none of 61 decision pages (16 yes / 45 no), AUC 0.50 [0.42,0.60]; E3 failed on all 16 yes pages; part pass rates yes/no: structure 94/56%, E1 75/33% (AUC 0.70), E2 69/42%, E3 0/2%, E4 44/47%. Synthetic gate failed (22% of embedded caught at 10% noise vs 60% needed). v6 passed 39% of synthetic positives and removed only 39-51% of universe matches; v5 approval 2 of 24.",
+      "lesson": "Six formula versions (v1-v6) never matched the analyst's eye; each tuned to the earlier sheet.",
+      "ref": "Ç233, Ç234, Ç236"
+    },
+    {
+      "id": "P37",
+      "family": "DETECTOR",
+      "what_was_measured": "Silent-zone detector G5 = small candle + narrow band + (approaching peak-low or defended support), required drop <= -30% in 120 days; tested (a) on 29 deserts + 8 negatives + 21 'not' boxes + 3 clusters and 580 random windows; (b) on a blind chart sheet of 40 charts (16 detector, 16 controls, 8 delisted).",
+      "result": "G5 (half or more of zone days) catches 1 of 29 hand-marked deserts (0.03 [0.00,0.11]); random window 0.005; negatives 2 of 8 (0.25). Best leave-one-out AUC desert vs random 0.77 (close band, body/ATR250, 250-day position); desert vs negative 0.68 (cutoff 0.70). On the blind sheet the analyst declined to mark: 'all look the same / no sign'.",
+      "lesson": "A volatility-compression detector does not look like the analyst's desert; shape separates his deserts from random windows of the same stock but not from his negatives.",
+      "ref": "Ç163, Ç166, Ç167"
+    },
+    {
+      "id": "P38",
+      "family": "EYE_AGREEMENT",
+      "what_was_measured": "Visual referee: a sub-model shown the region image, the analyst's verbal criteria and 24 labelled examples, blind-tested on 56 unseen decision pages; then asked to pick regions from 300 / 600 candidates for approval sheets (v1-v5).",
+      "result": "Blind test: referee yes 5, both-yes 3 (precision 3/5, recall 3/11); kappa 0.29 [-0.06,0.60]; score AUC 0.757 (rule: kappa 0.40 or AUC 0.80). Approval sheet: 7 yes / 8 partly / 9 no of 24 (need 19). v5 with real scale: 4 / 7 / 6 of 17 (24% vs 46% earlier). Referee v2 on the same 24 pages (blind test with slight leakage) AUC 0.90 (blind test with slight leakage). The analyst's yes regions did not have small real candles (ratio 0.98-1.83).",
+      "lesson": "A visual referee is the best etalon so far but still near kappa 0.3, and the analyst's own 'yes' regions did not satisfy the candle-size rule the code was asked to use.",
+      "ref": "Ç237, Ç238, Ç244; MUM_IZI10-17"
+    },
+    {
+      "id": "P39",
+      "family": "EYE_AGREEMENT",
+      "what_was_measured": "Reliability ceilings: the analyst's repeat consistency (8 pages shown twice) and the main model's eye vs the analyst's marks across sheets (yes vs not-yes agreement and kappa).",
+      "result": "Analyst repeat: 6 of 8 same answer (75%; kappa 0.5 in a 4/4 balanced set): no formula can be expected to exceed it. Model eye vs analyst kappa by sheet: 0.29, 0.55, 0.58, 0.25, 0.53, 0.17 (target 0.60); four-class exact agreement 35-56%. The model eye caught only 2 of the analyst's 10 yes pages when applying its own written cutoffs (candle size <= 0.45 of prior).",
+      "lesson": "The model's own eye is a detector narrower than the analyst's (he accepted deeply collapsed flat strips and windows that still contained part of the decline), so it cannot be used to filter.",
+      "ref": "Ç233, Ç266, Ç274-Ç276, Ç279, Ç281, Ç283"
+    },
+    {
+      "id": "P40",
+      "family": "EYE_AGREEMENT",
+      "what_was_measured": "Position measure vs the analyst's labels, set 2 of a pattern study: 48 pages (8 repeats + 40 new, layered by a frozen position score F1: nearest 16, near 12, middle 6, random 6); also a model trained on 61 labels.",
+      "result": "Analyst yes 13 / no 32 / undecided 3. Frozen position measure AUC 0.563 [0.37,0.74] (p 0.295): did not hold; layer yes-shares 21% (nearest) / 42% / 17% / 0% (random). First similarity score S AUC 0.66 (set 1) and 0.70 (set 2; daily 0.83, weekly 0.61); trained model cross-validated AUC 0.60 (shuffle ceiling 0.68).",
+      "lesson": "No formula passed 0.80 AUC on the analyst's labels; similarity scores rank better than chance but not usefully.",
+      "ref": "Ç232, Ç233"
+    },
+    {
+      "id": "P41",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "The 90+ shape measures of the first system (closed): zone length, height in ATR, body, Bollinger, NR7, TTM squeeze, asymmetry, thinness, zigzag, spikes, 6 segment engines (PELT, v2, v3, gd, BB, ATR), dip steadiness, lower-wick decline, upper wick, accumulation (net buying, institutional share, OBV, CVD), weekly doji and narrow-week share.",
+      "result": "No difference for nearly all. Exceptions: absence of lower wicks (TR 2024-26 +32 vs +13, 2023 +54 vs +38, US +18 vs +9) and doji share (monotonic) were kept as sizing multipliers; narrow-week ratio small. Segment engines all equal. Zone quality (small candle, floor, slope, doji) covered ~15% of records: winners 70% vs 63%, heavy-loss 10% vs 14.6%, expectation unchanged.",
+      "lesson": "Clean deserts reduce heavy losses but do not increase expectation; big winners come from dirty compressions.",
+      "ref": "COL_OZET.md section 3, 8; Ç04, Ç09"
+    },
+    {
+      "id": "P42",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "Older learning runs: 9,419 unique deserts with geometry measures; the analyst's hand-picked 12 yes / 3 no deserts vs a tightened definition; large rises (13 weeks, +40%; 3,328 events) traced back to whether a desert preceded.",
+      "result": "Measures separated only the ceiling-vs-floor label (geometry share), none on a symmetric +/-10% label; doji core (5-8 dojis) no. Tightened definition passed 4 of 12 yes and 0 of 3 no; separators were 'low early' and 'lowest low'. Only 5% of big rises came from deserts (ratio 0.78); desert vs non-desert inside compression gave no difference.",
+      "lesson": "Shape geometry predicts which edge breaks first, not how far.",
+      "ref": "COL_OZET.md 9.2, 9.6; Ç11, Ç12, Ç36"
+    },
+    {
+      "id": "P43",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "Old six-measure desert score (doji share, band narrowing, narrowing starting from a high width, price compression, left-leg drop, volume decline), tested out of sample on 20 library deserts (16 with data) and the universe: 48 rows.",
+      "result": "Library: score in the top 10% for 3, top 30% for 11, below median for 4. Best separating measures: left-leg drop (median at 87th percentile; 8 in top 10%), prior volatility (79%), band narrowing (70%); doji 58%, compression 52%, volume decline 60%. After-effects: 0 hold, 25 volatility-only, 23 not hold: a high score says the move will be big, not which way.",
+      "lesson": "The analyst's deserts are mostly 'hard drop then high volatility', which the volatility-based score reads as 'large move coming'.",
+      "ref": "Ç262"
+    },
+    {
+      "id": "P44",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "Mechanical filters from the analyst's eight rules on floor breaks: S1 at a dip (120-bar position <= 0.25 and a drop >= 20% in the 60 days before the zone), S2 clear line (>= 3 touches), S3 low defended (F2 >= -0.01), S4 small candles (F3 <= 0.90), S5 short lower wick (F4 <= 0.25), S6 right edge turned, S7 near-ceiling breakout candle with body, S8 not travelled; rolling-up 'U' filter; marginal-contribution ledger on two eras.",
+      "result": "The 8 rules pass ~0.6% of floor-break zones (US 13/25, EU 6/6, TR 14/62 events); shape rules without position: ratio 0.96 / 1.01 / 1.05 / 0.97 (no change). Ledger (US+EU): positive only S1 dip (+4.4 / +9.2) and S7 candle with body breakout (+6.8 / +2.1); negative in both eras S2 clear line, S3 defence, S5 lower wick; unclear S4, S6, S8, U filter.",
+      "lesson": "Rules that look right to the eye (defended low, short lower wick, clean line) were not neutral but mildly harmful when imposed mechanically.",
+      "ref": "Ç194-Ç196"
+    },
+    {
+      "id": "P45",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "Wick-cluster measures: S+ = mean(upper wick) - mean(lower wick) over the last 10 valid bars >= 0.20 and share of bars without a lower wick >= 0.50; S- mirror; v2 'full entry' = S+ with defence line, >= 20% drop in 60 days, not travelled, >= 15% below 120-day high, 250-day position <= 0.25.",
+      "result": "60-day matched return: S+ US 2024-26 n 2,180 +0.3% [-1.1,+1.7], EU -0.2%; S- -0.3% / -0.2%; ranks 0.49-0.51. Full-entry version: US 2023 n 47 -1.7%, US 2024-26 n 187 +1.1%, EU 2023 n 34 -3.8%, EU 2024-26 n 132 -1.8%; stop first 44-74%. Bound to a floor-break class, none of the analyst's three examples was inside the definition.",
+      "lesson": "The analyst's wick pattern is a squeeze after a rally/pullback, not a floor at a dip; defining it inside the dip class excluded his own examples.",
+      "ref": "Ç187-Ç189"
+    },
+    {
+      "id": "P46",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "17 textbook candle patterns (three soldiers / crows, wick sweeps, equal lows, turtle soup, traps, hammer / shooting star, absorption proxy) with synthetic detector tests, real US data 2016-22, and 3- and 5-bar horizons for all prior event sets.",
+      "result": "Detectors capture 100% of clean synthetic patterns and 0-2% of near-misses (72-100% at 10% noise). Real data: 0 hold, 1 single-era, 16 not; three soldiers n 509 / 560: -0.8 / -1.8 pts vs random day. Short horizons: 82 rows, no effect (-0.7..+0.5). Only consistent plus again: deepest preceding drop (top 2%, n 7,884 / 39,575).",
+      "lesson": "Named patterns have no edge at any horizon here; depth of the prior fall is the only recurring positive sign.",
+      "ref": "Ç258, Ç263"
+    },
+    {
+      "id": "P47",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "'Similar shape gives similar continuation': nearest 50 neighbours (other stocks, earlier dates only), each candle's position relative to its band, 20- and 10-candle windows, with volume added; also 60 data-driven pattern clusters (discovery / validation).",
+      "result": "Method is not blind: pattern embedded in synthetic data found 99% (98% worst), 3 fake types 0%. Real US 2020-22 (385k windows): rank correlation between neighbours' continuation and realised -0.001 [-0.015,+0.012]; top-10% vs bottom-10% forecasts differ by +0.11 pts [-0.45,+0.66]; 10-candle -0.006; volume adds nothing; EU same. None of the best / worst clusters of one era held in the next.",
+      "lesson": "Shape carries no information about the next 15 days in daily candles; return of the pattern lives inside it, not after it.",
+      "ref": "Ç261"
+    },
+    {
+      "id": "P48",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "Web-sourced hypotheses for 'after a drop' setups: 123 hypotheses checked by URL, 87 reduced to 25 pre-registered; fixed threshold from source; 15-bar entry next open, stop = low x 0.98, +5% / +10%; controls = same day, same ATR% x liquidity bucket events without the feature; train 2016-22, test 2023-26.",
+      "result": "All 25 unmeasurable (power 0.04-0.53 in EU, mostly no effect in US): convexity +0.5, low turnover +0.2, non-sector drop -0.4, night share +0.2 pts (intervals include 0). Only US 'sweep below the prior low then close above' +6.9 pts [+1.0,+12.9] n 224 (train +2.3), flagged as information, not a finding.",
+      "lesson": "Published factors, applied to dip stocks over 15 bars with a stop, are close to zero.",
+      "ref": "Ç202, Ç203"
+    },
+    {
+      "id": "P49",
+      "family": "SHAPE_MEASURES",
+      "what_was_measured": "Model-eye proxy for the analyst's 13 criteria: 300 blind floor-break charts labelled by a model; then a logistic 'eye score' on 18 numeric features applied to 26,663 events (top/bottom fifth) and a boosted-tree scorer on 29 features, unseen-era validation.",
+      "result": "Eye said 6 'ok' / 243 'not' / 51 unsure of 300 (most common rejections: stop > 10% away 173, break barely above ceiling 147, falling big picture 112). Eye score learned partly (CV AUC 0.67, p 0.005), but its top fifth was worse than matched (ratio 0.62-0.79). Later 29-measure scorers gave 1.15-1.46 with a higher stop share (37-39% vs 29-31%); none passed all requirements; TR no separation (0.86-1.00).",
+      "lesson": "A higher-scoring floor break is more volatile, not better; the score captured size, not quality.",
+      "ref": "Ç192, Ç197"
+    },
+    {
+      "id": "P50",
+      "family": "VOLUME",
+      "what_was_measured": "Volume at the buy candle and during the cluster (25 measures in buckets, 6 periods = TR 4 + US 2): buy candle volume >= 4x; <1x; cluster volume dry-up < 0.7x; last week of cluster volume < 0.8x cluster mean; plus accumulation indices (NVI, CMF, A/D, OBV) over the cluster.",
+      "result": "Buy candle >= 4x: TR worse in all 4 periods (-0.4 / -2.3 / -7.3 / -2.3 pts; winners 40% -> 32%), US +1.9 / +1.7. Buy < 1x: TR +1.9 / +4.7 / +11.6 / +3.6, US negative. Dry-up < 0.7x: TR worse in 3 periods. Only 6/6: last-week volume < 0.8x (+0.8 pts, 15% of trades, portfolio -5). Accumulation: US buy rate up but no after-effect; TR strong but equal in baselines.",
+      "lesson": "Desert-specific volume expectations (dry-up, then big buy volume) are not in the data; where volume mattered it was TR-only and baseline-driven.",
+      "ref": "COL_OZET.md 9.8 (COL_KAZANC K7, K8); Ç46"
+    },
+    {
+      "id": "P51",
+      "family": "VOLUME",
+      "what_was_measured": "Huge-volume days: H1 = volume >= 5x the previous 20 bars in a stock down >= 30% in 60 bars (entry next open, first +20% vs -10% in 15 bars, controls = same stock's ordinary days); H2 candle features of the event day; H3 volume dry-up inside zones (median 0.70x); short-sale share on the event day.",
+      "result": "H1 US 2016-19 n 931: 15-bar return -1.7% vs control +0.7% (diff -2.4 [-4.6,-0.1]); first +20% 19% vs 22%; first -10% 58% vs 48%; US 2020-22 n 1,868: diff -0.7; EU diff -0.6 / +0.1. H2 AUC 0.49-0.52 (closing position 0.497, lower wick 0.500, day return 0.493, volume multiple 0.493). H3 AUC 0.513 / 0.507. Short share: low-share days less bad (first -10% 44-55% vs 60-66%) but no better than ordinary days.",
+      "lesson": "Daily candles cannot say whether huge volume is buying or selling; low short-share days only avoid the worst outcomes.",
+      "ref": "Ç284, Ç285"
+    },
+    {
+      "id": "P52",
+      "family": "VOLUME",
+      "what_was_measured": "Volume dryness in deserts as a signature: measured in the analyst's deserts (60-day volume ratio) and in compressed zones of stocks with large holders (zone volume as share of the stock's own normal vs other stocks).",
+      "result": "Deserts: 60-day volume ratio 0.91 vs 0.72 in non-deserts (AUC 0.71, volume dries in deserts). Quiet zones of stocks with large holders: volume 57% of the stock's normal vs 87% for other stocks. Volume variants did not lift outcomes above baseline. An early test found last-weeks volume a direction measure opposite to the dry-up signature.",
+      "lesson": "'Quiet volume' appears in some deserts but is not shared by all and does not predict outcome.",
+      "ref": "COL_OZET.md 9.5, 9.8 (FON_IZI v1.1); Ç56, Ç57, Ç264"
+    },
+    {
+      "id": "P53",
+      "family": "ENTRY_CANDLE",
+      "what_was_measured": "Buy-candle rule: buy candle = first candle within the next 20 valid candles that closes above the region ceiling; if a close below the floor comes first, no buy candle; entry next open; 15 bars first +5% vs -5%. Applied to 7 marked sheets and a difference study on 11 features of the buy candle.",
+      "result": "Of 63 yes pages: buy candle came 23, floor broke first 21, neither 19; of the 23, profit first 9, loss first 13. Detector regions (US): buy-candle entries profit first 36% / 35%, loss first 51% / 52% vs ordinary ceiling breaks of the same stocks 43% profit first. Only candidate: buy-candle day return (AUC 0.417 / 0.450): calm candle (+2-3%) 51% / 50% profit first vs +24% 27% / 37%.",
+      "lesson": "Buying after a confirming candle is not better than a plain breakout; a gentle confirming candle is better than a violent one.",
+      "ref": "Ç283; arastirma_cikti/goz_tespit/ALIM_MUMU_ON_KAYIT.md"
+    },
+    {
+      "id": "P54",
+      "family": "ENTRY_CANDLE",
+      "what_was_measured": "Entry-timing family of the first system: nine ceiling definitions (max body, max high, max close, last half, last 10, 90%, +0.3 / 0.7 / 1.0 ATR buffer), confirmation wait of k bars, retest, delayed entry, 'wait for the runner' (bars 3-8, +1.5-2 ATR), breakout volume (3 tests), breakout strength, gap, first-8-bar rule.",
+      "result": "Nothing beat entering at the breakout; buffers were worse; ceiling definitions equal (~27% jump-and-fall rate in every definition); confirmation, retest and delayed entry worse; breakout volume no difference in 3 markets. First-8-bar return explained the result but is not a tradable rule.",
+      "lesson": "Edge came from signal count x size x trail, not from entry timing.",
+      "ref": "COL_OZET.md section 3 and 4"
+    },
+    {
+      "id": "P55",
+      "family": "OUTCOME",
+      "what_was_measured": "Production dip-desert vs plain floor-break baseline: entry next open after break, +20% then SMA20 trail or 120-bar exit, de-duplicated; six periods (TR 4, US 2). Also the production system's entry at breakout vs same-day random stock and same-stock random day with the same exit and stop.",
+      "result": "Production dip-desert entry vs plain floor-break baseline: better in about half of the six periods, winner share never 1.3x the baseline. Versus random entries with the same exit and stop: 12 cells none superior (per-trade difference -1.8..+1.7 pts); TR 2023 +38% = random same-day stock +40%.",
+      "lesson": "The return comes from breakout + trailing exit, not from the desert shape; any breakout beats it equally.",
+      "ref": "COL_OZET.md 9.5 (COL_DIP_TEST); Ç41, Ç91"
+    },
+    {
+      "id": "P56",
+      "family": "OUTCOME",
+      "what_was_measured": "Regions the analyst marked: nearest 100 similar regions by a 16-measure fingerprint (first +15% within 60 days); two-phase rule (below SMA20 then above); a hand-fixed floor profile (drop <= -40%, narrow band, small candles) and a profile of 12 marked cases.",
+      "result": "Nearest-100 regions: ratio to all regions below 1 in TR 2023 (0.60-0.91), above 1 in TR 2024-26 (1.15-1.19) and in US (1.05-1.50, but the downside share was also higher). Floor profile and case profile: no hit-rate ratio held across all four cells.",
+      "lesson": "The shape is real and recurring but the period's market decides what follows; the up and down tails grow together.",
+      "ref": "Ç67, Ç85, Ç95, Ç96"
+    },
+    {
+      "id": "P57",
+      "family": "OUTCOME",
+      "what_was_measured": "Re-reading old 'no edge' verdicts against a random-day baseline (first batch: 8 records, 171 arms); and detector-region outcomes vs random days: code-selected regions with the candle-size gate (daily n 256, weekly n 127) and a market-timing / selection split.",
+      "result": "Re-read: timing difference positive (+0.5..+2.5 pts) in all cells of the post-drop arms, but each interval crossed 0 and none passed multiple-testing correction. Code-selected daily regions: 15-bar return -0.1% vs same stock random day +1.9%, total difference -2.0 pts [-4.0,-0.15] (timing -0.3, selection -2.1); +5% before stop 50% vs 54%.",
+      "lesson": "A re-measure against random days does not rescue old zones; the code's regions are slightly worse than random days.",
+      "ref": "Ç254, Ç278"
+    },
+    {
+      "id": "P58",
+      "family": "OUTCOME",
+      "what_was_measured": "Analyst's own yes/no marks as the outcome label (six sheets of code-selected pages): first +5% vs -5% within 15 bars, and breakout direction (ceiling first vs floor first) for yes and early pages.",
+      "result": "Yes 49 pages: first +5% 49%, first -5% 45%, 15-bar return -1.5; early 30 pages: 27% / 67%; not 20 pages: 50% / 40%; yes minus others -0.4 pts [-8.2,+7.0]. Direction: yes 48 pages ceiling first 38%, floor first 29%, neither 33%; early 30 pages 33 / 53 / 13 (Fisher p 0.055); 18 yes events after a ceiling break averaged -2.9.",
+      "lesson": "The desert the analyst recognises is not followed by better than ordinary outcomes in these samples; 'early' pages break down more often.",
+      "ref": "Ç279, Ç281"
+    },
+    {
+      "id": "P59",
+      "family": "DETECTOR",
+      "what_was_measured": "Bollinger-recovery base detector (US daily, 2016-22): close at most half of the prior 250-day high; base of >=8 bars, no Low touching the lower band, >=75% of bars at %B <= 0.40, band width <= 0.70 of the prior 20-bar maximum; then upper-band touch within 10 bars, lower-band touch within 30 bars, first close above the middle band within 15 bars. Checked on random series and for 15-bar outcomes vs matched controls.",
+      "result": "Detector found 1,844 daily events in 1,195 stocks (325 weekly). The pattern appeared in random-walk series at about the same frequency, so it does not discriminate by itself. Share seeing +5% before -5% in 15 bars: 48% vs matched 47%; difference +0.4 [-3.9,+4.0] / +1.0 [-2.6,+4.2] pts. With a big-drop gate +0.2 / +1.1; final stricter definition +0.4 / +1.5 with power only 0.16-0.22. Verdict: could not be measured.",
+      "lesson": "A recovery-from-compression detector can match the analyst's visual idea (12 of 13 gated pages accepted) and still show no outcome edge over matched controls; frequency in random series must be checked first.",
+      "ref": "Ç292-Ç295"
+    }
+  ]
+}

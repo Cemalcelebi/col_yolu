@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+"""test_col_qwen: COL_QWEN_R1 paketi (arastirma_cikti/col_qwen/col_qwen_paket.py) denetimi.
+Veri / paket yoksa ilgili sınamalar 'ATLANDI' der ve geçer. Kullanım: python test_col_qwen.py [paket_yolu]"""
+import io
+import json
+import lzma
+import os
+import pickle
+import re
+import subprocess
+import sys
+import zipfile
+
+import numpy as np
+import pandas as pd
+
+KOK = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(KOK, "arastirma_cikti", "col_qwen"))
+import col_qwen_paket as Q  # noqa: E402
+
+PAKET = sys.argv[1] if len(sys.argv) > 1 else os.path.join(Q.CQ_HAM, "COL_QWEN_R1.xlsx")
+SONUC = {"GECTI": 0, "ATLANDI": 0, "KALDI": 0}
+
+
+def sina(ad, f):
+    try:
+        r = f()
+        if r == "ATLANDI":
+            SONUC["ATLANDI"] += 1; print(f"ATLANDI  {ad}")
+        else:
+            SONUC["GECTI"] += 1; print(f"GECTI    {ad}" + (f"  ({r})" if r else ""))
+    except AssertionError as ex:
+        SONUC["KALDI"] += 1; print(f"KALDI    {ad}: {ex}")
+    except Exception as ex:  # beklenmeyen hata da kalır
+        SONUC["KALDI"] += 1; print(f"KALDI    {ad}: {type(ex).__name__}: {ex}")
+
+
+def var(*y):
+    return all(os.path.exists(x) for x in y)
+
+
+_C = {}
+
+
+def paket():
+    if "p" not in _C:
+        _C["p"] = Q.paket_oku(PAKET)
+    return _C["p"]
+
+
+def anahtar():
+    if "a" not in _C:
+        with open(os.path.join(Q.CQ_HAM, "paket_anahtar.pkl"), "rb") as f:
+            _C["a"] = pickle.load(f)["pencere"]
+    return _C["a"]
+
+
+def t_kod_yasak():
+    m = open(Q.__file__, encoding="utf-8").read()
+    assert not re.search(r"GT11_|gt11_|COLB_|colb_goz", m), "kod GT11 / COLB dosya adı içeriyor"
+    try:
+        Q._kapi_yol("/x/GT11_onay_anahtar.json"); raise AssertionError("kapı GT11'i durdurmadı")
+    except Q.CQHata:
+        pass
+
+
+def t_oku_kodu():
+    if not var(PAKET):
+        return "ATLANDI"
+    z = zipfile.ZipFile(PAKET)
+    bars = pd.read_csv(io.BytesIO(lzma.decompress(z.read("data/bars.csv.xz"))))
+    wins = pd.read_excel(PAKET, sheet_name="WINDOWS")
+    assert list(bars.columns) == ["win_id", "bar", "o", "h", "l", "c", "v", "in_region", "ok"]
+    assert bars.win_id.nunique() == len(wins)
+    oku = pd.read_excel(PAKET, sheet_name="OKU", header=None)[0].dropna().astype(str).tolist()
+    m = "\n".join(oku)
+    assert f"bars has {len(bars)} rows for {len(wins)} windows" in m, "OKU sayıları paketle aynı değil"
+    assert "{" not in m.replace("{…}", ""), "OKU'da doldurulmamış yer"
+    assert z.getinfo("data/bars.csv.xz").compress_type == zipfile.ZIP_STORED
+    return f"{len(bars)} bar, {len(wins)} pencere"
+
+
+def t_kimlik():
+    if not var(PAKET, Q.CQ_YOL["sinav_pkl"]):
+        return "ATLANDI"
+    sem, yasak = Q.kimlik_metinleri()
+    T = Q.metin_tara(PAKET, sem, yasak)
+    assert T["temiz"], T["bulgu"][:10]
+    # gömülü CSV: yalnız sayı ve win_id
+    BR, WN, _ = paket()
+    assert BR.win_id.str.fullmatch(r"W\d{4}").all()
+    for k in ("note_en",):
+        if k in WN:
+            assert WN[k].isna().all() or not WN[k].astype(str).str.contains("Cemal").any()
+
+
+def t_olcek_bolge():
+    if not var(PAKET):
+        return "ATLANDI"
+    BR, WN, _ = paket()
+    son = BR.groupby("win_id").c.last()
+    assert np.allclose(son.to_numpy(float), 100.0, atol=1e-6), "son kapanış 100 değil"
+    W = WN.set_index("win_id")
+    for w, g in BR.groupby("win_id"):
+        r = W.loc[w]; b = np.zeros(len(g), int)
+        if pd.notna(r.region_start):
+            b[int(r.region_start):int(r.region_end) + 1] = 1
+        assert (g.in_region.to_numpy() == b).all(), f"{w}: in_region bölge dışında"
+        assert (g.bar.to_numpy() == np.arange(len(g))).all() and len(g) == int(r.n_bars)
+    assert ((WN.family == "BACKGROUND") == WN.region_start.isna()).all()
+
+
+def t_sayim():
+    if not var(PAKET, Q.CQ_YOL["bolme"], Q.CQ_YOL["paket_json"]):
+        return "ATLANDI"
+    B = json.load(open(Q.CQ_YOL["bolme"], encoding="utf-8")); J = json.load(open(Q.CQ_YOL["paket_json"], encoding="utf-8"))
+    BR, WN, _ = paket()
+    assert (WN.family == "LIBRARY").sum() == len(B["library"])
+    for l in ("LIB_YES", "LIB_NO"):
+        assert (WN.label == l).sum() == sum(e["label"] == l for e in B["library"]), l
+    assert (WN.family == "BACKGROUND").sum() == J["oku_sayilar"]["n_bg"]
+    assert set(WN.family) == {"LIBRARY", "BACKGROUND"}, "GT / DS ailesi pakette"
+    assert J["paket_sha256"] == Q._sha(PAKET), "PAKET.json sha paketle aynı değil"
+    return f"LIBRARY {len(B['library'])} (LIB_NO {(WN.label == 'LIB_NO').sum()}), BG {J['oku_sayilar']['n_bg']}"
+
+
+def t_lib_uzunluk():
+    if not var(PAKET, Q.CQ_YOL["kitaplik_olcu"], Q.CQ_YOL["kalibre_veri"]):
+        return "ATLANDI"
+    B = json.load(open(Q.CQ_YOL["bolme"], encoding="utf-8")); A = anahtar(); BR, WN, _ = paket()
+    W = WN.set_index("win_id"); KT = {int(k["no"]): k for k in Q.kitaplik_oku()}; notlar = []
+    for w, v in A.items():
+        if v["family"] != "LIBRARY":
+            continue
+        L = int(W.loc[w].region_end - W.loc[w].region_start + 1); H = v["ham"]
+        zon = H.index[int(W.loc[w].region_start):]
+        assert str(zon[0].date()) >= v["ref"]["bas"] and str(zon[-1].date()) <= v["ref"]["bit"], f"{w}: bölge tarihleri listeyle uyuşmuyor"
+        if v["ref"].get("kaynak_liste") == "kitaplik":
+            k = KT[int(v["ref"]["kitaplik_no"])]
+            if L != int(k["bar"]):
+                VB = Q.veri_mi("BIST", "tam").get(k["sembol"])
+                assert VB is not None, f"{w}: uzunluk {L} != kitaplık {k['bar']}"
+                vz = set(VB.index[(VB.index >= pd.Timestamp(k["bas"])) & (VB.index <= pd.Timestamp(k["bit"]))])
+                assert vz <= set(zon) and len(set(zon) - vz) == L - int(k["bar"]), f"{w}: uzunluk farkı açıklanamadı"
+                notlar.append(f"no {k['no']}: {L} / {k['bar']} (kitaplık verisinde {L - int(k['bar'])} gün eksik)")
+    return "; ".join(notlar) or "hepsi aynı"
+
+
+def t_sinav_sizinti():
+    if not var(PAKET, Q.CQ_YOL["sinav_pkl"]):
+        return "ATLANDI"
+    BR, _, _ = paket()
+    with open(Q.CQ_YOL["sinav_pkl"], "rb") as f:
+        S = pickle.load(f)["pencere"]
+    B = json.load(open(Q.CQ_YOL["bolme"], encoding="utf-8"))
+    assert len(S) == len(B["sinav_gt"]) + len(B["sinav_ds"])
+    r = Q.sinav_sizinti(BR, S)
+    assert not r["pakette_bulunan"], f"sınav penceresi pakette: {r['pakette_bulunan'][:5]}"
+    return f"{len(S)} sınav penceresi"
+
+
+def t_bg_sembol_tarih():
+    if not var(PAKET, os.path.join(Q.CQ_HAM, "paket_anahtar.pkl")):
+        return "ATLANDI"
+    A = anahtar(); X = Q.sinav_sembolleri(); B = json.load(open(Q.CQ_YOL["bolme"], encoding="utf-8"))
+    for r in B["sinav_gt"]:
+        X[r["pazar"]].add(r["sembol"])
+    pz = {"TR": "BIST", "US": "ABD"}
+    kotu = [f"{v['market']}:{v['sembol']}" for v in A.values() if v["family"] == "BACKGROUND" and v["sembol"] in X[pz[v["market"]]]]
+    assert not kotu, f"arka planda sınav sembolü: {kotu[:5]}"
+    for w, v in A.items():
+        if v["market"] == "US":
+            assert v["ham"].index[-1] <= pd.Timestamp("2022-12-31"), f"{w}: ABD 2022 sonrası"
+        assert v["ham"].index[-1] <= pd.Timestamp("2026-08-31"), f"{w}: kriz sonrası"
+    from collections import Counter
+    c = Counter((v["market"], v["sembol"]) for v in A.values() if v["family"] == "BACKGROUND")
+    assert max(c.values()) <= 2, "aynı sembolden 2'den çok arka plan"
+
+
+def t_bolme_belirlenimci():
+    if not var(Q.CQ_YOL["bolme"], Q.CQ_YOL["kitaplik_olcu"], Q.CQ_YOL["kalibre_veri"]):
+        return "ATLANDI"
+    B = json.load(open(Q.CQ_YOL["bolme"], encoding="utf-8"))
+    KT = Q.kitaplik_oku(); LIB, _ = Q.kutuphane(KT)
+    assert [(e["lib_key"], e["sembol"], e["bas"], e["L"], e["src"]) for e in LIB] == [(e["lib_key"], e["sembol"], e["bas"], e["L"], e["src"]) for e in B["library"]]
+    G, _, _ = Q.sinav_gt({e["kitaplik_no"] for e in LIB if e["kaynak_liste"] == "kitaplik"}, {e["sembol"] for e in LIB})
+    D, _ = Q.sinav_ds()
+    assert [(g["set"], g["sayfa"], g["label"]) for g in G] == [(g["set"], g["sayfa"], g["label"]) for g in B["sinav_gt"]]
+    assert [(g["set"], g["sayfa"], g["label"]) for g in D] == [(g["set"], g["sayfa"], g["label"]) for g in B["sinav_ds"]]
+    assert B["tohum"] == Q.CQ_TOHUM == 20261203
+
+
+def t_etiket_kaynagi():
+    """Etiket yalnız Cemal'in yanıt dosyası (sinif4); işaretsiz yok."""
+    if not var(Q.CQ_YOL["bolme"]):
+        return "ATLANDI"
+    B = json.load(open(Q.CQ_YOL["bolme"], encoding="utf-8"))
+    for ad, _, fc in Q.CQ_GT_SET:
+        Cm = json.load(open(os.path.join(Q.CQ_GT, fc), encoding="utf-8"))
+        for g in B["sinav_gt"]:
+            if g["set"] == ad:
+                assert Cm["sinif4"][str(g["sayfa"])] == g["cemal"] and int(g["sayfa"]) not in Cm.get("isaretsiz", [])
+
+
+def t_prior_work():
+    if not var(PAKET):
+        return "ATLANDI"
+    wb = pd.ExcelFile(PAKET)
+    if "PRIOR_WORK" not in wb.sheet_names:
+        assert not os.path.exists(Q.CQ_PW_YOL) or "PRIOR_WORK" in wb.sheet_names, "PRIOR_WORK json var ama sayfa yok (paket yeniden koşulmalı)"
+        return "ATLANDI"
+    P = pd.read_excel(PAKET, sheet_name="PRIOR_WORK")
+    J = json.load(open(Q.CQ_PW_YOL, encoding="utf-8"))
+    assert len(P) == len(J["rows"]), f"PRIOR_WORK sayfa {len(P)} satır, json {len(J['rows'])} (json paketten sonra değişmiş: paket yeniden koşulmalı)"
+    assert "ref" not in P.columns and list(P.columns) == Q.CQ_PW_KOL
+    return f"{len(P)} satır"
+
+
+def t_lib_no():
+    """LIB_NO yalnız 18 Eylül setinin OLUMSUZ kutuları (Cemal'in kendi çizimi): who_drew HUMAN; LIB_YES kutusuyla örtüşmez."""
+    if not var(PAKET, Q.CQ_YOL["bolme"]):
+        return "ATLANDI"
+    B = json.load(open(Q.CQ_YOL["bolme"], encoding="utf-8")); E = pd.read_csv(Q.CQ_YOL["kalibre_etiket"])
+    ol = {f"N{i + 1:02d}" for i, r in enumerate(E.itertuples()) if r.sinif == "OLUMSUZ"}
+    ln = [e for e in B["library"] if e["label"] == "LIB_NO"]
+    assert {e["lib_key"] for e in ln} <= ol and all(e["kaynak_liste"] == "kalibre_etiketler" for e in ln)
+    assert {e["lib_key"] for e in ln} | {e["lib_key"] for e in B["library_alinmayan"] if e.get("label") == "LIB_NO"} == ol, "OLUMSUZ kutusu kayboldu"
+    _, WN, _ = paket()
+    assert (WN[WN.family == "LIBRARY"].who_drew == "HUMAN").all()
+    return f"{len(ln)} LIB_NO"
+
+
+def t_src():
+    if not var(PAKET, os.path.join(Q.CQ_HAM, "paket_anahtar.pkl")):
+        return "ATLANDI"
+    _, WN, _ = paket(); A = anahtar()
+    assert set(WN.src) <= {"A", "B"}
+    for w, s_ in zip(WN.win_id, WN.src):
+        assert s_ == Q.CQ_AYAR["src"][A[w]["kaynak"]], w
+    return dict(WN.groupby(["family", "src"]).size())
+
+
+def t_tr_bg_25():
+    if not var(PAKET):
+        return "ATLANDI"
+    _, WN, _ = paket()
+    m = (WN.family == "BACKGROUND") & (WN.market == "TR")
+    assert (WN[m].max_abs_ret <= 0.25 + 1e-9).all(), "TR arka planda > %25 günlük hareket"
+
+
+def t_reader2_libkey():
+    if not var(PAKET, Q.CQ_YOL["bolme"]):
+        return "ATLANDI"
+    _, WN, _ = paket(); A = anahtar()
+    assert "lib_key" not in WN.columns
+    sem, _ = Q.kimlik_metinleri()
+    with zipfile.ZipFile(PAKET) as z:
+        m = " ".join(z.read(i.filename).decode("utf-8", "replace") for i in z.infolist() if i.filename != Q.CQ_XZ_UYE)
+    assert not re.search(r"(?<![A-Za-z0-9])[KEN]\d{2}(?![A-Za-z0-9])", re.sub(r"<[^>]+>", " ", m)), "lib_key pakette"
+    y = Q.CQ_AYAR["goz_yol"]
+    if not os.path.exists(y):
+        assert "reader2_view" not in WN.columns
+        return "goz dosyası yok"
+    G = json.load(open(y, encoding="utf-8"))["etiket"]
+    assert "reader2_view" in WN.columns
+    for w, f, r in zip(WN.win_id, WN.family, WN.reader2_view):
+        bek = (G.get(A[w]["lib_key"]) or None) if f == "LIBRARY" else None
+        assert (pd.isna(r) and bek is None) or r == bek, (w, r, bek)
+    oku = "\n".join(pd.read_excel(PAKET, sheet_name="OKU", header=None)[0].dropna().astype(str))
+    assert "Column reader2_view is NOT the analyst's label" in oku
+    return f"{sum(1 for v in G.values() if v)} dolu"
+
+
+def t_defter():
+    r = subprocess.run(["git", "status", "--porcelain", "--", "IZ_DEFTERI.md", "IZ_KARNE.py", "CLAUDE.md", "COL_OZET.md", "ONERI_DEFTERI.md"],
+                       cwd=KOK, capture_output=True, text=True)
+    assert r.stdout.strip() == "", f"defter dosyaları değişmiş: {r.stdout}"
+
+
+if __name__ == "__main__":
+    for ad, f in [("kod GT11 / COLB okumuyor", t_kod_yasak), ("OKU okuma kodu çalışıyor", t_oku_kodu), ("kimlik / sembol / tarih yok", t_kimlik),
+                  ("ölçek ve bölge", t_olcek_bolge), ("sayımlar BOLME / PAKET ile aynı", t_sayim), ("LIBRARY bölge uzunlukları", t_lib_uzunluk),
+                  ("sınav pencereleri pakette yok", t_sinav_sizinti), ("arka plan sembol / tarih", t_bg_sembol_tarih),
+                  ("bölme belirlenimci", t_bolme_belirlenimci), ("LIB_NO kaynağı", t_lib_no), ("src sütunu", t_src),
+                  ("TR arka planda > %25 yok", t_tr_bg_25), ("reader2_view / lib_key pakette yok", t_reader2_libkey), ("etiket kaynağı Cemal", t_etiket_kaynagi), ("PRIOR_WORK", t_prior_work),
+                  ("defter dosyaları değişmedi", t_defter)]:
+        sina(ad, f)
+    print(SONUC)
+    sys.exit(1 if SONUC["KALDI"] else 0)
