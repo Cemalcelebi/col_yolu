@@ -21,3 +21,16 @@ Tarih: 2026-12-03. Ön kayıt: BK_GORSEL_ON_KAYIT.md. Kod: bk_gorsel.py (sha256 
 ## Sınırlar
 
 Ön kayıt §8 aynen (küçük örneklem; iki uç sınıf; dengelenmiş taban oran; yaşayan evren).
+
+## EK (3 Aralık 2026, ana model): Cemal'in gözü ve Qwen (Ç317)
+
+Aynı KÖR-48 seti, aynı komut (`bk_gorsel.py puanla`); yanıt dosyaları anahtar açılmadan önce commit edildi (21fb8bf).
+
+| okuyucu | 'yükselir' dediği | içinde büyük kazanan | 'düşer' dediği | içinde büyük kayıp | AUC [%95] |
+|---|---|---|---|---|---|
+| Cemal (elle tik; işaretsiz = düşer varsayımı) | 23 | 11 (%48) | 25 | 12 (%48) | 0,48 [0,33; 0,63] |
+| Qwen | 21 | 9 (%43) | 21 | 10 (%48) | 0,46 [0,30; 0,61] |
+| opus | 15 | 8 (%53) | 23 | 11 (%48) | 0,47 [0,32; 0,63] |
+| sonnet | 14 | 6 (%43) | 16 | 7 (%44) | 0,44 [0,28; 0,59] |
+
+Dört okuyucu da şans düzeyinde (şans 0,50). Okuyucular aynı 48 grafiğe baktığı için bağımsız değildir; n 48 ile AUC 0,66 altı ayırt edilemez: küçük bir üstünlük dışlanmadı, güçlü ayırma yok. Cemal ile Qwen'in birlikte 'yükselir' dediği 13 grafiğin 6'sı büyük kazanan.

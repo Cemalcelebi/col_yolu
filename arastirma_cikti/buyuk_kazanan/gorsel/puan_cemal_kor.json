@@ -1,0 +1,48 @@
+{
+ "surum": "BK_GORSEL v1.0 (2026-12-03): kör grafik setleri, puanlama (AUC), Gemini okuması",
+ "zaman_utc": "2026-12-03 10:45:14 UTC",
+ "okuyucu": "cemal_kor",
+ "set": "kor",
+ "beklenen": 48,
+ "gecerli": 48,
+ "eksik": 0,
+ "bozuk_satir": 0,
+ "tekrar": 0,
+ "olcu": {
+  "n": 48,
+  "n_BK": 24,
+  "n_BKy": 24,
+  "auc": 0.4791666666666667,
+  "auc_alt95": 0.3333333333333333,
+  "auc_ust95": 0.625,
+  "yukselir_n": 23,
+  "yukselir_isabet_BK": 0.4782608695652174,
+  "duser_n": 25,
+  "duser_isabet_BKy": 0.48,
+  "dagilim": {
+   "BK": {
+    "1": 0,
+    "2": 13,
+    "3": 0,
+    "4": 0,
+    "5": 11
+   },
+   "BKy": {
+    "1": 0,
+    "2": 12,
+    "3": 0,
+    "4": 0,
+    "5": 12
+   }
+  },
+  "AYIRIYOR": false
+ },
+ "eksik_3_sayilirsa": {
+  "n": 48,
+  "auc": 0.4791666666666667,
+  "auc_alt95": 0.3541666666666667,
+  "auc_ust95": 0.625
+ },
+ "etiket": "PİLOT: ayırdığı gösterilemedi",
+ "yanit_sha256": "9e111c44566472a34807907336280748f781a36e55b040d8cdecbe8e783fabd3"
+}
