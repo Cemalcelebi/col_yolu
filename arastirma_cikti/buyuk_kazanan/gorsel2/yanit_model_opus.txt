@@ -1,0 +1,60 @@
+01|3|uzun vadede yeni zirveye kirilim, EMA'lar yukari; ama gunlukte dikey sicrama sonrasi son mumlarda sert kirmizi geri cekilme
+02|4|cokusten sonra guclu toparlanma, gunluk EMA50/200 ustunde yukselen trend, haftalik EMA200'e yaklasti
+03|3|uzun dusus sonrasi dipte yatay; gunluk EMA200 altinda zayif tepki, yon belirsiz
+04|2|ters bolunmeli surekli erime, gunlukte pompa-sonra-cokus, son fiyat EMA200 altinda yatay
+05|2|yillardir kesintisiz dusus, tum EMA'lar asagi, dipte zayif tepki, seyreltme profili
+06|2|pompa-bosaltma sonrasi kesintisiz dusus, gunluk EMA50 altinda dip arayisi, donus isareti yok
+07|3|cokusten sonra dipte yatay, gunlukte EMA200 ustune cikti ve yukselen taban; ama ani hacim sivrileri ve uzun ust fitiller pompa izi
+08|2|buyuk cokus sonrasi toparlanma bozuldu, gunluk tepe-dip alcalan, EMA50 EMA200 altina iniyor, son mumlar dipte
+09|2|parabolik tepe sonrasi cokus, gunlukte surekli asagi trend, EMA'larin altinda yatay dip, artan satis hacmi
+10|3|guclu yukselis trendi, EMA'lar yukari; ama son gunluk mumlar sert kirmizi dusus, EMA50 kirildi
+11|3|uzun yatay bant, gunlukte EMA200 altinda ama son mumlarda hacimli yesil sicrama
+12|1|kesintisiz serbest dusus, ters bolunme profili, gunluk EMA50 cok altinda, artan satis hacmi
+13|4|dipten V donus, gunluk EMA50 EMA200'u yukari kesti, son gun hacimli bosluklu sicrama, haftalik EMA200'e dayandi
+14|2|tepeden sert dusus, gunluk EMA'larin altinda bosluklu cokus sonrasi dipte yatay, alcalan EMA'lar
+15|2|yillardir alcalan trend, gunluk EMA200 altinda alcalan tepeler, hacim cok zayif
+16|2|uzun vadeli dusus, gunlukte EMA'larin altinda yeni dibe inis, alcalan tepeler
+17|2|parabolik tepe sonrasi kesintisiz erime, gunluk EMA200 cok uzakta, dipte zayif tepki
+18|4|cokus sonrasi dipten guclu yukselen trend, EMA50/200 yukari, haftalik/aylik kirilim; dikey uzama nedeniyle sinirli emin
+19|2|bosluklu sicrama sonrasi alcalan tepeler, gunluk EMA50 altina indi ve EMA200'e dayandi, hacim kurudu
+20|3|cokus sonrasi dipten yukselen taban, gunluk EMA'lar ustunde yeni kisa yukselis; haftalik EMA200 hala uzakta yukarida
+21|3|uzun vadeli yukselen trend, gunlukte sert dususten V donus ve bosluklu sicrama sonrasi yatay; yon belirsiz
+22|4|uzun dip sonrasi hacimli dikey kirilim, gunluk EMA50 EMA200'u kesiyor, aylik buyuk yesil mum; asiri uzama riski
+23|4|uzun yatay dipten cikis, gunluk duzenli yukselen trend EMA'lar ustunde, haftalik/aylik kirilim ve artan hacim
+24|2|pompa sonrasi cokus profili, gunluk yatay sikisma ama haftalik/aylik EMA'lar asagi, hacim cok ince
+25|3|uzun dususten sonra dipte yatay taban, gunluk EMA'lar ustunde ama son mumlar zirveden geri cekilme, yon belirsiz
+26|4|uzun dipten cikis, gunluk duzenli yukselen trend EMA50/200 ustunde, haftalik yukari; ama son haftalarda yatay oynak
+27|2|sicrama sonrasi alcalan tepeler, gunluk EMA50 asagi ve fiyat EMA200 altina iniyor, hacim kurudu
+28|3|pompa sonrasi uzun dusus bitti, gunlukte bosluklu yukari sicrama EMA200 ustune; aylik hala EMA50 altinda
+29|4|cokus sonrasi dipten duzenli yukselen trend, gunluk EMA50 EMA200'u kesti, haftalik EMA50 ustu
+30|3|yukselen trend icinde oynak yatay tepe, son mumlar EMA50 altina kirildi ama EMA200 ustunde
+31|3|uzun dusus sonrasi dipte yukselen tabanlar, gunluk EMA50 EMA200 ustune donuyor; haftalik EMA200 hala ustte
+32|2|uzun erime ve duz dip sonrasi son gunlerde dev hacimli dikey sicrama (yaklasik 5 kat), son mumda uzun ust fitil; pompa sonrasi geri verme olasi
+33|3|kesintisiz dusus sonrasi gunlukte dipten donus, EMA50 yataylasti, fiyat EMA50 civarinda; haftalik hala alcalan
+34|4|uzun yatay sonrasi guclu kalici yukselen trend, tum zaman dilimlerinde EMA'lar yukari, gunluk zirve bolgesinde
+35|1|zirveden cokus suruyor, gunlukte bosluklu dususler ve EMA50 altinda kesintisiz yeni dipler, aylik sert kirmizi
+36|2|uzun yatay sonrasi sert kirilim asagi, gunluk EMA'larin cok altinda yeni dipler, hacim artarak satis
+37|3|sert dusus sonrasi gunlukte V donus, EMA50 ustune cikti ama EMA200 altinda direncte; haftalik EMA'lar asagi donuyor
+38|3|uzun yukselis sonrasi cokus, gunlukte dipten kucuk donus EMA50 ustu ama EMA200 cok uzakta; aylik sert dusus
+39|2|son gun dev hacimle yaklasik -%85 bosluklu cokus, oncesinde zaten alcalan trend; tek gunluk felaket sonrasi toparlanma belirsiz
+40|3|uzun dipte genis yatay bant, gunluk EMA50/200 etrafinda oynak, belirgin yon yok
+41|2|bosluklu cokus sonrasi alcalan tepeler, gunluk EMA'larin altinda yeni dip bolgesi, haftalik EMA200 asagi
+42|3|cokus sonrasi dipte yatay, son gunlerde dev hacimli bosluklu sicrama EMA200 ustune; haftalik hala zayif
+43|4|cokus sonrasi dipten yukselen dipler, gunluk bosluklu sicrama ve yeni zirve, EMA50 EMA200 ustunde yukari; haftalik EMA200'e dayandi
+44|4|kalici yukselen trend, gunlukte duzeltme sonrasi EMA50 ustune geri donus, tum zaman dilimlerinde EMA'lar yukari
+45|2|pompa sonrasi alcalan tepeler, gunluk EMA50 EMA200'u asagi kesti, son mumlar dipte zayif
+46|3|uzun dusus sonrasi dipte yatay, gunlukte EMA200 cevresinde dar sikisma, hacim cok ince
+47|3|guclu yukselen trend, EMA'lar yukari; ama son gunluk mumlar zirveden sert kirmizi dusus, EMA50 kirildi
+48|3|cokus sonrasi uzun dip tabani, gunluk yukselen dipler EMA200 ustunde; son mumlar EMA50 civarinda geri cekilme
+49|4|cokus sonrasi dipten duzenli yukselen trend, gunluk EMA50 EMA200 ustunde yukari, haftalik EMA200'u yeniden test ediyor
+50|1|onlarca yillik erime ve ters bolunme profili, gunluk EMA'larin altinda yeni dipler, son aylarda artan satis hacmi
+51|3|uzun cokus sonrasi dipte yatay, son gunlerde hacimli sicrama EMA200 ustune; haftalik EMA50'ye dayandi
+52|3|yuksek tepe sonrasi geri cekilme, gunlukte dipten yavas donus EMA50 ustu ama EMA200 altinda; yon belirsiz
+53|3|dipten cok katli yukselis, gunluk EMA'lar yukari; ama dikey tepe sonrasi sert dusus ve EMA50 altinda oynak yatay
+54|3|cokus sonrasi uzun yatay taban, gunluk EMA50/200 uzerinde dar bant, sicrama-geri verme dongusu
+55|2|tepe sonrasi kesintisiz erime, gunlukte bosluklu dususler ve EMA'larin altinda yeni dipler, aylik artan satis hacmi
+56|3|uzun dusus sonrasi dipten donus, son gunlerde bosluklu sicrama EMA200 ustune; ama son mumlar kirmizi geri cekilme
+57|2|tekrarlayan pompa-cokus, gunlukte bosluklu sert dusus sonrasi EMA'larin cok altinda yatay, EMA50 asagi
+58|3|yukselen trend icinde sert duzeltme, gunluk EMA200 ustunde dipten donup EMA50'ye dayandi; haftalik yukari
+59|4|cokus sonrasi uzun dip tabani, gunlukte bosluklu yukari sicrama sonrasi EMA50 ustunde yuksek dipler, EMA200 yukari
+60|2|pompa sonrasi surekli alcalan trend, gunluk EMA50/200 altinda alcalan tepeler, yeni dip arayisi

@@ -1,0 +1,60 @@
+01|4|Son bir yılda dipten güçlü yükseliş, fiyat EMA50/200 üstünde, yüksek hacimli ivme; son günlerde tepeden sert geri çekilme var ama trend yukarı
+02|4|Dipten (10) 100'e dikey toparlanma, EMA50/200 üstüne çıkış, yükselen dipler; direnç 100 civarında ama momentum güçlü
+03|2|Uzun düşüş sonrası 50-130 arası geniş yatay, fiyat EMA50/200 altında-yakınında, yön net değil, zayıf eğilim
+04|3|Yıllardır süren çöküş sonrası dipte yatay; günlük EMA200'e yaklaşmış, kısa süreli toparlanma var ama yapı belirsiz
+05|2|Sürekli alçalan tepeler, fiyat tüm EMA'ların altında, dipte yeni dip arayışı, toparlanma yok
+06|1|Tepeden çöküş devam ediyor, EMA'ların çok altında, son mumlar yeni diplerde, hacimli satış
+07|3|Yıllık çöküş sonrası dipte yatay, günlükte 60-100 aralığında EMA'lar civarında sıkışma, son gün yüksek hacimli yeşil mum; yön ayırt edilemiyor
+08|2|Tepeden uzun düşüş, günlükte EMA50/200 altına inmiş, 100 civarında zayıf dip, düşen tepeler
+09|2|Parabolik tepeden çöküş, EMA'ların çok altında, dipte sönük yatay; toparlanma belirtisi zayıf
+10|2|Parabolik yükseliş sonrası son günlerde sert düşüş mumu ve yüksek hacim, tepe oluşumu/dağıtım izlenimi
+11|3|Geniş yatay aralık, EMA50/200 çevresinde, haftalıkta alçalan tepeler ama günlükte dipten tepki; ayıramıyorum
+12|1|Sürekli çöküş, tüm EMA'ların çok altında, yeni dip, hacimli satış devam
+13|4|Günlükte son günlerde güçlü gap-up ve EMA'lar üstüne çıkış, haftalıkta dipten dönüş; momentum yukarı
+14|2|Haftalık tepeden sert düşüş, günlükte EMA'ların altında düşen tepeler/gap'ler, dipte zayıf yatay
+15|2|Uzun süreli düşüş trendi, tüm EMA'ların altında, dipte yatay; toparlanma yok
+16|2|Alçalan tepeler, EMA'ların altında, son mumlarda 100 altına sarkma; zayıf
+17|1|Çöküş sonrası uzun düşüş, EMA'ların çok altında, yeni dip denemesi
+18|5|Dipten parabolik yükseliş, tüm EMA'ların üstünde, hacimli yükselen aylık/haftalık mumlar, güçlü momentum sürüyor
+19|2|Gap-up sonrası sürekli gerileme, EMA50 altına inmiş, EMA200'e yaslanıyor; zayıflayan yapı
+20|3|Çöküş sonrası dipten toparlanma, günlükte EMA'lar üstünde 100 direncinde; karışık
+21|3|Geniş aralık, düşüşten sert dönüş (aylık hacimli yeşil), EMA'lara yakın; ayıramıyorum
+22|5|Dipten dikey yükseliş, EMA'lar üstüne çıkış, hacim patlaması, aylık büyük yeşil mum
+23|5|Taban sonrası güçlü ivme, tüm EMA'ların üstünde, hacimli yükseliş, yeni zirve kırılımı
+24|2|Spike sonrası çöküş, günlükte EMA200'ün çok altında, sönük yatay; zayıf
+25|3|Uzun dip yatay 50-110, günlükte EMA'lar çevresinde, son mumlar zirveden dönüp toparlanıyor; ayıramıyorum
+26|4|Dipten güçlü yükseliş, EMA50/200 üstünde, yükselen dipler, 100 civarında konsolidasyon; trend yukarı
+27|2|Günlükte EMA50 altına ve 100 desteğine sarkan düşüş, düşen tepeler, haftalıkta zayıf
+28|3|Spike sonrası çöküş ve yatay; günlükte son günlerde yükseliş 100 direncinde, EMA'lar yakında; karışık
+29|4|Uçurumdan sonra dipten toparlanma, günlükte EMA'lar üstünde güçlü yükseliş trendi, 100 civarı; momentum yukarı
+30|2|Zirveden düşen tepeler, günlükte son mumlar sert düşüşte EMA50 altına, 100 desteği test ediliyor
+31|3|Büyük düşüş sonrası 50-100 arası yatay, günlükte EMA'lar çevresinde 100 direncinde; ayıramıyorum
+32|3|Uzun dip sonrası birkaç günde dikey patlama (20'den 100'e), hacim aşırı; son mum garip ince fitil, spike devam mı geri mi belirsiz
+33|2|Yıllık çöküş, EMA'ların altında, dipte zayıf toparlanma sönüyor
+34|5|Çok yıllık parabolik trend, tüm EMA'ların üstünde, yükselen dipler, hacim artıyor, zirve kırılımı civarında
+35|1|Zirveden çöküş, gap'li düşüşler, EMA'ların çok altında, yeni dip, hacimli satış
+36|1|Sert hacimli düşüş, EMA'ların çok altında, yeni dip, momentum aşağı
+37|3|Düşüş sonrası toparlanma yarım kalmış, EMA'lar altında 100 civarı yatay; ayıramıyorum
+38|3|Tepeden çöküş sonrası dipten toparlanma, günlükte EMA50 üstüne yaklaşıyor ama uzun vadeli trend aşağı
+39|1|Son günde aşırı hacimle yaklaşık %-85 çöküş mumu, yıllardır süren çöküşün devamı
+40|3|Dipte uzun yatay, EMA'lar çevresinde, hacim sönük; yön yok
+41|2|Büyük gap-çöküş sonrası alçalan tepeler, EMA'ların altında, 100 desteğinde zayıf
+42|4|Dipte uzun yatay sonrası son günlerde hacimli gap-up ve EMA üstüne çıkış; çöküş sonrası dönüş sinyali
+43|4|Günlükte son gün sert yükseliş, EMA50/200 üstüne çıkış, dipten dönüş; momentum yukarı
+44|4|Çok güçlü uzun yükseliş, EMA'lar çok altta, düzeltme sonrası son mumlar tekrar yukarı, aylık hacim artıyor
+45|2|Uzun düşüş, dipte zayıf tepki sönmüş, EMA'ların altında, yeni dip yakın
+46|3|Çöküş sonrası uzun yatay 100 civarı, EMA'lar çevresinde sıkışma; yön belirsiz
+47|2|Parabolik yükseliş sonrası son günlerde sert düşüş mumu, tepe oluşumu izlenimi
+48|3|Çöküş sonrası uzun dip yatay, günlükte EMA'lar üstünde zayıf yükselen, son mumlar geri çekiliyor; ayıramıyorum
+49|4|Dipten güçlü toparlanma, günlükte EMA50/200 üstünde yükselen trend, 100 civarı direnç testi
+50|1|Çok yıllık çöküş, EMA'ların çok altında, günlükte yeni dip, hacimli satış
+51|3|Çöküş sonrası dipte yatay, günlükte son günlerde hacimli yeşil gap ve EMA200 yakını; ayıramıyorum
+52|3|Geniş aralıklı salınım, EMA'lar çevresinde 100 civarı sıkışma; yön belirsiz
+53|3|Aşırı oynak: dipten parabolik spike sonrası dalgalı konsolidasyon, EMA'lar üstünde; kazanan da kayıp da olabilir
+54|3|Uzun dip yatay, günlükte EMA'lar çevresinde dar sıkışma, hacim sönük; yön yok
+55|1|Tepeden çöküş, EMA'ların çok altında, yeni dip, hacimli satış devam
+56|3|Uzun düşüş sonrası dipten son gün sert yükseliş ve gap; EMA'lara yakın, kısa vadeli toparlanma ama uzun vade zayıf
+57|2|Gap-down sonrası zayıf dip, uzun vadeli çöküş, EMA'ların altında
+58|4|Dipten güçlü toparlanma, günlükte EMA50/200 üstünde yükselen trend, son mumlarda yukarı kırılım denemesi
+59|3|Çöküş sonrası uzun dip yatay, günlükte EMA'lar üstünde 100 direncinde sıkışma; ayıramıyorum
+60|2|Tepeden uzun düşüş, EMA'ların altında, düşen tepeler, 100 desteği zayıf
