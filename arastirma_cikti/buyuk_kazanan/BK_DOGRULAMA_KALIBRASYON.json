@@ -1,0 +1,93 @@
+{
+ "zaman_utc": "2026-12-03 10:09:40 UTC",
+ "surum": "BK_DOGRULA v1.0 (2026-12-03)",
+ "tohum": 20261203,
+ "tohum_akis": "SeedSequence(tohum).spawn(3) -> a, b, c",
+ "olay": 2858,
+ "ay": 15,
+ "a": {
+  "tekrar": 2000,
+  "B": 1000,
+  "en_az_bir_TUTTU_orani": 0.072,
+  "kural_basina_TUTTU": {
+   "R1": 13,
+   "R2": 7,
+   "R3": 59,
+   "R4": 0,
+   "R5": 40,
+   "R6": 10,
+   "R7": 28
+  },
+  "gecersiz_cekim_asimi_tekrar": 0,
+  "esik": 0.1,
+  "kusur": false,
+  "sure_sn": 11.8,
+  "permutasyon": "ay (giriş ayı) x taban; aynı tabanlı kurallar ortak permütasyon (tüm: R1, R6; oynak: R2-R5, R7)"
+ },
+ "b": {
+  "tekrar": 1000,
+  "B": 1000,
+  "p_esik": 0.0071428571428571435,
+  "R3_ay_kapsama": {
+   "2025-04": 0.2962962962962963,
+   "2025-05": 0.34513274336283184,
+   "2025-06": 0.31155778894472363,
+   "2025-07": 0.4647887323943662,
+   "2025-08": 0.3684210526315789,
+   "2025-09": 0.3684210526315789,
+   "2025-10": 0.45555555555555555,
+   "2025-11": 0.23157894736842105,
+   "2025-12": 0.2857142857142857,
+   "2026-01": 0.14754098360655737,
+   "2026-02": 0.3373493975903614,
+   "2026-03": 0.2153846153846154,
+   "2026-04": 0.22058823529411764,
+   "2026-05": 0.3625,
+   "2026-06": 0.4782608695652174
+  },
+  "tum_KAT1.5": {
+   "yakalama": 0.802,
+   "ort_n_R": 571.708,
+   "sure_sn": 1.3
+  },
+  "tum_KAT2.0": {
+   "yakalama": 0.995,
+   "ort_n_R": 571.459,
+   "sure_sn": 1.1
+  },
+  "tum_yetersiz": false,
+  "oynak_KAT1.5": {
+   "yakalama": 0.75,
+   "ort_n_R": 337.699,
+   "sure_sn": 1.2
+  },
+  "oynak_KAT2.0": {
+   "yakalama": 0.996,
+   "ort_n_R": 337.671,
+   "sure_sn": 1.3
+  },
+  "oynak_yetersiz": false
+ },
+ "c": {
+  "tekrar": 1000,
+  "B": 1000,
+  "tum": {
+   "TUTTU_orani_p005": 0.257,
+   "TUTTU_orani_p0007": 0.256,
+   "karar_esigi": "p_KAT <= 0,05 (Holm'un en gevşek basamağı; en tutucu okuma)",
+   "kusur": true,
+   "ort_kapsama": 0.20000000000000004,
+   "sure_sn": 1.2
+  },
+  "oynak": {
+   "TUTTU_orani_p005": 0.04,
+   "TUTTU_orani_p0007": 0.029,
+   "karar_esigi": "p_KAT <= 0,05 (Holm'un en gevşek basamağı; en tutucu okuma)",
+   "kusur": false,
+   "ort_kapsama": 0.2,
+   "sure_sn": 1.1
+  }
+ },
+ "bayrak_sha": "43f4a4f24a1027af9df6f51304a6f83a9e70d16999d37908665e97ce99cc2135",
+ "sure_sn": 19.7
+}
