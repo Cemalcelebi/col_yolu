@@ -1,0 +1,48 @@
+1|3|Fiyat SMA50 civarında toparlanıyor ancak SMA200'ün altında ve 120 günün zirvesinden oldukça uzak; yön kararsız.
+2|2|SMA50 ve SMA200 altında alçalan trend, uzun üst fitiller ve zayıf kapanışlar düşüşü destekliyor.
+3|5|Yükselen SMA50/SMA200 üzerinde güçlü trend, hacimli momentum ve üst banda yakın sağlıklı duruş.
+4|4|Dar bantlarda SMA50/SMA200 üzerinde yeni zirvelere yerleşen sakin ve istikrarlı yükseliş trendi.
+5|4|SMA50 üzerinde yükselen trend, orta bantta momentum ve SMA200'e doğru toparlanma.
+6|5|Zirvede güçlü momentum, yükselen SMA50 ve hacim artışı; trend devamı lehine.
+7|2|SMA200 altında, alt banda yakın zayıf yapı ve yatay-negatif eğilim.
+8|5|Yeni zirvelerde SMA50/SMA200 üzerinde güçlü trend ve hacim desteği.
+9|4|SMA200 altında olsa da son 20 günde güçlü toparlanma ve SMA50'yi geri alma.
+10|3|Büyük yükseliş sonrası SMA200'den çok uzaklaşmış; momentum ile aşırı uzama riski dengede.
+11|4|SMA50 üzerinde toparlanma, genişleyen bantlar ve pozitif kısa vadeli momentum.
+12|4|SMA200 üzerinde Bollinger daralması (squeeze); yukarı kırılım potansiyeli.
+13|2|20 günde yaklaşık %100 sıçrama, üst bandın üzerinde ve SMA200 altında; tükenme/geri çekilme riski.
+14|2|Zirveden sert çöküş, SMA200'ün çok altında ve daralan bantlarla zayıf taban.
+15|4|Zirveye yakın güçlü yükseliş, SMA50 üzerinde ve artan momentum.
+16|4|SMA200 üzerinde trend devamı, üst banda yakın zirve bölgesi.
+17|1|20 günde yaklaşık %330 parabolik sıçrama, SMA200'den aşırı uzak ve şişkin bantlar; sert dönüş riski çok yüksek.
+18|2|SMA50/SMA200 altında alçalan trend, uzun üst fitiller ve zirveden uzaklaşma.
+19|2|Hacimli ani sıçrama ve SMA200'den uzaklaşma; climax sonrası geri çekilme olasılığı.
+20|2|SMA50 altında, alt banda yakın ve negatif kısa vadeli momentum.
+21|4|Güçlü yükseliş sonrası SMA50'ye sağlıklı geri çekilme, SMA200 üzerinde trend korunuyor.
+22|2|SMA200 altında yatay-zayıf yapı, alt banda yakın kapanış.
+23|4|SMA50/SMA200 üzerinde daralan bantlarla sıkışma; yukarı kırılım lehine.
+24|4|Güçlü hacimli yükseliş, SMA50 üzerinde ve üst banda yakın momentum.
+25|1|20 günde yaklaşık %140 sıçrama ve aşırı genişleyen bantlar; parabolik tükenme, sert düşüş riski.
+26|3|SMA50 üzerinde ama SMA200 altında, zirveden çekilmiş dar bantlar; kararsız.
+27|4|SMA50/SMA200 üzerine dönüş, üst banda yakın güçlü kısa vadeli momentum.
+28|2|SMA200 altında zayıf toparlanma, yön aşağı eğilimli.
+29|4|SMA200 üzerinde güçlü trend, orta bantta sağlıklı konsolidasyon.
+30|5|Yükselen SMA50/SMA200, daralan bantlarda güçlü trend ve devam potansiyeli.
+31|3|SMA200 altında ani sıçrama; sürdürülebilirlik belirsiz.
+32|4|SMA50 civarında daralan bantlarla taban oluşturma, yukarı kırılım potansiyeli.
+33|4|Güçlü yükseliş trendinde SMA50'ye geri çekilme; trend devamı lehine.
+34|2|20 günde yaklaşık %75 sıçrama, genişleyen bantlar ve üst banda yakın; geri çekilme riski.
+35|2|SMA200 altında, zirveden uzak ve zayıf yapı.
+36|4|Güçlü momentum ve zirveye yakın trend, ancak SMA200'den uzaklaşma riski izleniyor.
+37|1|Sert alçalan trend, SMA200'ün çok altında, uzun üst fitiller ve yeni dipler.
+38|2|60 günde yaklaşık %420 parabolik yükseliş ve hacim artışı; tükenme/düzeltme riski yüksek.
+39|1|Çöküş, SMA50/SMA200'ün çok altında, alt bandın altında yeni dipler.
+40|1|Alt bandın altında, SMA200'ün çok altında alçalan trend ve uzun üst fitiller.
+41|4|SMA50'yi geri alma, pozitif momentum ve toparlanma yapısı.
+42|3|SMA200'den aşırı uzak ama momentum yatay; uzama ile trend dengede.
+43|2|SMA50 civarında uzun üst fitiller ve reddedilme; SMA200 üzerinde ama zayıf.
+44|1|Alt bandın altında yeni dipler, alçalan trend ve uzun üst fitiller.
+45|2|SMA200 altında yatay-negatif yapı, zayıf kapanışlar.
+46|2|SMA50/SMA200 altında alçalan trend ve uzun üst fitiller.
+47|3|Düşüş trendi içinde tepki yükselişi; SMA200 altında kalıcılık belirsiz.
+48|4|Yükselen trendde SMA50'ye geri çekilme, SMA200 üzerinde; devam lehine.
