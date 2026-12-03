@@ -1,0 +1,228 @@
+{
+ "surum": "RZ3 v1.0 (2026-12-03): sektör rüzgârı ABD (Ç313 'ii'), YÖNTEM 3: eş = mom x lik x sg60 üçlüğü + V_ABD + sektörlü + rüzgârsız",
+ "zaman_utc": "2026-12-03 10:18:16 UTC",
+ "birim": [
+  {
+   "beklenen": "ADAY",
+   "cikan": "ADAY",
+   "tamam": true
+  },
+  {
+   "beklenen": "DÖNEMSEL ADAY",
+   "cikan": "DÖNEMSEL ADAY",
+   "tamam": true
+  },
+  {
+   "beklenen": "TUTMADI",
+   "cikan": "TUTMADI",
+   "tamam": true
+  },
+  {
+   "beklenen": "ÖLÇÜLEMEDİ",
+   "cikan": "ÖLÇÜLEMEDİ",
+   "tamam": true
+  },
+  {
+   "beklenen": "TUTMADI",
+   "cikan": "TUTMADI",
+   "tamam": true
+  },
+  {
+   "beklenen": "ÖLÇÜLEMEDİ",
+   "cikan": "ÖLÇÜLEMEDİ",
+   "tamam": true
+  },
+  {
+   "beklenen": "ADAY",
+   "cikan": "ADAY",
+   "tamam": true
+  },
+  {
+   "beklenen": "ÖLÇÜLEMEDİ (CETVEL KUSURLU)",
+   "cikan": "ÖLÇÜLEMEDİ (CETVEL KUSURLU)",
+   "tamam": true
+  },
+  {
+   "beklenen": "DÖNEMSEL ADAY",
+   "cikan": "DÖNEMSEL ADAY",
+   "tamam": true
+  },
+  {
+   "beklenen": "ÖLÇÜLEMEDİ (CETVEL KUSURLU)",
+   "cikan": "ÖLÇÜLEMEDİ (CETVEL KUSURLU)",
+   "tamam": true
+  }
+ ],
+ "model": "Sentetik r60: 4 x (sg60 - gün ortancası) - 0,03 x k34 - 0,02 x sektörsüz + 0,12 x N(0,1) (tohum 98). Gerçek r60 kullanılmaz.",
+ "acik_maske": {
+  "olay": 30,
+  "maks_fark": 5.551115123125783e-17
+ },
+ "sifir": {
+  "eski": {
+   "birlesik": {
+    "n": 14946,
+    "fark": 0.01487576813527748,
+    "alt95": 0.011236992785894368,
+    "ust95": 0.01861757064114936,
+    "medyan": 0.010358702459803044,
+    "ay": 126,
+    "se_analitik": 0.001908057693979066,
+    "alt_analitik": 0.011135975055078509,
+    "ust_analitik": 0.01861556121547645
+   },
+   "karar": "DÖNEMSEL ADAY"
+  },
+  "rz_oyn": {
+   "birlesik": {
+    "n": 14927,
+    "fark": 0.008306966466818857,
+    "alt95": 0.005909633693269574,
+    "ust95": 0.010863250021013009,
+    "medyan": 0.005774125571605521,
+    "ay": 126,
+    "se_analitik": 0.0012563528475100678,
+    "alt_analitik": 0.005844514885699124,
+    "ust_analitik": 0.01076941804793859
+   },
+   "karar": "ADAY"
+  },
+  "yontem3": {
+   "birlesik": {
+    "n": 14731,
+    "fark": 0.0029590414341424533,
+    "alt95": 0.00046733455866623737,
+    "ust95": 0.005690455874913568,
+    "medyan": 0.0011763145105341231,
+    "ay": 126,
+    "se_analitik": 0.0013236598049069447,
+    "alt_analitik": 0.0003646682165248413,
+    "ust_analitik": 0.005553414651760064
+   },
+   "karar": "ADAY"
+  }
+ },
+ "gomulu_5puan": {
+  "eski": {
+   "birlesik": {
+    "n": 14946,
+    "fark": 0.06487576813527747,
+    "alt95": 0.061236992785894374,
+    "ust95": 0.06861757064114936,
+    "medyan": 0.06035870245980304,
+    "ay": 126,
+    "se_analitik": 0.0019080576939790655,
+    "alt_analitik": 0.06113597505507851,
+    "ust_analitik": 0.06861556121547645
+   },
+   "karar": "DÖNEMSEL ADAY"
+  },
+  "rz_oyn": {
+   "birlesik": {
+    "n": 14927,
+    "fark": 0.05830696646681886,
+    "alt95": 0.05590963369326958,
+    "ust95": 0.060863250021013005,
+    "medyan": 0.05577412557160552,
+    "ay": 126,
+    "se_analitik": 0.0012563528475100676,
+    "alt_analitik": 0.05584451488569913,
+    "ust_analitik": 0.060769418047938596
+   },
+   "karar": "ADAY"
+  },
+  "yontem3": {
+   "birlesik": {
+    "n": 14731,
+    "fark": 0.052959041434142456,
+    "alt95": 0.050467334558666234,
+    "ust95": 0.05569045587491357,
+    "medyan": 0.05117631451053413,
+    "ay": 126,
+    "se_analitik": 0.0013236598049069447,
+    "alt_analitik": 0.05036466821652484,
+    "ust_analitik": 0.05555341465176006
+   },
+   "karar": "ADAY"
+  }
+ },
+ "kalibrasyon_sahte_20": {
+  "tekrar": 20,
+  "olay": 14946,
+  "adaysiz_olay": 0,
+  "aday_ortanca": 49.0,
+  "yontem3": {
+   "+0.000": {
+    "alt_pozitif_pay": 0.0,
+    "aday_pay": 0.0,
+    "fark_ort": -3.8303644495942985e-05,
+    "fark_sd": 0.0012366913367784405,
+    "hucre_ort": {
+     "2016-22": -0.00039586847142321737,
+     "2023": 0.001036544030646448,
+     "2024-26": 9.153262188682779e-05
+    }
+   },
+   "+0.020": {
+    "alt_pozitif_pay": 1.0,
+    "aday_pay": 1.0,
+    "fark_ort": 0.019961696355504054,
+    "fark_sd": 0.0012366913367784403,
+    "hucre_ort": {
+     "2016-22": 0.019604131528576783,
+     "2023": 0.02103654403064645,
+     "2024-26": 0.02009153262188683
+    }
+   },
+   "+0.035": {
+    "alt_pozitif_pay": 1.0,
+    "aday_pay": 1.0,
+    "fark_ort": 0.034961696355504064,
+    "fark_sd": 0.0012366913367784411,
+    "hucre_ort": {
+     "2016-22": 0.03460413152857678,
+     "2023": 0.03603654403064645,
+     "2024-26": 0.03509153262188683
+    }
+   }
+  },
+  "rz_oyn": {
+   "+0.000": {
+    "alt_pozitif_pay": 1.0,
+    "aday_pay": 1.0,
+    "fark_ort": 0.005552996417657658,
+    "fark_sd": 0.00128106206419666,
+    "hucre_ort": {
+     "2016-22": 0.002978806116676812,
+     "2023": 0.01147074897515881,
+     "2024-26": 0.0071313560345884295
+    }
+   },
+   "+0.020": {
+    "alt_pozitif_pay": 1.0,
+    "aday_pay": 1.0,
+    "fark_ort": 0.025552996417657663,
+    "fark_sd": 0.0012810620641966611,
+    "hucre_ort": {
+     "2016-22": 0.02297880611667681,
+     "2023": 0.0314707489751588,
+     "2024-26": 0.027131356034588428
+    }
+   },
+   "+0.035": {
+    "alt_pozitif_pay": 1.0,
+    "aday_pay": 1.0,
+    "fark_ort": 0.04055299641765766,
+    "fark_sd": 0.0012810620641966592,
+    "hucre_ort": {
+     "2016-22": 0.03797880611667681,
+     "2023": 0.046470748975158814,
+     "2024-26": 0.042131356034588424
+    }
+   }
+  },
+  "cetvel_kusurlu": false,
+  "sure_sn": 2.6
+ },
+ "sure_sn": 164.6
+}

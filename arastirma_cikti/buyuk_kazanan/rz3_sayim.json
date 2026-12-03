@@ -1,0 +1,135 @@
+{
+ "surum": "RZ3 v1.0 (2026-12-03): sektör rüzgârı ABD (Ç313 'ii'), YÖNTEM 3: eş = mom x lik x sg60 üçlüğü + V_ABD + sektörlü + rüzgârsız",
+ "zaman_utc": "2026-12-03 10:15:31 UTC",
+ "olay_toplam": 15834,
+ "hucre": {
+  "2016-22": {
+   "olay": 7696,
+   "eski_es_tamam": 7696,
+   "rz_oyn_tamam": 7680,
+   "yontem3_tamam": 7608,
+   "dusen_3": 88,
+   "dusen_pay_3": 0.011434511434511435,
+   "sg60siz_3_tamam": 7696,
+   "es_sayisi_eski": {
+    "min": 29.0,
+    "p10": 46.0,
+    "ortanca": 66.0,
+    "ort": 76.43529106029106,
+    "p90": 120.0,
+    "maks": 208.0
+   },
+   "es_sayisi_rz_oyn": {
+    "min": 3.0,
+    "p10": 12.0,
+    "ortanca": 27.0,
+    "ort": 33.01901041666667,
+    "p90": 61.0,
+    "maks": 167.0
+   },
+   "es_sayisi_3": {
+    "min": 3.0,
+    "p10": 7.0,
+    "ortanca": 17.0,
+    "ort": 20.148790746582545,
+    "p90": 37.0,
+    "maks": 87.0
+   },
+   "olay_havuzda_3": 1,
+   "bilgi_gerekli": false
+  },
+  "2023": {
+   "olay": 1918,
+   "eski_es_tamam": 1917,
+   "rz_oyn_tamam": 1917,
+   "yontem3_tamam": 1893,
+   "dusen_3": 24,
+   "dusen_pay_3": 0.012519561815336464,
+   "sg60siz_3_tamam": 1917,
+   "es_sayisi_eski": {
+    "min": 39.0,
+    "p10": 93.60000000000002,
+    "ortanca": 128.0,
+    "ort": 129.56755346896193,
+    "p90": 164.0,
+    "maks": 237.0
+   },
+   "es_sayisi_rz_oyn": {
+    "min": 3.0,
+    "p10": 21.0,
+    "ortanca": 48.0,
+    "ort": 59.810119979134065,
+    "p90": 122.0,
+    "maks": 203.0
+   },
+   "es_sayisi_3": {
+    "min": 3.0,
+    "p10": 7.0,
+    "ortanca": 21.0,
+    "ort": 27.054939249867935,
+    "p90": 64.0,
+    "maks": 103.0
+   },
+   "olay_havuzda_3": 0,
+   "bilgi_gerekli": false
+  },
+  "2024-26": {
+   "olay": 5973,
+   "eski_es_tamam": 5333,
+   "rz_oyn_tamam": 5330,
+   "yontem3_tamam": 5230,
+   "dusen_3": 103,
+   "dusen_pay_3": 0.019313707106694167,
+   "sg60siz_3_tamam": 5333,
+   "es_sayisi_eski": {
+    "min": 41.0,
+    "p10": 109.0,
+    "ortanca": 143.0,
+    "ort": 142.22482655165948,
+    "p90": 175.0,
+    "maks": 263.0
+   },
+   "es_sayisi_rz_oyn": {
+    "min": 3.0,
+    "p10": 24.0,
+    "ortanca": 55.0,
+    "ort": 63.6375234521576,
+    "p90": 120.0,
+    "maks": 201.0
+   },
+   "es_sayisi_3": {
+    "min": 3.0,
+    "p10": 7.0,
+    "ortanca": 21.0,
+    "ort": 27.478393881453155,
+    "p90": 64.0,
+    "maks": 102.0
+   },
+   "olay_havuzda_3": 1,
+   "bilgi_gerekli": false
+  }
+ },
+ "havuz": {
+  "ok_hisse_gun_olay_gunleri": 3100925,
+  "uygun_pay": 0.5559163797899014,
+  "vabd_pay": 0.7839386634633214,
+  "sektorlu_pay": 0.706881333795561,
+  "ruzgar_pay_d1": 0.1509649540056596
+ },
+ "donemsiz_olay": 247,
+ "donemsiz_giris": [
+  "2015-08-26",
+  "2015-12-31"
+ ],
+ "olay_t_ne_d1": 5,
+ "olay_vabd": 15834,
+ "olay_sektorlu": 15834,
+ "gelecek_denetimi": {
+  "olay": 30,
+  "es": 30,
+  "olay_son_bar_t": 30,
+  "tuttu": true
+ },
+ "sure_sn": 158.9,
+ "not": "getiri okunmadı: eş sayıları okR maskesiyle"
+}
