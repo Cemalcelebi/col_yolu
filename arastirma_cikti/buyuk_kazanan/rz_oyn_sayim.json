@@ -1,0 +1,142 @@
+{
+ "surum": "RZ_OYN v1.0 (2026-12-03): sektör rüzgârı ABD (Ç313 'ii'), eş kontrol momentum x likidite x OYNAKLIK üçlüsü (yöntem 2)",
+ "zaman_utc": "2026-12-03 09:46:56 UTC",
+ "olay_toplam": 15834,
+ "hucre": {
+  "2016-22": {
+   "olay": 7696,
+   "r60_olculebilir": 7696,
+   "eski_es_tamam": 7696,
+   "yeni_es_tamam": 7680,
+   "dusen_yeni": 16,
+   "dusen_pay": 0.002079002079002079,
+   "dusen_sg60_yok": 0,
+   "dusen_es_az": 16,
+   "ikilik_tamam": 7692,
+   "es_sayisi_eski": {
+    "min": 29.0,
+    "p10": 46.0,
+    "ortanca": 66.0,
+    "ort": 76.43529106029106,
+    "p90": 120.0,
+    "maks": 208.0
+   },
+   "es_sayisi_yeni": {
+    "min": 3.0,
+    "p10": 12.0,
+    "ortanca": 27.0,
+    "ort": 33.01901041666667,
+    "p90": 61.0,
+    "maks": 167.0
+   },
+   "sg60_olay_kapsama": 1.0,
+   "sg60_olay": {
+    "min": 0.0019285908774249816,
+    "p10": 0.01203674097985866,
+    "ortanca": 0.02460992494092877,
+    "ort": 0.02991015294847616,
+    "p90": 0.05389038626457569,
+    "maks": 0.728363319904231
+   },
+   "ikilik_gerekli": false
+  },
+  "2023": {
+   "olay": 1918,
+   "r60_olculebilir": 1917,
+   "eski_es_tamam": 1917,
+   "yeni_es_tamam": 1917,
+   "dusen_yeni": 0,
+   "dusen_pay": 0.0,
+   "dusen_sg60_yok": 0,
+   "dusen_es_az": 0,
+   "ikilik_tamam": 1917,
+   "es_sayisi_eski": {
+    "min": 39.0,
+    "p10": 93.60000000000002,
+    "ortanca": 128.0,
+    "ort": 129.56755346896193,
+    "p90": 164.0,
+    "maks": 237.0
+   },
+   "es_sayisi_yeni": {
+    "min": 3.0,
+    "p10": 21.0,
+    "ortanca": 48.0,
+    "ort": 59.810119979134065,
+    "p90": 122.0,
+    "maks": 203.0
+   },
+   "sg60_olay_kapsama": 1.0,
+   "sg60_olay": {
+    "min": 0.001387553022482376,
+    "p10": 0.013722593163137661,
+    "ortanca": 0.029548027768233277,
+    "ort": 0.03406214195332788,
+    "p90": 0.05865621104251195,
+    "maks": 0.29506194874877034
+   },
+   "ikilik_gerekli": false
+  },
+  "2024-26": {
+   "olay": 5973,
+   "r60_olculebilir": 5333,
+   "eski_es_tamam": 5333,
+   "yeni_es_tamam": 5330,
+   "dusen_yeni": 3,
+   "dusen_pay": 0.000562535158447403,
+   "dusen_sg60_yok": 0,
+   "dusen_es_az": 3,
+   "ikilik_tamam": 5333,
+   "es_sayisi_eski": {
+    "min": 41.0,
+    "p10": 109.0,
+    "ortanca": 143.0,
+    "ort": 142.22482655165948,
+    "p90": 175.0,
+    "maks": 263.0
+   },
+   "es_sayisi_yeni": {
+    "min": 3.0,
+    "p10": 24.0,
+    "ortanca": 55.0,
+    "ort": 63.6375234521576,
+    "p90": 120.0,
+    "maks": 201.0
+   },
+   "sg60_olay_kapsama": 1.0,
+   "sg60_olay": {
+    "min": 0.0011921093477158594,
+    "p10": 0.013786349796833392,
+    "ortanca": 0.03007484738239934,
+    "ort": 0.03467893509114353,
+    "p90": 0.059993851737937365,
+    "maks": 0.3384319174543917
+   },
+   "ikilik_gerekli": false
+  }
+ },
+ "dusme_cetvel": {
+  "girdi": 490302,
+  "sembol_yok": 0,
+  "sinyal_bar_gecersiz": 0,
+  "giris_yok": 418,
+  "giris_gec": 28,
+  "likidite_alt20": 39975,
+  "bolunme_gecmis": 5795,
+  "evren_once": 0,
+  "gecmis_eksik": 856,
+  "havuz_az": 0,
+  "havuz_disi": 46626,
+  "tekil": 427396
+ },
+ "durum_satir_c": 490302,
+ "havuz_sg60_kapsama_olay_gunleri": 0.9999806509348017,
+ "gelecek_denetimi": {
+  "olay": 30,
+  "es": 30,
+  "olay_son_bar_t": 30,
+  "tuttu": true
+ },
+ "sure_sn": 140.2,
+ "not": "getiri okunmadı: eş sayıları okR (r60 ölçülebilir) maskesiyle"
+}
