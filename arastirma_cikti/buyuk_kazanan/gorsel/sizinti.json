@@ -1,0 +1,85 @@
+{
+ "levha_metin_parcasi": {},
+ "levha_boyut_px": {
+  "BK_ETIKETLI_A.png": [
+   3000,
+   4000
+  ],
+  "BK_ETIKETLI_B.png": [
+   3000,
+   4000
+  ],
+  "BK_KOR_levha_1.png": [
+   2400,
+   3000
+  ],
+  "BK_KOR_levha_2.png": [
+   2400,
+   3000
+  ],
+  "BK_KOR_levha_3.png": [
+   2400,
+   3000
+  ],
+  "BK_KOR_levha_4.png": [
+   2400,
+   3000
+  ],
+  "BK_KOR_levha_5.png": [
+   2400,
+   3000
+  ],
+  "BK_KOR_levha_6.png": [
+   2400,
+   3000
+  ],
+  "BK_KOR_levha_7.png": [
+   2400,
+   3000
+  ],
+  "BK_KOR_levha_8.png": [
+   2400,
+   3000
+  ]
+ },
+ "soru_sembol_tarih": {
+  "BK_QWEN_SORU_KOR.txt": [],
+  "BK_QWEN_SORU_ETIKETLI.txt": []
+ },
+ "dosya_adi_sembol": [],
+ "tek_px_kumesi": [
+  [
+   1400,
+   1000
+  ]
+ ],
+ "tek_metin_parcasi_n": 0,
+ "tek_dosya_boyutu_auc": 0.4641,
+ "tek_dosya_boyutu_ortanca": {
+  "BK": 115186.5,
+  "BKy": 116059.0
+ },
+ "tek_kimlik_sirasi_auc": 0.5115,
+ "tek_dosya_mtime_auc": 0.5419,
+ "kor_numara_auc": 0.5260416666666666,
+ "kor_tek_dosya_boyutu_auc": 0.4565972222222222,
+ "ayriklik": {
+  "etiketli_gemini_olay_kesisim": 0,
+  "etiketli_kor_olay_kesisim": 0,
+  "etiketli_gemini_sembol_kesisim": 0,
+  "kor_gemini_altkume": true,
+  "sembol_tekrar": {
+   "kor": 0,
+   "etiketli": 0,
+   "gemini": 0
+  },
+  "son_tarih": "2024-12-06"
+ },
+ "eslesme": {
+  "ayni_ceyrek": 82,
+  "ayni_yil": 112,
+  "cift": 112
+ },
+ "hata": [],
+ "GECTI": true
+}

@@ -1,0 +1,115 @@
+{
+ "kor_rastgele": {
+  "gecerli": 48,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 0.5686,
+  "alt": 0.4028,
+  "ust": 0.7292,
+  "AYIRIYOR": false
+ },
+ "kor_kusursuz": {
+  "gecerli": 48,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 1.0,
+  "alt": 1.0,
+  "ust": 1.0,
+  "AYIRIYOR": true
+ },
+ "kor_ters": {
+  "gecerli": 48,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 0.0,
+  "alt": 0.0,
+  "ust": 0.0,
+  "AYIRIYOR": false
+ },
+ "kor_bozuk": {
+  "gecerli": 36,
+  "eksik": 12,
+  "bozuk": 10,
+  "tekrar": 1,
+  "auc": 1.0,
+  "alt": 1.0,
+  "ust": 1.0,
+  "AYIRIYOR": true
+ },
+ "kor_tablo": {
+  "gecerli": 48,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 1.0,
+  "alt": 1.0,
+  "ust": 1.0,
+  "AYIRIYOR": true
+ },
+ "gemini_rastgele": {
+  "gecerli": 200,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 0.5474,
+  "alt": 0.4675,
+  "ust": 0.6276,
+  "AYIRIYOR": false
+ },
+ "gemini_kusursuz": {
+  "gecerli": 200,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 1.0,
+  "alt": 1.0,
+  "ust": 1.0,
+  "AYIRIYOR": true
+ },
+ "gemini_ters": {
+  "gecerli": 200,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 0.0,
+  "alt": 0.0,
+  "ust": 0.0,
+  "AYIRIYOR": false
+ },
+ "gemini_bozuk": {
+  "gecerli": 157,
+  "eksik": 43,
+  "bozuk": 41,
+  "tekrar": 1,
+  "auc": 1.0,
+  "alt": 1.0,
+  "ust": 1.0,
+  "AYIRIYOR": true
+ },
+ "gemini_tablo": {
+  "gecerli": 200,
+  "eksik": 0,
+  "bozuk": 0,
+  "tekrar": 0,
+  "auc": 1.0,
+  "alt": 1.0,
+  "ust": 1.0,
+  "AYIRIYOR": true
+ },
+ "kor_rastgele_yanlis_alarm_200": 0.04,
+ "gemini_rastgele_yanlis_alarm_200": 0.03,
+ "beklenti": {
+  "kor_kusursuz": true,
+  "kor_ters": true,
+  "gemini_kusursuz": true,
+  "kor_bozuk_eksik": true,
+  "kor_bozuk_bozuk": true,
+  "kor_bozuk_tekrar": true,
+  "kor_tablo_gecerli": true,
+  "gemini_tablo_gecerli": true
+ },
+ "GECTI": true
+}

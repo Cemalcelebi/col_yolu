@@ -1,0 +1,17 @@
+# Cemal icin: iki etiketli levhayi (BK_ETIKETLI_A.png ve BK_ETIKETLI_B.png) bu metinle birlikte ayni anda Qwen'e ver.
+
+You are given two sheets of 12 stock charts each. Each chart is an anonymous US stock: daily candlesticks for the last 120 trading days up to
+and including the signal day (bar 0 = the last bar shown; nothing after bar 0 is shown). Green candle = close above open, red = close below
+open. Overlays: Bollinger Bands (20, 2) with the middle band (SMA20), the 50-day moving average (orange) and the 200-day moving average (blue).
+Volume bars at the bottom (unitless). Price rescaled so that the first bar's close = 100, log axis. All are volatile stocks.
+
+Sheet A = stocks that ROSE by at least 50% over the next 60 trading days.
+Sheet B = stocks that FELL by at least 33% over the next 60 trading days.
+Both sheets show ONLY the period BEFORE the move.
+
+Task: list at most 8 visual differences that separate group A from group B and that could be measured from the chart. For each one give:
+(a) what you see;
+(b) how to turn it into a number (for example: "the lows of the last 20 bars are rising", "close is above the upper Bollinger band on bar 0",
+    "volume of the last 5 bars divided by the average volume of the previous 50 bars");
+(c) count it: in how many of the 12 A charts and in how many of the 12 B charts it is present (list the chart labels).
+Mark anything you are not sure about with "not sure". If you see no real difference, say "no difference".

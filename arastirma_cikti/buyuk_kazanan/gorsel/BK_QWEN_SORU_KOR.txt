@@ -1,0 +1,15 @@
+# Cemal icin: bu metni her KOR levhayla (BK_KOR_levha_1..8.png) birlikte Qwen'e ver; yaniti satir satir bir .txt'ye kopyala.
+
+You are looking at a sheet of 6 stock charts. Each chart is an anonymous US stock: daily candlesticks for the last 120 trading days
+up to and including the signal day (bar 0 = the last bar shown; nothing after bar 0 is shown). Green candle = close above open, red = close
+below open. Overlays: Bollinger Bands (20, 2) with the middle band (SMA20), the 50-day moving average (orange) and the 200-day moving average
+(blue). Volume bars are at the bottom (unitless). Price is rescaled so that the first bar's close = 100, on a log axis; the real price level is
+not shown. All of these are volatile stocks. Roughly half of all the charts in this exercise rose by at least 50% over the next 60 trading
+days; the other half fell by at least 33% over the next 60 trading days.
+
+Task: for each of the 6 charts on this sheet (use the number in each chart's title), give a score from 1 to 5:
+5 = a large rise is very likely, 4 = a rise is more likely, 3 = cannot tell, 2 = a fall is more likely, 1 = a large fall is very likely,
+and a one-sentence reason based only on what you see in the chart. Do not give 3 to everything; separate them even if you are unsure.
+
+OUTPUT FORMAT (mandatory, nothing else, one line per chart):
+number | score | reason
