@@ -785,7 +785,7 @@ _BKG2_HTML = r"""<title>__BASLIK__</title>
   --sec-zemin:#1d2321; --sec-yazi:#ffffff;
   --b-dus:rgba(215,48,39,.18); --b-yuk:rgba(26,152,80,.18); --b-bel:rgba(102,112,107,.20); --b-cizgi:#1d2321;
   --b-kenar-dus:rgba(215,48,39,.55); --b-kenar-yuk:rgba(26,152,80,.55); --b-kenar-bel:rgba(102,112,107,.55);
-  --isk-vurgu:#c26a00; --isk-yazi:#ffffff; --rozet-zemin:#1d2321; --rozet-yazi:#ffffff;
+  --isk-vurgu:#c26a00; --isk-yazi:#ffffff; --renkli-yazi:#ffffff; --rozet-zemin:#1d2321; --rozet-yazi:#ffffff;
   --yazi-f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -795,7 +795,7 @@ _BKG2_HTML = r"""<title>__BASLIK__</title>
   --sec-zemin:#e7ebe9; --sec-yazi:#111413;
   --b-dus:rgba(240,96,90,.22); --b-yuk:rgba(60,196,111,.20); --b-bel:rgba(152,162,157,.20); --b-cizgi:#e7ebe9;
   --b-kenar-dus:rgba(240,96,90,.6); --b-kenar-yuk:rgba(60,196,111,.6); --b-kenar-bel:rgba(152,162,157,.6);
-  --isk-vurgu:#f0a040; --isk-yazi:#111413; --rozet-zemin:#e7ebe9; --rozet-yazi:#111413; color-scheme:dark}}
+  --isk-vurgu:#f0a040; --isk-yazi:#111413; --renkli-yazi:#ffffff; --rozet-zemin:#e7ebe9; --rozet-yazi:#111413; color-scheme:dark}}
 :root[data-theme="dark"]{
   --zemin:#111413; --yuzey:#181c1a; --yazi:#e7ebe9; --soluk:#98a29d; --cizgi:#2b322f;
   --vurgu:#7aa7f0; --yuk:#3cc46f; --dus:#f0605a; --hyuk:rgba(60,196,111,.35); --hdus:rgba(240,96,90,.35);
@@ -803,7 +803,7 @@ _BKG2_HTML = r"""<title>__BASLIK__</title>
   --sec-zemin:#e7ebe9; --sec-yazi:#111413;
   --b-dus:rgba(240,96,90,.22); --b-yuk:rgba(60,196,111,.20); --b-bel:rgba(152,162,157,.20); --b-cizgi:#e7ebe9;
   --b-kenar-dus:rgba(240,96,90,.6); --b-kenar-yuk:rgba(60,196,111,.6); --b-kenar-bel:rgba(152,162,157,.6);
-  --isk-vurgu:#f0a040; --isk-yazi:#111413; --rozet-zemin:#e7ebe9; --rozet-yazi:#111413; color-scheme:dark}
+  --isk-vurgu:#f0a040; --isk-yazi:#111413; --renkli-yazi:#ffffff; --rozet-zemin:#e7ebe9; --rozet-yazi:#111413; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--zemin);color:var(--yazi);font-family:var(--yazi-f);font-size:15px;overflow-x:hidden}
@@ -826,9 +826,9 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .sira > button{flex:1 1 0;min-width:0;padding:0 6px}
 .etiket{font-size:12px;color:var(--soluk);letter-spacing:.04em;text-transform:uppercase;margin:4px 0 -2px}
 .isaret > button{font-weight:600}
-.isaret > button[data-i="✗"][aria-pressed="true"]{background:var(--dus);border-color:var(--dus);color:#fff}
-.isaret > button[data-i="?"][aria-pressed="true"]{background:var(--soluk);border-color:var(--soluk);color:#fff}
-.isaret > button[data-i="✓"][aria-pressed="true"]{background:var(--yuk);border-color:var(--yuk);color:#fff}
+.isaret > button[data-i="✗"][aria-pressed="true"]{background:var(--dus);border-color:var(--dus);color:var(--renkli-yazi)}
+.isaret > button[data-i="?"][aria-pressed="true"]{background:var(--soluk);border-color:var(--soluk);color:var(--renkli-yazi)}
+.isaret > button[data-i="✓"][aria-pressed="true"]{background:var(--yuk);border-color:var(--yuk);color:var(--renkli-yazi)}
 .lejant{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--soluk)}
 .lejant i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
 textarea{width:100%;min-height:96px;font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--yuzey);color:var(--yazi);
