@@ -1,0 +1,67 @@
+{
+ "anahtar_sha256": "458bc640e1c174cdc7af65c7a3f65cb62086eb5fb9550a63cc4275e5c297e103",
+ "anahtar_yol": "/root/.kasa/ham/bk/gorsel2/anahtar2.json",
+ "kesim_ayar": {
+  "bosluk_gun": 30,
+  "gercek_a": 3.0,
+  "gercek_b": 3.0,
+  "gercek_d": 1.5,
+  "ince_esik_usd": 50000.0,
+  "ince_pencere": 60,
+  "kop_min_gun": 5,
+  "kop_once": 20,
+  "kop_sonra": 20,
+  "kop_sonra_bas": 2,
+  "kusur_a": 2.5,
+  "kusur_b": 1.5,
+  "kusur_d": 1.25,
+  "min_yil": 3.0,
+  "oran_ust": 4.0
+ },
+ "kimlik": {
+  "kor": 0.98,
+  "ortak": 200
+ },
+ "kod_sha256": "415577b1eb1388e23940befbc41c486642558ba398fc7c6205f701b5943d2210",
+ "sayim": {
+  "atlanan": 53,
+  "atlanan_sinif": {
+   "BK": 30,
+   "BKy": 23
+  },
+  "atlanan_sinif_neden": {
+   "BK": {
+    "Tiingo'da sinyal günü yok / boş": 2,
+    "kesim sonrası geçmiş < 3 yıl": 24,
+    "kimlik sınaması geçmedi": 4
+   },
+   "BKy": {
+    "Tiingo'da sinyal günü yok / boş": 2,
+    "kesim sonrası geçmiş < 3 yıl": 20,
+    "kopukluk belirsiz": 1
+   }
+  },
+  "cift": 30,
+  "ciftsiz_kalan_BK": 34,
+  "dislanan_olay": 224,
+  "dislanan_sembol_olay": 129,
+  "grafik": 60,
+  "havuz": 526,
+  "havuz_BK": 245,
+  "havuz_BKy": 281,
+  "havuz_once": 879,
+  "incelenen": 147,
+  "incelenen_sinif": {
+   "BK": 94,
+   "BKy": 53
+  },
+  "uygun": 94
+ },
+ "surum": "KOR2 v1.0 (2026-12-03)",
+ "tiingo": {
+  "istek": 194,
+  "onbellek": 0
+ },
+ "tohum": 20261204,
+ "uygunluk_sha256": "484a99dad2073a9e7d7a6319a374e1adaad890f9255f1debb765d3550b432be7"
+}

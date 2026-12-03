@@ -301,8 +301,73 @@ def test_ek1():
     kontrol("ay içi karıştırma: ay katmanlı NET yanlısız (|ort| < 0,5 puan)", abs(np.mean(kat)) < 0.005, f"{np.mean(kat):+.4f}")
 
 
+def test_paket2():
+    """bk_qwen_paket2: pencere kesimi, ölçekleme, sızıntı kapıları (sentetik)."""
+    import bk_qwen_paket2 as P2
+    O, H, L, C, V = _seri(400, tohum=7)
+    O, H, L, C, V = (x.copy() for x in (O, H, L, C, V))
+    C[100] = np.nan                                   # geçersiz bar atlanır
+    t = 300
+    p = P2.bkq2_pencere(O, H, L, C, V, t, 249)
+    gec = [i for i in range(t + 1) if np.isfinite(C[i])][-250:]
+    kontrol("P2 pencere 250 geçerli bar, bar -249..0", len(p["bar"]) == 250 and p["bar"][0] == -249 and p["bar"][-1] == 0)
+    kontrol("P2 pencere satırları = son 250 geçerli satır, max = t", list(p["satir"]) == gec and int(p["satir"].max()) == t)
+    kontrol("P2 bar 0 kapanışı 100", abs(p["c"][-1] - 100.0) < 1e-12)
+    r_ham = C[gec][1:] / C[gec][:-1] - 1
+    r_pen = p["c"][1:] / p["c"][:-1] - 1
+    kontrol("P2 ölçekleme oranları korur", np.allclose(r_ham, r_pen) and np.allclose((H[gec] - L[gec]) / C[gec], (p["h"] - p["l"]) / p["c"]))
+    kontrol("P2 dv = C x V / 1000", np.allclose(p["dv"], C[gec] * V[gec] / 1000))
+    # bölünme: fiyat / 2, adet x 2 -> ölçekli fiyat ve dv aynı
+    p2 = P2.bkq2_pencere(O / 2, H / 2, L / 2, C / 2, V * 2, t, 249)
+    kontrol("P2 bölünmeye duyarsız (fiyat ve dv)", np.allclose(p["c"], p2["c"]) and np.allclose(p["dv"], p2["dv"]))
+    # gelecek: t sonrası değişince pencere aynı
+    C2 = C.copy(); C2[t + 1:] *= 3
+    p3 = P2.bkq2_pencere(O, H, L, C2, V, t, 249)
+    kontrol("P2 t sonrası barlar pencereyi değiştirmez", np.array_equal(p["c"], p3["c"]))
+    kontrol("P2 kısa geçmiş: daha az bar", len(P2.bkq2_pencere(O, H, L, C, V, 50, 249)["bar"]) == 51)
+    C3 = C.copy(); C3[t] = np.nan
+    kontrol("P2 sinyal günü geçersizse pencere yok", P2.bkq2_pencere(O, H, L, C3, V, t, 249) is None)
+    y = P2._bkq2_yuvarla(np.array([123.456789, 0.00123456789, 98765.4321, 0.0]), 5)
+    kontrol("P2 5 anlamlı basamak", np.allclose(y, [123.46, 0.0012346, 98765.0, 0.0]))
+    # sızıntı kapıları
+    E = pd.DataFrame({"event_id": [1, 2], "kind": ["wind", "control"], "signal_date": ["2022-12-29", "2022-06-01"],
+                      "entry_date": ["2022-12-30", "2022-06-02"]})
+    def w(eid, bars, c0=100.0):
+        return pd.DataFrame({"event_id": eid, "bar": bars, "o": 1.0, "h": 1.0, "l": 1.0, "c": [1.0] * (len(bars) - 1) + [c0], "dv": 1})
+    W = {"wind": w(1, [-2, -1, 0]), "control": w(2, [-1, 0])}
+    kontrol("P2 kapı temiz veride geçer", P2.bkq2_sizinti_kapisi(E, W)["tuttu"])
+    def durur(E_, W_):
+        try:
+            P2.bkq2_sizinti_kapisi(E_, W_)
+            return False
+        except P2.BKQ2Hata:
+            return True
+    E1 = E.copy(); E1.loc[0, "signal_date"] = "2023-01-03"
+    E2 = E.copy(); E2.loc[0, "entry_date"] = "2023-01-03"
+    kontrol("P2 kapı: 2023 sinyali durdurur", durur(E1, W))
+    kontrol("P2 kapı: 2023 girişi durdurur", durur(E2, W))
+    kontrol("P2 kapı: bar > 0 durdurur", durur(E, {"wind": w(1, [-1, 0, 1]), "control": W["control"]}))
+    kontrol("P2 kapı: bar 0 c != 100 durdurur", durur(E, {"wind": w(1, [-1, 0], 99.0), "control": W["control"]}))
+    kontrol("P2 kapı: eksik event_id durdurur", durur(E, {"wind": w(1, [-1, 0]), "control": w(3, [-1, 0])}))
+    kontrol("P2 kapı: olay_id sütunu durdurur", durur(E.assign(olay_id="x"), W))
+    # olay seçimi: K2, sınır dışı, mühürlü, r60 > 20 kontrol atılır
+    R = pd.DataFrame({"olay_id": ["a", "b", "c", "d", "e", "f"], "tur": ["ruzgar", "ruzgar", "kontrol", "kontrol", "ruzgar", "ruzgar"],
+                      "hucre": ["K1", "K2", "K1", "K1", "K1", "K1"],
+                      "tarih": pd.to_datetime(["2020-01-02", "2023-01-03", "2020-01-02", "2020-01-02", "2022-12-30", "2021-05-05"]),
+                      "giris": pd.to_datetime(["2020-01-03", "2023-01-04", "2020-01-03", "2020-01-03", "2023-01-03", "2021-05-06"]),
+                      "r60": [0.1, 0.1, 25.0, 0.2, 0.1, 0.3], "sembol": list("ABCDEF")})
+    X, say = P2.bkq2_olaylar(R, {"f"})
+    kontrol("P2 olay seçimi (K1, sınır, mühürlü, r60 > 20 kontrol)", sorted(X.olay_id) == ["a", "d"] and say["sinir_disi_atilan"] == 1
+            and say["muhurlu_set_cikarilan"] == 1 and say["kontrol_r60_20_ustu_atilan"] == 1)
+    try:
+        P2.bkq2_yaz(os.path.join(KOK, "gecici_cikti_deneme"))
+        kontrol("P2 repo içi çıktı durur", False)
+    except P2.BKQ2Hata:
+        kontrol("P2 repo içi çıktı durur", not os.path.exists(os.path.join(KOK, "gecici_cikti_deneme")))
+
+
 if __name__ == "__main__":
-    for f in (test_ozellik, test_gelecek, test_bayrak, test_olculer, test_karar, test_mekanik, test_kapi, test_kor48, test_surec, test_ek1):
+    for f in (test_ozellik, test_gelecek, test_bayrak, test_olculer, test_karar, test_mekanik, test_kapi, test_kor48, test_surec, test_ek1, test_paket2):
         try:
             f()
         except Exception as e:  # noqa: BLE001

@@ -1,0 +1,378 @@
+{
+ "bootstrap": 2000,
+ "deneme": 1000,
+ "karar": "alt uç > 0.5 TUTTU; üst uç < 0.65 TUTMADI; aksi ÖLÇÜLEMEDİ; n < 40 YETERSİZ",
+ "sure_sn": 41.9,
+ "surum": "KOR2 v1.0 (2026-12-03)",
+ "tablo": [
+  {
+   "OLCULEMEDI": 0.533,
+   "TUTMADI": 0.444,
+   "TUTTU": 0.023,
+   "auc_ortalama": 0.4992,
+   "deneme": 1000,
+   "isabet": 0.5,
+   "kararsiz": 0.0,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.7,
+   "TUTMADI": 0.207,
+   "TUTTU": 0.093,
+   "auc_ortalama": 0.5517,
+   "deneme": 1000,
+   "isabet": 0.55,
+   "kararsiz": 0.0,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.686,
+   "TUTMADI": 0.075,
+   "TUTTU": 0.239,
+   "auc_ortalama": 0.6042,
+   "deneme": 1000,
+   "isabet": 0.6,
+   "kararsiz": 0.0,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.529,
+   "TUTMADI": 0.025,
+   "TUTTU": 0.446,
+   "auc_ortalama": 0.6478,
+   "deneme": 1000,
+   "isabet": 0.65,
+   "kararsiz": 0.0,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.298,
+   "TUTMADI": 0.002,
+   "TUTTU": 0.7,
+   "auc_ortalama": 0.6986,
+   "deneme": 1000,
+   "isabet": 0.7,
+   "kararsiz": 0.0,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.028,
+   "TUTMADI": 0.0,
+   "TUTTU": 0.972,
+   "auc_ortalama": 0.7956,
+   "deneme": 1000,
+   "isabet": 0.8,
+   "kararsiz": 0.0,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.559,
+   "TUTMADI": 0.406,
+   "TUTTU": 0.035,
+   "auc_ortalama": 0.5038,
+   "deneme": 1000,
+   "isabet": 0.5,
+   "kararsiz": 0.2,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.67,
+   "TUTMADI": 0.218,
+   "TUTTU": 0.112,
+   "auc_ortalama": 0.5541,
+   "deneme": 1000,
+   "isabet": 0.55,
+   "kararsiz": 0.2,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.68,
+   "TUTMADI": 0.104,
+   "TUTTU": 0.216,
+   "auc_ortalama": 0.5944,
+   "deneme": 1000,
+   "isabet": 0.6,
+   "kararsiz": 0.2,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.542,
+   "TUTMADI": 0.037,
+   "TUTTU": 0.421,
+   "auc_ortalama": 0.644,
+   "deneme": 1000,
+   "isabet": 0.65,
+   "kararsiz": 0.2,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.324,
+   "TUTMADI": 0.004,
+   "TUTTU": 0.672,
+   "auc_ortalama": 0.6966,
+   "deneme": 1000,
+   "isabet": 0.7,
+   "kararsiz": 0.2,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.038,
+   "TUTMADI": 0.0,
+   "TUTTU": 0.962,
+   "auc_ortalama": 0.7869,
+   "deneme": 1000,
+   "isabet": 0.8,
+   "kararsiz": 0.2,
+   "n": 40
+  },
+  {
+   "OLCULEMEDI": 0.358,
+   "TUTMADI": 0.614,
+   "TUTTU": 0.028,
+   "auc_ortalama": 0.501,
+   "deneme": 1000,
+   "isabet": 0.5,
+   "kararsiz": 0.0,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.561,
+   "TUTMADI": 0.345,
+   "TUTTU": 0.094,
+   "auc_ortalama": 0.5481,
+   "deneme": 1000,
+   "isabet": 0.55,
+   "kararsiz": 0.0,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.584,
+   "TUTMADI": 0.137,
+   "TUTTU": 0.279,
+   "auc_ortalama": 0.6008,
+   "deneme": 1000,
+   "isabet": 0.6,
+   "kararsiz": 0.0,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.431,
+   "TUTMADI": 0.036,
+   "TUTTU": 0.533,
+   "auc_ortalama": 0.6509,
+   "deneme": 1000,
+   "isabet": 0.65,
+   "kararsiz": 0.0,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.212,
+   "TUTMADI": 0.007,
+   "TUTTU": 0.781,
+   "auc_ortalama": 0.6957,
+   "deneme": 1000,
+   "isabet": 0.7,
+   "kararsiz": 0.0,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.008,
+   "TUTMADI": 0.0,
+   "TUTTU": 0.992,
+   "auc_ortalama": 0.7999,
+   "deneme": 1000,
+   "isabet": 0.8,
+   "kararsiz": 0.0,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.478,
+   "TUTMADI": 0.495,
+   "TUTTU": 0.027,
+   "auc_ortalama": 0.4983,
+   "deneme": 1000,
+   "isabet": 0.5,
+   "kararsiz": 0.2,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.64,
+   "TUTMADI": 0.264,
+   "TUTTU": 0.096,
+   "auc_ortalama": 0.5472,
+   "deneme": 1000,
+   "isabet": 0.55,
+   "kararsiz": 0.2,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.642,
+   "TUTMADI": 0.113,
+   "TUTTU": 0.245,
+   "auc_ortalama": 0.5925,
+   "deneme": 1000,
+   "isabet": 0.6,
+   "kararsiz": 0.2,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.5,
+   "TUTMADI": 0.036,
+   "TUTTU": 0.464,
+   "auc_ortalama": 0.6424,
+   "deneme": 1000,
+   "isabet": 0.65,
+   "kararsiz": 0.2,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.272,
+   "TUTMADI": 0.007,
+   "TUTTU": 0.721,
+   "auc_ortalama": 0.6928,
+   "deneme": 1000,
+   "isabet": 0.7,
+   "kararsiz": 0.2,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.019,
+   "TUTMADI": 0.0,
+   "TUTTU": 0.981,
+   "auc_ortalama": 0.7885,
+   "deneme": 1000,
+   "isabet": 0.8,
+   "kararsiz": 0.2,
+   "n": 48
+  },
+  {
+   "OLCULEMEDI": 0.381,
+   "TUTMADI": 0.591,
+   "TUTTU": 0.028,
+   "auc_ortalama": 0.502,
+   "deneme": 1000,
+   "isabet": 0.5,
+   "kararsiz": 0.0,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.572,
+   "TUTMADI": 0.304,
+   "TUTTU": 0.124,
+   "auc_ortalama": 0.553,
+   "deneme": 1000,
+   "isabet": 0.55,
+   "kararsiz": 0.0,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.599,
+   "TUTMADI": 0.102,
+   "TUTTU": 0.299,
+   "auc_ortalama": 0.5959,
+   "deneme": 1000,
+   "isabet": 0.6,
+   "kararsiz": 0.0,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.39,
+   "TUTMADI": 0.021,
+   "TUTTU": 0.589,
+   "auc_ortalama": 0.6475,
+   "deneme": 1000,
+   "isabet": 0.65,
+   "kararsiz": 0.0,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.116,
+   "TUTMADI": 0.004,
+   "TUTTU": 0.88,
+   "auc_ortalama": 0.6997,
+   "deneme": 1000,
+   "isabet": 0.7,
+   "kararsiz": 0.0,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.003,
+   "TUTMADI": 0.0,
+   "TUTTU": 0.997,
+   "auc_ortalama": 0.7983,
+   "deneme": 1000,
+   "isabet": 0.8,
+   "kararsiz": 0.0,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.343,
+   "TUTMADI": 0.624,
+   "TUTTU": 0.033,
+   "auc_ortalama": 0.4957,
+   "deneme": 1000,
+   "isabet": 0.5,
+   "kararsiz": 0.2,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.565,
+   "TUTMADI": 0.322,
+   "TUTTU": 0.113,
+   "auc_ortalama": 0.5472,
+   "deneme": 1000,
+   "isabet": 0.55,
+   "kararsiz": 0.2,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.614,
+   "TUTMADI": 0.116,
+   "TUTTU": 0.27,
+   "auc_ortalama": 0.5962,
+   "deneme": 1000,
+   "isabet": 0.6,
+   "kararsiz": 0.2,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.429,
+   "TUTMADI": 0.029,
+   "TUTTU": 0.542,
+   "auc_ortalama": 0.6416,
+   "deneme": 1000,
+   "isabet": 0.65,
+   "kararsiz": 0.2,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.173,
+   "TUTMADI": 0.003,
+   "TUTTU": 0.824,
+   "auc_ortalama": 0.6948,
+   "deneme": 1000,
+   "isabet": 0.7,
+   "kararsiz": 0.2,
+   "n": 60
+  },
+  {
+   "OLCULEMEDI": 0.009,
+   "TUTMADI": 0.0,
+   "TUTTU": 0.991,
+   "auc_ortalama": 0.7858,
+   "deneme": 1000,
+   "isabet": 0.8,
+   "kararsiz": 0.2,
+   "n": 60
+  }
+ ],
+ "tohum": 20261205,
+ "yanlis_alarm_isabet_050": {
+  "n40_u0.0": 0.023,
+  "n40_u0.2": 0.035,
+  "n48_u0.0": 0.028,
+  "n48_u0.2": 0.027,
+  "n60_u0.0": 0.028,
+  "n60_u0.2": 0.033
+ }
+}

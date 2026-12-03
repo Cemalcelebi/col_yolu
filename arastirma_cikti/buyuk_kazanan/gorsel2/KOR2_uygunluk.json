@@ -1,0 +1,741 @@
+{
+ "aciklama": "incelenen her aday (olay_id sırasıyla); sınıf ve sonuç YOK",
+ "aday": [
+  {
+   "neden": "uygun",
+   "olay_id": "R_AAL_20201030",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_AAL_20241211",
+   "uygun": true
+  },
+  {
+   "neden": "Tiingo'da sinyal günü yok / boş",
+   "olay_id": "R_ACHV_20230522",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ADTN_20241118",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_AIRJ_20240730",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_ALMS_20241029",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ALT_20230515",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_AMBA_20220106",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_AMKR_20201116",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_AMLX_20240821",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ANF_20221019",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ANGI_20240625",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_ANNX_20230522",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_APP_20241030",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_AQST_20230908",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ARCT_20210126",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ARDX_20230202",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_ARRY_20210112",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ASPN_20210812",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ASPN_20241017",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ATKR_20201123",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_AVAH_20220224",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_AVAH_20231010",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_AVTX_20230626",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_AXTI_20231211",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_BBWI_20200609",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_BBW_20210514",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_BCRX_20220224",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_BEAM_20201118",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_BLZE_20230202",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_CDNA_20200818",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_CDNA_20240716",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_COMP_20240612",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_CRSP_20201028",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_CVNA_20230317",
+   "uygun": true
+  },
+  {
+   "neden": "kimlik sınaması geçmedi",
+   "olay_id": "R_DAR_20160210",
+   "uygun": false
+  },
+  {
+   "neden": "Tiingo'da sinyal günü yok / boş",
+   "olay_id": "R_DFTX_20201104",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_DFTX_20231214",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_DLO_20210827",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_DNA_20240913",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_DOCN_20210624",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_DOCU_20200519",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ELF_20231130",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_EOSE_20220309",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_EOSE_20221121",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_EQX_20200414",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_ERAS_20230202",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ETSY_20200508",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_EVH_20240916",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_EXEL_20160524",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_FCEL_20240703",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_FCX_20200520",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_FDMT_20240612",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_FLR_20200925",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_FNKO_20201022",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_FSLY_20200804",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_FULC_20231214",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_GAP_20210204",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_GDRX_20240913",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_GEO_20240823",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_GRPN_20230119",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_GSM_20210408",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_GTLB_20230202",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_HNRG_20231109",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_HOOD_20231201",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_HYLN_20200702",
+   "uygun": false
+  },
+  {
+   "neden": "kimlik sınaması geçmedi",
+   "olay_id": "R_IAG_20160204",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_IAG_20200414",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_IMVT_20201123",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_IONQ_20241028",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_IOVA_20190318",
+   "uygun": true
+  },
+  {
+   "neden": "kimlik sınaması geçmedi",
+   "olay_id": "R_KGC_20160204",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_LIND_20201109",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_LMND_20240920",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_LPTH_20210302",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_LUMN_20221227",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_LXEO_20241029",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MARA_20201130",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MARA_20210809",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_META_20230119",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MGNI_20230605",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MGTX_20240920",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_MGY_20201120",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MNKD_20201028",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MOD_20241204",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MTDR_20210219",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MTSI_20201104",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MXL_20200429",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_MYGN_20201016",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_NAMS_20231214",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_NCLH_20230403",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_NET_20200511",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_NNE_20241023",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_NRIX_20231214",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_NRXP_20230202",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_NTLA_20200316",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_NTLA_20240920",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_NVDA_20230405",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_ONDS_20230918",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_OPFI_20210916",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_ORIC_20230522",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_OSCR_20210527",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_OUST_20210121",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_OUST_20230302",
+   "uygun": false
+  },
+  {
+   "neden": "kopukluk belirsiz",
+   "olay_id": "R_PAYS_20200723",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_PCVX_20201028",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_PDYN_20241028",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_PLAY_20201230",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_PRCH_20241101",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_PTON_20240816",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_PUMP_20200918",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RARE_20200316",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_RBRK_20241028",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RCKT_20200317",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RCKT_20240920",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RES_20220125",
+   "uygun": true
+  },
+  {
+   "neden": "kimlik sınaması geçmedi",
+   "olay_id": "R_RGLD_20160204",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RGTI_20241025",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_RKLB_20240812",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RKLB_20241106",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_RXRX_20230515",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RXT_20230816",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_RYAM_20190222",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SANA_20240920",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SATL_20241209",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SEDG_20240529",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SEI_20201124",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_SERV_20240605",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_SGML_20220310",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SLDB_20241029",
+   "uygun": true
+  },
+  {
+   "neden": "Tiingo'da sinyal günü yok / boş",
+   "olay_id": "R_SLS_20160606",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SLS_20230202",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SNAP_20240708",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SOFI_20240930",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_SPT_20200819",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_SPT_20210623",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_SRRK_20210202",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SSRM_20200414",
+   "uygun": true
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_SVV_20240514",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_SYRE_20241029",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_TALO_20220111",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_TNDM_20180703",
+   "uygun": true
+  },
+  {
+   "neden": "Tiingo'da sinyal günü yok / boş",
+   "olay_id": "R_TRLV_20240104",
+   "uygun": false
+  },
+  {
+   "neden": "kesim sonrası geçmiş < 3 yıl",
+   "olay_id": "R_TTD_20190107",
+   "uygun": false
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_TTI_20201124",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_TWST_20230515",
+   "uygun": true
+  },
+  {
+   "neden": "uygun",
+   "olay_id": "R_TXG_20241226",
+   "uygun": true
+  }
+ ],
+ "surum": "KOR2 v1.0 (2026-12-03)"
+}

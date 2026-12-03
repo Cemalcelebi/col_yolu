@@ -213,12 +213,191 @@ def main():
     sorun = [y for y in yollar if os.path.isfile(y) and (ep.search(open(y, encoding="utf-8").read()) or anahtar.search(open(y, encoding="utf-8").read()))]
     kontrol("9c e-posta / anahtar yok", not sorun, str(sorun))
 
+    # 10-12) görsel kol 2 (KÖR-2): kopukluk sınıfı, puanlama, tekrar kurulum
+    test_kor2(tmp)
+
     n = len(GECTI) + len(KALDI)
     if KALDI:
         print("KALAN:", KALDI)
     print(f"test_bk: {len(GECTI)}/{n} OK")
     if KALDI:
         sys.exit(1)
+
+
+def _kop_df(c, v, idx):
+    D = pd.DataFrame({"O": c, "H": c * 1.02, "L": c * 0.98, "C": c, "V": v}, index=idx)
+    D["TV"] = c * v
+    return D
+
+
+def test_kor2(tmp):
+    """KÖR-2 (bk_gorsel2): 10) kopukluk sınıfı sentetik + önbellek örnekleri; 11) kor2_puan sahte anahtar + sahte yanıt, bootstrap
+    bağımsız yeniden hesap, sızıntı taraması; 12) kor2_sec --tekrar sha256 (anahtar ve mühür varsa)."""
+    import glob
+    import bk_gorsel2 as G2
+    G2.bkg2log.setLevel("WARNING")
+    print("  -- KÖR-2 --", flush=True)
+    # 10) kopukluk
+    rng = np.random.default_rng(20261204)
+    n = 1200
+    idx = pd.bdate_range("2010-01-01", periods=n)
+    poz, neg, yuru = [], [], []
+    for _ in range(300):
+        ov = rng.uniform(0.3, 0.8)
+        c = 20 * np.exp(np.cumsum(rng.normal(0, 0.025, n)))
+        v = 1e5 * np.exp(rng.normal(0, ov, n))
+        # pozitif: kayıtsız bölünme (fiyat q kat, adet 1/q kat; iki yön, q 4..50)
+        k = int(rng.integers(100, n - 50))
+        q = np.exp(rng.uniform(np.log(4), np.log(50)))
+        q = q if rng.random() < 0.5 else 1 / q
+        c2, v2 = c.copy(), v.copy()
+        c2[k:] *= q
+        v2[k:] /= q
+        poz.append(G2.bkg2_kesim(_kop_df(c2, v2, idx))[1]["kopukluk_sinif"])
+        # negatif: hacimli gerçek çöküş / sıçrama (sıçrama günü adet m kat, işlem değeri >= 3 kat; fazla adet üstel söner)
+        g = np.exp(rng.normal(0, ov, n))
+        c = 20 * np.exp(np.cumsum(rng.normal(0, 0.025, n)))
+        k = int(rng.integers(100, n - 5))
+        q = np.exp(rng.uniform(np.log(4), np.log(30)))
+        q = q if rng.random() < 0.5 else 1 / q
+        while True:
+            m = np.exp(rng.uniform(np.log(5), np.log(200)))
+            if m * q >= 3:
+                break
+        c4 = c.copy()
+        c4[k:] *= q
+        yo, duz = rng.uniform(1, 5), np.exp(rng.uniform(np.log(0.5), np.log(2)))
+        kal = duz / q
+        v4 = 1e5 * g
+        v4[k:] = 1e5 * (kal * g[k:] + (m - kal) * 0.5 ** (np.arange(n - k) / yo))
+        neg.append(G2.bkg2_kesim(_kop_df(c4, v4, idx))[1]["kopukluk_sinif"])
+        # sıçramasız rastgele yürüyüş
+        c = 20 * np.exp(np.cumsum(rng.normal(0, 0.025, n)))
+        S, b = G2.bkg2_kesim(_kop_df(c, 1e5 * np.exp(rng.normal(0, ov, n)), idx))
+        yuru.append(b["atilan_gun"] > 0 or bool(b["kopukluk"]))
+    p_kusur = np.mean([x == "KUSUR" for x in poz])
+    n_kusur = np.mean([x == "KUSUR" for x in neg])
+    print(f"  kopukluk: pozitif {dict(pd.Series(poz).value_counts())}, negatif {dict(pd.Series(neg).value_counts())}", flush=True)
+    kontrol("10a gömülü kayıtsız bölünme (300) >= %95 KUSUR", p_kusur >= 0.95, f"{p_kusur:.3f}")
+    kontrol("10b gömülü hacimli gerçek hareket (300) <= %2 KUSUR", n_kusur <= 0.02, f"{n_kusur:.3f}")
+    kontrol("10c sıçramasız rastgele yürüyüş (300) 0 kesim", not any(yuru), str(sum(yuru)))
+    ornek = {}
+    for yol in sorted(glob.glob(os.path.join(G2.BKG2_CANLI_AYAR["onbellek"], "*.json"))):
+        ham = json.load(open(yol, encoding="utf-8"))
+        if not ham:
+            continue
+        D = pd.DataFrame({"O": [r.get("adjOpen") for r in ham], "H": [r.get("adjHigh") for r in ham], "L": [r.get("adjLow") for r in ham],
+                          "C": [r.get("adjClose") for r in ham], "V": [r.get("adjVolume") for r in ham],
+                          "TV": [(r.get("close") or np.nan) * (r.get("volume") or np.nan) for r in ham]},
+                         index=pd.DatetimeIndex([pd.Timestamp(r["date"][:10]) for r in ham]), dtype=float)
+        D = D[~D.index.duplicated(keep="last")].sort_index()
+        D = D[np.isfinite(D[["O", "H", "L", "C", "V"]]).all(axis=1) & (D.H >= D.L) & (D.V > 0)]
+        for s in G2.bkg2_kesim(D)[1]["kopukluk"]:
+            ornek.setdefault(round(s["oran"], 3), []).append(s["sinif"])
+    if 30.0 in ornek and 0.204 in ornek:
+        kontrol("10d önbellek: 30 katlık sahte sıçrama KUSUR, hacimli çöküş (oran 0,204) GERCEK",
+                set(ornek[30.0]) == {"KUSUR"} and set(ornek[0.204]) == {"GERCEK"}, f"30: {ornek[30.0]}, 0,204: {ornek[0.204]}")
+    else:
+        print("  (önbellek yok: 10d atlandı)")
+
+    # 11) puanlama: sahte anahtar (60 grafik, 30 çift), sahte yanıtlar
+    d = os.path.join(tmp, "kor2")
+    os.makedirs(d, exist_ok=True)
+    r2 = np.random.default_rng(5)
+    sinif = ["BK", "BKy"] * 30
+    cift = [i // 2 + 1 for i in range(60)]
+    sira = r2.permutation(60)
+    graf = {f"{no + 1:02d}": {"olay_id": f"X{i}", "sembol": f"S{i}", "sinif": sinif[i], "cift": cift[i], "t_i": 0, "j": 0,
+                              "tarih": "2020-01-01", "r60": 0.0, "sg60": 0.0, "yc": "2020Q1"} for no, i in enumerate(sira)}
+    ay = os.path.join(d, "anahtar_sahte.json")
+    json.dump({"grafik": graf}, open(ay, "w", encoding="utf-8"))
+    dogru = r2.random(60) < 0.75
+    belge = []
+    for k, g in graf.items():
+        isr = "✓" if (g["sinif"] == "BK") == dogru[int(k) - 1] else "✗"
+        belge.append({"no": int(k), "karar": isr, "bolgeler": [], "guncel": 1, "surum": "kor2-v1"})
+    yj = os.path.join(d, "yanit_isabetli.json")
+    json.dump(belge, open(yj, "w", encoding="utf-8"), ensure_ascii=False)
+    P = G2.kor2_puan(yj, "test", anahtar_yol=ay, yaz=False, B=500, karistirma=500)
+    ks = sorted(graf)
+    sk = np.array([1 if b["karar"] == "✓" else -1 for b in sorted(belge, key=lambda x: x["no"])], float)
+    yk = np.array([1 if graf[k]["sinif"] == "BK" else 0 for k in ks])
+    a1, a0 = sk[yk == 1], sk[yk == 0]
+    elle = np.mean([(x > z) + 0.5 * (x == z) for x in a1 for z in a0])
+    kontrol("11a isabetli sahte okuyucu: AUC elle hesapla aynı ve 0,60-0,90 aralığında",
+            abs(P["olcu"]["auc"] - elle) < 1e-12 and 0.60 <= elle <= 0.90 and P["olcu"]["n"] == 60, f"{P['olcu']['auc']:.3f} / elle {elle:.3f}")
+    kontrol("11b isabet + binom + karıştırma + son bölge alanları var",
+            P["isabet"]["karar_verilen"] == 60 and 0 < P["isabet"]["binom_p_iki_yanli"] <= 1 and 0 < P["karistirma_p"] <= 1
+            and "isaret_+1" in P["son_bolge"])
+    # sayım: 10 yanıtsız, 5 kararsız, 6 yalnız son bölge (3 yükselir, 2 düşer, 1 belirsiz), 4 çelişki, 1 son bölge olmayan bölge
+    b2 = []
+    for i, k in enumerate(ks):
+        no = int(k)
+        if i < 10:
+            b2.append({"no": no, "karar": None, "bolgeler": [], "guncel": 1})
+        elif i < 15:
+            b2.append({"no": no, "karar": "?", "bolgeler": [], "guncel": 1})
+        elif i < 21:
+            et = ["yükselir: taban savunması", "yükselir: başka", "yükselir: başka", "düşer: aşağı eğim", "düşer: tavan savunması",
+                  "belirsiz"][i - 15]
+            b2.append({"no": no, "karar": None, "bolgeler": [{"zd": "G", "bas": 1, "son": 9, "etiket": et, "sonBolge": True}], "guncel": 1})
+        elif i < 25:
+            b2.append({"no": no, "karar": "✓", "bolgeler": [{"zd": "H", "bas": 1, "son": 9, "etiket": "düşer: aşağı eğim", "sonBolge": True}],
+                       "guncel": 1})
+        elif i < 26:
+            b2.append({"no": no, "karar": None, "bolgeler": [{"zd": "G", "bas": 1, "son": 5, "etiket": "yükselir: başka", "sonBolge": False}],
+                       "guncel": 1})
+        else:
+            b2.append({"id": f"g{no:02d}", "data": {"no": no, "karar": "✗", "bolgeler": [], "guncel": 1}})
+    yj2 = os.path.join(d, "yanit_sayim.json")
+    json.dump({"docs": b2}, open(yj2, "w", encoding="utf-8"), ensure_ascii=False)
+    P2 = G2.kor2_puan(yj2, "test2", anahtar_yol=ay, yaz=False, B=300, karistirma=300)
+    s = P2["sayim"]
+    kontrol("11c sayım: yanıtsız 11, kararsız 5 + 1 belirsiz, son bölge kullanılan 6, çelişki 4, yanıtlı 49",
+            s["yanitsiz"] == 11 and s["kararsiz"] == 6 and s["son_bolge_kullanilan"] == 6 and s["celiski"] == 4 and P2["yanitli"] == 49
+            and s["genel"] == 43, str(s) + f" yanitli {P2['yanitli']}")
+    yj3 = os.path.join(d, "yanit_az.json")
+    json.dump(belge[:39] + [{"no": int(k), "karar": None, "bolgeler": []} for k in ks[39:]], open(yj3, "w", encoding="utf-8"),
+              ensure_ascii=False)
+    P3 = G2.kor2_puan(yj3, "test3", anahtar_yol=ay, yaz=False, B=200, karistirma=200)
+    kontrol("11d 39 yanıtlı -> YETERSİZ YANIT", P3["olcu"]["karar"] == "YETERSİZ YANIT" and P3["yanitli"] == 39, P3["olcu"]["karar"])
+    mt = os.path.join(d, "model.txt")
+    open(mt, "w", encoding="utf-8").write("no|puan|gerekçe\n" + "\n".join(
+        f"{k}|{5 if graf[k]['sinif'] == 'BK' else 1}|x" for k in ks[:50]) + "\n07|x|bozuk\n99|3|yok\n" + f"{ks[0]}|2|tekrar\n")
+    P4 = G2.kor2_puan(mt, "model", anahtar_yol=ay, yaz=False, B=200, karistirma=200)
+    kontrol("11e model metni: 50 geçerli, AUC 1, bozuk 2, tekrar 1, karar 'bilgi'",
+            P4["yanitli"] == 50 and P4["olcu"]["auc"] == 1.0 and P4["sayim"]["bozuk"] == 2 and P4["sayim"]["tekrar"] == 1
+            and P4["olcu"]["karar"].startswith("bilgi"), str(P4["sayim"]))
+    # bootstrap bağımsız yeniden hesap: aynı çekimlerle döngüyle AUC
+    p = sk
+    kume = np.array([graf[k]["cift"] for k in ks])
+    bs = G2.kor2_bootstrap(p, yk, kume, 50, np.random.default_rng(11))
+    rr = np.random.default_rng(11)
+    ku = np.unique(kume)
+    cek = rr.integers(0, len(ku), size=(50, len(ku)))
+    elle_bs = []
+    for row in cek:
+        ii = np.concatenate([np.flatnonzero(kume == ku[c]) for c in row])
+        elle_bs.append(G2.kor2_auc(p[ii], yk[ii]))
+    kontrol("11f çift kümeli bootstrap döngüyle aynı (50 çekim)", np.allclose(bs, elle_bs), f"{np.max(np.abs(bs - np.array(elle_bs))):.2e}")
+    kontrol("11g karar eşikleri", G2.kor2_karar(0.51, 0.9, 40) == "TUTTU (ADAY)" and G2.kor2_karar(0.40, 0.64, 60) == "TUTMADI"
+            and G2.kor2_karar(0.45, 0.80, 60) == "ÖLÇÜLEMEDİ" and G2.kor2_karar(0.9, 1.0, 39) == "YETERSİZ YANIT")
+    # sızıntı taraması yakalar mı
+    dd = os.path.join(d, "sayfa")
+    os.makedirs(os.path.join(dd, "v"), exist_ok=True)
+    open(os.path.join(dd, "KOR2.html"), "w").write("<title>x</title> 2021-03-04 ")
+    ser = {z: {"c": [1.0, 100.0], "ay": [1, 0], "gs": [0, 1]} for z in ("G", "H", "A")}
+    open(os.path.join(dd, "v", "01.js"), "w").write(G2.kor2_v_js(1, ser).replace("1.0", "1.0") + "// ABCX")
+    Dn = G2.kor2_denetim(dd, ["ABCX"], n=1)
+    kontrol("11h sızıntı taraması ISO tarihi ve sembolü yakalar", not Dn["GECTI"] and len(Dn["sorun"]) >= 2, str(Dn["sorun"]))
+
+    # 12) tekrar kurulum
+    if os.path.exists(G2.KOR2_ANAHTAR) and os.path.exists(G2.KOR2_MUHUR):
+        T = G2.kor2_sec(tekrar=True)
+        kontrol("12 kor2_sec --tekrar: anahtar sha256 mühürle ve dosyayla aynı", T["muhur_ile_esit"] and T["dosya_ile_esit"] in (True, None),
+                T["anahtar_sha256"][:16])
+    else:
+        print("  (KOR2 anahtarı yok: 12 atlandı)")
 
 
 if __name__ == "__main__":
