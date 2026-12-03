@@ -10,6 +10,8 @@
 8) gerçek paket varsa: KÖR-48 tanım sağlaması Qwen sayılarını birebir üretir (yalnız 48 olay; keşif sonucu okunmaz)
 9) çakışma kapısı ve e-posta taraması
 10) EK-1: ay katmanlı NET / MH KAT / UÇ-PAY elle; ay bileşimi taşıyan sentetikte havuzlanmış NET yanlı, ay katmanlı NET yanlısız
+13) 2. TUR: clv60 / hhi60 / gecelik pay elle; h == l; dv 0 / NaN; kısa pencere; geleceğe bakma; ay içi karıştırma; karar sınırları;
+    olc3 commit edilmemiş ön kayıtla durur; çekirdek sentetik (kalibrasyon önce); TEK K1 tanım sağlaması (K2'ye dokunmaz)
 Gerçek kuralların keşif sonucuna BAKILMAZ. Çalıştır: python test_bk_qwen.py
 """
 import os
@@ -422,8 +424,129 @@ def test_tek():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def test_tur2():
+    """2. TUR: Qwen'in üç kuralı (clv60, hhi60, gecelik pay) — özellik, bayrak, geleceğe bakma, karıştırma, karar, kapı, çekirdek (sentetik)."""
+    print("13) 2. tur")
+    A = Q.BKQK2_AYAR
+    # elle: 130 bar; ayrı döngü
+    rng = np.random.default_rng(5); n = 130
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 0.02, n))); o = c * (1 + rng.normal(0, 0.01, n))
+    h = np.maximum(o, c) * (1 + rng.uniform(0, 0.02, n)); lo = np.minimum(o, c) * (1 - rng.uniform(0, 0.02, n))
+    dv = rng.integers(0, 50, n).astype(float); dv[-3] = np.nan
+    h[-5] = lo[-5] = c[-5] = o[-5]                      # h == l barı
+    F = Q.bkqk2_ozellik_pencere(o, h, lo, c, dv)
+    clv = sum(((c[i] - lo[i]) / (h[i] - lo[i]) if h[i] > lo[i] else 0.0) for i in range(n - 60, n)) / 60
+    dd = [0.0 if not np.isfinite(dv[i]) or dv[i] <= 0 else dv[i] for i in range(n - 60, n)]; S = sum(dd)
+    hhi = sum((x / S) ** 2 for x in dd)
+    on = sum(np.log(o[i] / c[i - 1]) for i in range(n - 120, n)); inn = sum(np.log(c[i] / o[i]) for i in range(n - 120, n))
+    kontrol("T2 clv60 elle (h == l -> 0)", abs(F["clv60"] - clv) < 1e-12, f"{F['clv60']:.6f} / {clv:.6f}")
+    kontrol("T2 hhi60 elle (dv NaN / 0 -> 0)", abs(F["hhi60"] - hhi) < 1e-12)
+    kontrol("T2 gecelik pay elle (bar -119..0, c[-120] kullanılır)", abs(F["ovr120"] - on / (abs(on) + abs(inn))) < 1e-12)
+    # kısa pencere: 50 bar -> mevcut barlarla; ilk gecelik terim atlanır
+    k = 50; Fk = Q.bkqk2_ozellik_pencere(o[-k:], h[-k:], lo[-k:], c[-k:], dv[-k:])
+    on_k = sum(np.log(o[i] / c[i - 1]) for i in range(n - k + 1, n)); in_k = sum(np.log(c[i] / o[i]) for i in range(n - k, n))
+    clv_k = sum(((c[i] - lo[i]) / (h[i] - lo[i]) if h[i] > lo[i] else 0.0) for i in range(n - k, n)) / k
+    kontrol("T2 kısa pencere: gecelik ilk terim atlanır", abs(Fk["ovr120"] - on_k / (abs(on_k) + abs(in_k))) < 1e-12)
+    kontrol("T2 kısa pencere: clv60 mevcut barlarla", abs(Fk["clv60"] - clv_k) < 1e-12)
+    # dv hepsi 0 / NaN -> hhi NaN -> R2 YANLIŞ; R1 ayrı
+    F0 = Q.bkqk2_ozellik_pencere(o, h, lo, c, np.where(np.arange(n) % 2, 0.0, np.nan))
+    B0 = Q.bkqk2_bayrak(pd.DataFrame([{**F0, "clv60": 0.9}]))
+    kontrol("T2 dv toplamı 0 -> hhi NaN, R2 = 0, R1 = 1", np.isnan(F0["hhi60"]) and B0.R2[0] == 0.0 and B0.R1[0] == 1.0)
+    # eşik sınırları ve pencere yok
+    Fx = pd.DataFrame({"clv60": [0.55, 0.5499, 0.55, np.nan], "hhi60": [0.03, 0.01, 0.0301, 0.01], "ovr120": [0.60, 0.5999, np.nan, 0.7],
+                       "n_bar": [100, 100, 100, np.nan]})
+    Bx = Q.bkqk2_bayrak(Fx)
+    kontrol("T2 bayrak sınırları (>=, <=; NaN -> 0; pencere yok -> NaN)",
+            list(Bx.R1[:3]) == [1.0, 0.0, 1.0] and list(Bx.R2[:3]) == [1.0, 0.0, 0.0] and list(Bx.R3[:3]) == [1.0, 0.0, 0.0] and Bx.iloc[3].isna().all())
+    kontrol("T2 dvp paket yuvarlaması (0,07 -> 7,0 evren dışı)", Q.bkqk2_dvp(0.07) == 7.0 and not (Q.bkqk2_dvp(0.07) < A["dvp_ust"]) and Q.bkqk2_dvp(0.069994) < 7.0)
+    # geleceğe bakma: üreteç penceresi ve tablo yolu
+    O, H, L, C, V = _seri(300, tohum=9); t = 250
+    M = {a: x.reshape(-1, 1).copy() for a, x in zip("OHLCV", (O, H, L, C, V))}
+    p1 = Q.bkqk2_pencere_uret(M, 0, t)
+    M2 = {a: x.copy() for a, x in M.items()}
+    for a in "OHLC":
+        M2[a][t + 1:, 0] *= 1.7
+    M2["V"][t + 1:, 0] *= 9
+    p2 = Q.bkqk2_pencere_uret(M2, 0, t)
+    f1 = Q.bkqk2_ozellik_pencere(p1["o"], p1["h"], p1["l"], p1["c"], p1["dv"]); f2 = Q.bkqk2_ozellik_pencere(p2["o"], p2["h"], p2["l"], p2["c"], p2["dv"])
+    kontrol("T2 t sonrası barlar özelliği değiştirmez (üreteç)", f1 == f2 and int(p1["satir"].max()) == t and abs(p1["c"][-1] - 100) < 1e-9)
+    Wt = pd.DataFrame({"event_id": 1, "bar": p1["bar"], "o": p1["o"], "h": p1["h"], "l": p1["l"], "c": p1["c"], "dv": p1["dv"]})
+    Wg = pd.concat([Wt, pd.DataFrame({"event_id": 1, "bar": [1, 2], "o": [500.0, 1.0], "h": [900.0, 2.0], "l": [1.0, 0.5], "c": [800.0, 0.6], "dv": [1e9, 1e9]})])
+    ft, fg = Q.bkqk2_ozellik_tablo(Wt).loc[1].to_dict(), Q.bkqk2_ozellik_tablo(Wg).loc[1].to_dict()
+    kontrol("T2 tablo yolu bar > 0 satırlarını okumaz", ft == fg and abs(ft["clv60"] - f1["clv60"]) < 1e-12)
+    # ay içi karıştırma: ay başına kural içi sayısı korunur
+    kod = np.repeat(np.arange(6), 25); Bm = (np.random.default_rng(3).random((150, 3)) < 0.3).astype(float); Bm[5, 0] = np.nan
+    P = Q.bkqk2_ay_karistir(kod, Bm, np.random.default_rng(4))
+    kontrol("T2 ay içi karıştırma kural içi sayısını korur",
+            all(np.nansum(P[kod == a], axis=0).tolist() == np.nansum(Bm[kod == a], axis=0).tolist() for a in range(6)) and np.isnan(P).sum() == 1
+            and not np.array_equal(np.nan_to_num(P), np.nan_to_num(Bm)))
+    # karar sınırları
+    def T(q, lo_, hi, hucre=None):
+        d = {"birlesik": {"n_R": 100, "n_dis": 900, "NET_qalfa": q, "NET95": [lo_, hi]}}
+        d.update(hucre or {})
+        return d
+    ters = {"2023": {"n_R": 30, "n_dis": 30, "NET95": [-0.2, -0.001]}}
+    ters_az = {"2023": {"n_R": 29, "n_dis": 300, "NET95": [-0.2, -0.001]}}
+    kontrol("T2 karar: alt uç > 0 -> ADAY", Q.bkqk2_karar(T(0.001, 0.01, 0.1)) == "ADAY")
+    kontrol("T2 karar: alt uç = 0 -> ADAY değil", Q.bkqk2_karar(T(0.0, 0.01, 0.1)) == "ÖLÇÜLEMEDİ")
+    kontrol("T2 karar: n >= 30 ters hücre -> ADAY değil", Q.bkqk2_karar(T(0.01, 0.02, 0.1, ters)) == "ÖLÇÜLEMEDİ")
+    kontrol("T2 karar: n < 30 ters hücre sayılmaz", Q.bkqk2_karar(T(0.01, 0.02, 0.1, ters_az)) == "ADAY")
+    kontrol("T2 karar: üst uç < +3 -> TUTMADI", Q.bkqk2_karar(T(-0.05, -0.04, 0.0299)) == "TUTMADI")
+    kontrol("T2 karar: üst uç = +3 -> ÖLÇÜLEMEDİ", Q.bkqk2_karar(T(-0.05, -0.04, 0.03)) == "ÖLÇÜLEMEDİ")
+    kontrol("T2 alfa = 0,05 / 3", abs(A["alfa"] - 0.0166667) < 1e-6)
+    # kapı: ön kayıt yok / git'e işlenmemiş -> durur
+    try:
+        Q.bkqk2_olc3_kapisi("/nonexistent/BK_QWEN2_ON_KAYIT.md"); kontrol("T2 olc3 ön kayıt yok -> durur", False)
+    except Q.BKQKHata:
+        kontrol("T2 olc3 ön kayıt yok -> durur", True)
+    d = tempfile.mkdtemp()
+    try:
+        y = os.path.join(d, "BK_QWEN2_ON_KAYIT.md")
+        kaynak = A["onkayit"] if os.path.isfile(A["onkayit"]) else Q.BKQK_AYAR["onkayit"]
+        shutil.copy(kaynak, y)
+        eski = A["onkayit"]; A["onkayit"] = y
+        try:
+            Q.bkqk2_olc3(); kontrol("T2 olc3 commit edilmemiş ön kayıtla durur", False)
+        except Q.BKQKHata as e:
+            kontrol("T2 olc3 commit edilmemiş ön kayıtla durur", "işlenmemiş" in str(e), str(e)[:70])
+        finally:
+            A["onkayit"] = eski
+        # çekirdek, sentetik: kalibrasyon json'u sonuçtan ÖNCE yazılır; gömülü büyük etki ADAY
+        rng = np.random.default_rng(8); sat = []
+        for a in range(24):
+            for i in range(70):
+                b1 = float(rng.random() < 0.2); u = rng.random()
+                pbk = 0.30 if b1 else 0.08
+                bk, by = (1.0, 0.0) if u < pbk else ((0.0, 1.0) if u < pbk + 0.08 else (0.0, 0.0))
+                sat.append({"tur": "ruzgar" if i < 60 else "kontrol", "giris": pd.Timestamp(2023 + a // 12, 1 + a % 12, 5),
+                            "tarih": pd.Timestamp(2023 + a // 12, 1 + a % 12, 4), "sg60": 0.03 + 0.05 * rng.random(), "r60": 0.0, "fark": 0.1 * b1,
+                            "BK": bk, "BKy": by, "R1": b1, "R2": b1 * float(rng.random() < 0.7), "R3": float(rng.random() < 0.25),
+                            "clv60": rng.random(), "hhi60": rng.random(), "ovr120": rng.random(), "n_bar": 250.0, "muhurlu": bool(rng.random() < 0.05)})
+        X2 = pd.DataFrame(sat); X2["dvp"] = Q.bkqk2_dvp(X2.sg60.to_numpy()); X2.index = [f"e{i}" for i in range(len(X2))]
+        X1 = X2.copy(); X1["giris"] = X1.giris - pd.DateOffset(years=4); X1["tarih"] = X1.tarih - pd.DateOffset(years=4); X1.index = [f"k{i}" for i in range(len(X1))]
+        X1 = X1[X1.tur == "ruzgar"]
+        ck = {"kalib": os.path.join(d, "k.json"), "sonuc": os.path.join(d, "s.json"), "rapor": os.path.join(d, "r.md"), "satir": os.path.join(d, "z.pkl")}
+        sag = {"olculecek": ["R1", "R2", "R3"], "tuttu": True}
+        J = Q.bkqk2_cekirdek({"sentetik": True}, sag, X2, X1, ck, B=200, kalib_tekrar=(20, 10), auc_B=30)
+        kontrol("T2 çekirdek: dosyalar yazıldı", all(os.path.isfile(v) for v in ck.values()))
+        kontrol("T2 çekirdek: kalibrasyon sonuçtan önce", os.path.getmtime(ck["kalib"]) <= os.path.getmtime(ck["sonuc"]))
+        kontrol("T2 çekirdek: gömülü etki (R1 +22 puan) ADAY", J["okuma"]["R1"]["ham"] == "ADAY", str(J["okuma"]["R1"]))
+        kontrol("T2 çekirdek: etkisiz R3 ADAY değil", J["okuma"]["R3"]["ham"] != "ADAY", str(J["okuma"]["R3"]))
+        kontrol("T2 çekirdek: yıl hücreleri 2023 / 2024", {"2023", "2024"} <= set(J["ana"]["R1"]))
+        kontrol("T2 çekirdek: öz denetim tuttu", J["oz_denetim"]["tuttu"])
+        kontrol("T2 çekirdek: R1 ve R2 birlikte -> tek mekanizma notu", ("not" in J["okuma"]) == (J["okuma"]["R1"]["KARAR"] == "ADAY" and J["okuma"]["R2"]["KARAR"] == "ADAY"))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    # gerçek TEK dosyası varsa: K1 tanım sağlaması (dosya yolu; K2'ye dokunmaz)
+    if os.path.isfile(A["tek"]):
+        S = Q.bkqk2_sagla(uretec=False)
+        kontrol("T2 TEK K1 tanım sağlaması birebir (evren, R1, R2, R3)", S["tuttu"], str({k: v["durum"] for k, v in S["kural"].items()}))
+    else:
+        print("  ATLANDI (TEK dosyası yok)")
+
+
 if __name__ == "__main__":
-    for f in (test_ozellik, test_gelecek, test_bayrak, test_olculer, test_karar, test_mekanik, test_kapi, test_kor48, test_surec, test_ek1, test_paket2, test_tek):
+    for f in (test_ozellik, test_gelecek, test_bayrak, test_olculer, test_karar, test_mekanik, test_kapi, test_kor48, test_surec, test_ek1, test_paket2, test_tek, test_tur2):
         try:
             f()
         except Exception as e:  # noqa: BLE001

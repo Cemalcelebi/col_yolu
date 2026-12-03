@@ -1,0 +1,185 @@
+{
+ "tek_sha": "57508e79b59447803e2c44528b16f06001fe66f6b646cf02f4485e3f007377d5",
+ "tek_olay": 2836,
+ "tek_satir": 678669,
+ "evren": {
+  "bulunan": {
+   "n": 2532,
+   "W": 144,
+   "L": 187
+  },
+  "qwen": {
+   "n": 2532,
+   "W": 144,
+   "L": 187
+  },
+  "tuttu": true
+ },
+ "kural": {
+  "R1": {
+   "bulunan": {
+    "n": 378,
+    "DEV": [
+     18,
+     7
+    ],
+    "CHK": [
+     4,
+     7
+    ]
+   },
+   "qwen": {
+    "n": 378,
+    "DEV": [
+     18,
+     7
+    ],
+    "CHK": [
+     4,
+     7
+    ]
+   },
+   "durum": "TUTTU"
+  },
+  "R2": {
+   "bulunan": {
+    "n": 301,
+    "DEV": [
+     13,
+     4
+    ],
+    "CHK": [
+     3,
+     7
+    ]
+   },
+   "qwen": {
+    "n": 301,
+    "DEV": [
+     13,
+     4
+    ],
+    "CHK": [
+     3,
+     7
+    ]
+   },
+   "durum": "TUTTU"
+  },
+  "R3": {
+   "bulunan": {
+    "n": 559,
+    "DEV": [
+     39,
+     10
+    ],
+    "CHK": [
+     8,
+     19
+    ]
+   },
+   "qwen": {
+    "n": 559,
+    "DEV": [
+     39,
+     10
+    ],
+    "CHK": [
+     8,
+     19
+    ]
+   },
+   "durum": "TUTTU"
+  }
+ },
+ "varyant": {
+  "R3_olay_121_bardan_kisa_ise_YANLIS": {
+   "n": 536,
+   "DEV": [
+    39,
+    8
+   ],
+   "CHK": [
+    8,
+    15
+   ]
+  },
+  "R3_mevcut_barlarla_SECILEN": {
+   "n": 559,
+   "DEV": [
+    39,
+    10
+   ],
+   "CHK": [
+    8,
+    19
+   ]
+  },
+  "U_121_bardan_kisa": 81,
+  "U_60_bardan_kisa": 0,
+  "h_le_l_bar": 0,
+  "dv_bos": 0,
+  "dv_sifir": 70,
+  "hhi_payda0": 0,
+  "ovr_payda0": 0
+ },
+ "tuttu": true,
+ "olculecek": [
+  "R1",
+  "R2",
+  "R3"
+ ],
+ "uretec": {
+  "tek_olay": 2836,
+  "eslesmeyen": 0,
+  "dvp_esit": 2836,
+  "bayrak_uyusmayan": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0
+  },
+  "ozellik_en_buyuk_fark": {
+   "clv60": 0.0,
+   "hhi60": 0.0,
+   "ovr120": 0.0,
+   "n_bar": 0.0
+  },
+  "evren_n": 2532,
+  "kural": {
+   "R1": {
+    "n": 378,
+    "DEV": [
+     18,
+     7
+    ],
+    "CHK": [
+     4,
+     7
+    ]
+   },
+   "R2": {
+    "n": 301,
+    "DEV": [
+     13,
+     4
+    ],
+    "CHK": [
+     3,
+     7
+    ]
+   },
+   "R3": {
+    "n": 559,
+    "DEV": [
+     39,
+     10
+    ],
+    "CHK": [
+     8,
+     19
+    ]
+   }
+  },
+  "tuttu": true
+ }
+}

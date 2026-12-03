@@ -7,6 +7,8 @@ Komutlar:
   python arastirma_cikti/buyuk_kazanan/bk_qwen_kural.py gelecek   -> bk_gelecek_testi (gunluge=False; BK günlüğüne yazmaz)
   python arastirma_cikti/buyuk_kazanan/bk_qwen_kural.py olc       -> kapı -> sağlama -> KALİBRASYON (önce, ayrı json) -> ölçüm -> json + rapor
   python arastirma_cikti/buyuk_kazanan/bk_qwen_kural.py olc2      -> EK-1 (2. yöntem, ay katmanlı): kapı -> KALİBRASYON2 -> SONUC2 + rapor bölümü
+  python arastirma_cikti/buyuk_kazanan/bk_qwen_kural.py sagla2    -> 2. TUR tanım sağlaması (yalnız K1: TEK.xlsx ve üreteç yolu; Qwen sayıları)
+  python arastirma_cikti/buyuk_kazanan/bk_qwen_kural.py olc3      -> 2. TUR (ön kayıt BK_QWEN2_ON_KAYIT.md): kapı -> sağlama -> KALİBRASYON json -> K2 ölçümü
 Veri: /root/.kasa/ham/bk/kesif (giriş <= 2024-12-31). Mühür / doğrulama verisi AÇILMAZ. anahtar.json'dan yalnız 'kor' bölümü okunur.
 Satır verisi repo dışında: /root/.kasa/ham/bk/qwen/satir.pkl. Colab'da kod değişirse çalışma zamanını yeniden başlat (exec önbelleği).
 """
@@ -1011,6 +1013,573 @@ def bkqk_rapor(J: Dict[str, Any]) -> str:
     return "\n".join(s) + "\n"
 
 
+# ================================================================ 8) 2. TUR (ön kayıt BK_QWEN2_ON_KAYIT.md): Qwen'in K1 oynak rüzgâr paketinden üç kural
+# Komutlar: sagla2 (yalnız K1: TEK.xlsx dosyasından ve paket üretecinden; Qwen sayılarıyla) ; olc3 (AŞAMA 2: kapı -> sağlama -> KALİBRASYON
+# json -> K2 ölçümü json + rapor). K2 (2023-24) özellikleri YALNIZ bkqk2_olc3 içinde, ön kayıt kapısından SONRA hesaplanır.
+BKQK2_AYAR: Dict[str, Any] = {
+    "surum": "BK_QWEN_KURAL 2. tur v1.0 (2026-12-03)",
+    "onkayit": os.path.join(_BKQK_DIZIN, "BK_QWEN2_ON_KAYIT.md"),
+    "tek": os.environ.get("BK_QWEN2_TEK", "/root/.kasa/ham/bk/qwen/BK_QWEN_R2_TEK.xlsx"),
+    "tek_sha": "57508e79b59447803e2c44528b16f06001fe66f6b646cf02f4485e3f007377d5",
+    "tek_uye": "data/windows_wind_volatile.csv.xz",
+    "cikti_kalib": os.path.join(_BKQK_DIZIN, "BK_QWEN2_KALIBRASYON.json"),
+    "cikti_sonuc": os.path.join(_BKQK_DIZIN, "BK_QWEN2_SONUC.json"),
+    "cikti_rapor": os.path.join(_BKQK_DIZIN, "BK_QWEN2_RAPOR.md"),
+    "satir": "/root/.kasa/ham/bk/qwen/satir2.pkl",
+    "oynak_taban": 0.03, "dvp_ust": 7.0, "dvp_basamak": 3,          # U: ham sg60 >= 0,03 VE round(100 sg60, 3) < 7,0
+    "esik": {"clv60": 0.55, "hhi60": 0.03, "ovr120": 0.60},
+    "pencere": {"clv": 60, "hhi": 60, "ovr": 120, "once": 249, "anlamli": 5, "csv_bicim": "%.6g", "h_eq_l": 1e-12},
+    "kurallar": ["R1", "R2", "R3"],
+    "ozellikler": ["clv60", "hhi60", "ovr120"],
+    "k1_sinir": "2022-12-31", "k2_bas": "2023-01-01", "k2_son": "2024-12-31", "dev_son_yil": 2020,
+    "qwen": {"evren": {"n": 2532, "W": 144, "L": 187},
+             "R1": {"n": 378, "DEV": [18, 7], "CHK": [4, 7]},
+             "R2": {"n": 301, "DEV": [13, 4], "CHK": [3, 7]},
+             "R3": {"n": 559, "DEV": [39, 10], "CHK": [8, 19]}},
+    "qwen_net_puan": {"R1": {"DEV": 4.85, "DEV95": [-0.31, 9.78], "CHK": 8.26, "CHK95": [3.27, 12.90]},
+                      "R2": {"DEV": 4.47, "DEV95": None, "CHK": 5.87, "CHK95": [0.11, 10.54]},
+                      "R3": {"DEV": 2.50, "DEV95": None, "CHK": 3.99, "CHK95": [-1.98, 11.24]}},
+    "kucuk_fark_oran": 0.01,
+    "B": 5000, "tohum": 20261205, "alfa": 0.05 / 3.0, "anlamli": 0.03, "n_hucre": 30,
+    "kalib": {"B": 1000, "tohum_W": 20261204, "a_tekrar": 2000, "a_tohum": 11, "a_oran": 0.10, "a_yanlilik": 0.005,
+              "b_tekrar": 500, "b_tohum": 12, "b_delta": [0.03, 0.05]},
+    "auc": {"B": 1000, "tohum": 14},
+    "bant": [[3.0, 4.0], [4.0, 5.0], [5.0, 7.0]],
+}
+
+
+def _bkqk2_p2():
+    """Paket üreteci (pencere fonksiyonu, yuvarlama, veri, kimlikler). Ayrı modül; kendi çakışma kapısını taşır."""
+    import bk_qwen_paket2 as P2  # noqa: E402
+    return P2
+
+
+def bkqk2_dvp(sg60: Any) -> Any:
+    """Paket tanımı: daily_vol_60d_pct = round(100 sg60, 3) (Python round; bk_qwen_paket2.bkq2_tablolar ile aynı)."""
+    if np.ndim(sg60) == 0:
+        return round(100.0 * float(sg60), BKQK2_AYAR["dvp_basamak"])
+    return np.array([round(100.0 * float(x), BKQK2_AYAR["dvp_basamak"]) for x in np.asarray(sg60, float)])
+
+
+def bkqk2_ozellik_pencere(o: np.ndarray, h: np.ndarray, lo: np.ndarray, c: np.ndarray, dv: np.ndarray) -> Dict[str, float]:
+    """Qwen'in üç özelliği; diziler bar sırasında, son eleman = bar 0 (sinyal günü). Varyantlar (ön kayıt B):
+    eksik bar -> mevcut barlarla; h <= l barı -> clv terimi 0; dv NaN / <= 0 -> 0; dv toplamı 0 -> hhi60 NaN (kural YANLIŞ);
+    ovr120: bar -119..0, gecelik terim bar t için c[t-1] gerekir, pencerede yoksa o terim atlanır; payda 0 -> NaN (kural YANLIŞ)."""
+    P = BKQK2_AYAR["pencere"]
+    o, h, lo, c, dv = (np.asarray(x, float) for x in (o, h, lo, c, dv))
+    n = len(c); nan = float("nan")
+    out = {"clv60": nan, "hhi60": nan, "ovr120": nan, "on120": nan, "in120": nan, "n_bar": float(n)}
+    if n == 0:
+        return out
+    k = min(P["clv"], n)
+    rg = h[-k:] - lo[-k:]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        q = np.where(rg > 0, (c[-k:] - lo[-k:]) / np.maximum(rg, P["h_eq_l"]), 0.0)
+    out["clv60"] = float(np.mean(q))
+    k = min(P["hhi"], n)
+    d = dv[-k:]; d = np.where(np.isfinite(d) & (d > 0), d, 0.0); S = float(d.sum())
+    out["hhi60"] = float(np.sum((d / S) ** 2)) if S > 0 else nan
+    k = min(P["ovr"], n)
+    oo, cc = o[-k:], c[-k:]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if n > k:
+            on = float(np.sum(np.log(oo / c[-k - 1:-1])))
+        else:
+            on = float(np.sum(np.log(oo[1:] / cc[:-1]))) if k > 1 else 0.0
+        inn = float(np.sum(np.log(cc / oo)))
+    den = abs(on) + abs(inn)
+    out["on120"], out["in120"] = on, inn
+    out["ovr120"] = on / den if (np.isfinite(den) and den > 0) else nan
+    return out
+
+
+def bkqk2_bayrak(F: pd.DataFrame) -> pd.DataFrame:
+    """R1 clv60 >= 0,55; R2 R1 VE hhi60 <= 0,03; R3 ovr120 >= 0,60. NaN özellik -> YANLIŞ; pencere yoksa (n_bar NaN / 0) bayrak NaN."""
+    E = BKQK2_AYAR["esik"]
+    hes = F["n_bar"].notna() & (F["n_bar"] > 0)
+    r1 = (F["clv60"] >= E["clv60"])
+    B = pd.DataFrame(index=F.index)
+    B["R1"] = r1.astype(float).where(hes)
+    B["R2"] = (r1 & (F["hhi60"] <= E["hhi60"])).astype(float).where(hes)
+    B["R3"] = (F["ovr120"] >= E["ovr120"]).astype(float).where(hes)
+    return B
+
+
+def bkqk2_ozellik_tablo(W: pd.DataFrame) -> pd.DataFrame:
+    """Pencere tablosu (event_id, bar, o, h, l, c, dv) -> olay başına özellik. Yalnız bar <= 0 okunur (geleceğe bakma kapısı)."""
+    W = W[W["bar"] <= 0].sort_values(["event_id", "bar"], kind="mergesort")
+    sat = []
+    for eid, g in W.groupby("event_id", sort=True):
+        d = bkqk2_ozellik_pencere(g["o"].to_numpy(float), g["h"].to_numpy(float), g["l"].to_numpy(float), g["c"].to_numpy(float),
+                                  pd.to_numeric(g["dv"], errors="coerce").to_numpy(float))
+        d["event_id"] = eid
+        sat.append(d)
+    return pd.DataFrame(sat).set_index("event_id")
+
+
+def _bkqk2_csv_yuvarla(x: np.ndarray) -> np.ndarray:
+    """CSV yazımının (float_format %.6g) geri okunan değeri: paket dosyasıyla bayt düzeyinde aynı sayılar."""
+    x = np.asarray(x, float)
+    return np.array([float(s) for s in np.char.mod(BKQK2_AYAR["pencere"]["csv_bicim"], x)]) if len(x) else x
+
+
+def bkqk2_pencere_uret(M: Dict[str, np.ndarray], j: int, t: int) -> Optional[Dict[str, np.ndarray]]:
+    """Paket üretecinin AYNI pencere fonksiyonu (bkq2_pencere; yalnız [:t+1]) + AYNI ölçek / yuvarlama (5 anlamlı basamak, %.6g; dv bin USD tam)."""
+    P2 = _bkqk2_p2(); P = BKQK2_AYAR["pencere"]
+    p = P2.bkq2_pencere(M["O"][:, j], M["H"][:, j], M["L"][:, j], M["C"][:, j], M["V"][:, j], int(t), P["once"])
+    if p is None:
+        return None
+    if int(p["satir"].max()) > int(t):
+        raise BKQKHata(f"pencerede sinyal sonrası satır (j={j}, t={t})")
+    out = {a: _bkqk2_csv_yuvarla(P2._bkq2_yuvarla(p[a], P["anlamli"])) for a in ("o", "h", "l", "c")}
+    out["dv"] = np.where(np.isfinite(p["dv"]), np.round(p["dv"]), np.nan)
+    out["bar"] = p["bar"]; out["satir"] = p["satir"]
+    return out
+
+
+def bkqk2_satir(R: pd.DataFrame, M: Dict[str, np.ndarray], Tarih: pd.DatetimeIndex) -> pd.DataFrame:
+    """Olay tablosu (olay_id index) -> sonuç + üç özellik + üç bayrak (üreteç yolu). Pencere yoksa özellik / bayrak NaN."""
+    sat = []
+    for oid, r in R.iterrows():
+        j, t = int(r["j"]), int(r["t_i"])
+        if Tarih[t] != pd.Timestamp(r["tarih"]):
+            raise BKQKHata(f"{oid}: t_i tarihi olay tarihiyle aynı değil")
+        p = bkqk2_pencere_uret(M, j, t)
+        d = (bkqk2_ozellik_pencere(p["o"], p["h"], p["l"], p["c"], p["dv"]) if p is not None else
+             {"clv60": np.nan, "hhi60": np.nan, "ovr120": np.nan, "on120": np.nan, "in120": np.nan, "n_bar": np.nan})
+        d["olay_id"] = oid
+        sat.append(d)
+    F = pd.DataFrame(sat).set_index("olay_id") if sat else pd.DataFrame(columns=["clv60", "hhi60", "ovr120", "on120", "in120", "n_bar"])
+    keep = [c for c in ("tur", "hucre", "giris", "tarih", "sembol", "sg60", "r60", "fark", "BK", "BKy") if c in R.columns]
+    X = pd.concat([R[keep], F, bkqk2_bayrak(F)], axis=1)
+    X["dvp"] = bkqk2_dvp(X["sg60"].to_numpy(float)) if len(X) else []
+    return X
+
+
+def bkqk2_tek_oku(yol: Optional[str] = None) -> Tuple[pd.DataFrame, pd.DataFrame, str]:
+    """Qwen'e giden TEK.xlsx: sha256 kapısı, EVENTS sayfası ve gömülü pencere."""
+    import io
+    import lzma
+    import zipfile
+    yol = yol or BKQK2_AYAR["tek"]
+    if not os.path.isfile(yol):
+        raise BKQKHata(f"TEK dosyası yok: {yol}")
+    sha = _bkqk_sha(yol)
+    if sha != BKQK2_AYAR["tek_sha"]:
+        raise BKQKHata(f"TEK dosyası sha256 farklı: {sha[:16]} (beklenen {BKQK2_AYAR['tek_sha'][:16]})")
+    try:
+        with zipfile.ZipFile(yol) as z:
+            W = pd.read_csv(io.BytesIO(lzma.decompress(z.read(BKQK2_AYAR["tek_uye"]))))
+        E = pd.read_excel(yol, sheet_name="EVENTS")
+    except Exception as e:
+        bkqklog.error("TEK okunamadı: %s", e)
+        raise BKQKHata(f"TEK okunamadı: {e}") from e
+    if (pd.to_datetime(E["signal_date"]) > pd.Timestamp(BKQK2_AYAR["k1_sinir"])).any() or int(W["bar"].max()) > 0:
+        raise BKQKHata("TEK dosyasında K1 sınırı sonrası olay ya da bar > 0")
+    return E, W, sha
+
+
+def _bkqk2_say(E: pd.DataFrame, bay: pd.Series) -> Dict[str, Any]:
+    """Qwen biçiminde sayım: n; DEV (sinyal yılı <= 2020) ve CHK (2021-22) içinde W / L."""
+    m = bay.reindex(E.index).fillna(0).to_numpy(float) > 0.5
+    x = E[m]; dev = x[x["year"] <= BKQK2_AYAR["dev_son_yil"]]; chk = x[x["year"] > BKQK2_AYAR["dev_son_yil"]]
+    f = lambda d: [int((d["class"] == "BIG_WINNER").sum()), int((d["class"] == "BIG_LOSER").sum())]  # noqa: E731
+    return {"n": int(m.sum()), "DEV": f(dev), "CHK": f(chk)}
+
+
+def bkqk2_durum(bul: Dict[str, Any], bek: Dict[str, Any]) -> str:
+    """Karar 4: birebir -> TUTTU; en büyük mutlak fark < %1 x Qwen n -> KÜÇÜK FARK; aksi TANIM BELİRSİZ."""
+    fark = max([abs(bul["n"] - bek["n"])] + [abs(a - b) for k in ("DEV", "CHK") for a, b in zip(bul[k], bek[k])])
+    if fark == 0:
+        return "TUTTU"
+    return "KÜÇÜK FARK" if fark < BKQK2_AYAR["kucuk_fark_oran"] * bek["n"] else "TANIM BELİRSİZ"
+
+
+def bkqk2_sagla(tek: Optional[str] = None, uretec: bool = True) -> Dict[str, Any]:
+    """Karar 4 tanım sağlaması, YALNIZ K1: (i) TEK.xlsx pencerelerinden Qwen'in sayıları; (ii) aynı olaylar ham keşif dizilerinden üreteç
+    fonksiyonuyla; iki yolun bayrak / özellik uyuşması. K2 olaylarının özelliği / sonucu hesaplanmaz."""
+    A = BKQK2_AYAR
+    E, W, sha = bkqk2_tek_oku(tek)
+    E = E.set_index("event_id")
+    F = bkqk2_ozellik_tablo(W).reindex(E.index)
+    Bf = bkqk2_bayrak(F)
+    U = E[(E["kind"] == "wind") & (E["daily_vol_60d_pct"] < A["dvp_ust"])].copy()
+    out: Dict[str, Any] = {"tek_sha": sha, "tek_olay": int(len(E)), "tek_satir": int(len(W))}
+    ev = {"n": int(len(U)), "W": int((U["class"] == "BIG_WINNER").sum()), "L": int((U["class"] == "BIG_LOSER").sum())}
+    out["evren"] = {"bulunan": ev, "qwen": A["qwen"]["evren"], "tuttu": ev == A["qwen"]["evren"]}
+    tab = {}
+    for k in A["kurallar"]:
+        bul = _bkqk2_say(U, Bf[k]); bek = A["qwen"][k]
+        tab[k] = {"bulunan": bul, "qwen": bek, "durum": bkqk2_durum(bul, bek)}
+    out["kural"] = tab
+    # belgeli varyantlar (yalnız raporlanır; seçim: 'mevcut barlarla')
+    tam121 = (Bf["R3"] > 0.5) & (F["n_bar"] >= A["pencere"]["ovr"] + 1)
+    out["varyant"] = {"R3_olay_121_bardan_kisa_ise_YANLIS": _bkqk2_say(U, tam121.astype(float)),
+                      "R3_mevcut_barlarla_SECILEN": tab["R3"]["bulunan"],
+                      "U_121_bardan_kisa": int((F.loc[U.index, "n_bar"] < A["pencere"]["ovr"] + 1).sum()),
+                      "U_60_bardan_kisa": int((F.loc[U.index, "n_bar"] < A["pencere"]["clv"]).sum()),
+                      "h_le_l_bar": int((W["h"] <= W["l"]).sum()), "dv_bos": int(W["dv"].isna().sum()), "dv_sifir": int((W["dv"] == 0).sum()),
+                      "hhi_payda0": int(F.loc[U.index, "hhi60"].isna().sum()), "ovr_payda0": int(F.loc[U.index, "ovr120"].isna().sum())}
+    out["tuttu"] = bool(out["evren"]["tuttu"] and all(v["durum"] == "TUTTU" for v in tab.values()))
+    out["olculecek"] = [k for k, v in tab.items() if v["durum"] != "TANIM BELİRSİZ"] if out["evren"]["tuttu"] else []
+    if not uretec:
+        return out
+    # (ii) üreteç yolu: ham keşif dizileri -> bkq2_pencere -> aynı yuvarlama; olay eşleşmesi (sembol, sinyal günü)
+    P2 = _bkqk2_p2()
+    V = P2.bkq2_veri()
+    R = V["R"]
+    R = R[(R["bolum"] == "kesif") & (R["tur"] == "ruzgar") & (R["hucre"] == "K1")].copy()
+    if pd.to_datetime(R["giris"]).max() > pd.Timestamp(A["k1_sinir"]):
+        raise BKQKHata("sagla2: K1 dışı olay (giriş > 2022-12-31) üreteç yoluna girdi")
+    R["anahtar"] = R["sembol"].astype(str) + "|" + pd.to_datetime(R["tarih"]).dt.strftime("%Y-%m-%d")
+    Eu = E[E["kind"] == "wind"].copy()
+    Eu["anahtar"] = Eu["symbol"].astype(str) + "|" + pd.to_datetime(Eu["signal_date"]).dt.strftime("%Y-%m-%d")
+    if R["anahtar"].duplicated().any() or Eu["anahtar"].duplicated().any():
+        raise BKQKHata("sagla2: (sembol, sinyal günü) anahtarı tekil değil")
+    es = Eu.reset_index().merge(R.reset_index()[["olay_id", "anahtar", "j", "t_i", "tarih", "giris", "sg60"]], on="anahtar", how="left")
+    out["uretec"] = {"tek_olay": int(len(Eu)), "eslesmeyen": int(es["olay_id"].isna().sum())}
+    es = es.dropna(subset=["olay_id"]).set_index("olay_id")
+    es["j"] = es["j"].astype(int); es["t_i"] = es["t_i"].astype(int)
+    Xg = bkqk2_satir(es[["j", "t_i", "tarih", "giris", "sg60"]], {a: V["M"][a] for a in "OHLCV"}, V["T"])
+    Xg["event_id"] = es["event_id"].astype(int)
+    Xg = Xg.set_index("event_id").reindex(E.index[E["kind"] == "wind"])
+    Fd = F.loc[Xg.index]
+    out["uretec"]["dvp_esit"] = int((Xg["dvp"] == E.loc[Xg.index, "daily_vol_60d_pct"]).sum())
+    out["uretec"]["bayrak_uyusmayan"] = {k: int((Xg[k].fillna(-1) != Bf.loc[Xg.index, k].fillna(-1)).sum()) for k in A["kurallar"]}
+    out["uretec"]["ozellik_en_buyuk_fark"] = {f: float(np.nanmax(np.abs(Xg[f].to_numpy(float) - Fd[f].to_numpy(float))))
+                                             for f in A["ozellikler"] + ["n_bar"]}
+    Ug = E.loc[Xg.index][Xg["dvp"].to_numpy(float) < A["dvp_ust"]]
+    out["uretec"]["evren_n"] = int(len(Ug))
+    out["uretec"]["kural"] = {k: _bkqk2_say(Ug, Xg[k]) for k in A["kurallar"]}
+    out["uretec"]["tuttu"] = bool(out["uretec"]["eslesmeyen"] == 0 and sum(out["uretec"]["bayrak_uyusmayan"].values()) == 0
+                                  and all(out["uretec"]["kural"][k] == tab[k]["bulunan"] for k in A["kurallar"]))
+    return out
+
+
+# ---------------------------------------------------------------- 2. tur cetveli (EK-1 yöntem 2, aynı fonksiyonlar; alfa = 0,05 / 3)
+def bkqk2_tablo(H: Dict[str, Any], bayrak: np.ndarray, W: Dict[str, np.ndarray], tam: bool = True) -> Dict[str, Any]:
+    """bkqk_tablo2 ile aynı ay katmanlı ölçü (bkqk_bilesen2); ek olarak NET'in alfa (0,05 / 3) yüzdeliği."""
+    b = np.asarray(bayrak, float); gec = np.isfinite(b); r = gec & (b > 0.5); d = gec & ~r
+    gruplar = {"birlesik": np.ones(len(b), bool)}
+    for h in sorted(set(H["hucre"])):
+        gruplar[h] = H["hucre"] == h
+    out: Dict[str, Any] = {}
+    adlar = (["NET", "para_fark"] if not tam else _BKQK_ST2 + ["KAT", "KAT_BKy", "UC"])
+    for ad, m in gruplar.items():
+        Bl = bkqk_bilesen2(_bkqk_S(H, r & m, d & m))
+        g: Dict[str, Any] = {"n_R": int((r & m).sum()), "n_dis": int((d & m).sum())}
+        for k in adlar:
+            p, q = Bl[k]
+            nok = _bkqk_oran(p.sum(), q.sum()); bs = _bkqk_oran(W[ad] @ p, W[ad] @ q)
+            g[k] = float(nok) if np.isfinite(nok) else None
+            g[k + "95"] = [_bkqk_q(bs, 0.025), _bkqk_q(bs, 0.975)]
+            if k == "NET":
+                g["NET_qalfa"] = _bkqk_q(bs, BKQK2_AYAR["alfa"]); g["boot_gecerli_NET"] = int(np.isfinite(bs).sum())
+        g["ay_katman"] = int((Bl["NET"][1] > 0).sum())
+        if tam:
+            g.update({"n_hesapsiz": int((~gec & m).sum()), "kapsama": float(g["n_R"] / max(g["n_R"] + g["n_dis"], 1)),
+                      "R": _bkqk_grup(H["df"], r & m), "DIS": _bkqk_grup(H["df"], d & m)})
+        out[ad] = g
+    return out
+
+
+def bkqk2_karar(T: Dict[str, Any]) -> str:
+    """Karar 7: birleşik NET alfa (0,05 / 3) alt ucu > 0 VE (n_R >= 30 ve n_dis >= 30) yıl hücrelerinin hiçbirinde %95 üst uç < 0 değil -> ADAY;
+    birleşik %95 üst uç < +0,03 -> TUTMADI; aksi ÖLÇÜLEMEDİ."""
+    bl = T["birlesik"]; nh = BKQK2_AYAR["n_hucre"]
+    ters = any(h["n_R"] >= nh and h["n_dis"] >= nh and h["NET95"][1] is not None and h["NET95"][1] < 0
+               for k, h in T.items() if k != "birlesik" and isinstance(h, dict) and "n_R" in h)
+    if bl["NET_qalfa"] is not None and bl["NET_qalfa"] > 0 and not ters:
+        return "ADAY"
+    if bl["NET95"][1] is not None and bl["NET95"][1] < BKQK2_AYAR["anlamli"]:
+        return "TUTMADI"
+    return "ÖLÇÜLEMEDİ"
+
+
+def bkqk2_ay_karistir(kod: np.ndarray, Bm: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Bayrak satırlarını (bütün kural sütunları birlikte) giriş ayı içinde karıştırır; ay başına kural içi sayısı korunur."""
+    taban = np.argsort(kod, kind="stable")
+    o = np.lexsort((rng.random(len(kod)), kod))
+    P = np.empty_like(Bm); P[taban] = Bm[o]
+    return P
+
+
+def bkqk2_kalibrasyon(D: pd.DataFrame, BF: pd.DataFrame, kurallar: List[str], a_tekrar: Optional[int] = None,
+                      b_tekrar: Optional[int] = None, B: Optional[int] = None) -> Dict[str, Any]:
+    """Karar 8 (gerçek sonuçtan ÖNCE): (a) ay içi karıştırma: 'en az bir kural ADAY' payı ve kural başına ortalama NET / para yanlılığı;
+    (b) her kuralın gerçek K2 kapsamasıyla Bernoulli sahte bayrak + gömülü +3 / +5 NET puanı: yakalama (ADAY) oranı."""
+    KA = BKQK2_AYAR["kalib"]
+    a_tekrar = a_tekrar or KA["a_tekrar"]; b_tekrar = b_tekrar or KA["b_tekrar"]; B = B or KA["B"]
+    H = bkqk_hazir(D); W = bkqk_W(H, B, np.random.default_rng(KA["tohum_W"]))
+    Bm = BF[kurallar].to_numpy(float); n = len(D)
+    out: Dict[str, Any] = {"zaman_utc": _bkqk_simdi(), "yontem": "EK-1 ay katmanlı, alfa 0,05/3", "B": B, "n": n, "kurallar": kurallar}
+    rng = np.random.default_rng(KA["a_tohum"])
+    aday = np.zeros(len(kurallar)); en_az_bir = 0; nets = np.zeros((a_tekrar, len(kurallar))); paras = np.zeros_like(nets)
+    for t in range(a_tekrar):
+        P = bkqk2_ay_karistir(H["kod"], Bm, rng); bir = False
+        for i in range(len(kurallar)):
+            T = bkqk2_tablo(H, P[:, i], W, tam=False)
+            nets[t, i] = np.nan if T["birlesik"]["NET"] is None else T["birlesik"]["NET"]
+            paras[t, i] = np.nan if T["birlesik"]["para_fark"] is None else T["birlesik"]["para_fark"]
+            if bkqk2_karar(T) == "ADAY":
+                aday[i] += 1; bir = True
+        en_az_bir += bir
+    yan = {k: float(np.nanmean(nets[:, i])) for i, k in enumerate(kurallar)}
+    yanp = {k: float(np.nanmean(paras[:, i])) for i, k in enumerate(kurallar)}
+    oran = en_az_bir / a_tekrar
+    out["a"] = {"tekrar": a_tekrar, "en_az_bir_ADAY_orani": oran, "kural_ADAY_orani": {k: float(aday[i] / a_tekrar) for i, k in enumerate(kurallar)},
+                "ortalama_NET_yanlilik": yan, "ortalama_para_fark_yanlilik": yanp,
+                "kusurlu": bool(oran > KA["a_oran"] or max(abs(v) for v in yan.values()) > KA["a_yanlilik"])}
+    rng = np.random.default_rng(KA["b_tohum"]); notr = (D["BK"].to_numpy() == 0) & (D["BKy"].to_numpy() == 0); yak: Dict[str, Any] = {}
+    for i, k in enumerate(kurallar):
+        hes = np.isfinite(Bm[:, i]); kap = float(np.nanmean(Bm[hes, i])) if hes.any() else 0.0; yk = {}
+        for dl in KA["b_delta"]:
+            c = 0
+            for _ in range(b_tekrar):
+                b = np.where(hes, (rng.random(n) < kap).astype(float), np.nan)
+                bayr = np.where(b == 1)[0]; ad = bayr[notr[bayr]]
+                sec = rng.choice(ad, size=min(int(round(dl * len(bayr))), len(ad)), replace=False)
+                Db = D.copy(); bkv = Db["BK"].to_numpy().copy(); bkv[sec] = 1.0; Db["BK"] = bkv
+                c += bkqk2_karar(bkqk2_tablo(bkqk_hazir(Db), b, W, tam=False)) == "ADAY"
+            yk[f"+{int(round(dl * 100))}"] = float(c / b_tekrar)
+        yak[k] = {"kapsama": kap, "yakalama": yk}
+    out["b"] = {"tekrar": b_tekrar, "kural": yak}
+    return out
+
+
+def bkqk2_auc_tablo(D: pd.DataFrame, ozel: List[str], B: int, tohum: int) -> Dict[str, Any]:
+    """Uç olaylarda (BK ya da BKy) eşiksiz AUC (BK = 1); birleşik ve yıl hücreleri; ay kümeli bootstrap."""
+    U = D[(D["BK"] == 1) | (D["BKy"] == 1)].copy()
+    ay = pd.DatetimeIndex(U["giris"]).to_period("M").astype(str).to_numpy(); aylar, kod = np.unique(ay, return_inverse=True)
+    rng = np.random.default_rng(tohum); out: Dict[str, Any] = {}
+    gr = [("birlesik", np.ones(len(U), bool))] + [(h, (U["hucre"] == h).to_numpy()) for h in sorted(set(U["hucre"]))]
+    for ad, m in gr:
+        al = np.unique(kod[m]); Wm = np.zeros((B, len(aylar)))
+        if len(al):
+            I = rng.integers(0, len(al), size=(B, len(al)))
+            np.add.at(Wm, (np.repeat(np.arange(B), len(al)), al[I].ravel()), 1.0)
+        g: Dict[str, Any] = {"n_BK": int(U["BK"][m].sum()), "n_BKy": int(U["BKy"][m].sum())}
+        for f in ozel:
+            x = U[f].to_numpy(float); y = U["BK"].to_numpy(int)
+            bs = np.array([bkqk_auc(x[m], y[m], Wm[b][kod[m]]) for b in range(B)])
+            g[f] = {"AUC": bkqk_auc(x[m], y[m]), "AUC95": [_bkqk_q(bs, 0.025), _bkqk_q(bs, 0.975)], "n": int(np.isfinite(x[m]).sum())}
+        out[ad] = g
+    return out
+
+
+def bkqk2_evren_tablo(D: pd.DataFrame, kurallar: List[str], B: int, tohum: int) -> Dict[str, Any]:
+    """Bir evrende kural başına tablo + karar (etiket evrene göre karar ya da bilgi)."""
+    out: Dict[str, Any] = {"n": int(len(D))}
+    if len(D) == 0:
+        return out
+    H = bkqk_hazir(D); W = bkqk_W(H, B, np.random.default_rng(tohum))
+    for k in kurallar:
+        T = bkqk2_tablo(H, D[k].to_numpy(float), W)
+        T["KARAR"] = bkqk2_karar(T)
+        out[k] = T
+    return out
+
+
+def bkqk2_olc3_kapisi(yol: Optional[str] = None) -> Dict[str, Any]:
+    """Karar 11: ön kayıt var + IZ_KARNE kontrol kapısı + git'e işlenmiş + değişmemiş (bkqk_onkayit_kapisi) + A. KARARLAR bölümü."""
+    yol = yol or BKQK2_AYAR["onkayit"]
+    kapi = bkqk_onkayit_kapisi(yol)
+    with open(yol, encoding="utf-8") as f:
+        if "## A. KARARLAR" not in f.read():
+            raise BKQKHata("2. tur ön kaydında 'A. KARARLAR' bölümü yok: olc3 koşmaz")
+    return kapi
+
+
+def bkqk2_olc3_veri() -> Dict[str, Any]:
+    """K2 ve K1 olayları (üreteç yolu). YALNIZ olc3 içinde, kapıdan sonra çağrılır. Mühür / doğrulama açılmaz."""
+    A = BKQK2_AYAR; P2 = _bkqk2_p2()
+    V = P2.bkq2_veri()
+    kor = P2.bkq2_kor_kimlik(); muh = P2.bkq2_muhurlu()
+    R = V["R"]; R = R[R["bolum"] == "kesif"].copy()
+    if pd.to_datetime(R["giris"]).max() > pd.Timestamp(A["k2_son"]):
+        raise BKQKHata("keşif olaylarında giriş > 2024-12-31")
+    R = R[np.isfinite(R["r60"].astype(float))]
+    oy = R["sg60"].astype(float) >= A["oynak_taban"]
+    g = pd.to_datetime(R["giris"])
+    k2 = (R["hucre"] == "K2") & (g >= pd.Timestamp(A["k2_bas"])) & (g <= pd.Timestamp(A["k2_son"]))
+    kor_m = R["olay_id"].astype(str).isin(kor); muh_m = R["olay_id"].astype(str).isin(muh)
+    sec2 = R[k2 & oy & ~kor_m & R["tur"].isin(["ruzgar", "kontrol"])].set_index("olay_id")
+    k1 = (R["hucre"] == "K1") & (pd.to_datetime(R["tarih"]) <= pd.Timestamp(A["k1_sinir"])) & (g <= pd.Timestamp(A["k1_sinir"]))
+    sec1 = R[k1 & oy & ~kor_m & ~muh_m & (R["tur"] == "ruzgar")].set_index("olay_id")
+    M = {a: V["M"][a] for a in "OHLCV"}
+    X2 = bkqk2_satir(sec2, M, V["T"]); X1 = bkqk2_satir(sec1, M, V["T"])
+    X2["muhurlu"] = X2.index.astype(str).isin(muh); X1["muhurlu"] = False
+    say = {"K2_oynak_ruzgar_kor48_haric": int((sec2["tur"] == "ruzgar").sum()), "K2_oynak_kontrol": int((sec2["tur"] == "kontrol").sum()),
+           "K2_kor48_cikan": int((k2 & oy & kor_m & (R["tur"] == "ruzgar")).sum()),
+           "K2_muhurlu_ruzgar_dahil": int((X2["muhurlu"] & (X2["tur"] == "ruzgar")).sum()),
+           "K1_oynak_ruzgar": int(len(X1)), "pencere_yok": {"K2": int(X2["n_bar"].isna().sum()), "K1": int(X1["n_bar"].isna().sum())}}
+    return {"X2": X2, "X1": X1, "say": say}
+
+
+def _bkqk2_yil(D: pd.DataFrame) -> pd.DataFrame:
+    D = D.copy(); D["hucre"] = pd.DatetimeIndex(D["giris"]).year.astype(str)
+    return D
+
+
+def _bkqk2_devchk(D: pd.DataFrame) -> pd.DataFrame:
+    D = D.copy(); D["hucre"] = np.where(pd.DatetimeIndex(D["tarih"]).year <= BKQK2_AYAR["dev_son_yil"], "DEV", "CHK")
+    return D
+
+
+def bkqk2_cekirdek(kapi: Dict[str, Any], sag: Dict[str, Any], X2: pd.DataFrame, X1: pd.DataFrame, cikti: Optional[Dict[str, str]] = None,
+                   B: Optional[int] = None, kalib_tekrar: Optional[Tuple[int, int]] = None, auc_B: Optional[int] = None,
+                   say: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """olc3 çekirdeği (sentetik testte doğrudan çağrılır). Sıra: KALİBRASYON json'a yazılır, ANCAK SONRA gerçek ölçüm hesaplanır."""
+    A = BKQK2_AYAR
+    cikti = cikti or {"kalib": A["cikti_kalib"], "sonuc": A["cikti_sonuc"], "rapor": A["cikti_rapor"], "satir": A["satir"]}
+    B = B or A["B"]; t = A["tohum"]; auc_B = auc_B or A["auc"]["B"]
+    kur = list(sag.get("olculecek", A["kurallar"]))
+    if not kur:
+        raise BKQKHata("tanım sağlaması: ölçülecek kural yok (evren ya da bütün kurallar TANIM BELİRSİZ)")
+    X2 = _bkqk2_yil(X2)
+    U = (X2["tur"] == "ruzgar") & (X2["dvp"] < A["dvp_ust"]) & X2["sg60"].astype(float).ge(A["oynak_taban"])
+    hes = X2[kur].notna().all(axis=1)
+    D = X2[U & hes].copy()
+    # 1) KALİBRASYON (gerçek sonuçtan önce; ayrı dosya)
+    kt = kalib_tekrar or (None, None)
+    kal = bkqk2_kalibrasyon(D, D[kur], kur, a_tekrar=kt[0], b_tekrar=kt[1])
+    kal["kapi"] = kapi
+    with open(cikti["kalib"], "w", encoding="utf-8") as f:
+        json.dump(_bkqk_json(kal), f, ensure_ascii=False, indent=1)
+    bkqklog.info("2. tur kalibrasyon yazıldı: %s", cikti["kalib"])
+    # 2) GERÇEK ÖLÇÜM (K2, karar)
+    S: Dict[str, Any] = {"surum": A["surum"], "kos_zaman_utc": _bkqk_simdi(), "kapi": kapi, "kod_sha": _bkqk_sha(os.path.abspath(__file__)),
+                         "tanim_saglamasi": sag, "kalibrasyon": kal, "kurallar": kur, "sayim": dict(say or {})}
+    S["sayim"].update({"U_n": int(len(D)), "U_hesapsiz": int((U & ~hes).sum()), "U_muhurlu_dahil": int(D["muhurlu"].sum()) if "muhurlu" in D else None,
+                       "fark_bos": int(D["fark"].isna().sum())})
+    S["ana"] = bkqk2_evren_tablo(D, kur, B, t)
+    okuma = {}
+    for k in kur:
+        e = S["ana"][k]["KARAR"]
+        if kal["a"]["kusurlu"]:
+            e = "ÖLÇÜLEMEDİ (CETVEL KUSURLU)"
+        okuma[k] = {"KARAR": e, "ham": S["ana"][k]["KARAR"]}
+    for k in A["kurallar"]:
+        if k not in kur:
+            okuma[k] = {"KARAR": "TANIM BELİRSİZ (ölçülmedi)", "ham": None}
+    if okuma.get("R1", {}).get("KARAR") == "ADAY" and okuma.get("R2", {}).get("KARAR") == "ADAY":
+        okuma["not"] = "R1 ve R2 birlikte geçti: R2, R1'in alt kümesi; tek mekanizma sayılır"
+    S["okuma"] = okuma
+    # 3) BİLGİ satırları (karar değil)
+    bil: Dict[str, Any] = {}
+    bil["bant"] = {f"{a:g}-{b:g}": bkqk2_evren_tablo(D[(D["dvp"] >= a) & (D["dvp"] < b)], kur, B, t) for a, b in A["bant"]}
+    G7 = X2[(X2["tur"] == "ruzgar") & (X2["dvp"] >= A["dvp_ust"]) & X2["R1"].notna()]
+    bil["ge7_R1"] = bkqk2_evren_tablo(G7, ["R1"], B, t)
+    bil["muhurlu_haric"] = bkqk2_evren_tablo(D[~D["muhurlu"].astype(bool)], kur, B, t) if "muhurlu" in D else None
+    Kc = X2[(X2["tur"] == "kontrol") & (X2["dvp"] < A["dvp_ust"]) & X2[kur].notna().all(axis=1)]
+    bil["kontrol"] = bkqk2_evren_tablo(Kc, kur, B, t)
+    X1d = _bkqk2_devchk(X1); X1d = X1d[(X1d["dvp"] < A["dvp_ust"]) & X1d[kur].notna().all(axis=1)]
+    bil["K1_devchk"] = bkqk2_evren_tablo(X1d, kur, B, t)
+    bil["K1_qwen_net_puan"] = A["qwen_net_puan"]
+    bil["auc"] = bkqk2_auc_tablo(D, A["ozellikler"], auc_B, A["auc"]["tohum"])
+    S["bilgi"] = bil
+    # 4) satır verisi (repo dışı) + json + rapor
+    os.makedirs(os.path.dirname(cikti["satir"]), exist_ok=True)
+    Z = pd.concat([X2.assign(kume="K2"), X1.assign(kume="K1")])
+    Z.insert(0, "olay_id", Z.index); Z.reset_index(drop=True).to_pickle(cikti["satir"])
+    S["satir"] = {"yol": cikti["satir"], "sha": _bkqk_sha(cikti["satir"]), "satir": int(len(Z))}
+    S["oz_denetim"] = bkqk2_oz_denetim(cikti["satir"], S, kur)
+    J = _bkqk_json(S)
+    J["eposta_tarama"] = "temiz" if not _BKQK_EPOSTA.search(json.dumps(J, ensure_ascii=False)) else "BULUNDU"
+    with open(cikti["sonuc"], "w", encoding="utf-8") as f:
+        json.dump(J, f, ensure_ascii=False, indent=1)
+    with open(cikti["rapor"], "w", encoding="utf-8") as f:
+        f.write(bkqk2_rapor(J))
+    bkqklog.info("2. tur yazıldı: %s, %s", cikti["sonuc"], cikti["rapor"])
+    return J
+
+
+def bkqk2_oz_denetim(yol: str, S: Dict[str, Any], kur: List[str]) -> Dict[str, Any]:
+    """K11: satır dosyasından ayrı pandas koduyla ana evrenin 2023 / 2024 hücrelerinde kural içi P(BK), P(BKy)."""
+    Z = pd.read_pickle(yol)
+    Z = Z[(Z["kume"] == "K2") & (Z["tur"] == "ruzgar") & (Z["sg60"] >= BKQK2_AYAR["oynak_taban"]) & (Z["dvp"] < BKQK2_AYAR["dvp_ust"])]
+    Z = Z[Z[kur].notna().all(axis=1)]
+    out: Dict[str, Any] = {}; ok = True
+    for k in kur:
+        for h in ("2023", "2024"):
+            z = Z[(Z[k] == 1.0) & (pd.DatetimeIndex(Z["giris"]).year.astype(str) == h)]
+            s = S["ana"][k].get(h)
+            if s is None or not len(z):
+                continue
+            a = (float(z["BK"].mean()), float(z["BKy"].mean())); b = (s["R"]["P_BK"], s["R"]["P_BKy"])
+            out[f"{k}_{h}"] = {"satir": a, "json": b}
+            ok &= abs(a[0] - b[0]) < 1e-9 and abs(a[1] - b[1]) < 1e-9
+    out["tuttu"] = bool(ok)
+    return out
+
+
+def bkqk2_rapor(J: Dict[str, Any]) -> str:
+    s = ["# BK QWEN 2. TUR — RAPOR (K2 2023-24; Qwen'in görmediği olaylar)\n"]
+    s.append(f"Koşu {J['kos_zaman_utc']}; ön kayıt commit {str(J['kapi'].get('git', {}).get('commit', ''))[:12]}; kod sha {J['kod_sha'][:16]}. "
+             f"Evren U: K2 rüzgâr, sg60 >= 0,03, daily_vol_60d_pct < 7, KÖR-48 hariç: {J['sayim'].get('U_n')} olay. Yüzdeler puan; aralıklar ay kümeli bootstrap.\n")
+    s.append("## 1. Karar (ay katmanlı NET; ADAY = alfa 0,05/3 alt uç > 0 ve ters yıl hücresi yok)\n")
+    s.append("| Kural | n R / dışı | P(BK) R / dışı | P(BKy) R / dışı | NET [%95] | NET alt uç (alfa) | KAT_BK (MH) | KAT_BKy (MH) | eşli fark farkı | KARAR |")
+    s.append("|---|---|---|---|---|---|---|---|---|---|")
+    for k in J["kurallar"]:
+        b = J["ana"][k]["birlesik"]
+        s.append(f"| {k} | {b['n_R']} / {b['n_dis']} | {_y(b['R'].get('P_BK'))} / {_y(b['DIS'].get('P_BK'))} | {_y(b['R'].get('P_BKy'))} / "
+                 f"{_y(b['DIS'].get('P_BKy'))} | {_p(b['NET'])} {_a(b['NET95'])} | {_p(b['NET_qalfa'])} | {_s(b['KAT'])} {_a(b['KAT95'], _s)} | "
+                 f"{_s(b['KAT_BKy'])} {_a(b['KAT_BKy95'], _s)} | {_p(b['para_fark'])} {_a(b['para_fark95'])} | {J['okuma'][k]['KARAR']} [ham: {J['okuma'][k]['ham']}] |")
+    s.append("\n## 2. Yıl hücreleri\n")
+    s.append("| Kural | Yıl | n R / dışı | P(BK) R / dışı | P(BKy) R / dışı | NET [%95] |")
+    s.append("|---|---|---|---|---|---|")
+    for k in J["kurallar"]:
+        for h in ("2023", "2024"):
+            b = J["ana"][k].get(h)
+            if b:
+                s.append(f"| {k} | {h} | {b['n_R']} / {b['n_dis']} | {_y(b['R'].get('P_BK'))} / {_y(b['DIS'].get('P_BK'))} | "
+                         f"{_y(b['R'].get('P_BKy'))} / {_y(b['DIS'].get('P_BKy'))} | {_p(b['NET'])} {_a(b['NET95'])} |")
+    kal = J["kalibrasyon"]; a = kal["a"]
+    s.append("\n## 3. Plasebo ve kalibrasyon (gerçek sonuçtan önce)\n")
+    s.append(f"- Ay içi karıştırma {a['tekrar']}: en az bir kural ADAY {_y(a['en_az_bir_ADAY_orani'])} %; kural başına "
+             + ", ".join(f"{k} {_y(v)}" for k, v in a["kural_ADAY_orani"].items()) + "; ortalama NET yanlılığı (puan) "
+             + ", ".join(f"{k} {_p(v, 2)}" for k, v in a["ortalama_NET_yanlilik"].items()) + f". Cetvel kusurlu: {'EVET' if a['kusurlu'] else 'HAYIR'}.")
+    s.append("- Gömülü sahte üstünlük (gerçek kapsama): " + "; ".join(
+        f"{k} (kapsama {_y(v['kapsama'])} %) +3 {_y(v['yakalama']['+3'])} %, +5 {_y(v['yakalama']['+5'])} %" for k, v in kal["b"]["kural"].items()) + ".")
+    bil = J["bilgi"]
+    s.append("\n## 4. Bilgi satırları (karar değil)\n")
+    s.append("| Evren | Kural | n R / dışı | P(BK) R / dışı | P(BKy) R / dışı | NET [%95] | etiket (bilgi) |")
+    s.append("|---|---|---|---|---|---|---|")
+    sat = [(f"bant {a_}", v) for a_, v in bil["bant"].items()] + [("dvp >= 7 (R1)", bil["ge7_R1"]), ("mühürlü set hariç", bil["muhurlu_haric"]),
+                                                                    ("K2 kontrol", bil["kontrol"]), ("K1 (bizim cetvel)", bil["K1_devchk"])]
+    for ad, T in sat:
+        if not T:
+            continue
+        for k in [x for x in J["kurallar"] if x in T]:
+            for h in ["birlesik"] + sorted(x for x in T[k] if x not in ("birlesik", "KARAR") and isinstance(T[k][x], dict)):
+                b = T[k][h]
+                if "R" not in b:
+                    continue
+                s.append(f"| {ad} / {h} | {k} | {b['n_R']} / {b['n_dis']} | {_y(b['R'].get('P_BK'))} / {_y(b['DIS'].get('P_BK'))} | "
+                         f"{_y(b['R'].get('P_BKy'))} / {_y(b['DIS'].get('P_BKy'))} | {_p(b['NET'])} {_a(b['NET95'])} | {T[k]['KARAR'] if h == 'birlesik' else ''} |")
+    s.append(f"\nQwen'in K1 NET'leri (puan): {bil['K1_qwen_net_puan']}.")
+    s.append("\nEşiksiz AUC (uç olaylar, BK = 1): " + "; ".join(
+        f"{f} {_s(bil['auc']['birlesik'][f]['AUC'], 3)} {_a(bil['auc']['birlesik'][f]['AUC95'], lambda x: _s(x, 3))}" for f in BKQK2_AYAR["ozellikler"]) + ".")
+    s.append("\n## 5. Sınırlar\n")
+    s.append("- Evrende borsadan silinen hisse yok: BKy payı aşağı, NET yukarı yanlı okunur. ADAY iz değildir: ileri test + başka pazar + kasa kuralı.")
+    s.append("- Qwen yaklaşık 165 konfigürasyon denedi; K1 sonuçları kanıt değildir; K2 tek bağımsız sınavdır.")
+    s.append(f"- Öz denetim (satır dosyasından ayrı kod): {'TUTTU' if J['oz_denetim']['tuttu'] else 'TUTMADI'}. E-posta taraması: {J['eposta_tarama']}.")
+    return "\n".join(s) + "\n"
+
+
+def bkqk2_olc3() -> Dict[str, Any]:
+    """AŞAMA 2 (ana model ön kaydı commit ettikten sonra): kapı -> tanım sağlaması (K1) -> K2 verisi -> çekirdek."""
+    kapi = bkqk2_olc3_kapisi()
+    bkqklog.info("2. tur kapı geçti: ön kayıt commit %s (%s)", kapi["git"]["commit"][:10], kapi["git"]["zaman"])
+    sag = bkqk2_sagla()
+    if not sag["evren"]["tuttu"]:
+        raise BKQKHata(f"tanım sağlaması: evren tutmadı {sag['evren']}")
+    if not sag.get("uretec", {}).get("tuttu", False):
+        raise BKQKHata(f"tanım sağlaması: dosya ve üreteç yolları uyuşmuyor {sag.get('uretec')}")
+    V = bkqk2_olc3_veri()
+    return bkqk2_cekirdek(kapi, sag, V["X2"], V["X1"], say=V["say"])
+
+
 def _cakisma_kontrol_bkqk(_once=_CK_ONCE_BKQK, _dosya="bk_qwen_kural.py"):
     g = globals()
     atla = ("_CK_ONCE_BKQK", "_cakisma_kontrol_bkqk", "In", "Out", "_", "get_ipython", "exit", "quit")
@@ -1026,7 +1595,7 @@ _cakisma_kontrol_bkqk()
 if __name__ == "__main__" and "get_ipython" not in globals():
     import argparse
     ap = argparse.ArgumentParser(description=BKQK_AYAR["surum"])
-    ap.add_argument("komut", choices=["sagla", "gelecek", "olc", "olc2"])
+    ap.add_argument("komut", choices=["sagla", "gelecek", "olc", "olc2", "sagla2", "olc3"])
     a_ = ap.parse_args()
     try:
         if a_.komut == "sagla":
@@ -1038,6 +1607,11 @@ if __name__ == "__main__" and "get_ipython" not in globals():
             import bk_ortak as BKO  # noqa: E402
             G_ = BKO.bk_gelecek_testi(bkqk_ozellik_veri, aile=None, gunluge=False)
             print(json.dumps({k: G_[k] for k in ("kesikler", "olay_kesik", "gecti", "red")}, ensure_ascii=False, indent=1, default=str))
+        elif a_.komut == "sagla2":
+            print(json.dumps(_bkqk_json(bkqk2_sagla()), ensure_ascii=False, indent=1))
+        elif a_.komut == "olc3":
+            J_ = bkqk2_olc3()
+            print(json.dumps(J_["okuma"], ensure_ascii=False, indent=1))
         elif a_.komut == "olc2":
             J_ = bkqk_olc2()
             print(json.dumps(J_["okuma"], ensure_ascii=False, indent=1))
