@@ -1,0 +1,200 @@
+{
+ "aile": "F7",
+ "zaman_utc": "2026-12-03 09:15:25 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "gelir_var",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "1: son 4 çeyrek gelir toplamı (ilk yayımlanan, yayin <= t, çeyrek zinciri) > 0. 0: toplam <= 0 YA DA (faaliyet nakdi zinciri taze ve son 450 günde sonu biten hiçbir gelir dönemi yayımlanmamış ve sektör Financial Services değil). Öteki NaN",
+   "hipotez": "gelirsiz şirket iki kuyruğu birden büyütür (BK_WEB_AKADEMIK H10; Yartseva küçük + kârsız)"
+  },
+  {
+   "ad": "gelir_ttm_log",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "ln(son 4 çeyrek gelir toplamı, USD); toplam <= 0 ise NaN",
+   "hipotez": "gelir düzeyi (büyüklük vekili; bölünmeden etkilenmez): küçük şirket iki kuyruk (Yartseva; H10)"
+  },
+  {
+   "ad": "gelir_buyume_c",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "son çeyrek gelir / bir yıl önceki aynı çeyrek gelir - 1 (uç farkı 350-380 gün; payda <= 0 ise NaN)",
+   "hipotez": "büyük kazananlar yükselişten önce güçlü satış büyümesi (O'Neil H11-H12; Reinganum)"
+  },
+  {
+   "ad": "gelir_buyume_4c",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "son 4 çeyrek gelir toplamı / önceki 4 çeyrek toplamı - 1 (8 ardışık çeyrek; payda <= 0 ise NaN)",
+   "hipotez": "yıllık satış büyümesi (O'Neil H12; Cemal 'satış ivmesi')"
+  },
+  {
+   "ad": "gelir_ivme",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "gelir_buyume_c(son çeyrek) - gelir_buyume_c(bir önceki çeyrek) (iki yıllık büyüme oranının farkı)",
+   "hipotez": "ivmelenen satış büyümesi (O'Neil H11; Reinganum: kazançlar yükselişten önce ivmelenir)"
+  },
+  {
+   "ad": "gelir_buyume_c_25",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "gelir_buyume_c > 0,25 (NaN -> NaN)",
+   "hipotez": "O'Neil satış büyümesi > %25 eşiği (H12)"
+  },
+  {
+   "ad": "ocf_c_pozitif",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "son çeyrek faaliyet nakit akışı (YTD farkıyla türetilmiş olabilir) > 0",
+   "hipotez": "kârlılık vekili (net kâr etiketi pakette yok): kârlı firma kayıp kuyruğunu keser, piyango kuyruğunu da azaltabilir (Yartseva H15)"
+  },
+  {
+   "ad": "ocf_4c_pozitif",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "son 4 çeyrek faaliyet nakit akışı toplamı > 0",
+   "hipotez": "kârlılık + nakit üretimi kayıp kuyruğunu keser (Yartseva H10 / H15; Cemal 'gerçek iş')"
+  },
+  {
+   "ad": "ocf_marj",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "son 4 çeyrek OCF / son 4 çeyrek gelir (gelir > 0; iki zincirin son çeyrek sonu farkı <= 20 gün)",
+   "hipotez": "marj vekili (brüt / faaliyet kârı etiketi yok): yüksek marj kalite; düşük marj iki kuyruk (H10, H14)"
+  },
+  {
+   "ad": "ocf_marj_degisim",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "ocf_marj(son 4 çeyrek) - ocf_marj(önceki 4 çeyrek) (8 ardışık çeyrek, iki gelir toplamı > 0)",
+   "hipotez": "kâr / marj ivmesi vekili (O'Neil kazanç ivmesi; Cemal 'kâr ivmesi')"
+  },
+  {
+   "ad": "ocf_iyilesme",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "son 4 çeyrek OCF toplamı > önceki 4 çeyrek OCF toplamı (8 ardışık çeyrek)",
+   "hipotez": "kâr / zarar ivmesi vekili: nakit üretimi iyileşiyor (Cemal 'son çeyrek kâr ivmesi')"
+  },
+  {
+   "ad": "nakit_log",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "ln(son bilanço nakdi, USD; CashAndCashEquivalentsAtCarryingValue, yoksa restricted dahil etiket; anlık değer, sonu t-270 gün içinde)",
+   "hipotez": "nakit düzeyi (büyüklük ve dayanıklılık): az nakit iki kuyruk"
+  },
+  {
+   "ad": "pist_ceyrek",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "nakit / çeyreklik yakım; yakım = -(son 4 çeyrek OCF)/4, yalnız OCF toplamı < 0 ise; OCF toplamı >= 0 ise 'sonsuz' = 999 sabit kodu",
+   "hipotez": "kısa pist = yakın seyrelme / iflas riski: kayıp kuyruğu (Cemal 'nakit seyrelme yok'); piyango da olabilir"
+  },
+  {
+   "ad": "pist_kisa",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "pist_ceyrek < 4 (bir yıldan kısa nakit)",
+   "hipotez": "kısa pist kayıp kuyruğunu büyütür (Pontiff-Woodgate: ihraç sonrası düşük getiri; H9)"
+  },
+  {
+   "ad": "seyrelme_12a",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "t'ye kadar son başvuruda ağırlıklı ortalama pay (temel) en son dönem / aynı başvurudaki bir yıl önceki aynı süreli dönem - 1 (aynı başvuru karşılaştırması bölünmeyi ayıklar; oran 0,02-50 dışı NaN; dönem sonu t-270 gün içinde)",
+   "hipotez": "net pay ihracı sonraki getiriyi düşürür (Pontiff-Woodgate H9; Fama-French S11); ters uç (geri alım) de sınanır"
+  },
+  {
+   "ad": "seyrelme_az",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "seyrelme_12a < 0,05",
+   "hipotez": "düşük seyrelme kayıp kuyruğunu keser (Pontiff-Woodgate; Cemal 'nakit seyrelme yok')"
+  },
+  {
+   "ad": "seyrelme_cok",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "seyrelme_12a > 0,20",
+   "hipotez": "ağır seyrelme (küçük, nakit yakan): iki kuyruğu büyütür ya da kayıp kuyruğunu (H9)"
+  },
+  {
+   "ad": "nakit_pd",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "nakit / piyasa değeri; piyasa değeri = C[t] x son pay sayısı (dei EntityCommonStockSharesOutstanding, yoksa CommonStockSharesOutstanding, yoksa ağırlıklı ortalama). FİYAT MATRİSİ BÖLÜNME DÜZELTMELİ: t sonrası bölünen hissede piyasa değeri bölünme oranı kadar küçük (gelecek bilgisi); hesaplanır, dağılımı yazılır, DEĞERLENDİRİLMEZ (raporda HATA)",
+   "hipotez": "nakit zengini ucuz şirket (Reinganum / Yartseva değer)"
+  },
+  {
+   "ad": "fiyat_satis",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "piyasa değeri / son 4 çeyrek gelir (gelir > 0). FİYAT MATRİSİ BÖLÜNME DÜZELTMELİ: t sonrası bölünen hissede piyasa değeri bölünme oranı kadar küçük (gelecek bilgisi); hesaplanır, dağılımı yazılır, DEĞERLENDİRİLMEZ (raporda HATA)",
+   "hipotez": "kazananlar ucuz başlar: F/S ~0,5 (Yartseva / Reinganum H13)"
+  },
+  {
+   "ad": "bilanco_gun",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "formul": "t - (sec_temel'de dönemsel formlu (10-Q / 10-K / 20-F / 40-F ve düzeltmeleri) son başvurunun yayin günü), gün",
+   "hipotez": "taze bilanço bilgisi (bilanço sonrası sürüklenme) ya da yaklaşan bilanço (belirsizlik); yön belirsiz"
+  },
+  {
+   "ad": "siki_dosya",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "1: gelir_var = 1 VE gelir_buyume_4c > 0,20 VE seyrelme_12a < 0,10 VE (son 4 çeyrek OCF > 0 YA DA pist_ceyrek > 4). 0: bileşenlerden biri bilinip şartı bozuyorsa. Öteki NaN (üç değerli mantık)",
+   "hipotez": "Cemal 'sıkı dosya' (YEOTK profili; gerçek iş, satış ivmesi, seyrelme yok, nakit): büyük kazanan payını artırır, kaybı azaltır"
+  },
+  {
+   "ad": "k34_pist_kisa",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "k34_bildirim (yalnız 2021+; YALNIZ K2): yayin <= t son satırın pist'i < 4 (çeyrek; filed t-270 gün içinde). sec_temel pist_kisa'nın bağımsız kaynaklı karşılığı",
+   "hipotez": "kısa pist kayıp kuyruğu (H9); ayrıştırma çapraz denetimi"
+  },
+  {
+   "ad": "kucuk_karsiz",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "1: (gelir_var = 0 YA DA son 4 çeyrek gelir < 100 milyon USD) VE son 4 çeyrek OCF < 0. 0: bileşenlerden biri bilinip şartı bozuyorsa; öteki NaN",
+   "hipotez": "küçük + kârsız iki kuyruğu birden büyütür (Yartseva; web uyarısı)"
+  },
+  {
+   "ad": "karli_az_seyrelme",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "formul": "1: son 4 çeyrek OCF > 0 VE seyrelme_12a < 0,05. 0: bileşenlerden biri bilinip şartı bozuyorsa; öteki NaN",
+   "hipotez": "kârlılık + düşük seyrelme kayıp kuyruğunu keser (Yartseva H15; Pontiff-Woodgate H9)"
+  }
+ ],
+ "sha": "312c331ea2b108ed44610e15c78b2f7dea655e84ab0ef5d8aae595d7ef29e34c"
+}

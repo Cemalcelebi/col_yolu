@@ -1,0 +1,200 @@
+{
+ "aile": "F10",
+ "zaman_utc": "2026-12-03 09:10:52 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "bb_genislik",
+   "formul": "Bollinger(20, 2 std, ddof 0) bant genişliği = 4 x std20(C) / sma20(C), t barında; >= 20 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Bollinger sıkışması / VCP (BK_WEB_UYGULAYICI H9; F10 kapsamı): dar bant büyük hareketten önce gelir"
+  },
+  {
+   "ad": "bb_gen_yuzdelik",
+   "formul": "t barındaki bant genişliğinin kendi son 120 değeri (t dahil) içindeki payı = ortalama(w_k <= w_t), k = son 120 geçerli bar; >= 139 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "daralma hissenin kendi normaline göre (H9 'ATR / 60 gün ATR düşük' göreli sürümü)"
+  },
+  {
+   "ad": "pct_b",
+   "formul": "%B = (C_t - alt bant) / (üst bant - alt bant), Bollinger(20, 2); mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "bant üstü kapanış güç (momentum) mu, aşırı uzama (dönüş) mu: kaynaklar çelişir -> iki yön"
+  },
+  {
+   "ad": "ust_bant_ustu_10",
+   "formul": "son 10 barda C_k > üst bant_k olan bar sayısı (0-10); >= 29 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "bandı yukarı 'yürüyen' hisse (Bollinger band walk) güçlü trend başlangıcı"
+  },
+  {
+   "ad": "kirilim20_bugun",
+   "formul": "C_t > max(C_{t-20..t-1}) (önceki 20 kapanışın en yükseği) ise 1, değilse 0; >= 21 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "20 günlük kırılım (Donchian / O'Neil pivot) büyük hareketin başlangıcı"
+  },
+  {
+   "ad": "kirilim20_son5",
+   "formul": "son 5 barın (t dahil) herhangi birinde C_k > önceki 20 kapanışın en yükseği ise 1; >= 25 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "taze kırılım (sinyal günü tam kırılım olmasa da)"
+  },
+  {
+   "ad": "kirilim_yasi",
+   "formul": "son 20 gün kapanış kırılımından bu yana geçen bar (0 = t); son 121 barda (t, t-1, ..., t-120) kırılım yoksa 121; >= 141 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "kırılım ne kadar tazeyse hareketin başı o kadar yakın (yaşlı kırılım = uzamış trend)"
+  },
+  {
+   "ad": "daralma_kirilim",
+   "formul": "1 = (C_t > önceki 20 kapanışın en yükseği) VE (t-1 barındaki bant genişliği, t-1'de biten son 120 genişlik içinde payı ortalama(w_k <= w_{t-1}) <= 0,20, yani en dar beşte bir); >= 141 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "sıkışma + kırılım (H9; Cemal'in çöl kırılımı; projede 15 mumda ayrışmadı, burada soru 60 günde büyük kazanan)"
+  },
+  {
+   "ad": "taban_uzunluk",
+   "formul": "en büyük N (20..120): son N kapanışta (max - min) / min <= 0,15; N = 20 bile tutmazsa 0; >= 120 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "uzun taban (O'Neil base; Cemal'in aylarca süren dip sıkışması) büyük hareketin yakıtı"
+  },
+  {
+   "ad": "taban_derinlik",
+   "formul": "son 60 kapanışta (max - min) / max (tabanın / düzeltmenin derinliği); >= 60 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "O'Neil: sığ taban (%12-33) güçlü; derin taban da dipten dönüş olabilir -> iki yön"
+  },
+  {
+   "ad": "taban_yeri",
+   "formul": "(son 20 kapanış ortalaması - min L son 250) / (max H son 250 - min L son 250); 0 = 250 günün dibi, 1 = tepesi; >= 250 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Cemal: çöl dipte olur, tepede sıkışma dağıtımdır; momentum kaynakları ise tepede tabanı över -> iki yön"
+  },
+  {
+   "ad": "mum_boyu_oran",
+   "formul": "ortalama((H-L)/C) son 10 bar / ortalama((H-L)/C) önceki 50 bar (t-59..t-10); >= 60 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "küçük mum (Cemal: mum boyu H-L, fitil dahil) ve H9 'son 10 gün (H-L)/C düşük' -> daralma"
+  },
+  {
+   "ad": "govde_boy_10",
+   "formul": "ortalama(|C-O| / (H-L)) son 10 bar; >= 10 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "küçük gövde = kararsızlık / birikim; büyük gövde = yönlü baskı; yön bilinmiyor -> iki"
+  },
+  {
+   "ad": "alt_fitil_10",
+   "formul": "ortalama((min(O,C) - L) / (H-L)) son 10 bar; >= 10 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Cemal (17 Kas): alt fitili az mumlar + dip savunması = yukarı; klasik okuma: uzun alt fitil = alıcı savunması -> iki"
+  },
+  {
+   "ad": "alt_fitil_20",
+   "formul": "ortalama((min(O,C) - L) / (H-L)) son 20 bar; >= 20 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "alt_fitil_10 ile aynı, 20 bar"
+  },
+  {
+   "ad": "ust_fitil_10",
+   "formul": "ortalama((H - max(O,C)) / (H-L)) son 10 bar; >= 10 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "uzun üst fitil = satıcı baskısı (aşağı) ya da Cemal'in mum parmak izi denemesindeki üst fitil (yukarı) -> iki"
+  },
+  {
+   "ad": "ust_fitil_20",
+   "formul": "ortalama((H - max(O,C)) / (H-L)) son 20 bar; >= 20 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "ust_fitil_10 ile aynı, 20 bar"
+  },
+  {
+   "ad": "dip_savunma_20",
+   "formul": "m = min(L son 20 bar); son 20 barda L_k <= 1,03 x m VE C_k >= L_k + 0,5 x (H_k - L_k) (dibe %3'ten yakın gelip mumun üst yarısında kapanan) bar sayısı (0-20); >= 20 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Cemal: dip savunulur (dip savunması = yön yukarı)"
+  },
+  {
+   "ad": "ardisik_yukselen",
+   "formul": "t'de biten ardışık C_k > C_{k-1} bar sayısı (0 = t'de düşüş / eşit); >= 21 geçerli bar (en çok 20 sayılır); mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "ardışık yükseliş = sürekli talep (H8 bilgi sürekliliği kısa ufuk)"
+  },
+  {
+   "ad": "bosluk_yukari_5",
+   "formul": "son 5 barda (t dahil) L_k > H_{k-1} (önceki geçerli barın tepesinin üstünde açılıp kalan, yukarı boşluk) varsa 1; >= 6 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "kopuş boşluğu (breakaway gap) yeni bilgi / kurumsal talep; büyük hareket başlangıcı"
+  },
+  {
+   "ad": "cep_pivotu",
+   "formul": "1 = C_t > C_{t-1} VE V_t > max(V_k: k = t-10..t-1, C_k < C_{k-1}) (son 10 günde düşen gün yoksa max = 0); >= 12 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "Morales / Kacher 'pocket pivot' vekili: yükselen gün hacmi son 10 günün en büyük düşen gün hacmini aşar = kurumsal alım"
+  },
+  {
+   "ad": "raf_sma20",
+   "formul": "1 = C_t > sma20_t VE sma20_t > sma20_{t-10} (yükselen ortalama) VE (max H son 10 - min L son 10) / min L son 10 < 0,10; >= 30 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "Cemal'in çöl evre 2: kırılım sonrası yükselen SMA üstünde oturan dar raf"
+  },
+  {
+   "ad": "vcp_daralma",
+   "formul": "r_i = (max H - min L) / min L üç ardışık 20 barlık pencerede (t-59..t-40, t-39..t-20, t-19..t); 1 = r1 > r2 > r3; >= 60 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "Minervini VCP vekili (H9): ardışık düzeltmeler küçülür, arz kurur"
+  },
+  {
+   "ad": "bilgi_surekliligi",
+   "formul": "ID = işaret(C_t / C_{t-60} - 1) x (son 60 günlük getiride negatif gün payı - pozitif gün payı); >= 61 geçerli bar; mekanik tanım; son N = son N geçerli bar (t dahil)",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Da, Gurun, Warachka (BK_WEB_AKADEMIK H8): sürekli (düşük ID) bilgiyle gelen hareket sürer; ani sıçramalı hareket sürmez"
+  }
+ ],
+ "sha": "3d4e8765f380db8ecec81e28669913b8e593f048e70862fc5ffeea5dd45d041c"
+}

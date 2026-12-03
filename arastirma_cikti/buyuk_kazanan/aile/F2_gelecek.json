@@ -1,0 +1,42 @@
+{
+ "gecti": [
+  "aralik20",
+  "bekl_carp",
+  "beta120",
+  "beta250",
+  "bosluk_max60",
+  "bosluk_siklik60",
+  "carp250",
+  "carp60",
+  "daralma_aralik",
+  "ivol60_piy",
+  "ivol60_sek",
+  "max21",
+  "max5ort21",
+  "min21",
+  "n_art10_250",
+  "n_eks10_250",
+  "oyn_degisim",
+  "sg20",
+  "sg250",
+  "sg60",
+  "yukari_asagi_oyn"
+ ],
+ "red": {},
+ "kesikler": [
+  "2018-12-31",
+  "2021-06-30",
+  "2023-12-29"
+ ],
+ "olay_kesik": {
+  "2018-12-31": {
+   "olay": 4062
+  },
+  "2021-06-30": {
+   "olay": 10612
+  },
+  "2023-12-29": {
+   "olay": 19230
+  }
+ }
+}

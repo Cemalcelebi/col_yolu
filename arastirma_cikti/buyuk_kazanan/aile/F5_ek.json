@@ -1,0 +1,310 @@
+{
+ "K1": {
+  "olay": 7696,
+  "BK": 270,
+  "BKy": 354,
+  "ilk10": [
+   {
+    "endustri": "Biotechnology",
+    "olay": 565,
+    "BK": 68,
+    "BKy": 57,
+    "ort_fark": -0.04450734485882062,
+    "BK_pay": 0.12035398230088495,
+    "BKy_pay": 0.10088495575221239
+   },
+   {
+    "endustri": "Oil & Gas E&P",
+    "olay": 292,
+    "BK": 17,
+    "BKy": 12,
+    "ort_fark": 0.028344758384450285,
+    "BK_pay": 0.05821917808219178,
+    "BKy_pay": 0.0410958904109589
+   },
+   {
+    "endustri": "Gold",
+    "olay": 202,
+    "BK": 14,
+    "BKy": 10,
+    "ort_fark": 0.004990176928765158,
+    "BK_pay": 0.06930693069306931,
+    "BKy_pay": 0.04950495049504951
+   },
+   {
+    "endustri": "Solar",
+    "olay": 96,
+    "BK": 11,
+    "BKy": 9,
+    "ort_fark": 0.08591347049092757,
+    "BK_pay": 0.11458333333333333,
+    "BKy_pay": 0.09375
+   },
+   {
+    "endustri": "Software - Infrastructure",
+    "olay": 347,
+    "BK": 10,
+    "BKy": 28,
+    "ort_fark": -0.033487297215043385,
+    "BK_pay": 0.02881844380403458,
+    "BKy_pay": 0.08069164265129683
+   },
+   {
+    "endustri": "Capital Markets",
+    "olay": 116,
+    "BK": 9,
+    "BKy": 19,
+    "ort_fark": 0.09381763652088251,
+    "BK_pay": 0.07758620689655173,
+    "BKy_pay": 0.16379310344827586
+   },
+   {
+    "endustri": "Semiconductor Equipment & Materials",
+    "olay": 187,
+    "BK": 9,
+    "BKy": 7,
+    "ort_fark": 0.03280720709023105,
+    "BK_pay": 0.0481283422459893,
+    "BKy_pay": 0.0374331550802139
+   },
+   {
+    "endustri": "Specialty Retail",
+    "olay": 128,
+    "BK": 8,
+    "BKy": 6,
+    "ort_fark": 0.050325457598325456,
+    "BK_pay": 0.0625,
+    "BKy_pay": 0.046875
+   },
+   {
+    "endustri": "Software - Application",
+    "olay": 382,
+    "BK": 8,
+    "BKy": 16,
+    "ort_fark": -0.008713713929558897,
+    "BK_pay": 0.020942408376963352,
+    "BKy_pay": 0.041884816753926704
+   },
+   {
+    "endustri": "Oil & Gas Equipment & Services",
+    "olay": 153,
+    "BK": 7,
+    "BKy": 5,
+    "ort_fark": 0.006355691886242989,
+    "BK_pay": 0.0457516339869281,
+    "BKy_pay": 0.032679738562091505
+   }
+  ],
+  "ilk5_BK": 120,
+  "kume_ilk10": [
+   {
+    "endustri": "Biotechnology",
+    "ay": "2020-10",
+    "BK": 22
+   },
+   {
+    "endustri": "Biotechnology",
+    "ay": "2020-03",
+    "BK": 15
+   },
+   {
+    "endustri": "Oil & Gas E&P",
+    "ay": "2020-11",
+    "BK": 10
+   },
+   {
+    "endustri": "Gold",
+    "ay": "2016-02",
+    "BK": 9
+   },
+   {
+    "endustri": "Biotechnology",
+    "ay": "2020-11",
+    "BK": 7
+   },
+   {
+    "endustri": "Oil & Gas E&P",
+    "ay": "2022-01",
+    "BK": 5
+   },
+   {
+    "endustri": "Gold",
+    "ay": "2020-04",
+    "BK": 4
+   },
+   {
+    "endustri": "Software - Infrastructure",
+    "ay": "2020-05",
+    "BK": 4
+   },
+   {
+    "endustri": "Semiconductor Equipment & Materials",
+    "ay": "2020-11",
+    "BK": 4
+   },
+   {
+    "endustri": "Capital Markets",
+    "ay": "2021-08",
+    "BK": 3
+   }
+  ],
+  "kume_ilk10_BK": 83,
+  "kume_en_buyuk_BK": 22,
+  "kume_sayisi": 166,
+  "sektor_sayisi": 81
+ },
+ "K2": {
+  "olay": 3861,
+  "BK": 203,
+  "BKy": 234,
+  "ilk10": [
+   {
+    "endustri": "Biotechnology",
+    "olay": 653,
+    "BK": 66,
+    "BKy": 94,
+    "ort_fark": 0.02223023113710443,
+    "BK_pay": 0.10107197549770292,
+    "BKy_pay": 0.1439509954058193
+   },
+   {
+    "endustri": "Aerospace & Defense",
+    "olay": 92,
+    "BK": 11,
+    "BKy": 4,
+    "ort_fark": 0.1286607658922973,
+    "BK_pay": 0.11956521739130435,
+    "BKy_pay": 0.043478260869565216
+   },
+   {
+    "endustri": "Software - Infrastructure",
+    "olay": 206,
+    "BK": 11,
+    "BKy": 15,
+    "ort_fark": 0.05487948635629937,
+    "BK_pay": 0.05339805825242718,
+    "BKy_pay": 0.07281553398058252
+   },
+   {
+    "endustri": "Computer Hardware",
+    "olay": 46,
+    "BK": 9,
+    "BKy": 4,
+    "ort_fark": 0.5324425970973482,
+    "BK_pay": 0.1956521739130435,
+    "BKy_pay": 0.08695652173913043
+   },
+   {
+    "endustri": "Drug Manufacturers - Specialty & Generic",
+    "olay": 101,
+    "BK": 8,
+    "BKy": 8,
+    "ort_fark": -0.0008653517090036203,
+    "BK_pay": 0.07920792079207921,
+    "BKy_pay": 0.07920792079207921
+   },
+   {
+    "endustri": "Internet Content & Information",
+    "olay": 81,
+    "BK": 6,
+    "BKy": 6,
+    "ort_fark": 0.04585467100399704,
+    "BK_pay": 0.07407407407407407,
+    "BKy_pay": 0.07407407407407407
+   },
+   {
+    "endustri": "Capital Markets",
+    "olay": 89,
+    "BK": 6,
+    "BKy": 5,
+    "ort_fark": 0.033337804842075186,
+    "BK_pay": 0.06741573033707865,
+    "BKy_pay": 0.056179775280898875
+   },
+   {
+    "endustri": "Semiconductors",
+    "olay": 131,
+    "BK": 6,
+    "BKy": 5,
+    "ort_fark": -0.016034666438832366,
+    "BK_pay": 0.04580152671755725,
+    "BKy_pay": 0.03816793893129771
+   },
+   {
+    "endustri": "Software - Application",
+    "olay": 205,
+    "BK": 6,
+    "BKy": 7,
+    "ort_fark": 0.037465193906123885,
+    "BK_pay": 0.02926829268292683,
+    "BKy_pay": 0.03414634146341464
+   },
+   {
+    "endustri": "Electronic Components",
+    "olay": 37,
+    "BK": 5,
+    "BKy": 4,
+    "ort_fark": 0.10415598656138386,
+    "BK_pay": 0.13513513513513514,
+    "BKy_pay": 0.10810810810810811
+   }
+  ],
+  "ilk5_BK": 105,
+  "kume_ilk10": [
+   {
+    "endustri": "Biotechnology",
+    "ay": "2023-12",
+    "BK": 30
+   },
+   {
+    "endustri": "Biotechnology",
+    "ay": "2023-05",
+    "BK": 7
+   },
+   {
+    "endustri": "Biotechnology",
+    "ay": "2023-02",
+    "BK": 6
+   },
+   {
+    "endustri": "Biotechnology",
+    "ay": "2024-09",
+    "BK": 6
+   },
+   {
+    "endustri": "Biotechnology",
+    "ay": "2024-06",
+    "BK": 6
+   },
+   {
+    "endustri": "Computer Hardware",
+    "ay": "2024-10",
+    "BK": 4
+   },
+   {
+    "endustri": "Biotechnology",
+    "ay": "2024-03",
+    "BK": 4
+   },
+   {
+    "endustri": "Software - Infrastructure",
+    "ay": "2024-10",
+    "BK": 4
+   },
+   {
+    "endustri": "Aerospace & Defense",
+    "ay": "2024-11",
+    "BK": 3
+   },
+   {
+    "endustri": "Capital Markets",
+    "ay": "2023-12",
+    "BK": 3
+   }
+  ],
+  "kume_ilk10_BK": 73,
+  "kume_en_buyuk_BK": 30,
+  "kume_sayisi": 115,
+  "sektor_sayisi": 81
+ }
+}

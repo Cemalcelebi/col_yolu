@@ -1,0 +1,160 @@
+{
+ "aile": "F3",
+ "zaman_utc": "2026-12-03 09:14:43 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "fiyat_duzey",
+   "formul": "C[t] (düzeltilmiş kapanış, $). [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H3 (uygulayıcı; Krieger vd. 2012): düşük fiyat aşırı getiri olasılığını iki yönde artırır"
+  },
+  {
+   "ad": "fiyat_lt5",
+   "formul": "1[C[t] < 5 $] [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H3: 5 $ altı (penny) iki kuyruk; ikilide UÇ = sınıfın kendisi (tersi aynı testin aynası)"
+  },
+  {
+   "ad": "fiyat_lt10",
+   "formul": "1[C[t] < 10 $] [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H3: düşük fiyat kovası (iki kuyruk)"
+  },
+  {
+   "ad": "islem_degeri_20",
+   "formul": "son 20 geçerli barın (t dahil) C x V ortancası ($); 20 geçerli bar yoksa NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H12 (akademik): düşük likidite = kazanan kuyruğu ve kayıp kuyruğu birlikte (Krieger: iki yön)"
+  },
+  {
+   "ad": "islem_degeri_60",
+   "formul": "son 60 geçerli barın C x V ortancası ($); 60 geçerli bar yoksa NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H12: likidite (daha uzun pencere)"
+  },
+  {
+   "ad": "piyasa_degeri",
+   "formul": "pay_sayisi(t) x C[t] ($). [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H1 (uygulayıcı; Mayer, Yartseva) ve H12: küçük şirket büyük kazanan olasılığı (ve kayıp; Krieger)"
+  },
+  {
+   "ad": "pd_lt250m",
+   "formul": "1[piyasa_degeri < 250 milyon $] [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H12 (S4: < 250 milyon $ grubu kazananlarda baskın), iki kuyruk"
+  },
+  {
+   "ad": "pd_lt2b",
+   "formul": "1[piyasa_degeri < 2 milyar $] [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H1 (Mayer: çoğu başlangıçta < 2 milyar $), iki kuyruk"
+  },
+  {
+   "ad": "amihud_60",
+   "formul": "son 60 geçerli getirinin ortalaması |C_k / C_(k-1) - 1| / (C_k x V_k) x 1e6 (ardışık geçerli barlar; 61 geçerli kapanış)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H12: Amihud illikiditesi (iki yön)"
+  },
+  {
+   "ad": "devir_hizi_60",
+   "formul": "islem_degeri_60 / piyasa_degeri (günlük devir). [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "likidite / ilgi; yön belirsiz (iki)"
+  },
+  {
+   "ad": "gecersiz_gun_payi_250",
+   "formul": "son 250 matris satırında (t dahil; hissenin ilk geçerli barından önceki satırlar hariç) C'si NaN (H<=L, V<=0 ya da kayıt yok) satır payı; en az 60 satır yoksa NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "işlem görmeyen gün payı (illikidite; iki yön)"
+  },
+  {
+   "ad": "veri_yasi",
+   "formul": "t_i - (hissenin ilk geçerli bar satırı), işlem günü; panel 2015-06-01'de başladığı için SANSÜRLÜ (ilk bar satır 0 olanlar en az bu kadar yaşlı)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H21 (Krieger): genç firma aşırı getiriye yatkın (iki yön); vekil"
+  },
+  {
+   "ad": "ilgi_artisi_20_250",
+   "formul": "son 20 geçerli barın C x V ortalaması / ondan önceki 250 geçerli barın C x V ortalaması (270 geçerli bar yoksa NaN)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "ilgi artışı (dikkat): yeni ilgi büyük hareketin öncüsü olabilir; yön belirsiz"
+  },
+  {
+   "ad": "evren_sira_islem_degeri",
+   "formul": "BK.bk_evren_sira: t günü evrendeki (geçerli bar, evren_bas sonrası) hisseler arasında islem_degeri_20'nin orta sıra yüzdeliği",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H12; kural biçimi (o günkü evren içi yüzdelik) için likidite sırası"
+  },
+  {
+   "ad": "evren_sira_piyasa_degeri",
+   "formul": "BK.bk_evren_sira: t günü evren içi piyasa_degeri yüzdeliği. [ÖN KARAR: düzeltilmiş fiyat düzeyine dayanır; paket fiyatı bölünme + temettü düzeltmeli olduğundan t sonrası bölünmeyi taşır (geleceğe bakma, K2 / K6) -> DEĞERLENDİRİLMEZ; yalnız denetim tablosu (dolu pay, yüzdelik, bölünme sızıntısı payı)]",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H1 / H12; büyüklük sırası"
+  },
+  {
+   "ad": "pay_sayisi",
+   "formul": "SEC sec_temel, birim 'shares', yayin <= t olan EN SON başvuru: öncelik dei EntityCommonStockSharesOutstanding (aynı başvuruda sınıflar toplanır, en geç 'end'), yoksa us-gaap CommonStockSharesOutstanding, yoksa WeightedAverageNumberOfSharesOutstandingBasic (başvurudaki en geç 'end'); akla yatkınlık: 1e5 <= pay <= 3e10 ve sembolün önceki en çok 8 kaydının ortancasına oranı 1/300..300 (en az 2 önceki kayıt varsa; XBRL ölçek hatası); 'end' t'den 400 günden eski ise NaN. Ham pay sayısı (o günkü), fiyat kullanmaz",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H16 (O'Neil / Reinganum): küçük pay sayısı (float vekili) hareketi büyütür; iki kuyruk"
+  },
+  {
+   "ad": "pay_lt20m",
+   "formul": "1[pay_sayisi < 20 milyon]",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H16: < 20 M pay (iki kuyruk); ikilide UÇ = sınıfın kendisi"
+  },
+  {
+   "ad": "sirket_yasi_sec",
+   "formul": "t - (sec_bildirim'de sembolün yayin <= t olan ilk başvuru günü), takvim günü; EDGAR 1993'te başladığı için sansürlü",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H21 (Krieger): genç firma (ilk SEC bildirimi vekil) iki yön"
+  },
+  {
+   "ad": "cs_spread_60",
+   "formul": "Corwin-Schultz (2012) yüksek-düşük alım-satım aralığı tahmini, ardışık geçerli bar çiftleri, eksi değer 0, son 60 çiftin ortalaması (gece boşluğu düzeltmesi yok; H/L oranı bölünmeden bağımsız)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "likidite / işlem maliyeti (H12 ailesi); iki yön"
+  }
+ ],
+ "sha": "e48d7b53f27c29fe85db2f9e8ff7f175b69a14e2dc0887ffccdd951638bcb25d"
+}

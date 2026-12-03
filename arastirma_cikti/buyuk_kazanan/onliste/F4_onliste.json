@@ -1,0 +1,198 @@
+{
+ "aile": "F4",
+ "zaman_utc": "2026-12-03 09:11:07 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "v5_60",
+   "formul": "ort V (t-4..t) / ort V (t-64..t-5); satır penceresi, geçerli barlar",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "son 5 gün hacim artışı (önceki 60 güne göre). yön belirsiz: dikkat / yüksek hacim primi (yüksek hacim sonrası getiri artı) ile ilgi-aşırı alım (sonra eksi) çelişir; O'Neil / CAN SLIM (BK_WEB_UYGULAYICI K6) kırılımda artan hacim ister"
+  },
+  {
+   "ad": "v5_250",
+   "formul": "ort V (t-4..t) / ort V (t-254..t-5)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "son 5 gün hacim artışı (önceki 250 güne göre). yön belirsiz: dikkat / yüksek hacim primi (yüksek hacim sonrası getiri artı) ile ilgi-aşırı alım (sonra eksi) çelişir; O'Neil / CAN SLIM (BK_WEB_UYGULAYICI K6) kırılımda artan hacim ister"
+  },
+  {
+   "ad": "v20_60",
+   "formul": "ort V (t-19..t) / ort V (t-79..t-20)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "son 20 gün hacim artışı (önceki 60 güne göre). yön belirsiz: dikkat / yüksek hacim primi (yüksek hacim sonrası getiri artı) ile ilgi-aşırı alım (sonra eksi) çelişir; O'Neil / CAN SLIM (BK_WEB_UYGULAYICI K6) kırılımda artan hacim ister"
+  },
+  {
+   "ad": "v20_250",
+   "formul": "ort V (t-19..t) / ort V (t-269..t-20)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "son 20 gün hacim artışı (önceki 250 güne göre). yön belirsiz: dikkat / yüksek hacim primi (yüksek hacim sonrası getiri artı) ile ilgi-aşırı alım (sonra eksi) çelişir; O'Neil / CAN SLIM (BK_WEB_UYGULAYICI K6) kırılımda artan hacim ister"
+  },
+  {
+   "ad": "dv20_250",
+   "formul": "ort (C x V) (t-19..t) / ort (C x V) (t-269..t-20); işlem değeri",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "işlem değeri artışı (fiyat değişimini de taşır; pay hacmiyle ayrışır mı). yön belirsiz: dikkat / yüksek hacim primi (yüksek hacim sonrası getiri artı) ile ilgi-aşırı alım (sonra eksi) çelişir; O'Neil / CAN SLIM (BK_WEB_UYGULAYICI K6) kırılımda artan hacim ister"
+  },
+  {
+   "ad": "vsin_60",
+   "formul": "V_t / ortanca V (t-60..t-1)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sinyal günü hacmi (kırılım günü hacmi; CAN SLIM) ya da tek günlük ilgi sıçraması. yön belirsiz: dikkat / yüksek hacim primi (yüksek hacim sonrası getiri artı) ile ilgi-aşırı alım (sonra eksi) çelişir; O'Neil / CAN SLIM (BK_WEB_UYGULAYICI K6) kırılımda artan hacim ister"
+  },
+  {
+   "ad": "patl20",
+   "formul": "t-19..t içinde V_d > 3 x ortanca V (d-60..d-1) olan gün sayısı",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "yakın dönemde hacim patlamaları = yeni bilgi / kurumsal giriş; büyük hareket olasılığı (iki kuyruk) artar"
+  },
+  {
+   "ad": "patl60",
+   "formul": "t-59..t içinde patlama günü sayısı (tanım patl20 ile aynı)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "patl20 ile aynı, 60 gün"
+  },
+  {
+   "ad": "patl20_yuk",
+   "formul": "t-19..t içinde patlama günü VE C_d / C_(d-1) - 1 > 0 olan gün sayısı",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "yükselen günde hacim patlaması = alım baskısı (birikim) -> BK"
+  },
+  {
+   "ad": "patl20_dus",
+   "formul": "t-19..t içinde patlama günü VE günlük getiri < 0 olan gün sayısı",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "düşen günde hacim patlaması = satış baskısı (dağıtım) -> BKy; yüksek uç sınanır (NET eksi beklenir)"
+  },
+  {
+   "ad": "patl60_yuk",
+   "formul": "t-59..t içinde patlama VE yükselen gün sayısı",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "patl20_yuk ile aynı, 60 gün"
+  },
+  {
+   "ad": "patl60_dus",
+   "formul": "t-59..t içinde patlama VE düşen gün sayısı",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "patl20_dus ile aynı, 60 gün"
+  },
+  {
+   "ad": "yd_oran20",
+   "formul": "ln( toplam V (getiri>0 günleri) / toplam V (getiri<0 günleri) ), t-19..t; payda 0 ise NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "yükselen gün hacmi düşen gün hacminden büyük = birikim (uygulayıcı; O'Neil 'up/down volume')"
+  },
+  {
+   "ad": "yd_oran60",
+   "formul": "yd_oran20 tanımı, t-59..t",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "yd_oran20 ile aynı, 60 gün"
+  },
+  {
+   "ad": "obv_egim60",
+   "formul": "OBV = birikimli sign(günlük getiri) x V; t-59..t satırlarında OBV'nin satır indeksine EKK eğimi / ort V (t-59..t)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "getiri işaretli hacim birikimi (OBV, Granville) yükseliyorsa birikim -> BK"
+  },
+  {
+   "ad": "fh_uyum",
+   "formul": "r20 = C_t / C_(t-20) - 1 (C en çok 5 satır ileri taşınır); dV = ln(ort V t-19..t / ort V t-79..t-20); sınıf = işaret(r20) x işaret(dV); sıfır ya da NaN -> NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "kategorik",
+   "siniflar": [
+    "fiyat_yukari_hacim_artan",
+    "fiyat_yukari_hacim_azalan",
+    "fiyat_asagi_hacim_artan",
+    "fiyat_asagi_hacim_azalan"
+   ],
+   "hipotez": "fiyat yükselirken hacim artıyorsa sağlıklı yükseliş (uygulayıcı); yükselişte hacim azalıyorsa zayıf; düşüşte hacim azalması satışın bitmesi; her sınıf ayrı test"
+  },
+  {
+   "ad": "kuruma10",
+   "formul": "ort V (t-9..t) / ortanca V (t-59..t)",
+   "yon": "dusuk",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "hacim kuruması (Minervini VCP: kırılım öncesi satıcı tükenmesi) -> BK; en düşük dilim"
+  },
+  {
+   "ad": "maxv_getiri60",
+   "formul": "t-59..t içinde en yüksek V günündeki günlük getiri C_d / C_(d-1) - 1 (işaret ve büyüklük)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "en büyük hacimli gün yükselişse kurumsal alım (BK), düşüşse dağıtım / kötü haber (BKy); iki uç ayrı test"
+  },
+  {
+   "ad": "maxv_oran60",
+   "formul": "en yüksek V (t-59..t) / ortanca V (t-59..t)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "tek bir dev hacim gününün büyüklüğü (olay / haber yoğunluğu); yön belirsiz"
+  },
+  {
+   "ad": "hacim_oyn60",
+   "formul": "std( ln V ), t-59..t geçerli barlar (ddof 1)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "hacim oynaklığı (Chordia-Subrahmanyam-Anshuman 2001: likidite oynaklığı ile getiri ters); BK kuyruğu için yön belirsiz"
+  },
+  {
+   "ad": "clv_hacim20",
+   "formul": "toplam(CLV x V) / toplam V, t-19..t; CLV = (2C - H - L) / (H - L)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "kapanış gün aralığının üstünde ve hacimli = birikim (Chaikin A/D vekili) -> BK"
+  },
+  {
+   "ad": "clv_hacim60",
+   "formul": "clv_hacim20 tanımı, t-59..t",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "clv_hacim20 ile aynı, 60 gün"
+  },
+  {
+   "ad": "bil_hacim",
+   "formul": "son 8-K (items 2.02, bilanço sonucu) yayin <= t; tepki barı b = yayin gününe eşit ya da sonraki ilk satır; t_i - b <= 62 değilse NaN; V_b / ort V (b-20..b-1)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_UYGULAYICI H17 (Frazzini-Lamont 2007): bildirim günü hacim sıçraması yüksek = sonraki prim yüksek (F8 / F4)"
+  }
+ ],
+ "sha": "34dafc54362320a7db485bab7d51a6dd889f2eb416a4eb2884272447193b6b27"
+}

@@ -1,0 +1,214 @@
+{
+ "aile": "F9",
+ "zaman_utc": "2026-12-03 09:12:20 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "piy_r20",
+   "formul": "evrendeki hisselerin C[t]/C[t-20]-1 ortancası (C[t] geçerli; C[t-20] en çok 5 satır ffill). piyasa = evren ortancası (eşit ağırlık); evren = o gün geçerli kapanışı olan ve evren_bas_i <= t olan hisseler",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "kısa vade piyasa geri dönüşü / devamı; yön belirsiz (akıl yürütme: zayıf piyasadan sonra toparlanma kuyruğu, H15 ile ilişkili)"
+  },
+  {
+   "ad": "piy_r60",
+   "formul": "aynı tanım, 60 satır",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "orta vade piyasa durumu; rüzgâr panelinin piy serisiyle aynı ufuk; yön belirsiz"
+  },
+  {
+   "ad": "piy_r250",
+   "formul": "aynı tanım, 250 satır",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H15 (Daniel-Moskowitz): düşüşte geçen yıldan sonra kaybedenler patlar; yön belirsiz"
+  },
+  {
+   "ad": "piy_r500",
+   "formul": "aynı tanım, 500 satır (~24 ay; H15'in özgün penceresi)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H15 özgün tanım (24 ay kümülatif piyasa getirisi); veri 2015-06'da başladığı için 2017-06 öncesi boş"
+  },
+  {
+   "ad": "piy_dd250",
+   "formul": "piyasa endeksi I[t] = toplam(günlük ln getiri ortancası); I[t] - max(I[t-249..t]) (ln; <= 0)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "H15: düşüş sonrası rejimde iki kuyruk da kalınlaşır; derin düşüşten toparlanma büyük kazanan üretir; yön belirsiz"
+  },
+  {
+   "ad": "piy_oyn20",
+   "formul": "günlük ln getiri ortancası serisinin son 20 satır std'si x kök 252 (en az 15)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "H15: yüksek piyasa oynaklığı panik rejimi bileşeni; yön belirsiz"
+  },
+  {
+   "ad": "piy_oyn60",
+   "formul": "aynı, 60 satır (en az 45)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "H15 (oynaklık bileşeni, Daniel-Moskowitz 'yüksek varyans' daha uzun pencere); yön belirsiz"
+  },
+  {
+   "ad": "piy_oyn_deg",
+   "formul": "ln(piy_oyn20 / piy_oyn60)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "oynaklık artışı (şok başlangıcı) ya da sönmesi (toparlanma); yön belirsiz"
+  },
+  {
+   "ad": "gen_sma50",
+   "formul": "evrende C[t] > son 50 satırın geçerli kapanış ortalaması (en az 40 geçerli) olan hisse payı",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "piyasa genişliği; geniş katılımlı yükseliş ya da dipten dönüş; yön belirsiz"
+  },
+  {
+   "ad": "gen_sma200",
+   "formul": "aynı, 200 satır (en az 160 geçerli)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "uzun vade genişlik (boğa / ayı rejimi vekili); yön belirsiz"
+  },
+  {
+   "ad": "gen_zirve250",
+   "formul": "evrende C[t] >= son 250 satırın geçerli kapanış en yükseği (en az 200 geçerli) olan hisse payı",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "yeni zirve yapan hisse payı (sıcak / geniş boğa piyasası); yön belirsiz"
+  },
+  {
+   "ad": "gen_dip250",
+   "formul": "evrende C[t] <= son 250 satırın geçerli kapanış en düşüğü (en az 200 geçerli) olan hisse payı",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "yeni dip yapan hisse payı (kapitülasyon; H15 panik); yön belirsiz"
+  },
+  {
+   "ad": "kesit_std20",
+   "formul": "evrende ln(C[t]/C[t-20]) değerlerinin o gün %1-%99 kırpılmış std'si",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "kesit dağılımı yüksekken iki kuyruk da kalın (mekanik: sabit +%50 çizgisi); yön belirsiz"
+  },
+  {
+   "ad": "panik",
+   "formul": "1 ise piy_r250 < 0 VE piy_oyn60 > piy_oyn60'ın önceki 500 satırlık (t hariç; en az 120) ortancası",
+   "yon": "yuksek",
+   "duzey": "zaman",
+   "tur": "ikili",
+   "hipotez": "BK_WEB_AKADEMIK H15 (Daniel-Moskowitz panik rejimi): kaybedenler opsiyon gibi yukarı patlar -> BK artar"
+  },
+  {
+   "ad": "ruz_pay",
+   "formul": "t günü rüzgâr bayrağı (veri['ruzgar']) olan hisse sayısı / ruz değeri sonlu hisse sayısı",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "aynı gün olay kümesi (olaylar tablosu yerine panel: olay seçimi geleceğe bağlı); kalabalık rüzgâr = yaygın tema mı gürültü mü; yön belirsiz"
+  },
+  {
+   "ad": "ruz_yeni20",
+   "formul": "son 20 satırda (t dahil) yeni rüzgâr bayrağı (ruzgar[s] ve değil ruzgar[s-1]) toplamı / t günü ruz sonlu hisse sayısı",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "son 20 günde olay yoğunluğu (olay kümesi); yön belirsiz"
+  },
+  {
+   "ad": "ruz_sektor_n",
+   "formul": "t günü en az bir hissesi rüzgâr bayraklı farklı alt sektör (veri['sektor'].endustri) sayısı",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "aynı anda rüzgârlı alt sektör sayısı: dar tema (az sektör) mı geniş piyasa mı; yön belirsiz"
+  },
+  {
+   "ad": "sicak50",
+   "formul": "evrende C[t]/C[t-60]-1 >= 0,50 olan hisse payı (C[t-60] en çok 5 satır ffill)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "sıcak piyasa vekili (spekülatif dönem büyük kazanan sıklığını artırır; sonra kayıp da); yön belirsiz"
+  },
+  {
+   "ad": "kucuk_buyuk60",
+   "formul": "işlem değeri üçlükleri (C*V ortancası, satır t-120..t-61; en az 30 geçerli) t günü kesitte; alt üçlüğün C[t]/C[t-60]-1 ortancası - üst üçlüğün ortancası",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "küçük hisse rejimi (küçük hisse önde iken küçük / oynak rüzgâr hisseleri büyük kazanır); yön belirsiz"
+  },
+  {
+   "ad": "faiz_deg60",
+   "formul": "^TNX (k36_surucu, yayin <= t, son değer) X[t] - X[t-60 satır] (yüzde puan)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_UYGULAYICI H22 (Yartseva: faiz artışında multibagger getirisi düşük); yön ikili satırda"
+  },
+  {
+   "ad": "faiz_artis60",
+   "formul": "1 ise faiz_deg60 > 0",
+   "yon": "dusuk",
+   "duzey": "zaman",
+   "tur": "ikili",
+   "hipotez": "BK_WEB_UYGULAYICI H22: faiz artış dummy'si; UÇ = faiz artmıyor (dusuk) -> BK artar"
+  },
+  {
+   "ad": "petrol_deg60",
+   "formul": "CL=F (k36_surucu, yayin <= t) X[t]/X[t-60 satır]-1; X <= 0 ise NaN (Nisan 2020)",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "surekli",
+   "hipotez": "emtia rejimi (enerji / maden rüzgârları); yön belirsiz. DXY seride yok: dolar özelliği yerine"
+  },
+  {
+   "ad": "yil_ay",
+   "formul": "t'nin takvim ayı (1-12). AY İÇİNDE SABİT: §5 ay içi sıra ölçüsüyle DEĞERLENDİRİLMEZ; yalnız betimleyici",
+   "yon": "iki",
+   "duzey": "zaman",
+   "tur": "kategorik",
+   "siniflar": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "hipotez": "mevsimsellik (betimleyici; ölçü uygun değil)"
+  },
+  {
+   "ad": "ocak",
+   "formul": "1 ise t Ocak'ta. AY İÇİNDE SABİT: DEĞERLENDİRİLMEZ; yalnız betimleyici",
+   "yon": "yuksek",
+   "duzey": "zaman",
+   "tur": "ikili",
+   "hipotez": "Ocak etkisi (küçük hisse); betimleyici; ölçü uygun değil"
+  }
+ ],
+ "sha": "d81c242ab9aa6fe7231c3ac0c61e134e256c4bbdc490e57d60d57d19bb423025"
+}

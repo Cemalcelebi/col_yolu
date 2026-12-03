@@ -149,3 +149,21 @@ Ayrıntı: BK_ENVANTER.md. Kapsama = 1.130 olay sembolünden (keşifte 1.114'ten
 - Ek bilgi tablosu (F2 ailesi üretir; test sayılmaz): rüzgâr olayları ile kontrol barlarının P(BK), P(BKy), ortalama ve ortanca r60'ı, sg60 üçlükleri ve beşlikleri içinde yan yana. Soru: sektör rüzgârının 60 günlük artısı oynaklık farkından mı geliyor. Gerekçe: web uyarısı (küçük / oynak hisse iki kuyruğu birden büyütür) ve §11 sayımı (K2'de rüzgâr P(BKy) %6,06, kontrol %3,89; P(BK) %5,26, %4,49).
 - Ek bilgi tablosu (F5 ailesi üretir; test sayılmaz): K1 ve K2'de en çok büyük kazanan çıkaran 10 alt sektör (olay, BK, BKy sayıları). Sektör adı kural olamaz (geriye dönük seçim).
 - Ana model §11 keşif sayımını (taban oranlar; rüzgâr ve kontrol) gördü.
+
+## 14. DEĞİŞİKLİKLER (aile sonuçları görüldükten sonra; birleştirmeden ve doğrulamadan ÖNCE; ana model)
+
+Görülen (keşif, koşulsuz geçiş; 10 aile, yaklaşık 370 test):
+- (a) Oynaklık iki kuyruğu birlikte belirliyor: günlük oynaklığı (sg60) %3 ve üstü olan olaylar rüzgâr olaylarının %41'i, büyük kazananların %87'si, büyük kayıpların %80'i. Sakin hissede P(BK) yaklaşık %1.
+- (b) Aynı oynaklık üçlüğünde rüzgâr olayı ile kontrol barının P(BK)'si aynı (üst üçlükte %9,0 ve %10,0).
+- (c) F3 ve F7 bulgusu: fiyat matrisi bölünme ve temettü düzeltmeli; fiyat düzeyi ve piyasa değeri t SONRASI bölünmeleri taşıyor (geleceğe bakma; gelecek testi yakalayamaz).
+- (d) F5 ek tablosu: K2 büyük kazananlarının %15'i tek sektör-ay kümesinden (Biotechnology 2023-12).
+
+DEĞİŞİKLİK 1 — KOŞULLU GEÇİŞ. Kusur: §5 ölçüsü bütün olaylar üzerinden kuruldu; büyük kazananların %87'si tek dilimde (oynak hisse) olduğu için UÇ / UÇ dışı karşılaştırması çoğu özellikte 'oynak mı sakin mi' sorusuna iniyor; asıl soru (oynak hisseler içinde kazananı kayıptan ne ayırıyor) ölçülmüyor. Değişiklik: ikinci geçiş, TABAN = OYNAK = sg60 >= 0,030 olan rüzgâr olayları. Eşik burada, şimdi sabitlendi; aranmadı (yuvarlak sayı; K1 üst üçlük sınırı 0,0307). Aynı özellikler, aynı yönler, aynı ölçü (ay içi sıra taban içinde; UÇ beşlik; KAT, NET; OYN-KAT taban içi sg60 üçlükleriyle), ayrı günlük, BH taban içi testler üzerinden; S1-S4 aynı.
+
+DEĞİŞİKLİK 2 — FİYAT DÜZEYİ YASAK. Mutlak fiyat düzeyine, piyasa değerine (fiyat x pay sayısı) ya da bunların sırasına dayanan özellik havuza giremez (F6 sic_fiyat dahil). İşlem değeri (C x V) bölünmeden bağımsızdır, kalır.
+
+DEĞİŞİKLİK 3 — KÜME SAĞLAMLIĞI (S5; seçimi yalnız sıkılaştırır). Aday kural, keşifte en çok büyük kazanan çıkaran 3 sektör-ay kümesi çıkarıldığında da ve Biotechnology alt sektörü çıkarıldığında da KAT > 1 ve NET > 0 kalmalıdır.
+
+Değişmeyenler: doğrulamaya en çok 10 tek + 3 birleşik kural gider (iki geçişten birlikte); her kural tabanını yazar; koşullu kuralda KAT_R ve NET_R taban içinde hesaplanır; §8 karar kuralı ve kalibrasyon aynen.
+
+EK ÖLÇÜM (doğrulamayla birlikte, ayrı ön kayıtla): sektör rüzgârının 60 günlük eşli farkı, eş kontrol oynaklık diliminde de eşlenerek yeniden ölçülecek. Gerekçe: Ç313'ün eş kontrolü momentum x likidite eşliydi, oynaklık eşli değildi; (a) ve (b) rüzgârın artısının oynaklık bileşiminden gelebileceğini gösteriyor.

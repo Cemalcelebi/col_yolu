@@ -1,0 +1,188 @@
+{
+ "aile": "F1",
+ "zaman_utc": "2026-12-03 09:10:26 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "r5",
+   "formul": "C[t] / C[t-5 geçerli bar] - 1 (6 geçerli kapanış şart)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "kısa vade geri dönüş (Jegadeesh 1990, Lehmann 1990) ile kısa vade süreklilik çelişir -> iki"
+  },
+  {
+   "ad": "r20",
+   "formul": "C[t] / C[t-20] - 1 (21 geçerli kapanış)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Yartseva 2025 (multibagger: dibe yakın ve son 3-6 ayı düşmüş iyi, 1 ay momentum artı; BK_WEB_UYGULAYICI H5, AKADEMIK H16): 1 ay momentum artı; kısa vade geri dönüş literatürü eksi -> iki"
+  },
+  {
+   "ad": "r60",
+   "formul": "C[t] / C[t-60] - 1 (61 geçerli kapanış)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Yartseva 2025 (multibagger: dibe yakın ve son 3-6 ayı düşmüş iyi, 1 ay momentum artı; BK_WEB_UYGULAYICI H5, AKADEMIK H16): 3 ay getirisi eksi; Jegadeesh-Titman momentum (orta vade süreklilik) / O'Neil-AAII göreli güç (BK_WEB_UYGULAYICI H6): artı -> iki"
+  },
+  {
+   "ad": "r120",
+   "formul": "C[t] / C[t-120] - 1 (121 geçerli kapanış)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Yartseva 2025 (multibagger: dibe yakın ve son 3-6 ayı düşmüş iyi, 1 ay momentum artı; BK_WEB_UYGULAYICI H5, AKADEMIK H16): 6 ay getirisi eksi; Jegadeesh-Titman momentum (orta vade süreklilik) / O'Neil-AAII göreli güç (BK_WEB_UYGULAYICI H6): 6 ay momentum artı -> iki"
+  },
+  {
+   "ad": "r250",
+   "formul": "C[t] / C[t-250] - 1 (251 geçerli kapanış)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Jegadeesh-Titman momentum (orta vade süreklilik) / O'Neil-AAII göreli güç (BK_WEB_UYGULAYICI H6) artı; uzun vade geri dönüş (De Bondt-Thaler) eksi -> iki"
+  },
+  {
+   "ad": "mom_12_1",
+   "formul": "C[t-20] / C[t-250] - 1 (250 gün getirisi, son 20 gün hariç; 251 geçerli kapanış)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Jegadeesh-Titman momentum (orta vade süreklilik) / O'Neil-AAII göreli güç (BK_WEB_UYGULAYICI H6): yüksek göreli güç (O'Neil RS ort. %87) kazanan öncesi tipik; Yartseva: multibagger içinde ters -> iki"
+  },
+  {
+   "ad": "zirve_yakin_250",
+   "formul": "C[t] / max(son 250 geçerli kapanış, t dahil) (250 kapanış şart); 250 gün tepeden düşüş derinliği = 1 - bu değer (aynı sıra; ayrı test değil)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "George-Hwang 2004 (52 hafta zirvesine yakınlık yüksek getiri; BK_WEB_AKADEMIK H5) yüksek; Yartseva 2025 (multibagger: dibe yakın ve son 3-6 ayı düşmüş iyi, 1 ay momentum artı; BK_WEB_UYGULAYICI H5, AKADEMIK H16) düşük (zirveye yakınlık eksi) -> çelişki, iki"
+  },
+  {
+   "ad": "dip_uzak_250",
+   "formul": "C[t] / min(son 250 geçerli kapanış) - 1 (250 kapanış şart)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Minervini / AAII: dipten >= %25 yukarıda (yüksek); Yartseva: dibe yakın (düşük) -> iki"
+  },
+  {
+   "ad": "aralik_konum_250",
+   "formul": "(C[t] - min250) / (max250 - min250), son 250 geçerli kapanış; max = min ise NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Yartseva 2025 (multibagger: dibe yakın ve son 3-6 ayı düşmüş iyi, 1 ay momentum artı; BK_WEB_UYGULAYICI H5, AKADEMIK H16): 12 ay aralıktaki yer eksi ve güçlü anlamlı; George-Hwang 2004 (52 hafta zirvesine yakınlık yüksek getiri; BK_WEB_AKADEMIK H5) artı -> iki"
+  },
+  {
+   "ad": "dusus_tum",
+   "formul": "C[t] / max(bütün geçerli kapanışlar <= t) - 1 (veri 2015-06-01'de başlar; en az 120 kapanış şart)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "tepeden derin düşüş: Cemal çöl tanımı / dipten dönüş (düşük = derin, iyi?) ile çöken hissenin çökmeye devamı çelişir -> iki"
+  },
+  {
+   "ad": "yeni_zirve_250",
+   "formul": "1 eğer C[t] >= max(son 250 geçerli kapanış, t dahil), değilse 0 (250 kapanış şart)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "George-Hwang 2004 (52 hafta zirvesine yakınlık yüksek getiri; BK_WEB_AKADEMIK H5) / O'Neil yeni zirve kırılımı; Yartseva tersi -> iki"
+  },
+  {
+   "ad": "yeni_zirve_60",
+   "formul": "1 eğer C[t] >= max(son 60 geçerli kapanış, t dahil), değilse 0 (60 kapanış şart)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "kısa vade kırılım (uygulayıcı) ile kısa vade geri dönüş çelişir -> iki"
+  },
+  {
+   "ad": "sma20_konum",
+   "formul": "C[t] / ort(son 20 geçerli kapanış) - 1",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "kısa trend üstü (uygulayıcı) ile aşırı uzama geri dönüşü çelişir -> iki"
+  },
+  {
+   "ad": "sma50_konum",
+   "formul": "C[t] / ort(son 50 geçerli kapanış) - 1",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Minervini: C > SMA50 (yüksek); Yartseva dip (düşük) -> iki"
+  },
+  {
+   "ad": "sma200_konum",
+   "formul": "C[t] / ort(son 200 geçerli kapanış) - 1",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Minervini / uzun trend: C > SMA200 (yüksek); Yartseva dip / geri dönüş (düşük) -> iki"
+  },
+  {
+   "ad": "sma200_egim",
+   "formul": "SMA200[t] / SMA200[t-20 geçerli bar] - 1 (220 kapanış şart)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Minervini: SMA200 20 gün önceden yüksek (yükselen uzun trend) iyi; dip dönüşü için düşen eğim -> iki"
+  },
+  {
+   "ad": "sma_dizilim",
+   "formul": "kategorik: 'boga' C>SMA20>SMA50>SMA200; 'ayi' C<SMA20<SMA50<SMA200; diğer 'karisik' (200 kapanış şart)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "kategorik",
+   "siniflar": [
+    "boga",
+    "ayi"
+   ],
+   "hipotez": "ortalamaların dizilimi: boğa dizilimi (Minervini aşama 2) iyi; ayı dizilimi (dip, Yartseva) iyi -> iki sınıf ayrı test"
+  },
+  {
+   "ad": "minervini_sablon",
+   "formul": "1 eğer 8 koşul: C>SMA150, C>SMA200; SMA150>SMA200; SMA200[t]>SMA200[t-20]; SMA50>SMA150 ve SMA50>SMA200; C>SMA50; C>=1,25 x min250 kapanış; C>=0,75 x max250 kapanış; RS = mom_12_1'in t günü evren içi yüzdeliği >= 0,70 (bk_evren_sira); 251 kapanış şart",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "Minervini trend şablonu (BK_WEB_UYGULAYICI H8, GÖRÜŞ) yüksek; Yartseva tersi -> iki"
+  },
+  {
+   "ad": "bilgi_surekliligi",
+   "formul": "ID = işaret(r250) x (düşen gün payı - yükselen gün payı), son 250 günlük getiri (251 kapanış); düşük ID = sürekli bilgi",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "Da-Gurun-Warachka 2014 (BK_WEB_AKADEMIK H8): sürekli (düşük ID) gelen artış sürer; ani sıçrama (yüksek ID) piyango / büyük hareket ile ilgili olabilir -> iki"
+  },
+  {
+   "ad": "maks_geri_cekilme_250",
+   "formul": "min_k (C[k] / max(C[..k]) - 1), son 250 geçerli kapanış penceresi içinde (<= 0)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "derin geri çekilme yaşamış hisse (çöl / dip) ile çöken hissenin sürmesi çelişir -> iki"
+  },
+  {
+   "ad": "dipten_toparlanma",
+   "formul": "(C[t] - min250) / (max(son 250 penceresinde dibe kadarki kapanışlar) - min250); payda 0 ise NaN; 1'i geçebilir",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "dipten erken toparlanma (çöl kırılımı, dönüş) iyi mi, toparlanmamış dip mi iyi (Yartseva) -> iki"
+  },
+  {
+   "ad": "yartseva_dip",
+   "formul": "1 eğer aralik_konum_250 <= 0,25 VE r120 < 0, değilse 0 (ikisi de dolu şart)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "Yartseva 2025 (multibagger: dibe yakın ve son 3-6 ayı düşmüş iyi, 1 ay momentum artı; BK_WEB_UYGULAYICI H5, AKADEMIK H16) birleşik (dibe yakın ve son 6 ayı düşmüş = sonraki yıl getirisi yüksek); örneklem kazananlara göre seçilmiş -> iki"
+  }
+ ],
+ "sha": "5eb3aad229de255f4d82a5f6406e1b4cfd5e59f932af38bbc1abfecc7229f377"
+}

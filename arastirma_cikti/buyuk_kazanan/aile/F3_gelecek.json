@@ -1,0 +1,29 @@
+{
+ "gecti": [
+  "amihud_60",
+  "cs_spread_60",
+  "devir_hizi_60",
+  "evren_sira_islem_degeri",
+  "evren_sira_piyasa_degeri",
+  "fiyat_duzey",
+  "fiyat_lt10",
+  "fiyat_lt5",
+  "gecersiz_gun_payi_250",
+  "ilgi_artisi_20_250",
+  "islem_degeri_20",
+  "islem_degeri_60",
+  "pay_lt20m",
+  "pay_sayisi",
+  "pd_lt250m",
+  "pd_lt2b",
+  "piyasa_degeri",
+  "sirket_yasi_sec",
+  "veri_yasi"
+ ],
+ "red": {},
+ "kesikler": [
+  "2018-12-31",
+  "2021-06-30",
+  "2023-12-29"
+ ]
+}

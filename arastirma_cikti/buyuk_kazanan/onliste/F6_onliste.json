@@ -1,0 +1,200 @@
+{
+ "aile": "F6",
+ "zaman_utc": "2026-12-03 09:11:17 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "sic_r20",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_20'nin üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "lider devam eder (O'Neil göreli güç; Moskowitz-Grinblatt) ya da geride kalan yakalar (lider-geride kalan); çelişkili -> iki"
+  },
+  {
+   "ad": "sic_r60",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_60'ın üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H7 (60-126 gün sektör içi yer); lider / geride kalan çelişkisi -> iki"
+  },
+  {
+   "ad": "sic_r120",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_120'nin üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H7 (126 gün); UYGULAYICI H10 sektör içi sıra; çelişkili -> iki"
+  },
+  {
+   "ad": "sic_r250",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_250'nin üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "12 ay sektör içi göreli güç (UYGULAYICI H6 'sektör içi sıra ayrıca'); çelişkili -> iki"
+  },
+  {
+   "ad": "sic_r250_21",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. Cff[t-21]/Cff[t-250]-1 (12-1 ay getirisi, son ay hariç) üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "UYGULAYICI H6: 12 ay getirisi (son ay hariç) sektör içi sırası (O'Neil RS); kısa dönem tersine dönüşü dışarıda; iki"
+  },
+  {
+   "ad": "fark_r20",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_20(hisse) - öteki üyelerin r_20 eşit ağırlıklı ortalaması",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sektör sepetine göre göreli güç (20 gün); lider / geride kalan çelişkisi -> iki"
+  },
+  {
+   "ad": "fark_r60",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_60(hisse) - öteki üyelerin r_60 ortalaması",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "AKADEMIK H7 (hisse getirisi - alt sektör ortalaması, 60 gün); iki"
+  },
+  {
+   "ad": "fark_r120",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_120(hisse) - öteki üyelerin r_120 ortalaması",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "AKADEMIK H7 (126 gün; Moskowitz-Grinblatt: sektör dışı kalan momentum zayıf); iki"
+  },
+  {
+   "ad": "katki20",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. (r_20(hisse) - öteki üyelerin r_20 ortalaması) / n (n = r_20 dolu üye, hisse dahil) = hissenin sektörün eşit ağırlıklı 20 gün getirisine katkısının sepetten farkı (sürükleyen > 0, sürüklenen < 0)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sürükleyen hisse (rüzgârı taşıyan) mı, rüzgârla sürüklenen mi büyük kazanır; kaynak yok, akıl yürütme -> iki"
+  },
+  {
+   "ad": "kor60",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. son 60 satırda (t-59..t) g_d(hisse) ile sektör sepeti günlük getirisi Pearson korelasyonu (ikisi de dolu gün >= 40)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sektörle birlikte hareket: düşük korelasyon = kendine özgü hikâye (büyük kuyruk) ya da sektöre bağlı rüzgârı az alır; iki"
+  },
+  {
+   "ad": "kor120",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. son 120 satırda aynı korelasyon (dolu gün >= 80)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "kor60 ile aynı, uzun pencere; iki"
+  },
+  {
+   "ad": "beta60",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. son 60 satırda cov(g_hisse, g_sepet)/var(g_sepet) (dolu gün >= 40)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sektör betası yüksek hisse rüzgârı kaldıraçlı taşır (iki kuyruk) ya da düşük beta kendine özgü; iki"
+  },
+  {
+   "ad": "beta120",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. son 120 satırda sektör betası (dolu gün >= 80)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "beta60 ile aynı, uzun pencere; iki"
+  },
+  {
+   "ad": "sic_islem",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. son 20 satırın geçerli barlarında C*V ortalaması (en az 10 bar) üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sektörün küçüğü (keşfedilmemiş, büyük kuyruk) ya da sektörün büyüğü (kurumsal akış önce lidere) ; iki"
+  },
+  {
+   "ad": "sic_fiyat",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. C[t] (fiyat düzeyi) üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sektör içinde düşük fiyatlı hisse (piyango) iki kuyruğu büyütür ya da yüksek fiyat kalite; iki"
+  },
+  {
+   "ad": "sic_oyn",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. son 60 satırın g_d standart sapması (ddof 1; dolu gün >= 40) üyeler arasındaki sırası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "sektörün en oynağı rüzgârda en çok gider (ve düşer); sektöre göre oynaklık; iki"
+  },
+  {
+   "ad": "zirve_fark",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. z = C[t] / max(H[t-249..t]) (dolu H >= 120); z(hisse) - öteki üyelerin z ortancası",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "George-Hwang (AKADEMIK S6) 52 hafta zirvesine yakınlık, sektör ortancasına göre; S4 çok katlayanlar dipten; iki"
+  },
+  {
+   "ad": "once_hareket",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. x_h = ln Cff(hisse), x_s = sektör sepeti günlük getirilerinin birikimi (boş gün 0), son 119 satır; yeni zirve günü d: x[d] >= max(x[d-59..d]) (dolu >= 40); ilk_h / ilk_s = t-59..t içinde ilk yeni zirve gününün t'ye uzaklığı (satır); özellik = ilk_h - ilk_s (> 0: hisse sektörden ÖNCE yeni 60 gün zirvesi yaptı); birinde yeni zirve yoksa NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "öncü hisse (sektörden önce kıran) lider devam eder; ya da geç katılan yakalar; iki"
+  },
+  {
+   "ad": "ruz_olay250",
+   "formul": "veri['olaylar'] içindeki aynı sembolün tur=='ruzgar' olaylarından t_i - 250 <= t_i' < t_i olanların sayısı (yalnız geçmiş olaylar; olay kendisi sayılmaz)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "tekrar eden rüzgâr = sürekli sektör lideri (devam) ya da yorgun hikâye; kaynak yok; iki"
+  },
+  {
+   "ad": "ruz_olay750",
+   "formul": "aynı sayım, t_i - 750 <= t_i' < t_i",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "ruz_olay250 ile aynı, 3 yıl; iki (not: olay tablosu 2016 başında başlar, K1 başında sayım kesik)"
+  },
+  {
+   "ad": "ruz_son_gun",
+   "formul": "t_i - (aynı sembolün t_i' < t_i olan son rüzgâr olayının t_i'si) (satır); önceki olay yoksa NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "yeni / taze rüzgâr mı, yakın zamanda yine gelen mi; iki"
+  },
+  {
+   "ad": "ilk3_r60",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. hissenin r_60'ı üyeler arasında en büyük 3 içinde ise 1 (azalan sıra 'min' <= 3), değilse 0",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "sektörün en güçlü 3 hissesi (lider; O'Neil 'sektörün lideri') ya da değil; iki"
+  },
+  {
+   "ad": "ilk3_r120",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_120'ye göre sektörün en güçlü 3 hissesinden biri ise 1, değilse 0",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "ilk3_r60 ile aynı, 120 gün; iki"
+  },
+  {
+   "ad": "alt5_r60",
+   "formul": "Ortak tanımlar: alt sektör = veri['sektor'].endustri; üye(t) = aynı endustri, t satırında C sonlu, t >= evren_bas_i; Cff = C en çok 5 satır ileri doldurulmuş; r_w = Cff[t]/Cff[t-w]-1 (t-w >= evren_bas_i); sıra = (orta sıra-0,5)/n üyeler arasında (hisse dahil); değeri dolu üye < 5 ise NaN; g_d = ln Cff[d]-ln Cff[d-1] (C[d] sonlu); sektör sepeti günlük = öteki üyelerin g_d ortalaması. r_60'ın üyeler arası sırası <= 0,20 ise 1 (sektörün en zayıf beşte biri), değilse 0",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "geride kalan yakalar (lider-geride kalan çalışmaları) ya da zayıf kalır; iki"
+  }
+ ],
+ "sha": "f7eb3719f421d0354da75e48f02c35ece911941c63fa134a5bb83d53c1c4f8a3"
+}

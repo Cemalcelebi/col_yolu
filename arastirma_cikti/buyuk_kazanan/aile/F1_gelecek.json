@@ -1,0 +1,27 @@
+{
+ "gecti": [
+  "aralik_konum_250",
+  "bilgi_surekliligi",
+  "dip_uzak_250",
+  "dipten_toparlanma",
+  "dusus_tum",
+  "maks_geri_cekilme_250",
+  "minervini_sablon",
+  "mom_12_1",
+  "r120",
+  "r20",
+  "r250",
+  "r5",
+  "r60",
+  "sma200_egim",
+  "sma200_konum",
+  "sma20_konum",
+  "sma50_konum",
+  "sma_dizilim",
+  "yartseva_dip",
+  "yeni_zirve_250",
+  "yeni_zirve_60",
+  "zirve_yakin_250"
+ ],
+ "red": {}
+}

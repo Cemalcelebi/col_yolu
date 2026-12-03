@@ -1,0 +1,656 @@
+{
+ "onliste_sha": "e7a02a7a9246618cec4b82c33da5f5818459efd647c24deacb70db3d972161bf",
+ "gelecek": {
+  "gecti": [
+   "arz_365_gun",
+   "arz_90",
+   "bilanco_60g",
+   "bilanco_bosluk_hacim",
+   "bilanco_bosluk_yukari",
+   "bilanco_sonrasi_20g",
+   "bilanco_tepki",
+   "gun_son_rapor",
+   "gun_sonraki_bilanco",
+   "iceriden_180",
+   "iceriden_90",
+   "iceriden_alici_180",
+   "iceriden_tutar_180",
+   "k28_surpriz",
+   "m101_90",
+   "m302_90",
+   "m502_90",
+   "m7801_90",
+   "n8k_30",
+   "n8k_90",
+   "nt_365",
+   "ortak_13d_180",
+   "ortak_13g_180",
+   "sikinti_90",
+   "siklik_oran"
+  ],
+  "red": {},
+  "kesikler": [
+   "2018-12-31",
+   "2021-06-30",
+   "2023-12-29"
+  ]
+ },
+ "ozellik": {
+  "gun_son_rapor": {
+   "dolu_ruzgar_K1": 0.8999,
+   "dolu_ruzgar_K2": 0.9068,
+   "dolu_kontrol_K1": 0.9172,
+   "dolu_kontrol_K2": 0.9116,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    21.0,
+    43.0,
+    70.0,
+    113.0
+   ],
+   "ortalama": 46.7774,
+   "sonsuz": 0,
+   "farkli_deger": 145
+  },
+  "gun_sonraki_bilanco": {
+   "dolu_ruzgar_K1": 0.9003,
+   "dolu_ruzgar_K2": 0.907,
+   "dolu_kontrol_K1": 0.9176,
+   "dolu_kontrol_K2": 0.9118,
+   "yuzdelik_1_25_50_75_99": [
+    1.0,
+    24.0,
+    50.0,
+    73.0,
+    280.0
+   ],
+   "ortalama": 54.0719,
+   "sonsuz": 0,
+   "farkli_deger": 293
+  },
+  "bilanco_60g": {
+   "dolu_ruzgar_K1": 0.9003,
+   "dolu_ruzgar_K2": 0.907,
+   "dolu_kontrol_K1": 0.9176,
+   "dolu_kontrol_K2": 0.9118,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "ortalama": 0.6249,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "bilanco_sonrasi_20g": {
+   "dolu_ruzgar_K1": 0.9003,
+   "dolu_ruzgar_K2": 0.907,
+   "dolu_kontrol_K1": 0.9176,
+   "dolu_kontrol_K2": 0.9118,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ortalama": 0.3273,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "n8k_30": {
+   "dolu_ruzgar_K1": 0.9825,
+   "dolu_ruzgar_K2": 0.9948,
+   "dolu_kontrol_K1": 0.9815,
+   "dolu_kontrol_K2": 0.9938,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    1.0,
+    2.0,
+    5.0
+   ],
+   "ortalama": 1.0132,
+   "sonsuz": 0,
+   "farkli_deger": 13
+  },
+  "n8k_90": {
+   "dolu_ruzgar_K1": 0.981,
+   "dolu_ruzgar_K2": 0.994,
+   "dolu_kontrol_K1": 0.9808,
+   "dolu_kontrol_K2": 0.9922,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    1.0,
+    3.0,
+    4.0,
+    10.0
+   ],
+   "ortalama": 2.9028,
+   "sonsuz": 0,
+   "farkli_deger": 23
+  },
+  "m101_90": {
+   "dolu_ruzgar_K1": 0.981,
+   "dolu_ruzgar_K2": 0.994,
+   "dolu_kontrol_K1": 0.9808,
+   "dolu_kontrol_K2": 0.9922,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ortalama": 0.2671,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "m302_90": {
+   "dolu_ruzgar_K1": 0.981,
+   "dolu_ruzgar_K2": 0.994,
+   "dolu_kontrol_K1": 0.9808,
+   "dolu_kontrol_K2": 0.9922,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "ortalama": 0.0504,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "m502_90": {
+   "dolu_ruzgar_K1": 0.981,
+   "dolu_ruzgar_K2": 0.994,
+   "dolu_kontrol_K1": 0.9808,
+   "dolu_kontrol_K2": 0.9922,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ortalama": 0.3923,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "m7801_90": {
+   "dolu_ruzgar_K1": 0.981,
+   "dolu_ruzgar_K2": 0.994,
+   "dolu_kontrol_K1": 0.9808,
+   "dolu_kontrol_K2": 0.9922,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    1.0,
+    2.0,
+    7.0
+   ],
+   "ortalama": 1.3363,
+   "sonsuz": 0,
+   "farkli_deger": 22
+  },
+  "sikinti_90": {
+   "dolu_ruzgar_K1": 0.981,
+   "dolu_ruzgar_K2": 0.994,
+   "dolu_kontrol_K1": 0.9808,
+   "dolu_kontrol_K2": 0.9922,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "ortalama": 0.012,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "arz_90": {
+   "dolu_ruzgar_K1": 0.981,
+   "dolu_ruzgar_K2": 0.994,
+   "dolu_kontrol_K1": 0.9808,
+   "dolu_kontrol_K2": 0.9922,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "ortalama": 0.1697,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "arz_365_gun": {
+   "dolu_ruzgar_K1": 0.9604,
+   "dolu_ruzgar_K2": 0.9881,
+   "dolu_kontrol_K1": 0.9654,
+   "dolu_kontrol_K2": 0.9886,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    2.0,
+    7.0
+   ],
+   "ortalama": 1.0484,
+   "sonsuz": 0,
+   "farkli_deger": 17
+  },
+  "nt_365": {
+   "dolu_ruzgar_K1": 0.9604,
+   "dolu_ruzgar_K2": 0.9881,
+   "dolu_kontrol_K1": 0.9654,
+   "dolu_kontrol_K2": 0.9886,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "ortalama": 0.0292,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "siklik_oran": {
+   "dolu_ruzgar_K1": 0.9526,
+   "dolu_ruzgar_K2": 0.9855,
+   "dolu_kontrol_K1": 0.9558,
+   "dolu_kontrol_K2": 0.987,
+   "yuzdelik_1_25_50_75_99": [
+    0.2077,
+    0.6385,
+    0.9194,
+    1.2949,
+    3.2184
+   ],
+   "ortalama": 1.0478,
+   "sonsuz": 0,
+   "farkli_deger": 1390
+  },
+  "ortak_13d_180": {
+   "dolu_ruzgar_K1": 0.9784,
+   "dolu_ruzgar_K2": 0.993,
+   "dolu_kontrol_K1": 0.9787,
+   "dolu_kontrol_K2": 0.9917,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "ortalama": 0.0437,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "ortak_13g_180": {
+   "dolu_ruzgar_K1": 0.9784,
+   "dolu_ruzgar_K2": 0.993,
+   "dolu_kontrol_K1": 0.9787,
+   "dolu_kontrol_K2": 0.9917,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ortalama": 0.3398,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "iceriden_90": {
+   "dolu_ruzgar_K1": 0.1593,
+   "dolu_ruzgar_K2": 1.0,
+   "dolu_kontrol_K1": 0.1593,
+   "dolu_kontrol_K2": 1.0,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "ortalama": 0.1445,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "iceriden_180": {
+   "dolu_ruzgar_K1": 0.1169,
+   "dolu_ruzgar_K2": 1.0,
+   "dolu_kontrol_K1": 0.1174,
+   "dolu_kontrol_K2": 1.0,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "ortalama": 0.2365,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "iceriden_tutar_180": {
+   "dolu_ruzgar_K1": 0.1169,
+   "dolu_ruzgar_K2": 1.0,
+   "dolu_kontrol_K1": 0.1174,
+   "dolu_kontrol_K2": 1.0,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    7.8119
+   ],
+   "ortalama": 1.3798,
+   "sonsuz": 0,
+   "farkli_deger": 1001
+  },
+  "iceriden_alici_180": {
+   "dolu_ruzgar_K1": 0.1169,
+   "dolu_ruzgar_K2": 1.0,
+   "dolu_kontrol_K1": 0.1174,
+   "dolu_kontrol_K2": 1.0,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.0
+   ],
+   "ortalama": 0.4682,
+   "sonsuz": 0,
+   "farkli_deger": 14
+  },
+  "bilanco_tepki": {
+   "dolu_ruzgar_K1": 0.8764,
+   "dolu_ruzgar_K2": 0.8803,
+   "dolu_kontrol_K1": 0.8963,
+   "dolu_kontrol_K2": 0.8784,
+   "yuzdelik_1_25_50_75_99": [
+    -0.2436,
+    -0.0365,
+    0.0057,
+    0.0536,
+    0.3127
+   ],
+   "ortalama": 0.0116,
+   "sonsuz": 0,
+   "farkli_deger": 9990
+  },
+  "bilanco_bosluk_yukari": {
+   "dolu_ruzgar_K1": 0.8763,
+   "dolu_ruzgar_K2": 0.8803,
+   "dolu_kontrol_K1": 0.896,
+   "dolu_kontrol_K2": 0.8784,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ortalama": 0.4549,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "bilanco_bosluk_hacim": {
+   "dolu_ruzgar_K1": 0.876,
+   "dolu_ruzgar_K2": 0.8801,
+   "dolu_kontrol_K1": 0.896,
+   "dolu_kontrol_K2": 0.8784,
+   "yuzdelik_1_25_50_75_99": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ortalama": 0.2567,
+   "sonsuz": 0,
+   "farkli_deger": 2
+  },
+  "k28_surpriz": {
+   "dolu_ruzgar_K1": 0.0,
+   "dolu_ruzgar_K2": 0.7506,
+   "dolu_kontrol_K1": 0.0,
+   "dolu_kontrol_K2": 0.7563,
+   "yuzdelik_1_25_50_75_99": [
+    -275.15,
+    -3.54,
+    7.41,
+    25.0,
+    500.0
+   ],
+   "ortalama": 22.023,
+   "sonsuz": 0,
+   "farkli_deger": 1530
+  }
+ },
+ "elle": [
+  {
+   "olay": "R_MTSI_20230703",
+   "sembol": "MTSI",
+   "tarih": "2023-07-03",
+   "n8k_90": {
+    "elle": 2.0,
+    "kod": 2.0
+   },
+   "m101_90": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "arz_365_gun": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "gun_son_rapor": {
+    "elle": 60.0,
+    "kod": 60.0
+   },
+   "iceriden_alici_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "iceriden_tutar_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   }
+  },
+  {
+   "olay": "K_GLNG_20231117",
+   "sembol": "ENTG",
+   "tarih": "2023-11-27",
+   "n8k_90": {
+    "elle": 4.0,
+    "kod": 4.0
+   },
+   "m101_90": {
+    "elle": 1.0,
+    "kod": 1.0
+   },
+   "arz_365_gun": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "gun_son_rapor": {
+    "elle": 25.0,
+    "kod": 25.0
+   },
+   "iceriden_alici_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "iceriden_tutar_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   }
+  },
+  {
+   "olay": "R_HBM_20210111",
+   "sembol": "HBM",
+   "tarih": "2021-01-11",
+   "n8k_90": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "m101_90": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "arz_365_gun": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "gun_son_rapor": {
+    "elle": NaN,
+    "kod": NaN
+   },
+   "iceriden_alici_180": {
+    "elle": NaN,
+    "kod": NaN
+   },
+   "iceriden_tutar_180": {
+    "elle": NaN,
+    "kod": NaN
+   }
+  },
+  {
+   "olay": "R_MPT_20231201",
+   "sembol": "MPT",
+   "tarih": "2023-12-01",
+   "n8k_90": {
+    "elle": 1.0,
+    "kod": 1.0
+   },
+   "m101_90": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "arz_365_gun": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "gun_son_rapor": {
+    "elle": 22.0,
+    "kod": 22.0
+   },
+   "iceriden_alici_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "iceriden_tutar_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   }
+  },
+  {
+   "olay": "K_CXW_20241106",
+   "sembol": "ORLY",
+   "tarih": "2024-11-12",
+   "n8k_90": {
+    "elle": 3.0,
+    "kod": 3.0
+   },
+   "m101_90": {
+    "elle": 1.0,
+    "kod": 1.0
+   },
+   "arz_365_gun": {
+    "elle": 1.0,
+    "kod": 1.0
+   },
+   "gun_son_rapor": {
+    "elle": 4.0,
+    "kod": 4.0
+   },
+   "iceriden_alici_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   },
+   "iceriden_tutar_180": {
+    "elle": 0.0,
+    "kod": 0.0
+   }
+  }
+ ],
+ "elle_esit": true,
+ "K10": [
+  {
+   "sembol": "AMRN",
+   "cik": 897448,
+   "yayin": "2018-01-04",
+   "items_ham": "2.02,9.01",
+   "1.01": false,
+   "2.02": true,
+   "3.02": false,
+   "5.02": false,
+   "7.01/8.01": false,
+   "sikinti": false
+  },
+  {
+   "sembol": "PCAR",
+   "cik": 75362,
+   "yayin": "2020-10-20",
+   "items_ham": "2.02,9.01",
+   "1.01": false,
+   "2.02": true,
+   "3.02": false,
+   "5.02": false,
+   "7.01/8.01": false,
+   "sikinti": false
+  },
+  {
+   "sembol": "FHN",
+   "cik": 36966,
+   "yayin": "2015-04-17",
+   "items_ham": "2.02,7.01,8.01,9.01",
+   "1.01": false,
+   "2.02": true,
+   "3.02": false,
+   "5.02": false,
+   "7.01/8.01": true,
+   "sikinti": false
+  },
+  {
+   "sembol": "CNC",
+   "cik": 1071739,
+   "yayin": "2017-12-14",
+   "items_ham": "1.01,2.03,5.02,7.01,9.01",
+   "1.01": true,
+   "2.02": false,
+   "3.02": false,
+   "5.02": true,
+   "7.01/8.01": true,
+   "sikinti": false
+  },
+  {
+   "sembol": "COHN",
+   "cik": 1270436,
+   "yayin": "2021-06-25",
+   "items_ham": "8.01",
+   "1.01": false,
+   "2.02": false,
+   "3.02": false,
+   "5.02": false,
+   "7.01/8.01": true,
+   "sikinti": false
+  }
+ ],
+ "K10_regex_split_fark": {
+  "1.01": 0,
+  "3.02": 0,
+  "5.02": 0,
+  "2.02": 0
+ }
+}

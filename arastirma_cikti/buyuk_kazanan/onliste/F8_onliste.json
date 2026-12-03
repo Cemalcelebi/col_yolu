@@ -1,0 +1,208 @@
+{
+ "aile": "F8",
+ "zaman_utc": "2026-12-03 09:13:40 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "gun_son_rapor",
+   "formul": "t - son periyodik başvuru (10-Q / 10-K ailesi) günü, takvim günü; > 400 ise NaN. SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "bilgi tazeliği: rapordan hemen sonra belirsizlik düşük, rapor yaklaştıkça olay riski (iki kuyruk) artar; yön bilinmiyor"
+  },
+  {
+   "ad": "gun_sonraki_bilanco",
+   "formul": "bilanço olayları = 8-K madde 2.02 ∪ periyodik başvuru günleri, sırayla kümelenir (küme başından > 50 gün = yeni olay; olay günü = küme başı). Tahmini sonraki olay = (t-365, t] içindeki İLK olay günü + 365; özellik = o gün - t (1..365); pencerede olay yoksa NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H17 Frazzini-Lamont (bildirim ayı primi) ve bildirim günü sıçraması: yaklaşan bilanço iki kuyruğu birden açar; yön bilinmiyor"
+  },
+  {
+   "ad": "bilanco_60g",
+   "formul": "gun_sonraki_bilanco <= 60 (1/0; NaN gun_sonraki_bilanco NaN ise)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H17: 60 günlük ölçüm penceresinde bilanço günü varsa sıçrama (büyük kazanç) olasılığı yüksek"
+  },
+  {
+   "ad": "bilanco_sonrasi_20g",
+   "formul": "son bilanço olayının (yukarıdaki küme tanımı; olay <= t) matris satırından t_i'ye kadar < 20 işlem günü (1/0); son olay > 400 gün önceyse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "PEAD (Bernard-Thomas): bilanço sonrası ilk haftalarda sürüklenme; yönü tepkiye bağlı, burada yön bilinmiyor"
+  },
+  {
+   "ad": "n8k_30",
+   "formul": "(t-30, t] içinde form '8-K' (8-K/A hariç) sayısı. SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H19 O'Neil katalizör (8-K sayısı vekil): yakın haber akışı büyük hareketin habercisi"
+  },
+  {
+   "ad": "n8k_90",
+   "formul": "(t-90, t] içinde form '8-K' sayısı. SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H19 O'Neil katalizör (8-K sayısı vekil)"
+  },
+  {
+   "ad": "m101_90",
+   "formul": "(t-90, t] içinde items alanında '1.01' (önemli kesin sözleşme) geçen 8-K var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H19 katalizör: isimli / önemli sözleşme (YEOTK 'sıkı dosya' profili)"
+  },
+  {
+   "ad": "m302_90",
+   "formul": "(t-90, t] içinde items '3.02' (kayıtsız pay satışı, PIPE) geçen 8-K var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "seyrelme (Loughran-Ritter: ihraç sonrası düşük getiri) ile finanse edilmiş büyüme (küçük biyoteknoloji) çelişir; yön bilinmiyor"
+  },
+  {
+   "ad": "m502_90",
+   "formul": "(t-90, t] içinde items '5.02' (yönetici / yönetim kurulu değişimi) geçen 8-K var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "yönetim değişimi: dönüş hikâyesi ya da sıkıntı; yön bilinmiyor"
+  },
+  {
+   "ad": "m7801_90",
+   "formul": "(t-90, t] içinde items '7.01' ya da '8.01' (duyuru) geçen 8-K sayısı. SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H19 katalizör / duyuru akışı; çok sık duyuru tanıtım (promosyon) da olabilir: yön bilinmiyor"
+  },
+  {
+   "ad": "sikinti_90",
+   "formul": "(t-90, t] içinde items '1.03' (iflas), '2.04' (temerrüt tetikleyicisi) ya da '3.01' (kottan çıkma uyarısı) geçen 8-K var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "sıkıntı işareti: piyango (iki kuyruk) — sıkıntıdaki hisse ya batar ya sert döner; yön bilinmiyor"
+  },
+  {
+   "ad": "arz_90",
+   "formul": "(t-90, t] içinde arz başvurusu (S-1, S-3, S-3ASR, F-1, F-3, F-3ASR, S-1MEF, S-3MEF, 424B1, 424B4, 424B5 (ATM / raf çekişi vekili), 424B7; değişiklikler ve 424B2 banka notları hariç) var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "seyrelme hazırlığı (Loughran-Ritter; uygulayıcı: ATM satış baskısı) ya da yükseliş sonrası sermaye artırımı; yön bilinmiyor"
+  },
+  {
+   "ad": "arz_365_gun",
+   "formul": "(t-365, t] içinde arz başvurusu (arz_90 form listesi) yapılan AYRI GÜN sayısı. SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "seri ihraççı (ATM ağırlıklı küçük hisse): seyrelme baskısı ve piyango oynaklığı; UÇ = en sık ihraç edenler"
+  },
+  {
+   "ad": "nt_365",
+   "formul": "(t-365, t] içinde geç bildirim (NT 10-Q, NT 10-K ve /A, NTN) var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "geç bildirim sonrası olumsuz getiri (muhasebe sorunu) ile sıkıntı piyangosu; yön bilinmiyor"
+  },
+  {
+   "ad": "siklik_oran",
+   "formul": "(n90 + 1) / (n_onceki * 90 / 365 + 1); n90 = (t-90, t] başvuru sayısı, n_onceki = (t-455, t-90] başvuru sayısı; içeriden (3/4/5/144 ve /A), 13D / 13G, 424B2 ve FWP hariç bütün formlar. Pencere 455 gün. SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "başvuru sıklığının artışı = şirket olayı (birleşme, ihraç, sözleşme) yoğunlaşması; yön bilinmiyor"
+  },
+  {
+   "ad": "ortak_13d_180",
+   "formul": "(t-180, t] içinde SC 13D / SCHEDULE 13D (ilk başvuru; /A hariç) var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "aktivist / kontrol niyetli büyük ortak girişi (Brav ve diğ. 13D duyuru primi)"
+  },
+  {
+   "ad": "ortak_13g_180",
+   "formul": "(t-180, t] içinde SC 13G / SCHEDULE 13G (ilk başvuru; /A hariç) var (1/0). SEC başvuru geçmişi (sec_bildirim), yayin <= t; sembolün tablodaki ilk başvurusu <= t - pencere değilse NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "yeni pasif büyük ortak (>%5) girişi: kurumsal alım baskısı (H20 kurumsal sponsorluk vekili)"
+  },
+  {
+   "ad": "iceriden_90",
+   "formul": "k30_alim (Form 4 açık piyasa alımı, >= 10.000 USD) yayin (başvuru günü) (t-90, t] içinde var (1/0); t - 90 < 2022-01-01 ise NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H14 içeriden alım bilgilidir (Lakonishok-Lee; Cohen-Malloy-Pomorski fırsatçı alım); rutin / fırsatçı ayrımı 3 yıl geçmiş ister, k30 2022'de başlar: ayrım yapılamadı"
+  },
+  {
+   "ad": "iceriden_180",
+   "formul": "k30_alim yayin (t-180, t] içinde var (1/0); t - 180 < 2022-01-01 ise NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H14 içeriden alım (daha uzun pencere)"
+  },
+  {
+   "ad": "iceriden_tutar_180",
+   "formul": "log10(1 + (t-180, t] içindeki k30 alımlarının toplam 'deger' USD); alım yoksa 0; t - 180 < 2022-01-01 ise NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H14: büyük tutarlı içeriden alım daha bilgili (inanç büyüklüğü)"
+  },
+  {
+   "ad": "iceriden_alici_180",
+   "formul": "(t-180, t] içinde k30 alımı yapan AYRI içeriden kişi (cik) sayısı; yoksa 0; t - 180 < 2022-01-01 ise NaN",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "H14: küme alımı (birden çok içeriden) tek alımdan bilgili"
+  },
+  {
+   "ad": "bilanco_tepki",
+   "formul": "tepkisi tamamlanmış son bilanço olayı (olay satırı e, e+1 <= t_i; olay günü >= t-100): C[e+1] / C[e-1] - 1 (C[e-1] geçersizse en çok 5 satır önceki son geçerli kapanış; C[e+1] geçersizse NaN); e = olay gününe eşit ya da sonraki ilk işlem satırı",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "PEAD: güçlü bilanço tepkisi sonrası sürüklenme (YEOTK 'bilanço günü güçlü tepki'); sert tepki iki kuyruk da olabilir"
+  },
+  {
+   "ad": "bilanco_bosluk_yukari",
+   "formul": "aynı olayda d = e ya da e+1 için O[d] > H[d-1] (gerçek yukarı boşluk) varsa 1, yoksa 0 (girdiler geçersizse NaN)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H17 bilanço günü boşluğu; uygulayıcı 'earnings gap-up' (O'Neil / Minervini)"
+  },
+  {
+   "ad": "bilanco_bosluk_hacim",
+   "formul": "aynı olayda d = e ya da e+1 için O[d] > H[d-1] VE V[d] >= 2 x ortalama V (e-20..e-1, en az 10 geçerli bar) varsa 1, yoksa 0",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "ikili",
+   "hipotez": "H17 Frazzini-Lamont vekili: bildirim günü hacim sıçraması + boşluk = sonraki prim"
+  },
+  {
+   "ad": "k28_surpriz",
+   "formul": "k28_bilanco son satırı (yayin <= t, yayin >= t-100) 'surpriz' (analist beklentisine göre %); t-100 < 2022-12-01 ise NaN (yalnız K2)",
+   "yon": "yuksek",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "SUE / PEAD: olumlu analist sürprizi sonrası sürüklenme (YEOTK 'son çeyrek ivmesi'); yalnız K2"
+  }
+ ],
+ "sha": "e7a02a7a9246618cec4b82c33da5f5818459efd647c24deacb70db3d972161bf"
+}

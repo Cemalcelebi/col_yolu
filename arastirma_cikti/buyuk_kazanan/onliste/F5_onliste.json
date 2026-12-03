@@ -1,0 +1,176 @@
+{
+ "aile": "F5",
+ "zaman_utc": "2026-12-03 09:12:07 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "ruz_sek",
+   "formul": "D9 sektör rüzgârı, BÜTÜN üyelerle: ortalama(veri['sepet'][t, j], j sektörde ve sepet sonlu) - veri['piy'][t] (bırak-birini-dışarıda sepetlerin ortalaması = bütün üyelerin eşit ağırlıklı 60 bar getirisi; D9 tanımı). Eşik üstü fazlası (ruz_sek - 0,10) ay içi sırada bununla aynıdır, ayrı test edilmez.",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "rüzgârın gücü: güçlü rüzgâr sürer (sanayi momentumu, BK_WEB_AKADEMIK H6 / BK_WEB_UYGULAYICI H10) ya da aşırı uzamış rüzgâr geri döner; yön bilinmiyor"
+  },
+  {
+   "ad": "sek_r60_d9",
+   "formul": "ortalama(veri['sepet'][t, j]) sektör üyelerinde (D9 60 bar sepet getirisi, mutlak; piyasa çıkarılmadan)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "sepet mutlak getirisi (piyasa düzeyi karışık); H6 ham sanayi getirisi"
+  },
+  {
+   "ad": "sek_r20_faz",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. r_k(j) = C[t,j] / C*[t-k,j] - 1; C*[t-k] = [t-k-5, t-k] satırlarındaki son sonlu kapanış (satır = birleşik takvim). k=20: ortalama r_20 (üyelerde, >= 3 dolu) - ortanca r_20 (t'de geçerli bütün evren)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "kısa vadeli sektör ivmesi: rüzgâr hızlanıyor mu, yavaşlıyor mu (akıl yürütme)"
+  },
+  {
+   "ad": "sek_r120_faz",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. r_k(j) = C[t,j] / C*[t-k,j] - 1; C*[t-k] = [t-k-5, t-k] satırlarındaki son sonlu kapanış (satır = birleşik takvim). k=120: ortalama r_120 (üyelerde, >= 3 dolu) - ortanca r_120 (evren)",
+   "yon": "yuksek",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "H6 / H10: 6 ay sanayi momentumu ortalama getiriyi artırır (Moskowitz-Grinblatt 1999)"
+  },
+  {
+   "ad": "sek_r250_faz",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. r_k(j) = C[t,j] / C*[t-k,j] - 1; C*[t-k] = [t-k-5, t-k] satırlarındaki son sonlu kapanış (satır = birleşik takvim). k=250: ortalama r_250 (üyelerde, >= 3 dolu) - ortanca r_250 (evren)",
+   "yon": "yuksek",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "H6 / H10: 12 ay sanayi momentumu"
+  },
+  {
+   "ad": "yay_pos20",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. r_k(j) = C[t,j] / C*[t-k,j] - 1; C*[t-k] = [t-k-5, t-k] satırlarındaki son sonlu kapanış (satır = birleşik takvim). pay(r_20 > 0) üyelerde (>= 3 dolu)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "yaygınlık: rüzgâr bütün sektöre yayılmışsa gerçek tema, azsa birkaç hissenin taşıdığı rüzgâr (akıl yürütme)"
+  },
+  {
+   "ad": "yay_pos60",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. r_k(j) = C[t,j] / C*[t-k,j] - 1; C*[t-k] = [t-k-5, t-k] satırlarındaki son sonlu kapanış (satır = birleşik takvim). pay(r_60 > 0) üyelerde (>= 3 dolu)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "yaygınlık (60 gün; rüzgâr ufkuyla aynı)"
+  },
+  {
+   "ad": "yay_sma50",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. pay(C[t] > [t-49, t] satırlarındaki sonlu kapanışların ortalaması; >= 40 sonlu) üyelerde (>= 3 dolu üye)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "yaygınlık: üyelerin kaçı kendi 50 gün ortalamasının üstünde (genişlik göstergesi)"
+  },
+  {
+   "ad": "yay_zirve250",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. pay(C[t] >= 0,90 x max(C[t-249..t]); >= 200 sonlu) üyelerde (>= 3 dolu üye)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "yaygınlık: üyelerin kaçı 250 gün zirvesine yakın (H6 S6 zirveye yakınlık; sektör düzeyinde)"
+  },
+  {
+   "ad": "uye_n",
+   "formul": "|U(t, e)| (bugünkü listeden; sınır: geçmişte listede olmayan / silinen hisseler yok)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "küçük sektörde rüzgâr birkaç hisseyle oluşur (gürültü, iki kuyruk), büyük sektörde geniş tema"
+  },
+  {
+   "ad": "yas_gun",
+   "formul": "sektör bayrağı B(d, e) = ruz_sek(d, e) >= 0,10 VE ortalama sepet(d, e) > 0 (D9 eşikleri, bütün üyeli); t'den geriye B'nin kesintisiz açık olduğu satır sayısı (t dahil; t'de kapalıysa 0; veri yoksa kapalı)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "rüzgârın yaşı: genç rüzgâr (yeni tema) mı olgun rüzgâr mı büyük kazanan çıkarır (akıl yürütme)"
+  },
+  {
+   "ad": "yas_pay250",
+   "formul": "B(d, e) açık satır payı, d = t-249..t (t >= 249)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "son bir yılda rüzgârın açık olduğu gün payı: kalıcı rüzgârlı sektör mü, seyrek rüzgâr mı"
+  },
+  {
+   "ad": "yas_acilis_say",
+   "formul": "B'nin kapalı->açık geçiş sayısı, d = t-249..t (önceki durum t-250); bayrak t'de açıksa bu açılışın son 250 günde kaçıncı olduğudur",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "ilk açılış (yeni tema) ile tekrar eden açılış (dalgalı sektör) farkı"
+  },
+  {
+   "ad": "sek_oyn60",
+   "formul": "sepet günlük getirisi b_d = ortalama(C[d]/C[d-1]-1) U(t, e) üyelerinde (ikisi de sonlu, >= 3 üye), d = t-59..t; std(ln(1+b_d), ddof 1), >= 40 gün",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "oynak sektör iki kuyruğu birden büyütür (BK_WEB_UYGULAYICI simetri notu)"
+  },
+  {
+   "ad": "uye_oyn60",
+   "formul": "ortanca_j std(ln(C[d]/C[d-1]), d = t-59..t, ikisi de sonlu, >= 40) U(t, e) üyelerinde (>= 3 dolu üye)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "üyelerin tipik oynaklığı (sektör sepetinden ayrı: çeşitlenme)"
+  },
+  {
+   "ad": "dagilim60",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. r_k(j) = C[t,j] / C*[t-k,j] - 1; C*[t-k] = [t-k-5, t-k] satırlarındaki son sonlu kapanış (satır = birleşik takvim). std(r_60, ddof 1) üyelerde (>= 5 dolu)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "sektör içi dağılım: herkes mi gidiyor, birkaç hisse mi (yüksek dağılım = seçim önemli, kuyruk geniş)"
+  },
+  {
+   "ad": "ort_ortanca60",
+   "formul": "Üye kümesi U(t, e): veri['sektor'] (BUGÜNKÜ liste) içinde endustri == e olan, t satırında kapanışı sonlu ve t >= evren_bas_i olan hisseler. r_k(j) = C[t,j] / C*[t-k,j] - 1; C*[t-k] = [t-k-5, t-k] satırlarındaki son sonlu kapanış (satır = birleşik takvim). ortalama(r_60) - ortanca(r_60) üyelerde (>= 5 dolu)",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "rüzgârı birkaç büyük kazanan mı çekiyor (sağa çarpık) yoksa tabana mı yayılmış"
+  },
+  {
+   "ad": "sek_tepe_dusus",
+   "formul": "sepet endeksi I: I_{t-250} = 1, I_d = I_{d-1} x (1 + b_d), d = t-249..t (b_d yoksa 0; >= 200 dolu b_d); I_t / max(I) - 1",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "sektör tepeden ne kadar düşük: düşüş sonrası toparlanan sektör (dipte rüzgâr) mı, zirvedeki sektör mü"
+  },
+  {
+   "ad": "sek_dip_topar",
+   "formul": "aynı I ile I_t / min(I) - 1",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "sektörün 250 gün dibinden toparlanma büyüklüğü"
+  },
+  {
+   "ad": "ust_sek_ruz_pay",
+   "formul": "aynı üst sektördeki (veri['sektor'].sektor) ÖTEKİ alt sektörlerden ruz_sek'i sonlu olanların içinde B(t, .) açık olanların payı; öteki alt sektör yoksa NaN",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "geniş tema (üst sektörün çoğu rüzgârlı) mı, dar alt sektör hikâyesi mi (akıl yürütme)"
+  },
+  {
+   "ad": "islem_artis",
+   "formul": "ln( sum_j ort(C*V, t-19..t) / sum_j ort(C*V, t-79..t-20) ), U(t, e) üyelerinde iki pencerede de yeterli (>= 15 / >= 45) sonlu C*V olanlar; >= 3 üye",
+   "yon": "iki",
+   "duzey": "sektor",
+   "tur": "surekli",
+   "hipotez": "sektöre para girişi (toplam işlem değeri artışı) rüzgârı besliyor mu"
+  }
+ ],
+ "sha": "e75890260fccfbd3f402333e485c80a6c492995c86ce0b5f5bfbfeffe5ce2384"
+}

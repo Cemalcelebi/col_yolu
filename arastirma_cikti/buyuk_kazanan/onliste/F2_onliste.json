@@ -1,0 +1,176 @@
+{
+ "aile": "F2",
+ "zaman_utc": "2026-12-03 09:10:53 UTC",
+ "surum": "BK_ORTAK v1.0 (2026-12-03): büyük kazanan anatomisi ortak altyapı (paket, değerlendirme, gelecek testi, mühür kapısı)",
+ "liste": [
+  {
+   "ad": "sg20",
+   "formul": "son 20 geçerli günlük ln getirinin std (ddof 1; 21 geçerli kapanış yoksa NaN)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_UYGULAYICI H2 (Krieger vd. 2012): yüksek oynaklık iki kuyruğu birden büyütür; yön bilinmiyor"
+  },
+  {
+   "ad": "sg60",
+   "formul": "son 60 geçerli günlük ln getirinin std (ddof 1; bk_sg60 tanımı)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_UYGULAYICI H2; BK_WEB_AKADEMIK H2 (toplam oynaklık beşlik farkı -%1,04/ay); yön bilinmiyor"
+  },
+  {
+   "ad": "sg250",
+   "formul": "son 250 geçerli günlük ln getirinin std (ddof 1; 251 geçerli kapanış yoksa NaN)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "uzun dönem oynaklık (hisse türü; piyango hissesi kalıcılığı, BCW onluk kalıcılığı %35-68); yön bilinmiyor"
+  },
+  {
+   "ad": "oyn_degisim",
+   "formul": "sg20 / sg250 (<1 daralma, >1 genişleme)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_UYGULAYICI H9 (VCP / sıkışma: daralma sonrası büyük hareket, ölçülmemiş görüş) ve karşıtı (oynaklık genişlemesi = haber / rejim değişimi)"
+  },
+  {
+   "ad": "daralma_aralik",
+   "formul": "ortanca((H-L)/C) son 10 geçerli bar / ortanca((H-L)/C) son 60 geçerli bar",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_UYGULAYICI H9 tanımı (10 gün (H-L)/C ortancası / 60 gün; ATR oranı düşük = sıkışma)"
+  },
+  {
+   "ad": "max21",
+   "formul": "son 21 geçerli günlük basit getirinin en büyüğü (C_d / C_önceki geçerli - 1)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H1 / UYGULAYICI H4 (Bali-Cakici-Whitelaw MAX): yüksek MAX ortalamayı düşürür, kuyruğu kalınlaştırır"
+  },
+  {
+   "ad": "max5ort21",
+   "formul": "son 21 geçerli günlük basit getirinin en büyük 5'inin ortalaması",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BCW MAX(5) sağlamlık sürümü (UYGULAYICI H4 'ilk 5 günün ortalaması')"
+  },
+  {
+   "ad": "min21",
+   "formul": "son 21 geçerli günlük basit getirinin en küçüğü (negatif sayı; düşük = sert düşüş günü)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "MIN (BCW'nin ters kuyruğu): yakın sert düşüş günü kayıp kuyruğu ya da tepki yükselişi; yön bilinmiyor"
+  },
+  {
+   "ad": "carp60",
+   "formul": "son 60 geçerli günlük ln getirinin çarpıklığı g1 = m3 / m2^1,5 (yanlılık düzeltmesiz)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H4 / H3 (çarpıklık; geçmiş çarpıklık geleceği zayıf tahmin eder, BMV 2010)"
+  },
+  {
+   "ad": "carp250",
+   "formul": "son 250 geçerli günlük ln getirinin çarpıklığı g1",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H4 (Bessembinder 2018: getiri çarpıklığı); uzun pencere"
+  },
+  {
+   "ad": "bekl_carp",
+   "formul": "t günü evren kesitinde OLS: carp(R, t-59..t) ~ 1 + carp(t-119..t-60) + std(t-119..t-60) + toplam ln getiri(t-119..t-60) (hizalı R; her pencerede >= 45 geçerli getiri; >= 100 hisse); katsayılar olayın [1, carp(t-59..t), std(t-59..t), ln getiri(t-59..t)] değerine uygulanır",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H3 (Boyer-Mitton-Vorkink 2010 beklenen özgül çarpıklık; sadeleştirilmiş: toplam std, ciro yok; yalnız <= t veri)"
+  },
+  {
+   "ad": "aralik20",
+   "formul": "ortalama((H-L)/C) son 20 geçerli bar (H, L, C aynı barda sonlu)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "gün içi oynaklık (Parkinson tipi; piyango hissesi vekili); yön bilinmiyor"
+  },
+  {
+   "ad": "bosluk_siklik60",
+   "formul": "son 60 geçerli barda |ln(O_d / C_önceki geçerli)| > 0,02 olan bar payı",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "boşluk sıklığı = gece haber akışı / ilgi (UYGULAYICI H17 bildirim günü boşluğu ile ilişkili); yön bilinmiyor"
+  },
+  {
+   "ad": "bosluk_max60",
+   "formul": "son 60 geçerli barda en büyük ln(O_d / C_önceki geçerli) (en büyük yukarı boşluk)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "en büyük açılış boşluğu (katalizör / haber şoku; UYGULAYICI H17); yön bilinmiyor"
+  },
+  {
+   "ad": "beta120",
+   "formul": "son 120 satırda R_j ~ 1 + PM OLS eğimi (>= 90 hizalı gün)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "piyasa betası (yüksek beta = piyasa yükselişinde büyük kazanan, düşüşünde büyük kayıp; iki kuyruk)"
+  },
+  {
+   "ad": "beta250",
+   "formul": "son 250 satırda R_j ~ 1 + PM OLS eğimi (>= 180 hizalı gün)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "piyasa betası, uzun pencere"
+  },
+  {
+   "ad": "ivol60_piy",
+   "formul": "son 60 satırda R_j ~ 1 + PM OLS artığının std (ddof 2; >= 45 hizalı gün)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H2 (Ang vd. kendine özgü oynaklık; 'abysmally low' ortalama getiri; kuyruk kalın)"
+  },
+  {
+   "ad": "ivol60_sek",
+   "formul": "son 60 satırda R_j ~ 1 + PM + SK (sektör sepeti, hisse hariç) OLS artığının std (ddof 3; >= 45 hizalı gün)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "BK_WEB_AKADEMIK H2 (piyasa VEYA sektör regresyonu artığı)"
+  },
+  {
+   "ad": "yukari_asagi_oyn",
+   "formul": "son 60 geçerli ln getiride sqrt(ortalama(r^2 | r > 0)) / sqrt(ortalama(r^2 | r < 0))",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "yukarı / aşağı yarı oynaklık oranı (yukarı sıçramalı hisse vs aşağı çöküşlü hisse); yön bilinmiyor"
+  },
+  {
+   "ad": "n_art10_250",
+   "formul": "son 250 geçerli günlük basit getiride >= +0,10 olan gün sayısı (251 geçerli kapanış yoksa NaN)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "piyango geçmişi: büyük yukarı günlerin sıklığı (MAX'in uzun pencere sayımı)"
+  },
+  {
+   "ad": "n_eks10_250",
+   "formul": "son 250 geçerli günlük basit getiride <= -0,10 olan gün sayısı (251 geçerli kapanış yoksa NaN)",
+   "yon": "iki",
+   "duzey": "hisse",
+   "tur": "surekli",
+   "hipotez": "çöküş geçmişi: büyük aşağı günlerin sıklığı (kayıp kuyruğu)"
+  }
+ ],
+ "sha": "02cc83d9aca557f01f86473452af30f855692e9c01525e40fe64fa462ab9f09a"
+}
