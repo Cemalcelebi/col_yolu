@@ -262,6 +262,105 @@ except RuntimeError as ex:
     ezdi = "EZDİ" in str(ex)
 kontrol("çakışma kapısı: başka dosyanın adını ezince durur", ezdi)
 
+# ---------------------------------------------------------------- 11) Actions altyapısı (4 Ara 2026 provası)
+print("11) altyapı: güncelleme kapısı, saat dilimli yfinance tarihi, aynı etikete ikinci liste")
+oz_ok = {"pazar": {"ABD": {"istenen": 1411, "basarili": 1400}, "AVR": {"istenen": 581, "basarili": 580}, "BIST": {"istenen": 581, "basarili": 581}}}
+try:
+    CT.ct_guncelle_kapisi(oz_ok); gecti_ = True
+except CT.CTHata:
+    gecti_ = False
+oz_kotu = {"pazar": {"ABD": {"istenen": 1411, "basarili": 300}, "AVR": {"istenen": 581, "basarili": 580}, "BIST": {"istenen": 581, "basarili": 0}}}
+try:
+    CT.ct_guncelle_kapisi(oz_kotu); dur_, msj_ = False, ""
+except CT.CTHata as ex:
+    dur_, msj_ = True, str(ex)
+kontrol("güncelleme kapısı: normal geçer, büyük oranda boş pazar DURUR (EKSİK VERİ)", gecti_ and dur_ and "EKSİK VERİ" in msj_
+        and "ABD 300/1411" in msj_ and "BIST 0/581" in msj_ and "AVR" not in msj_)
+import types  # noqa: E402
+_yf_eski = sys.modules.get("yfinance")
+
+
+def _sahte_indir(pk, **kw):
+    ix = pd.DatetimeIndex(["2026-12-02", "2026-12-03", "2026-12-04"]).tz_localize("Europe/Istanbul")
+    d = pd.DataFrame({"Open": [1.0, 2, 3], "High": [1.5, 2.5, 3.5], "Low": [0.5, 1.5, 2.5], "Close": [1.2, 2.2, 3.2], "Volume": [10.0, 20, 30]}, index=ix)
+    return pd.concat({k: d for k in pk}, axis=1)
+
+
+sys.modules["yfinance"] = types.SimpleNamespace(download=_sahte_indir)
+try:
+    Ysz, bsz = CT.ct_indir(["X.IS"], pd.Timestamp("2026-11-01"))
+finally:
+    if _yf_eski is not None:
+        sys.modules["yfinance"] = _yf_eski
+    else:
+        sys.modules.pop("yfinance", None)
+kontrol("saat dilimli (00:00+03:00) yfinance tarihi bir gün geri kaymaz", not bsz and list(Ysz["X.IS"].index)
+        == list(pd.DatetimeIndex(["2026-12-02", "2026-12-03", "2026-12-04"])) and Ysz["X.IS"].Close.iloc[-1] == 3.2)
+# şüpheli kararı önbellekten bağımsız (ılık koşu = soğuk koşu) + son gün payı uyarısı
+tmp4 = tempfile.mkdtemp(prefix="ct_test4_")
+try:
+    Vb = {f"S{i}": rastgele_hisse(300, 700 + i, bas="2025-06-02") for i in range(10)}
+    pd.to_pickle(Vb, os.path.join(tmp4, "V_BIST.pkl"))
+    son_e = Vb["S0"].index[-1]; yeni_g = pd.bdate_range(son_e + pd.offsets.BDay(1), periods=2)
+    Yh = {}
+    for s_, d_ in Vb.items():
+        n_ = d_.iloc[-50:].copy()
+        ek_ = pd.DataFrame({c: [float(n_[c].iloc[-1])] * 2 for c in ("Open", "High", "Low", "Close", "Volume")}, index=yeni_g)
+        n_ = pd.concat([n_, ek_ if s_ not in ("S1", "S2", "S3", "S4", "S5", "S6") else ek_.iloc[:1]])
+        if s_ == "S0":
+            n_[["Open", "High", "Low", "Close"]] *= 0.5          # ortak günlerde oran 0,5 -> şüpheli (ek yeri)
+        Yh[s_ + ".IS"] = n_
+
+    def _sahte_indir2(pk, **kw):
+        return pd.concat({k: Yh[k] for k in pk if k in Yh}, axis=1)
+
+    sys.modules["yfinance"] = types.SimpleNamespace(download=_sahte_indir2)
+    simdi_ = yeni_g[-1] + pd.Timedelta(hours=23)
+    cn = os.path.join(tmp4, "canli")
+    G1 = CT.ct_guncelle(veri=tmp4, canli=cn, pazarlar=["BIST"], simdi=simdi_)
+    G2 = CT.ct_guncelle(veri=None, canli=cn, pazarlar=["BIST"], simdi=simdi_)
+    s1_ = {x["sembol"] for x in G1["supheli"]}; s2_ = {x["sembol"]: x["neden"] for x in G2["supheli"]}
+    kontrol("şüpheli sembol ılık koşuda (taban = önbellek) yine şüpheli", s1_ == {"S0"} and set(s2_) == {"S0"}
+            and s2_["S0"].startswith("önceki güncellemede şüpheli") and G2["pazar"]["BIST"]["supheli"] == 1)
+    kontrol("son gün payı %40 < %90 -> EKSİK VERİ UYARISI (liste durmaz)", abs(G1["pazar"]["BIST"]["son_gun_payi"] - 0.4) < 1e-12
+            and len(G1["uyari"]) == 1 and G1["uyari"][0].startswith("BIST") and "EKSİK VERİ UYARISI" in CT.ct_md(
+                {"etiket": "x", "durustluk": CT.CT_DURUSTLUK, "uretim_utc": "z", "surum": "s", "esik_sha": "0" * 64, "kapi": {}, "veri": {},
+                 "guncelleme": G1, "sayim": {}, "havuz": {"sayi": {}}, "adaylar": [], "supheli": [], "model": {"pozitif": 0.4},
+                 "ileri_test": {"komut": "k", "olcum_tarihi_en_gec": None, "cetvel": "c"}}))
+finally:
+    if _yf_eski is not None:
+        sys.modules["yfinance"] = _yf_eski
+    else:
+        sys.modules.pop("yfinance", None)
+    shutil.rmtree(tmp4, ignore_errors=True)
+tmp3 = tempfile.mkdtemp(prefix="ct_test3_")
+v2_eski = OC.OC_YOL["veri2"]
+try:
+    import sklearn  # noqa: F401  (puan7 modeli; yoksa uçtan uca tarama testi atlanır, sayılmaz)
+    skl_var = True
+except ImportError:
+    skl_var = False
+    print("  ATLANDI aynı etikete ikinci tarama testi (scikit-learn kurulu değil)")
+try:
+    if not skl_var:
+        raise StopIteration
+    OC.OC_YOL["veri2"] = os.path.join(tmp3, "veri2_yok")     # yerel /tmp/veri2 (k34) sentetik evrene karışmasın
+    for p_, n_, t_ in (("ABD", 40, 300), ("AVR", 20, 400), ("BIST", 20, 500)):
+        pd.to_pickle({f"{p_}{i:02d}": rastgele_hisse(420, t_ + i, bas="2025-04-01", kur=(p_ == "AVR")) for i in range(n_)},
+                     os.path.join(tmp3, f"V_{p_}.pkl"))
+    cik3 = os.path.join(tmp3, "canli")
+    R1 = CT.ct_tara(veri=tmp3, cikti=cik3, model_yol=os.path.join(tmp3, "model.pkl"), pdf=False)
+    b1 = open(R1["json"], "rb").read(); m1_ = open(R1["md"], "rb").read()
+    R2 = CT.ct_tara(veri=tmp3, cikti=cik3, model_yol=os.path.join(tmp3, "model.pkl"), pdf=False)
+    kontrol("aynı etikete ikinci tarama listeyi ezmez (json / md bayt bayt aynı)", not R1.get("atlandi") and R2.get("atlandi")
+            and R2["json"] == R1["json"] and open(R1["json"], "rb").read() == b1 and open(R1["md"], "rb").read() == m1_
+            and sorted(os.listdir(cik3)) == sorted([os.path.basename(R1["json"]), os.path.basename(R1["md"])]))
+except StopIteration:
+    pass
+finally:
+    OC.OC_YOL["veri2"] = v2_eski
+    shutil.rmtree(tmp3, ignore_errors=True)
+
 print(f"\nSONUÇ: {len(GECTI)} geçti, {len(KALDI)} kaldı")
 if KALDI:
     print("KALAN:", KALDI)

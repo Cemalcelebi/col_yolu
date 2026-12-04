@@ -77,7 +77,12 @@ CT_YOL = {"veri": os.environ.get("OC_VERI", "/tmp/veri"), "canli": os.environ.ge
           "cikti": os.path.join(KOK_CT, "arastirma_cikti", "canli"), "onkayit": os.path.join(KOK_CT, "arastirma_cikti", "canli", "CANLI_ON_KAYIT.md"),
           "sonuc": os.path.join(KOK_CT, "arastirma_cikti", "canli", "CANLI_SONUC.md")}
 CT_DOSYA = {"md": "CANLI_TARAMA_{e}.md", "json": "CANLI_TARAMA_{e}.json", "pdf": "CANLI_TARAMA_{e}.pdf", "model": "puan7_model.pkl",
-            "ozet": "guncelleme_ozet.json"}
+            "ozet": "guncelleme_ozet.json", "supheli_kalici": "supheli_kalici.json"}
+# Altyapı kapısı (4 Ara 2026, Actions provası; seçim / sıra / ölçüm kuralı DEĞİL, CT_ESIK sha'sına girmez): bir pazarda yfinance güncellemesinin
+# başarılı payı bunun altındaysa (hız sınırı / Yahoo kesintisi) tarama DURUR; sessiz eksik liste üretilmez (normal: 20 Kas %99,9, 4 Ara %99,9).
+# Son gün payı (son barı pazarın en geç tarihinde olan sembol payı) bunun altındaysa liste durmaz (tatil olabilir) ama md / json 'EKSİK VERİ
+# UYARISI' taşır (4 Ara 2026 provası: aynı akşam Yahoo BIST'in son gününü 20:52'de 581 sembolde, 20:59'da yaklaşık 180'inde, 21:06'da hiçbirinde vermedi).
+CT_ALTYAPI: Dict[str, Any] = {"guncelle_basari_min": 0.80, "son_gun_payi_uyari": 0.90}
 
 # ================================================================ KURALLAR (ön kayıtta mühürlü; sonuç görüldükten sonra DEĞİŞMEZ)
 CT_ESIK: Dict[str, Any] = {
@@ -301,7 +306,8 @@ def ct_indir(kodlar: List[str], bas: pd.Timestamp, paket: int = 100) -> Tuple[Di
                     d = D[k] if isinstance(D.columns, pd.MultiIndex) else D
                     d = d[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"]).astype(float)
                     ix = pd.DatetimeIndex(d.index)
-                    d.index = (ix.tz_convert(None) if ix.tz is not None else ix).normalize()
+                    # borsa saat dilimli gün başı (ör. 00:00+03:00) UTC'ye çevrilirse bir gün geri kayar: yerel tarih korunur (tz_localize)
+                    d.index = (ix.tz_localize(None) if ix.tz is not None else ix).normalize()
                     d = d[~d.index.duplicated(keep="last")].sort_index()
                     if len(d):
                         out[k] = d
@@ -372,7 +378,11 @@ def ct_guncelle(veri: Optional[str] = None, canli: Optional[str] = None, pazarla
                 simdi: Optional[pd.Timestamp] = None, E: Dict[str, Any] = CT_ESIK) -> Dict[str, Any]:
     """V_*.pkl (taban: canlı klasörde varsa o, yoksa /tmp/veri) + yfinance -> canli/V_*.pkl. Özet döner ve canli/guncelleme_ozet.json yazılır."""
     canli = canli or CT_YOL["canli"]; os.makedirs(canli, exist_ok=True)
-    ozet: Dict[str, Any] = {"zaman_utc": _ct_simdi(), "pazar": {}, "supheli": []}
+    ozet: Dict[str, Any] = {"zaman_utc": _ct_simdi(), "pazar": {}, "supheli": [], "uyari": []}
+    # şüpheli kararı kalıcıdır: şüpheli sembolün birleşik serisi (ek yeri / sıçrama) önbelleğe yazılır ve sonraki güncellemede taban o seri
+    # olduğu için yeniden şüpheli çıkmaz; karar burada saklanır, sonuç önbellekten bağımsız kalır (soğuk koşu = ılık koşu; prova 4 Ara 2026)
+    yk = os.path.join(canli, CT_DOSYA["supheli_kalici"])
+    kalici: Dict[str, Any] = json.load(open(yk, encoding="utf-8")) if os.path.exists(yk) else {}
     for p in pazarlar or E["pazar"]:
         taban = veri or (canli if os.path.exists(os.path.join(canli, f"V_{p}.pkl")) else CT_YOL["veri"])
         V = _ct_pkl_oku(os.path.join(taban, f"V_{p}.pkl"))
@@ -394,17 +404,42 @@ def ct_guncelle(veri: Optional[str] = None, canli: Optional[str] = None, pazarla
             ps["fark_sembol"] += int(b["fark_gun"] > 0); ps["olcek_sembol"] += int(b["olcek"])
             if b["supheli"]:
                 ps["supheli"] += 1; ozet["supheli"].append({"pazar": p, "sembol": s, "neden": b["neden"]})
+                kalici.setdefault(f"{p}:{s}", {"neden": b["neden"], "ilk_utc": ozet["zaman_utc"]})
+        bu = {x["sembol"] for x in ozet["supheli"] if x["pazar"] == p}
+        for ks, kv in sorted(kalici.items()):
+            kp, s = ks.split(":", 1)
+            if kp == p and s in out and s not in bu:
+                ps["supheli"] += 1
+                ozet["supheli"].append({"pazar": p, "sembol": s, "neden": f"önceki güncellemede şüpheli ({kv['ilk_utc'][:10]}): {kv['neden']}"})
         son = pd.Series({s: d.index.max() for s, d in out.items() if len(d)})
         ps["son_tarih"] = str(son.max().date()) if len(son) else None
         ps["son_tarih_mod"] = str(son.mode().iloc[0].date()) if len(son) else None
+        ps["son_gun_payi"] = float((son == son.max()).mean()) if len(son) else None
+        if ps["son_gun_payi"] is not None and ps["son_gun_payi"] < float(CT_ALTYAPI["son_gun_payi_uyari"]):
+            ozet["uyari"].append(f"{p}: sembollerin yalnız %{ps['son_gun_payi'] * 100:.0f}'inde son gün ({ps['son_tarih']}) var, çoğunun son barı "
+                                 f"{ps['son_tarih_mod']} (Yahoo son barı eksik verdi ya da o pazarın bir kısmı tatilde); bu pazarın son 5 günü "
+                                 "eksik okunur")
+            ctlog.warning("EKSİK VERİ UYARISI %s", ozet["uyari"][-1])
         ps["sure_sn"] = round(time.time() - t0, 1)
         pd.to_pickle(out, os.path.join(canli, f"V_{p}.pkl"))
         ps["basarisiz_n"] = len(ps["basarisiz"]); ps["basarisiz"] = sorted(ps["basarisiz"])[:200]
         ozet["pazar"][p] = ps
         ctlog.info("%s: %d/%d başarılı, son tarih %s, şüpheli %d (%.0f sn)", p, ps["basarili"], ps["istenen"], ps["son_tarih"], ps["supheli"],
                    ps["sure_sn"])
+    _ct_yaz(yk, json.dumps(kalici, ensure_ascii=False, indent=1, sort_keys=True), "şüpheli kalıcı kayıt")
     _ct_yaz(os.path.join(canli, CT_DOSYA["ozet"]), json.dumps(ozet, ensure_ascii=False, indent=1, default=_ct_json), "güncelleme özeti")
+    ct_guncelle_kapisi(ozet)
     return ozet
+
+
+def ct_guncelle_kapisi(ozet: Dict[str, Any], esik: Optional[float] = None) -> None:
+    """Bir pazarda başarılı / istenen < CT_ALTYAPI eşiği ise DURUR (sessiz eksik liste yok). Başarısız semboller eski seride kalır."""
+    esik = float(CT_ALTYAPI["guncelle_basari_min"] if esik is None else esik)
+    eksik = [f"{p} {v['basarili']}/{v['istenen']}" for p, v in ozet.get("pazar", {}).items()
+             if v.get("istenen", 0) and v["basarili"] / v["istenen"] < esik]
+    if eksik:
+        raise CTHata(f"EKSİK VERİ: yfinance güncellemesi pazar başına en az %{esik * 100:.0f} başarılı olmalı; tutmayan: {', '.join(eksik)} "
+                     "(hız sınırı / Yahoo kesintisi olabilir) -> liste yazılmadı, DURDU")
 
 
 # ================================================================ 2) SİNYAL (S6 + havuz t bilgisiyle + tekil)
@@ -749,6 +784,10 @@ def ct_tara(veri: Optional[str] = None, etiket: Optional[str] = None, cikti: Opt
     Hv, hb = ct_havuz_sec(Ft, E)
     L = ct_aday_alanlari(ct_sirala(Hv, E), E)
     etiket = etiket or max(v["son_tarih"] for v in veri_bilgi.values())
+    yj0 = os.path.join(cikti, CT_DOSYA["json"].format(e=etiket))
+    if os.path.exists(yj0):   # yazılmış liste kayıttır: aynı etikete ikinci koşu (elle + zamanlanmış, ya da yeni bar yok) onu EZMEZ
+        ctlog.warning("liste %s zaten var (%s); yeniden yazılmadı", etiket, yj0)
+        return {"json": yj0, "md": os.path.join(cikti, CT_DOSYA["md"].format(e=etiket)), "atlandi": True, "etiket": etiket}
     J = ct_json(etiket, L, Hv, Ft, hb, sayim, veri_bilgi, supheli, guncelle, Mm, K, E)
     J["sure_sn"] = round(time.time() - t0, 1)
     os.makedirs(cikti, exist_ok=True)
@@ -813,6 +852,8 @@ def ct_md(J: Dict[str, Any]) -> str:
         for p, v in g["pazar"].items():
             s.append(f"| {p} | {v['istenen']} | {v['basarili']} | {v['basarisiz_n']} | {v['yeni_bar']} | {v['fark_sembol']} | {v['olcek_sembol']} | "
                      f"{v['supheli']} | {v['son_tarih']} / {v['son_tarih_mod']} |")
+        for u in g.get("uyari", []):
+            s.append(f"- **EKSİK VERİ UYARISI**: {u}")
         for p, v in g["pazar"].items():
             if v["basarisiz_n"]:
                 s.append(f"- {p} başarısız ({v['basarisiz_n']}; eski seri kaldı, son 5 günde sinyal veremez): {', '.join(v['basarisiz'][:40])}"
@@ -1138,7 +1179,10 @@ if __name__ == "__main__" and "get_ipython" not in globals():
         elif a.komut == "tara":
             G_ = ct_guncelle(a.veri) if a.guncelle else None
             R_ = ct_tara(None if a.guncelle else a.veri, a.etiket, a.cikti, a.islem, G_, pdf=not a.pdfsiz)
-            print(open(R_["md"], encoding="utf-8").read()[:6000])
+            if R_.get("atlandi"):
+                print(f"liste {R_['etiket']} zaten var; yeniden yazılmadı ({R_['json']})")
+            else:
+                print(open(R_["md"], encoding="utf-8").read()[:6000])
         elif a.komut == "olc":
             if a.vadesi:
                 print(json.dumps(ct_olc_vadesi(a.veri, a.cikti), ensure_ascii=False, indent=1))

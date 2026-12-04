@@ -37,7 +37,8 @@ jobs:
           python-version: "3.12"
 
       - name: Paketleri kur
-        run: pip install "pandas==2.2.2" "numpy==2.0.2" "scikit-learn==1.9.1" "matplotlib>=3.8" "yfinance>=1.0" requests
+        # pandas 3.0.5 / numpy 2.5.3: islenmis-veri V_*.pkl bu surumle yazildi (pandas 2.2.2 okuyamaz: StringDtype pickle hatasi; prova 4 Ara 2026)
+        run: pip install "pandas==3.0.5" "numpy==2.5.3" "scikit-learn==1.9.1" "matplotlib>=3.8" "yfinance>=1.0" requests
 
       - name: Canli veri onbellegini geri yukle
         uses: actions/cache/restore@v4
