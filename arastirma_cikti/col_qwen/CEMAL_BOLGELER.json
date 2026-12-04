@@ -1,6 +1,11 @@
 {
-  "aciklama": "Cemal'in tarihleriyle verdiği çöl bölgeleri; etiketin tek kaynağı. Alanlar: hisse, periyot (1D / 1W), ilk_mum, son_mum (ikisi dahil), sinif (col / degil), kaynak.",
+  "aciklama": "Cemal'in tarihleriyle verdiği çöl bölgeleri; etiketin tek kaynağı. Alanlar: kimlik, hisse, periyot (1D / 1W), ilk_mum, son_mum (ikisi dahil; 1W için haftanın pazartesi ve cuma günleri), sinif (col / degil), sinir (cemal = iki ucu Cemal işaretledi; ana_model = uçları ana model ekrandan okudu, Cemal onayı bekliyor), dogrulama (Cemal'in ekranındaki mumlar; 1W için tarih = haftanın cuması), kaynak.",
   "bolgeler": [
-    {"hisse": "BINBN", "periyot": "1D", "ilk_mum": "2024-12-17", "son_mum": "2025-01-22", "sinif": "col", "kaynak": "Cemal 2026-12-04 (iki ekran görüntüsü: imleç 12/17/2024 ve 1/22/2025)"}
+    {"kimlik": "B01", "hisse": "BINBN", "periyot": "1D", "ilk_mum": "2024-12-17", "son_mum": "2025-01-22", "sinif": "col", "sinir": "cemal",
+     "dogrulama": [{"tarih": "2024-12-17", "o": 92.75, "h": 99.35, "l": 92.55, "c": 94.55, "v": 4270000}, {"tarih": "2025-01-22", "o": 92.95, "h": 98.85, "l": 92.85, "c": 95.10, "v": 2980000}],
+     "kaynak": "Cemal 2026-12-04 (iki ekran görüntüsü: imleç 12/17/2024 ve 1/22/2025)"},
+    {"kimlik": "B02", "hisse": "TEHOL", "periyot": "1W", "ilk_mum": "2024-10-07", "son_mum": "2024-12-13", "sinif": "col", "sinir": "ana_model",
+     "dogrulama": [{"tarih": "2024-11-15", "o": 1.67, "h": 1.80, "l": 1.63, "c": 1.77, "v": 554000000}],
+     "kaynak": "Cemal 2026-12-04 ('aynı bölgenin haftalık görünümü'; imleç 11/10/2024 haftası). Sınır: son büyük kırmızı mumdan (4 Eki haftası) sonraki ilk küçük mum .. ilk büyük yeşil mumdan (20 Ara haftası) önceki son mum; 10 haftalık mum; Cemal onayı bekliyor."}
   ]
 }
