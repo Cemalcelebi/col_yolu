@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(KOK, "arastirma_cikti", "col_qwen"))
 import col_qwen_paket as Q  # noqa: E402
 
 # 'kesif' bölüm seçicidir (yalnız COL_QWEN_R1 keşif sınamaları + defter); paket yolu değildir
-_ARG = [a for a in sys.argv[1:] if a not in ("kesif", "kesif2", "kesif3", "kesif4", "a1")]
+_ARG = [a for a in sys.argv[1:] if a not in ("kesif", "kesif2", "kesif3", "kesif4", "kesif5", "a1")]
 PAKET = _ARG[0] if _ARG else os.path.join(Q.CQ_HAM, "COL_QWEN_R1.xlsx")
 SONUC = {"GECTI": 0, "ATLANDI": 0, "KALDI": 0}
 
@@ -583,6 +583,92 @@ A1_SINAMALAR = [("A1: öz sınama (özellikler elle, geleceğe bakma, eğitim ka
                 ("A1: sha (R1-R4 kod, paket)", t_a1_sha), ("A1: dokunulmaz dosyalar değişmedi", t_a1_dokunulmaz)]
 
 
+# ---------------------------------------------------------------- COL_QWEN_R5 keşif-5 (col_qwen_kesif5.py): Qwen'in V6 'erken' dedektör kodu aynen
+def _q5():
+    import col_qwen_kesif5 as Q5
+    return Q5
+
+
+def t_kesif5_ozsinama():
+    S = _q5().ozsinama()
+    return f"{sum(1 for v in S.values() if isinstance(v, dict) and v.get('sonuc') is True)} iddia; E6 {S['E_kod_kusurlari']['E6_gecersiz_bar_bollinger']}"
+
+
+def t_kesif5_sinav_kapali():
+    Q5 = _q5()
+    with open(Q5.__file__, encoding="utf-8") as fh:
+        kay = fh.read()
+    assert ("sinav" + "_bars") not in kay, "keşif-5 kodunda sınav dosyası adı geçiyor"
+    assert not re.search(r"sinav_(gt|ds|kalibre)", kay), "keşif-5 kodu BOLME sınav bölümlerine atıf yapıyor"
+    assert not re.search(r"^\s*(import|from)\s+(yfinance|requests|urllib|socket|subprocess|http)", kay, re.M), "keşif-5 kodunda ağ / süreç modülü"
+    assert not re.search(r"yfinance|requests|urllib|socket|subprocess|open\(", Q5.qwen_blok()), "çalıştırılan blokta ağ / dosya / süreç çağrısı"
+    try:
+        Q5.K1._kapi_yol("/root/.kasa/ham/col_qwen/" + "sinav" + "_bars.pkl"); raise AssertionError("yol kapısı durdurmadı")
+    except Q5.K1.QKHata:
+        pass
+
+
+def t_kesif5_blok_esik():
+    """Çalıştırılan blok yanıttaki tek python bloğu (sha); sabitler blok metninde aynen geçiyor."""
+    Q5 = _q5(); b = Q5.qwen_blok()
+    import hashlib
+    assert hashlib.sha256(b.encode("utf-8")).hexdigest() == Q5.Q5_BLOK_SHA
+    for parca in ("def find_desert_early_v6(df, L=250, ema_period=20, bb_period=20, bb_std=2)", "df = df.copy().reset_index(drop=True)",
+                  "ewm(span=ema_period, adjust=False)", "(2 * bb_std * sd) / mid", "w = valid_idx[valid_idx <= T][-L:]", "if len(w) < 60:",
+                  "if d_pos < 2:", "m < max(8, int(0.05 * L)) or m > int(0.55 * L)", "valid_idx[valid_idx < s][-30:]", "if len(pre) < 10:",
+                  "P['close'].max() / min_low_Z < 1.12", "Z['tr'].median() > 0.70 * P['tr'].median()", "math.ceil(0.20 * m)",
+                  "1.000 < def_ratio <= 1.20", "min_low_Z + 0.25 * (max_high_Z - min_low_Z)", "(Z['low'] <= touch_thr).sum() < 4",
+                  "d_in_Z / max(m - 1, 1) > 0.40", "Z['bb_width'].iloc[-10:].median()", "df['bb_width'].iloc[max(0, s - L):s].max()",
+                  "bb_last > 0.35 * bb_hist", "lw / uw > 0.85", "Z.iloc[-5:]", "ema_median_dist / last5['close'].mean() > 0.02"):
+        assert parca in b, f"blokta yok: {parca}"
+
+
+def t_kesif5_sabitler():
+    """Yeniden yazımın sabitleri bloktakilerle, ölçü / referans sabitleri ön kayıtla aynı."""
+    Q5 = _q5(); E = Q5.Q5_ESIK
+    assert (E["W_min"], E["capa_sira"], E["m_alt"], E["m_ust"], E["on_n"], E["on_min"], E["K1"], E["K2"], E["K3_pay"], E["K3_alt"], E["K3_ust"],
+            E["K4_bant"], E["K4_n"], E["K5"], E["K6_son"], E["K6"], E["K7"], E["K8_son"], E["K8"], E["ema"], E["bb_n"], E["bb_std"], Q5.Q5_L) == \
+        (60, 2, 12, 137, 30, 10, 1.12, 0.70, 0.20, 1.000, 1.20, 0.25, 4, 0.40, 10, 0.35, 0.85, 5, 0.02, 20, 20, 2, 250)
+    assert Q5.Q5_KAPI == ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"] and Q5.Q5_CEMAL4 == ["K2", "K3", "K6", "K7"]
+    assert Q5.Q5_REF == {"rastgele_max": 0.08, "col_min": 0.50}
+    assert Q5.Q5_KARAR == {"evet": "REFERANS CIZGISINI GECTI", "hayir": "REFERANS CIZGISINI GECMEDI"}
+    A = Q5.Q5_A
+    assert (A["iou_isabet"], A["once_n"], A["yakin"], A["kar_n"], A["kar_min_bar"], A["tohum0"]) == (0.30, 30, 5, 200, 150, 20261203)
+    assert Q5.Q5_RS == {"n": 200, "N": 600, "sig": 0.03}
+
+
+def t_kesif5_sha():
+    Q5 = _q5()
+    assert Q5.K1._sha(Q5.Q5_YOL["yanit"]) == Q5.Q5_YANIT_SHA, "Qwen R5 yanıtı değişmiş"
+    for ad, bek in list(Q5.Q5_KOD_SHA.items()) + list(Q5.Q5_KARSI_SHA.items()):
+        assert Q5.K1._sha(Q5.Q5_YOL[ad]) == bek, f"{ad} değişmiş"
+    assert Q5.K1.QK_PAKET_SHA.startswith("e76e13d4")
+
+
+def t_kesif5_dokunulmaz():
+    r = subprocess.run(["git", "status", "--porcelain", "--"] + [f"arastirma_cikti/col_qwen/{x}" for x in (
+        "col_qwen_kesif.py", "col_qwen_kesif2.py", "col_qwen_kesif3.py", "col_qwen_kesif4.py", "col_kural_a1.py", "col_qwen_paket.py",
+        "COL_QWEN_R1_YANIT.md", "COL_QWEN_R1_KESIF_ON_KAYIT.md", "COL_QWEN_R2_YANIT.md", "COL_QWEN_R2_KESIF_ON_KAYIT.md", "COL_QWEN_R2_KESIF_SONUC.json",
+        "COL_QWEN_R3_YANIT.md", "COL_QWEN_R3_KESIF_ON_KAYIT.md", "COL_QWEN_R3_KESIF_SONUC.json", "COL_QWEN_R4_YANIT.md", "COL_QWEN_R4_KESIF_ON_KAYIT.md",
+        "COL_QWEN_R4_KESIF_SONUC.json", "COL_KURAL_A1_ON_KAYIT.md", "COL_KURAL_A1_SONUC.json", "COL_QWEN_R5_YANIT.md", "COL_QWEN_GOZ.json")],
+        cwd=KOK, capture_output=True, text=True)
+    degisen = [x for x in r.stdout.splitlines() if x.strip() and not x.startswith("??")]
+    assert not degisen, f"dokunulmaz dosya değişmiş: {degisen}"
+
+
+KESIF5_SINAMALAR = [("keşif-5: öz sınama (sekiz kapı pozitif, tek kapı negatifleri, K5 ölü / K3 alt eşitlik, v6_T = aynen işlev, geleceğe bakma, kod kusurları)",
+                     t_kesif5_ozsinama), ("keşif-5: saklı sınav kapalı, ağ yok", t_kesif5_sinav_kapali), ("keşif-5: blok sha ve sabitler", t_kesif5_blok_esik),
+                    ("keşif-5: ölçü ve referans sabitleri", t_kesif5_sabitler), ("keşif-5: sha (R5 yanıt, R1-R4 / A1 kod, karşılaştırma SONUC)", t_kesif5_sha),
+                    ("keşif-5: dokunulmaz dosyalar değişmedi", t_kesif5_dokunulmaz)]
+
+
+if __name__ == "__main__" and "kesif5" in sys.argv[1:]:
+    for ad, f in KESIF5_SINAMALAR + [("defter dosyaları değişmedi", t_defter)]:
+        sina(ad, f)
+    print(SONUC)
+    sys.exit(1 if SONUC["KALDI"] else 0)
+
+
 if __name__ == "__main__" and "a1" in sys.argv[1:]:
     for ad, f in A1_SINAMALAR + [("defter dosyaları değişmedi", t_defter)]:
         sina(ad, f)
@@ -624,7 +710,7 @@ if __name__ == "__main__":
                   ("sınav pencereleri pakette yok", t_sinav_sizinti), ("arka plan sembol / tarih", t_bg_sembol_tarih),
                   ("bölme belirlenimci", t_bolme_belirlenimci), ("LIB_NO kaynağı", t_lib_no), ("src sütunu", t_src),
                   ("TR arka planda > %25 yok", t_tr_bg_25), ("reader2_view / lib_key pakette yok", t_reader2_libkey), ("etiket kaynağı Cemal", t_etiket_kaynagi), ("PRIOR_WORK", t_prior_work),
-                  ("defter dosyaları değişmedi", t_defter)] + KESIF_SINAMALAR + KESIF2_SINAMALAR + KESIF3_SINAMALAR + KESIF4_SINAMALAR + A1_SINAMALAR:
+                  ("defter dosyaları değişmedi", t_defter)] + KESIF_SINAMALAR + KESIF2_SINAMALAR + KESIF3_SINAMALAR + KESIF4_SINAMALAR + A1_SINAMALAR + KESIF5_SINAMALAR:
         sina(ad, f)
     print(SONUC)
     sys.exit(1 if SONUC["KALDI"] else 0)
