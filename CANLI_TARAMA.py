@@ -152,6 +152,12 @@ CT_SAPMA: List[str] = [
     "ÖZETİ (liste değil) görülünce veri denetimi eklendi: ortak günlerin gün oranlarında en büyük / en küçük > 1,40 -> ŞÜPHELİ. Neden: BIST 19, "
     "AVR 4 (Londra peni-sterlin), ABD 1 sembolde Yahoo'nun ayarlaması ortak pencerenin yalnız bir kısmında farklıydı; 'yeni veri esas' kuralı bu "
     "sembollerde seriye sahte sıçrama sokuyordu (K6). Seçim / sıralama / havuz kuralı değişmedi.",
+    "SAPMA 2 (4 Ara 2026, Actions entegrasyonu provası; 2026-12-04 listesi yazılmadan önce; prova listesinin havuzu boştu): altyapı düzeltmeleri. "
+    "(a) şüpheli kararı kalıcı (supheli_kalici.json): önceki sürümde önbellekli ikinci güncellemeden itibaren şüpheli semboller yeniden listeye "
+    "girebiliyordu (soğuk koşu 16 / 5 / 19 şüpheli, ılık koşu 0 / 0 / 0); (b) bir pazarda yfinance başarılı payı < %80 ise liste yazılmaz; "
+    "(c) son gün sembollerin < %90'ında varsa liste EKSİK VERİ UYARISI taşır; (d) yazılmış etiketin listesi yeniden yazılmaz; (e) saat dilimli "
+    "bar tarihi borsanın yerel günüyle okunur. Eşikler CT_ALTYAPI'de (CT_ESIK sha'sına girmez). Seçim / sıralama / havuz / ölçüm kuralı değişmedi; "
+    "Ekim (güncellemesiz) ve Kasım (soğuk koşu) listeleri etkilenmez.",
 ]
 
 
