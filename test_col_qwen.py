@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(KOK, "arastirma_cikti", "col_qwen"))
 import col_qwen_paket as Q  # noqa: E402
 
 # 'kesif' bölüm seçicidir (yalnız COL_QWEN_R1 keşif sınamaları + defter); paket yolu değildir
-_ARG = [a for a in sys.argv[1:] if a not in ("kesif", "kesif2", "kesif3", "kesif4")]
+_ARG = [a for a in sys.argv[1:] if a not in ("kesif", "kesif2", "kesif3", "kesif4", "a1")]
 PAKET = _ARG[0] if _ARG else os.path.join(Q.CQ_HAM, "COL_QWEN_R1.xlsx")
 SONUC = {"GECTI": 0, "ATLANDI": 0, "KALDI": 0}
 
@@ -516,6 +516,80 @@ KESIF4_SINAMALAR = [("keşif-4: öz sınama (on kapı pozitif, tek kapı negatif
                     ("keşif-4: sha (R4 yanıt, R1 / R2 / R3 kod)", t_kesif4_sha), ("keşif-4: dokunulmaz dosyalar değişmedi", t_kesif4_dokunulmaz)]
 
 
+# ---------------------------------------------------------------- ÇÖL KURALI ARAMA-1 (col_kural_a1.py): sabit arama alanı, hisse gruplu kat-dışı
+def _a1():
+    import col_kural_a1 as A1
+    return A1
+
+
+def t_a1_ozsinama():
+    S = _a1().ozsinama()
+    return f"{sum(1 for v in S.values() if isinstance(v, dict) and v.get('sonuc') is True)} iddia"
+
+
+def t_a1_sinav_kapali():
+    A1 = _a1()
+    with open(A1.__file__, encoding="utf-8") as fh:
+        kay = fh.read()
+    assert ("sinav" + "_bars") not in kay, "A1 kodunda sınav dosyası adı geçiyor"
+    assert not re.search(r"sinav_(gt|ds|kalibre)", kay), "A1 kodu BOLME sınav bölümlerine atıf yapıyor"
+    assert not re.search(r"^\s*(import|from)\s+(yfinance|requests|urllib|socket|subprocess|http)", kay, re.M), "A1 kodunda ağ / süreç modülü"
+    assert "_kapi_yol(K1.QK_YOL[\"anahtar\"])" in kay, "anahtar dosyası yol kapısından geçmiyor"
+    try:
+        A1.K1._kapi_yol("/root/.kasa/ham/col_qwen/" + "sinav" + "_bars.pkl"); raise AssertionError("yol kapısı durdurmadı")
+    except A1.K1.QKHata:
+        pass
+
+
+def t_a1_sabitler():
+    """Arama alanı ön kayıtla aynı (sabit): 12 özellik ve yönleri, zorunlu kapılar (AŞAMA 1c), ızgara, kabul eşikleri, biçim seçimi, kat / tohum, referans etiketi."""
+    A1 = _a1()
+    assert A1.A1_IZGARA == [17, 23, 28, 30, 36, 53, 87] and A1.A1_IZGARA_YUZDE == [5, 20, 35, 50, 65, 80, 95]
+    assert len(A1.A1_OZ) == 17 and [A1.A1_YON[k] for k in A1.A1_OZ].count("dusuk") == 13 and [A1.A1_YON[k] for k in A1.A1_OZ].count("yuksek") == 2
+    assert A1.A1_OZ[12:] == ["F13_serit_dusus", "F14_dip_duzluk", "F15_dusus_kontrast", "F16_egim", "F17_mum_genel"], "AŞAMA 1c özellikleri"
+    K = A1.A1_KABUL
+    assert (K["K1_rastgele_max"], K["K1_col_min"], K["K1_auc_min"], K["K2_ates_min"], K["K2_iou"], K["K2_iou_pay"], K["K2_bg_max"], K["K2_sentetik_max"],
+            K["K3_neg_max"]) == (0.08, 0.50, 0.80, 0.50, 0.30, 0.50, 0.08, 0.08, 0.15)
+    P = A1.A1_P
+    assert (P["yuzde_pos"], P["rastgele_pay"], P["C"], P["kat"], P["tohum_n"], P["secim_auc"], P["secim_pay"], P["neg_kat"], P["pre_n"], P["pre_min"],
+            P["k120_min"], P["rs_n"], P["kar_n"]) == (85, 0.05, 1.0, 5, 20, 0.03, 0.10, 2.5, 30, 10, 40, 200, 200)
+    assert (P["p60_n"], P["p60_min"], P["p15_n"], P["p15_min"], P["p15_ust"], P["once_min"], P["duz_alt"], P["duz_ust"]) == (60, 10, 15, 5, 3, 30, 10, 90)
+    assert A1.A1_ZORUNLU == ["F17_mum_genel", "F2_bb_oran", "F5_dip_savunma", "F11_alt_ust"] and P["yuzde_zorunlu"] == 90 and len(A1.A1_PJ) == 13, "zorunlu kapılar (1c)"
+    assert K["K3_negb_min_n"] == 15 and A1.A1_ETIKET == {"kaynak": "paket"}
+    assert A1.A1_KARAR == {"evet": "KABUL SARTLARI SAGLANDI (referans)", "hayir": "BU YONTEMLE KURAL YOK (referans)"}, "referans etiketi (D4)"
+    with open(A1.__file__, encoding="utf-8") as fh:
+        assert "SINAVA GIDER" not in fh.read(), "referans koşusunda 'sınava gider' etiketi olmamalı (D4)"
+
+
+def t_a1_sha():
+    A1 = _a1()
+    for ad, bek in A1.A1_KOD_SHA.items():
+        assert A1.K1._sha(A1.A1_YOL[ad]) == bek, f"{ad} değişmiş"
+    assert A1.K1.QK_PAKET_SHA.startswith("e76e13d4")
+
+
+def t_a1_dokunulmaz():
+    r = subprocess.run(["git", "status", "--porcelain", "--"] + [f"arastirma_cikti/col_qwen/{x}" for x in (
+        "col_qwen_kesif.py", "col_qwen_kesif2.py", "col_qwen_kesif3.py", "col_qwen_kesif4.py", "col_qwen_paket.py", "COL_QWEN_R1_YANIT.md",
+        "COL_QWEN_R1_KESIF_ON_KAYIT.md", "COL_QWEN_R2_YANIT.md", "COL_QWEN_R2_KESIF_ON_KAYIT.md", "COL_QWEN_R3_YANIT.md", "COL_QWEN_R3_KESIF_ON_KAYIT.md",
+        "COL_QWEN_R3_KESIF_SONUC.json", "COL_QWEN_R4_YANIT.md", "COL_QWEN_R4_KESIF_ON_KAYIT.md", "COL_QWEN_R4_KESIF_SONUC.json", "COL_QWEN_GOZ.json")],
+        cwd=KOK, capture_output=True, text=True)
+    degisen = [x for x in r.stdout.splitlines() if x.strip() and not x.startswith("??")]
+    assert not degisen, f"dokunulmaz dosya değişmiş: {degisen}"
+
+
+A1_SINAMALAR = [("A1: öz sınama (özellikler elle, geleceğe bakma, eğitim katı yalıtımı, gruplama, bulucu, NEG-a / NEG-b)", t_a1_ozsinama),
+                ("A1: saklı sınav kapalı, ağ yok", t_a1_sinav_kapali), ("A1: arama alanı ve kabul eşikleri sabit", t_a1_sabitler),
+                ("A1: sha (R1-R4 kod, paket)", t_a1_sha), ("A1: dokunulmaz dosyalar değişmedi", t_a1_dokunulmaz)]
+
+
+if __name__ == "__main__" and "a1" in sys.argv[1:]:
+    for ad, f in A1_SINAMALAR + [("defter dosyaları değişmedi", t_defter)]:
+        sina(ad, f)
+    print(SONUC)
+    sys.exit(1 if SONUC["KALDI"] else 0)
+
+
 if __name__ == "__main__" and "kesif4" in sys.argv[1:]:
     for ad, f in KESIF4_SINAMALAR + [("defter dosyaları değişmedi", t_defter)]:
         sina(ad, f)
@@ -550,7 +624,7 @@ if __name__ == "__main__":
                   ("sınav pencereleri pakette yok", t_sinav_sizinti), ("arka plan sembol / tarih", t_bg_sembol_tarih),
                   ("bölme belirlenimci", t_bolme_belirlenimci), ("LIB_NO kaynağı", t_lib_no), ("src sütunu", t_src),
                   ("TR arka planda > %25 yok", t_tr_bg_25), ("reader2_view / lib_key pakette yok", t_reader2_libkey), ("etiket kaynağı Cemal", t_etiket_kaynagi), ("PRIOR_WORK", t_prior_work),
-                  ("defter dosyaları değişmedi", t_defter)] + KESIF_SINAMALAR + KESIF2_SINAMALAR + KESIF3_SINAMALAR + KESIF4_SINAMALAR:
+                  ("defter dosyaları değişmedi", t_defter)] + KESIF_SINAMALAR + KESIF2_SINAMALAR + KESIF3_SINAMALAR + KESIF4_SINAMALAR + A1_SINAMALAR:
         sina(ad, f)
     print(SONUC)
     sys.exit(1 if SONUC["KALDI"] else 0)
