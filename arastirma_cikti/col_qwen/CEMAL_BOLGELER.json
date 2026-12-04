@@ -1,0 +1,6 @@
+{
+  "aciklama": "Cemal'in tarihleriyle verdiği çöl bölgeleri; etiketin tek kaynağı. Alanlar: hisse, periyot (1D / 1W), ilk_mum, son_mum (ikisi dahil), sinif (col / degil), kaynak.",
+  "bolgeler": [
+    {"hisse": "BINBN", "periyot": "1D", "ilk_mum": "2024-12-17", "son_mum": "2025-01-22", "sinif": "col", "kaynak": "Cemal 2026-12-04 (iki ekran görüntüsü: imleç 12/17/2024 ve 1/22/2025)"}
+  ]
+}
