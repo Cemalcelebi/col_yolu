@@ -1,0 +1,26 @@
+COL GUNLUK RAPOR — 2026-12-01 10:14 (TR)
+Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
+Onbellek: sarildi (586 hisse)
+Veri: 586 hisse | son bar 2026-11-30
+Ozet: aday 9 | pozisyon 3 | kapanan 18 | sure 39 sn
+UYARI: bugunun bari yok (son bar 2026-11-30). Yahoo gecikmis olabilir.
+============================================================
+
+== 2026-11-30  CDS 0.84 -> 1.5x
+aday 9 | poz 3 | kapanan 18
+
+SAT  (hisse  kar%  endeks%)
+  GARAN  +0%  ?  maliyet
+
+TUT  (hisse  kar%  durum  tabana%)
+  BIOEN    +6%  113g  taban -38%  stop=maliyet
+  HKTM     -5%  116g  taban -27%
+  YKBNK   -12%  63g  taban -3%
+
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  uzun  ruz%)   [tavana -8% icindekiler, toplam aday 9]
+
+KAPANAN 18: kazanan %6  ort -20.6% | acilis->acilis ort -22.3% (n=17)
+
+=== D9 RUZGAR LISTESI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-35.1
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-25, XULAS %-28
+  ruzgarli sektorde uzun colde hisse yok

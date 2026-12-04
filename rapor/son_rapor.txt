@@ -1,31 +1,26 @@
-COL GUNLUK RAPOR — 2026-11-21 01:48 (TR)
+COL GUNLUK RAPOR — 2026-12-03 21:27 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
-Onbellek: sarildi (585 hisse)
-Veri: 586 hisse | son bar 2026-11-20
-Ozet: aday 9 | pozisyon 5 | kapanan 15 | sure 46 sn
+Onbellek: sarildi (586 hisse)
+Veri: 586 hisse | son bar 2026-12-03
+Ozet: aday 8 | pozisyon 2 | kapanan 19 | sure 55 sn
 ============================================================
 
-== 2026-11-20  CDS 0.84 -> 1.5x
-aday 9 | poz 5 | kapanan 15
+== 2026-12-03  CDS 0.84 -> 1.5x
+aday 8 | poz 2 | kapanan 19
 
 SAT  (hisse  kar%  endeks%)
-  EGEGY  +0%  ?  maliyet
+  BIOEN  +0%  ?  maliyet
 
 TUT  (hisse  kar%  durum  tabana%)
-  GARAN    +8%  69g  taban -21%  stop=maliyet
-  BIOEN    +5%  119g  taban -38%
-  METRO    +2%  117g  taban -23%
-  ENTRA    +2%  101g  taban -17%  stop=maliyet
-  YKBNK    -2%  69g  taban -13%
+  HKTM     -2%  112g  taban -29%
+  YKBNK   -13%  59g  taban -2%
 
-BEKLE  (hisse  tavana%  girilecek%  doji  fitil  uzun  ruz%)   [tavana -8% icindekiler, toplam aday 9]
-  HKTM     -1%   %8.2   0.182  0.219  -       -4  
-  ONCSM    -5%   %12.0   0.0  0.115  -       +0  
-  EYGYO    -6%   %12.0   0.15  0.076  -       +9  (serbest)
-  ALBRK    -7%   %5.0   0.227  0.271  -      +15  (serbest)
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  uzun  ruz%)   [tavana -8% icindekiler, toplam aday 8]
+  HUNER    -5%   %4.4   nan  nan  -       -3  (serbest)
+  CMENT    -8%   %9.4   0.089  0.289  6ay     +2  
 
-KAPANAN 15: kazanan %7  ort -24.7% | acilis->acilis ort -26.5% (n=14)
+KAPANAN 19: kazanan %5  ort -19.5% | acilis->acilis ort -20.8% (n=18)
 
-=== D9 RUZGAR LISTESI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-34.9
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-19, XSGRT %-28, XULAS %-29
+=== D9 RUZGAR LISTESI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-37.9
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-28, XULAS %-29
   ruzgarli sektorde uzun colde hisse yok
