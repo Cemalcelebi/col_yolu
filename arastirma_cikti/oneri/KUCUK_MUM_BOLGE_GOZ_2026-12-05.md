@@ -74,3 +74,36 @@ ABD #25-#37 levhalarına bakıldı (levha_ABD_BOLGE_05..07; Cemal'e giden PDF'te
 Özet #25-#37: K 7, KISMEN 6, değil 0; sabit fiyata yapışmış (devralma görünümlü) yok; bozuk sayfa yok. Bütün liste (BIST 15 + ABD 32): ön etiket K 41, KISMEN 6. Eleme yapılmadı; 47 sayfanın hepsi Cemal'e gider (KUCUK_MUM_BOLGE_GRAFIK_2026-12-05.pdf).
 
 Günlük ölçü (bilgi; KUCUK_MUM_GUNLUK_HAFTALIK_2026-12-05.md): haftalık bölgelerin BIST 6 / 15'i, ABD 6 / 32'si günlükte de küçük (son 20 gün / önceki 120 gün <= 0,75). Cemal'in RKLB dairesi haftalıkta bölge, günlükte değil (0,87); OZYSR günlükte küçük (0,67), haftalıkta değil; TEHOL ikisinde de küçük (0,50).
+
+## EK 2 (5 Ara 2026 gece): v3 = haftalık bölge + SON 5 GÜNDE günlük küçük mum
+
+Cemal (5 Ara gece): "Son bölümde, en azından tam alım gününün yaklaştığını gösteren günlük mumları da küçük geliyor olmalı ki sonrasında patlama gelsin; çok hissede bunu gördüm." Günlük şart eklendi (iş tanımı KUCUK_MUM_GUNLUK_SON_IS_TANIMI_2026-12-05.md): son 5 geçerli günün boy ortancası, önceki 120 günün ortancasının en çok 0,75 katı; arada 1,50 katından büyük gün yok. 47 haftalık bölgeden 20'si kaldı.
+
+Günlük levhalara bakıldı (levha_V3_GUNLUK_01..04; son 60 gün, son 5 gün koyu gri; Cemal'e giden PDF'ten ÖNCE yazıldı). Soru tek: son 5 günün günlük mumları grafikte gerçekten küçük mü. K = küçük, KISMEN = beş günün biri belirgin büyük / uzun fitilli ya da mumlar küçük ama fiyat kayıyor. Yer yalnız bilgi notu; eleme yok.
+
+| Pazar | Sıra | Hisse | Göz | Not |
+|---|---|---|---|---|
+| BIST | 2 | CELHA | K | yükseliş sonrası üstte; ilk gün orta boy kırmızı, sonra çok küçük |
+| BIST | 3 | BLUME | K | dipten dönüş sonrası raf; bir gün normal boy yeşil |
+| BIST | 4 | TKFEN | K | sert düşüş sonrası dipte yatay; çok küçük |
+| BIST | 5 | KOCMT | K | uzun düşüşün dibinde; çok küçük |
+| BIST | 6 | GSDHO | KISMEN | bir gün uzun fitilli (en büyük 1,38); dipte |
+| BIST | 8 | ENERY | K | küçük yeşil mumlarla yeni zirveye yükseliyor (trend içinde) |
+| BIST | 10 | AVGYO | KISMEN | mumlar küçük ama son iki gün kırmızı, fiyat aşağı kayıyor |
+| BIST | 11 | GSDDE | K | uzun düşüşün dibinde; çok küçük |
+| ABD | 5 | SEB | K | düşüş sonrası dipte; çok küçük, hafif aşağı |
+| ABD | 6 | LH | KISMEN | bir gün büyük yeşil (1,35); sıçrama sonrası rafın üstüne çıkıyor |
+| ABD | 14 | MIAX | K | dipten yükseliş sonrası; küçük gövde, kısa fitiller |
+| ABD | 16 | GILD | K | sıçrama sonrası üstte küçük mumlar |
+| ABD | 20 | MAS | K | yükseliş sonrası raf; çok küçük (ortanca 0,748: eşiğe yapışık) |
+| ABD | 25 | CARG | K | geri çekilme sonrası yatay; küçük |
+| ABD | 27 | LCLN | KISMEN | gözle küçük görünmüyor (gövdeler ve fitiller belirgin); hisse oynak, kısa geçmiş |
+| ABD | 28 | SPGI | K | geri çekilme sonrası toparlanma; küçük |
+| ABD | 29 | H | KISMEN | bir gün belirgin yeşil (1,24); üstte |
+| ABD | 31 | IDA | K | küçük yeşil mumlar; bir gün uzun alt fitil |
+| ABD | 33 | DIN | K | dört gün çok küçük, son gün yeşil (0,96); üstte raf |
+| ABD | 34 | PDM | KISMEN | kırmızı mumlarla aşağı kayıyor; fitilli |
+
+Özet v3 (20): K 14, KISMEN 6, değil 0; bozuk sayfa yok; sabit fiyata yapışmış görünüm yok. Eleme yapılmadı; 20 sayfanın hepsi Cemal'e gider (KUCUK_MUM_V3_GRAFIK_2026-12-05.pdf).
+
+Kalibrasyon (Cemal'in örnekleri): TEHOL (6 ve 13 Ara 2024) günlük şarttan GEÇER (0,53; 0,62); Cemal'in RKLB dairesi (13 ve 20 Mar 2026) KALIR (0,86; 1,30): v3 TEHOL türünü tutar, RKLB türünü eler. Günlük şarttan elenen 27 haftalık bölge arasında YEOTK da var (0,93).
