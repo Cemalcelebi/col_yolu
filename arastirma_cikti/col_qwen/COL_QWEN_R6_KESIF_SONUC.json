@@ -1,0 +1,845 @@
+{
+ "meta": {
+  "onkayit_sha": "51fb8f606c29286679c7def04ba141918698c1e178be21f559697a8df742e67d",
+  "istanimi_sha": "2bf814e33c7ceb6cb976fb73d21a8b24dc62c368a2f98dbade6d9b6ac269708d",
+  "yanit_sha": "d1249fb163afaa46edad64d0782777ba49ad7a7f9865af181ca67197bc1625e1",
+  "onkayit_mtime_utc": "2026-12-05T13:59:59.019861+00:00",
+  "onkayit_zaman": "2026-12-05T14:00:00Z",
+  "kod_sha": "eb178be21c45929cdbb0dca0d2fce5214aa8d923ac54335cccbf6502c997f565",
+  "kos_zaman": "2026-12-05T14:03:34.494300+00:00"
+ },
+ "uzunluk_O1": [
+  5,
+  16,
+  17,
+  20,
+  22,
+  23,
+  24,
+  26,
+  27,
+  28,
+  29,
+  30,
+  32,
+  34,
+  35,
+  37,
+  38,
+  43,
+  48,
+  51,
+  53,
+  54,
+  59,
+  60,
+  61,
+  64,
+  80,
+  102,
+  109,
+  113,
+  128
+ ],
+ "uzunluk_O2": [
+  8,
+  12,
+  16,
+  20,
+  24,
+  28,
+  32,
+  36,
+  40,
+  44,
+  48,
+  52,
+  56,
+  60,
+  64,
+  68,
+  72,
+  76,
+  80,
+  84,
+  88,
+  92,
+  96,
+  100,
+  104,
+  108,
+  112,
+  116,
+  120,
+  124,
+  128
+ ],
+ "p_bilgi": {
+  "Y_vs_baglam_MW_iddia_0.0012": 0.000944,
+  "Y_vs_baglam_wilcoxon_esli": 0.000225,
+  "Y_vs_bg_MW_iddia_0.00024": 3.3e-05,
+  "step_MW_iddia_0.0056": 0.014682,
+  "ovl9_fisher_iddia_0.41": 0.106644
+ },
+ "par4_secici": {
+  "etiket": "TANIM BELİRSİZ",
+  "iddia": {
+   "en_uzun": [
+    16,
+    0.58,
+    -25
+   ],
+   "en_kisa": [
+    21,
+    0.74,
+    6
+   ],
+   "orta": [
+    17,
+    0.87,
+    -3
+   ]
+  },
+  "okumalar": {
+   "S1_par2_kapilari": {
+    "en_uzun": {
+     "secim_var": 23,
+     "iou_ge_05": 16,
+     "ortanca_iou": 0.578125,
+     "ortanca_baslangic_hatasi": -25.0
+    },
+    "en_kisa": {
+     "secim_var": 23,
+     "iou_ge_05": 21,
+     "ortanca_iou": 0.73913,
+     "ortanca_baslangic_hatasi": 6.0
+    },
+    "orta": {
+     "secim_var": 18,
+     "iou_ge_05": 17,
+     "ortanca_iou": 0.874064,
+     "ortanca_baslangic_hatasi": -3.0
+    }
+   },
+   "S2_G1_G3": {
+    "en_uzun": {
+     "secim_var": 10,
+     "iou_ge_05": 8,
+     "ortanca_iou": 0.653927,
+     "ortanca_baslangic_hatasi": -17.5
+    },
+    "en_kisa": {
+     "secim_var": 10,
+     "iou_ge_05": 10,
+     "ortanca_iou": 0.803838,
+     "ortanca_baslangic_hatasi": -6.5
+    },
+    "orta": {
+     "secim_var": 8,
+     "iou_ge_05": 8,
+     "ortanca_iou": 0.688993,
+     "ortanca_baslangic_hatasi": -13.5
+    }
+   }
+  }
+ },
+ "tablo": [
+  {
+   "no": "1a",
+   "kalem": "bar sayısı",
+   "iddia": 104165,
+   "bizim": 104165,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "1b",
+   "kalem": "pencere",
+   "iddia": 444,
+   "bizim": 444,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "1c",
+   "kalem": "kitaplık",
+   "iddia": 44,
+   "bizim": 44,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "1d",
+   "kalem": "arka plan",
+   "iddia": 400,
+   "bizim": 400,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "1e",
+   "kalem": "LIB_YES",
+   "iddia": 37,
+   "bizim": 37,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "1f",
+   "kalem": "LIB_NO",
+   "iddia": 7,
+   "bizim": 7,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "1g",
+   "kalem": "LIB_YES ölçülen (>= 6 geçerli bar)",
+   "iddia": 36,
+   "bizim": 36,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "not": "dışarıda kalan: W0009"
+  },
+  {
+   "no": "1h",
+   "kalem": "LIB_YES ölçülen 36'da farklı hisse grubu",
+   "iddia": 25,
+   "bizim": 31,
+   "tur": "sayim",
+   "etiket": "TUTMADI"
+  },
+  {
+   "no": "2a",
+   "kalem": "LIB_YES overlap ortanca",
+   "iddia": 6.73,
+   "bizim": 6.729716,
+   "tur": "ortanca",
+   "etiket": "TUTTU",
+   "bizim_O2": 6.729716,
+   "O2_etiket": "TUTTU",
+   "not": "O2 = c_prev yalnız bölge içinden (Y1)"
+  },
+  {
+   "no": "2b",
+   "kalem": "LIB_YES overlap n",
+   "iddia": 36,
+   "bizim": 36,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "2c",
+   "kalem": "LIB_YES overlap >= 6",
+   "iddia": 26,
+   "bizim": 26,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "2d",
+   "kalem": "önceki bağlam overlap ortanca",
+   "iddia": 5.24,
+   "bizim": 4.965812,
+   "tur": "ortanca",
+   "etiket": "TUTMADI",
+   "bizim_O2": 5.220096,
+   "O2_etiket": "TUTTU",
+   "not": "Y6 O1 [rs-60, re-60]; O2 [rs-60-L, rs-61]"
+  },
+  {
+   "no": "2e",
+   "kalem": "önceki bağlam n",
+   "iddia": 34,
+   "bizim": 35,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 34,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "2f",
+   "kalem": "önceki bağlam >= 6",
+   "iddia": 11,
+   "bizim": 10,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 10,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "2g",
+   "kalem": "arka plan overlap ortanca",
+   "iddia": 5.27,
+   "bizim": 5.239223,
+   "tur": "ortanca",
+   "etiket": "TUTTU",
+   "bizim_O2": 5.368183,
+   "O2_etiket": "TUTMADI",
+   "not": "Y5 O1 sözde-bölge (R1-R5 kuralı); O2 sırayla"
+  },
+  {
+   "no": "2h",
+   "kalem": "arka plan n",
+   "iddia": 389,
+   "bizim": 389,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 389,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "2i",
+   "kalem": "arka plan >= 6",
+   "iddia": 145,
+   "bizim": 145,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 150,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "2j",
+   "kalem": "arka plan >= 6 payı",
+   "iddia": 0.373,
+   "bizim": 0.372751,
+   "tur": "oran",
+   "etiket": "TUTTU",
+   "bizim_O2": 0.385604,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "2k",
+   "kalem": "AUC overlap (LIB_YES vs arka plan)",
+   "iddia": 0.685,
+   "bizim": 0.709155,
+   "tur": "oran",
+   "etiket": "TUTMADI",
+   "bizim_O2": 0.688732,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "2l",
+   "kalem": "LIB_YES step_eff ortanca",
+   "iddia": 0.403,
+   "bizim": 0.403125,
+   "tur": "ortanca",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "2m",
+   "kalem": "arka plan step_eff ortanca",
+   "iddia": 0.448,
+   "bizim": 0.447823,
+   "tur": "ortanca",
+   "etiket": "TUTTU",
+   "bizim_O2": 0.451849,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "2n",
+   "kalem": "AUC step_eff",
+   "iddia": 0.36,
+   "bizim": 0.377107,
+   "tur": "oran",
+   "etiket": "TUTMADI",
+   "bizim_O2": 0.358326,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "3a",
+   "kalem": "§2 kapılar LIB_YES geçen",
+   "iddia": 15,
+   "bizim": 15,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "3b",
+   "kalem": "§2 kapılar LIB_NO reddedilen",
+   "iddia": 4,
+   "bizim": 4,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "3c",
+   "kalem": "§2 kapılar arka plan geçen (/389)",
+   "iddia": 16,
+   "bizim": 22,
+   "tur": "sayim",
+   "etiket": "TUTMADI",
+   "bizim_O2": 25,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "3d",
+   "kalem": "§2 kapılar arka plan payı",
+   "iddia": 0.041,
+   "bizim": 0.055,
+   "tur": "oran",
+   "etiket": "TUTMADI",
+   "bizim_O2": 0.0625,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "3e",
+   "kalem": "§2 kapılar tarayıcı, arka plan ateş (/400)",
+   "iddia": 123,
+   "bizim": 131,
+   "tur": "sayim",
+   "etiket": "TUTMADI",
+   "bizim_O2": 136,
+   "O2_etiket": "TUTMADI",
+   "not": "Y7 O1 31 kitaplık uzunluğu; O2 8..128 adım 4"
+  },
+  {
+   "no": "3f",
+   "kalem": "§2 tarayıcı arka plan payı",
+   "iddia": 0.308,
+   "bizim": 0.3275,
+   "tur": "oran",
+   "etiket": "TUTMADI",
+   "bizim_O2": 0.34,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "4a",
+   "kalem": "dedektör LIB_YES ateş (/37)",
+   "iddia": 8,
+   "bizim": 8,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 5,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "4b",
+   "kalem": "ateşleyen kimlikler Qwen'in 8'iyle ortak",
+   "iddia": 8,
+   "bizim": 8,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 5,
+   "O2_etiket": "TUTMADI",
+   "not": "bizim O1: W0098, W0181, W0209, W0215, W0318, W0345, W0355, W0394; O2: W0098, W0181, W0209, W0345, W0355"
+  },
+  {
+   "no": "4c",
+   "kalem": "IoU >= 0,5 (ateşleyenlerde)",
+   "iddia": 8,
+   "bizim": 8,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 4,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "4d",
+   "kalem": "ortanca IoU (ateşleyenlerde)",
+   "iddia": 0.69,
+   "bizim": 0.688993,
+   "tur": "ortanca",
+   "etiket": "TUTTU",
+   "bizim_O2": 0.659091,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "4e",
+   "kalem": "dedektör LIB_NO ateş (/7)",
+   "iddia": 1,
+   "bizim": 1,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 1,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "4f",
+   "kalem": "B-only ateş (/23)",
+   "iddia": 6,
+   "bizim": 6,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 4,
+   "O2_etiket": "TUTMADI",
+   "not": "B-only n = 23"
+  },
+  {
+   "no": "4g",
+   "kalem": "dedektör arka plan ateş (/400)",
+   "iddia": 17,
+   "bizim": 17,
+   "tur": "sayim",
+   "etiket": "TUTTU",
+   "bizim_O2": 19,
+   "O2_etiket": "TUTMADI"
+  },
+  {
+   "no": "4h",
+   "kalem": "dedektör arka plan payı",
+   "iddia": 0.042,
+   "bizim": 0.0425,
+   "tur": "oran",
+   "etiket": "TUTTU",
+   "bizim_O2": 0.0475,
+   "O2_etiket": "TUTTU"
+  },
+  {
+   "no": "6a",
+   "kalem": "overlap >= 9 LIB_YES (/36)",
+   "iddia": 6,
+   "bizim": 6,
+   "tur": "sayim",
+   "etiket": "TUTTU"
+  },
+  {
+   "no": "6b",
+   "kalem": "overlap >= 9 arka plan payı",
+   "iddia": 0.113,
+   "bizim": 0.077121,
+   "tur": "oran",
+   "etiket": "TUTMADI",
+   "bizim_O2": 0.082262,
+   "O2_etiket": "TUTMADI"
+  }
+ ],
+ "ek": {
+  "E1": {
+   "kitaplik_12": {
+    "n": 12,
+    "olculen": 11,
+    "ovl_ortanca": 6.372675,
+    "ovl_ge6": 8,
+    "step_ortanca": 0.397543,
+    "ovl_auc_bg": 0.655761,
+    "step_auc_bg": 0.30451,
+    "dedektor_ates_O1": 2,
+    "dedektor_ates_O2": 1,
+    "par2_kapilar_gecen": 6,
+    "G1": 5,
+    "G2": 8,
+    "G3": 2,
+    "G1G2G3_sabit_bolge": 0,
+    "farkli_hisse": 11,
+    "ates_kimlik_O1": [
+     "W0098",
+     "W0215"
+    ]
+   },
+   "goz_25": {
+    "n": 25,
+    "olculen": 25,
+    "ovl_ortanca": 7.018015,
+    "ovl_ge6": 18,
+    "step_ortanca": 0.413195,
+    "ovl_auc_bg": 0.732648,
+    "step_auc_bg": 0.409049,
+    "dedektor_ates_O1": 6,
+    "dedektor_ates_O2": 4,
+    "par2_kapilar_gecen": 9,
+    "G1": 14,
+    "G2": 11,
+    "G3": 4,
+    "G1G2G3_sabit_bolge": 3,
+    "farkli_hisse": 23,
+    "ates_kimlik_O1": [
+     "W0181",
+     "W0209",
+     "W0318",
+     "W0345",
+     "W0355",
+     "W0394"
+    ]
+   }
+  },
+  "E2": {
+   "ovl": {
+    "ly_grup_n": 31,
+    "ly_grup_ortanca": 6.634143,
+    "bg_ortanca_389": 5.239223,
+    "auc_vs_bg389": 0.707273,
+    "p_vs_bg389": 0.000122,
+    "bg_grup_n": 340,
+    "bg_grup_ortanca": 5.315291,
+    "auc_vs_bg_grup": 0.702846,
+    "p_vs_bg_grup": 0.000184,
+    "ly_ham_auc_vs_bg389": 0.709155
+   },
+   "step": {
+    "ly_grup_n": 31,
+    "ly_grup_ortanca": 0.406251,
+    "bg_ortanca_389": 0.447823,
+    "auc_vs_bg389": 0.395638,
+    "p_vs_bg389": 0.053103,
+    "bg_grup_n": 340,
+    "bg_grup_ortanca": 0.446016,
+    "auc_vs_bg_grup": 0.386053,
+    "p_vs_bg_grup": 0.035711,
+    "ly_ham_auc_vs_bg389": 0.377107
+   }
+  },
+  "E3": {
+   "sinirlar": [
+    27.0,
+    35.0
+   ],
+   "dilim": {
+    "kisa": {
+     "aralik": [
+      0,
+      27.0
+     ],
+     "bg_n": 135,
+     "ly_n": 12,
+     "bg_ovl_ortanca": 4.495442,
+     "ly_ovl_ortanca": 6.221498,
+     "ovl_auc": 0.80679,
+     "bg_step_ortanca": 0.450001,
+     "ly_step_ortanca": 0.385114,
+     "step_auc": 0.309259
+    },
+    "orta": {
+     "aralik": [
+      27.0,
+      35.0
+     ],
+     "bg_n": 125,
+     "ly_n": 11,
+     "bg_ovl_ortanca": 5.203392,
+     "ly_ovl_ortanca": 6.634143,
+     "ovl_auc": 0.739636,
+     "bg_step_ortanca": 0.438827,
+     "ly_step_ortanca": 0.3875,
+     "step_auc": 0.352
+    },
+    "uzun": {
+     "aralik": [
+      35.0,
+      null
+     ],
+     "bg_n": 129,
+     "ly_n": 13,
+     "bg_ovl_ortanca": 6.679795,
+     "ly_ovl_ortanca": 7.564517,
+     "ovl_auc": 0.668456,
+     "bg_step_ortanca": 0.450001,
+     "ly_step_ortanca": 0.447727,
+     "step_auc": 0.458557
+    }
+   },
+   "spearman_bg_ovl_uzunluk": 0.485734,
+   "spearman_ly_ovl_uzunluk": 0.450512,
+   "spearman_bg_step_uzunluk": -0.006947,
+   "spearman_ly_step_uzunluk": 0.166141,
+   "uzunluk_esli_ovl": {
+    "n": 36,
+    "fark_ortanca": 1.712771,
+    "pozitif_pay": 0.833333
+   },
+   "uzunluk_esli_step": {
+    "n": 36,
+    "fark_ortanca": -0.03306,
+    "pozitif_pay": 0.305556
+   }
+  },
+  "E4": {
+   "B01_1D": {
+    "bolge_bar": 26,
+    "once_bar": 46,
+    "gecersiz_bolge": 0,
+    "ovl": 8.422365,
+    "ovl_O2": 8.378886,
+    "step": 0.17029,
+    "hatr": 1.136203,
+    "small": 0.846154,
+    "small_O2": 0.846154,
+    "G1": true,
+    "G2": true,
+    "G3": false,
+    "S_kapilar": true,
+    "ovl_yuzdelik_bg": 91.002571,
+    "step_yuzdelik_bg": 0.0,
+    "dedektor_O1": {
+     "ates": false,
+     "kosu": 1,
+     "herhangi_G": true,
+     "secilen_bar": null,
+     "iou": null
+    },
+    "dedektor_O2": {
+     "ates": false,
+     "kosu": 0,
+     "herhangi_G": false,
+     "secilen_bar": null,
+     "iou": null
+    },
+    "hisse": "BINBN",
+    "gorunum": "1D",
+    "ilk": "2024-12-17",
+    "son": "2025-01-22",
+    "dogrulama": [
+     {
+      "tarih": "2024-12-17",
+      "oran_OHLC": [
+       1.206723,
+       1.206723,
+       1.206723,
+       1.206723
+      ]
+     },
+     {
+      "tarih": "2025-01-22",
+      "oran_OHLC": [
+       1.206723,
+       1.206723,
+       1.206723,
+       1.206723
+      ]
+     }
+    ]
+   },
+   "B02_1D": {
+    "bolge_bar": 49,
+    "once_bar": 250,
+    "gecersiz_bolge": 0,
+    "ovl": 7.7561,
+    "ovl_O2": 7.7561,
+    "step": 0.235294,
+    "hatr": 1.24461,
+    "small": 0.959184,
+    "small_O2": 0.653061,
+    "G1": true,
+    "G2": true,
+    "G3": false,
+    "S_kapilar": true,
+    "ovl_yuzdelik_bg": 87.660668,
+    "step_yuzdelik_bg": 0.257069,
+    "dedektor_O1": {
+     "ates": false,
+     "kosu": 2,
+     "herhangi_G": true,
+     "secilen_bar": null,
+     "iou": null
+    },
+    "dedektor_O2": {
+     "ates": false,
+     "kosu": 1,
+     "herhangi_G": true,
+     "secilen_bar": null,
+     "iou": null
+    },
+    "hisse": "TEHOL",
+    "gorunum": "1D",
+    "ilk": "2024-10-07",
+    "son": "2024-12-13",
+    "dogrulama": []
+   },
+   "B02_1W": {
+    "bolge_bar": 10,
+    "once_bar": 250,
+    "gecersiz_bolge": 0,
+    "ovl": 3.95122,
+    "ovl_O2": 3.95122,
+    "step": 0.442435,
+    "hatr": 0.803403,
+    "small": 0.8,
+    "small_O2": 0.7,
+    "G1": true,
+    "G2": true,
+    "G3": false,
+    "S_kapilar": false,
+    "ovl_yuzdelik_bg": 19.794344,
+    "step_yuzdelik_bg": 48.586118,
+    "dedektor_O1": {
+     "ates": false,
+     "kosu": 0,
+     "herhangi_G": false,
+     "secilen_bar": null,
+     "iou": null
+    },
+    "dedektor_O2": {
+     "ates": false,
+     "kosu": 0,
+     "herhangi_G": false,
+     "secilen_bar": null,
+     "iou": null
+    },
+    "hisse": "TEHOL",
+    "gorunum": "1W",
+    "ilk": "2024-10-11",
+    "son": "2024-12-13",
+    "dogrulama": [
+     {
+      "tarih": "2024-11-15",
+      "oran_OHLC": [
+       0.51641,
+       0.51641,
+       0.51641,
+       0.51641
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "oz_denetim": {
+  "ly_ovl_ortanca_saf": 6.729716,
+  "ly_ovl_ortanca": 6.729716,
+  "bg_ge6_pay_saf": 0.372751,
+  "bg_ge6_pay": 0.372751,
+  "esit": true,
+  "elle_uc_pencere": {
+   "W0003": {
+    "ovl": 5.904039,
+    "saf": 5.904039
+   },
+   "W0009": {
+    "ovl": null,
+    "saf": null
+   },
+   "W0020": {
+    "ovl": 6.368229,
+    "saf": 6.368229
+   }
+  },
+  "sozde_O1_esit_kesif2": true,
+  "sozde_O1_bos": 0,
+  "sozde_O1_L5": 11
+ },
+ "korunan_dosya_degisikligi": [],
+ "ozet": {
+  "TUTTU": 29,
+  "TUTMADI": 9,
+  "toplam": 38
+ },
+ "kontrol_listesi": {
+  "K1": "EVET",
+  "K2": "EVET",
+  "K3": "EVET",
+  "K4": "EVET",
+  "K5": "UYGULANMAZ",
+  "K6": "EVET",
+  "K7": "UYGULANMAZ",
+  "K8": "EVET",
+  "K9": "EVET",
+  "K10": "EVET",
+  "K11": "EVET",
+  "K12": "EVET",
+  "K13": "EVET",
+  "K14": "UYGULANMAZ",
+  "kaynak": "COL_QWEN_R6_KESIF_ON_KAYIT.md tablosu; ik_kontrol_kapisi geçti"
+ },
+ "hata": [
+  "Qwen: hisse grubu 25 yanlış, doğrusu 31 (same_stock_group boş 7 tekil satır tek grup sayılmış)",
+  "Qwen: §4 seçici tablosu §2 kapılarıyla üretilmiş; metin §3 dedektörüne bağlıyor (§3 ile orta n 8/37, IoU 0,69)",
+  "Qwen: arka plan sayıları tek kümeden gelmiyor (ortanca/145 tutuyor; AUC 0,709 vs 0,685, step AUC 0,377 vs 0,360, >=9 %7,7 vs %11,3, §2 22 vs 16)",
+  "Qwen: p değerleri tutmuyor (3,3e-5 vs 0,00024; 0,015 vs 0,0056; Fisher 0,107 vs 0,41)",
+  "Qwen: '60 bar önce aynı uzunluk' belirsiz; sayılar yalnız O2 (bölge başından 60 bar önce biten dilim) ile tutuyor",
+  "Bizim (küçük): ön kayıttaki 4 barlık öz sınama örneği Y2 ile TANIMSIZ; test 6 barla kuruldu (ÖN KAYIT DIŞI)"
+ ],
+ "on_kayit_disi": [
+  "öz sınama elle serisi 6 bar",
+  "same_stock_group ile hisse grubu denetimi (koşudan sonra): 24 grup + 7 tekil = 31"
+ ]
+}
