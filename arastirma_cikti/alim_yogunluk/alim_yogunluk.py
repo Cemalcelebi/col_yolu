@@ -677,6 +677,8 @@ def ay_hipotez_olaylari(XA: pd.DataFrame, XB: pd.DataFrame, V: Dict[str, pd.Data
     out, say = [], {}
     for h, (kol, m) in tanim.items():
         X = (XA if kol == "A" else XB)[m.fillna(False).astype(bool)].copy()
+        if kol == "B" and "yayin_t" in X:
+            X["yayin"] = X["yayin_t"]      # AŞAMA 1c: B satırlarında yayin = gerçek yayın zamanı (ISO), ham KAP dizgisi değil
         X["neden"] = ay_olculebilir(X, V, takvim, E) if len(X) else pd.Series(dtype=str)
         ham = len(X); el = X.neden.value_counts().to_dict(); X = X[X.neden == ""]
         T = ay_tekil(X, takvim, E["tekil"]) if len(X) else X
@@ -911,12 +913,20 @@ def ay_plasebo_hipotez(P: Dict[str, Any], X: pd.DataFrame, olayli: np.ndarray, E
 
 # ---------------------------------------------------------------- yükleme ve sürücüler
 def ay_olay_yukle(E: Dict[str, Any] = AY_ESIK) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    # AŞAMA 1c düzeltmesi: tarih sütunları yalnız ISO biçimli sütunlardan, AÇIK biçimle okunur. olay_B.csv'deki 'yayin' KAP'ın ham
+    # dizgisidir (gg.aa.yyyy); tarih değeri 'yayin_t'dedir (biçimsiz okuma ay.gün sanıp çöküyordu / yanlış okuyabilirdi).
     def oku(ad: str) -> pd.DataFrame:
         y = _ay_w(ad)
-        return pd.read_csv(y, parse_dates=[c for c in ("yayin", "giris") if c in pd.read_csv(y, nrows=0).columns]) if os.path.exists(y) else pd.DataFrame()
+        return pd.read_csv(y) if os.path.exists(y) else pd.DataFrame()
+    def iso(x: pd.Series) -> pd.Series:
+        return pd.to_datetime(x, format="ISO8601")
     XA, XB, H = oku("olay_a"), oku("olay_b"), oku("hipotez")
-    if "yayin" in XB:
-        XB["yayin"] = pd.to_datetime(XB["yayin"])
+    for X, kol in ((XA, ("yayin", "giris")), (H, ("yayin", "giris")), (XB, ("yayin_t", "giris"))):
+        for c in kol:
+            if c in X:
+                X[c] = iso(X[c])
+    if "yayin_t" in XB:
+        XB["yayin"] = XB["yayin_t"]
     return XA, XB, H
 
 

@@ -115,6 +115,52 @@ def test_b3_ust_sinir():
     assert X.b3_oran[5] > 1 and bool(X.b3_anomali[5]) and not bool(X.b3[5]) and say["b3_oran_gt_1"] == 1
 
 
+def test_dosyadan_yukleme_ve_uctan_uca(tmp_path=None):
+    """AŞAMA 1c: olay tabloları CSV'ye yazılıp ay_olay_yukle ile geri okunur (B'de ham 'gg.aa.yyyy' dizgisi, gün > 12); tarih türü ve
+    değeri, olaysız maskenin B bildirimini doğru karar gününe koyması; sonra plasebo komutu ve kos çekirdeği SENTETİK fiyatla
+    dosyadan-yükleme yolundan uçtan uca (gerçek veri kullanılmaz)."""
+    import tempfile
+    import numpy as np
+    kl = tempfile.mkdtemp(prefix="ay_test_")
+    eski = dict(A.AY_YOL); A.AY_YOL["w"] = kl
+    try:
+        V = A.ay_sentetik_piyasa(n_hisse=45, n_gun=1260, tohum=8, bas="2022-01-03")
+        pd = A.pd
+        pd.to_pickle({s: d[["Open", "High", "Low", "Close", "Volume", "Bolunme"]] for s, d in V.items()}, A._ay_w("fiyat"))
+        Vy, takvim, _ = A.ay_veri_yukle()
+        # B: ham KAP biçimi, gün > 12
+        t = takvim; k0 = int(t.searchsorted(pd.Timestamp("2023-03-13")))
+        ham = [t[k0 + i].strftime("%d.%m.%Y") + " 18:30:00" for i in (0, 25, 40)]
+        assert any(int(h[:2]) > 12 for h in ham)
+        LB = pd.DataFrame({"yayin": ham, "unvan": "X", "kod": "S001", "ilgili": None, "ozet": "Pay Geri Alım İşlemleri", "indeks": [11, 12, 13]})
+        XB, _ = A.ay_olay_B(Vy, takvim, A.AY_ESIK, LB=LB, G=None)
+        XB.to_csv(A._ay_w("olay_b"), index=False)
+        # A: ISO
+        rng = np.random.default_rng(3); S = sorted(Vy)
+        gi = rng.integers(200, len(t) - 200, 120)
+        XA = pd.DataFrame({"indeks": range(120), "sembol": [S[i % len(S)] for i in range(120)], "yayin": [t[i - 1] + pd.Timedelta(hours=19) for i in gi],
+                           "giris": [t[i] for i in gi]})
+        XA.to_csv(A._ay_w("olay_a"), index=False)
+        H = XA.assign(hipotez="A1", kol="A", hucre=A.ay_hucre(XA.giris), Y=0.2)
+        HB = XB.assign(hipotez="B1", kol="B", yayin=XB.yayin_t)[["hipotez", "kol", "indeks", "sembol", "yayin", "giris", "hucre"]]
+        pd.concat([H, HB], ignore_index=True).to_csv(A._ay_w("hipotez"), index=False)
+        XA2, XB2, H2 = A.ay_olay_yukle()
+        for X, c in ((XA2, "yayin"), (XA2, "giris"), (XB2, "yayin"), (XB2, "yayin_t"), (XB2, "giris"), (H2, "yayin"), (H2, "giris")):
+            assert pd.api.types.is_datetime64_any_dtype(X[c]), (c, X[c].dtype)
+        assert list(XB2.yayin) == [pd.Timestamp(datetime_) for datetime_ in pd.to_datetime(ham, format="%d.%m.%Y %H:%M:%S")]
+        P, Hh, ol = A.ay_hazirla_olcum()
+        j = P["kol"]["S001"]; k = int(P["tarih"].get_loc(t[k0]))
+        assert not ol["B"][k, j] and ol["B"][k + 1, j] and ol["B"][k + 20, j]
+        # plasebo komutu (küçük) ve kos çekirdeği dosyadan yükleme yolundan
+        E = dict(A.AY_ESIK); E["plasebo_n"] = 5; E["bootstrap"] = 100
+        PL = A.ay_komut_plasebo(E)
+        assert PL["A1"]["tekrar"] == 5 and "gecme_payi" in PL["B1"]
+        Sx, satir = A.ay_kos_cekirdek(P, Hh, ol, PL, E)
+        assert "karar" in Sx["hipotez"]["A1"] and len(satir) >= 2
+    finally:
+        A.AY_YOL.clear(); A.AY_YOL.update(eski)
+
+
 def test_bh():
     r = A.ay_bh({"a": 0.001, "b": 0.04, "c": 0.5}, 0.10)
     assert r == {"a": True, "b": True, "c": False}, r

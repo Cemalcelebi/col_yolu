@@ -156,6 +156,14 @@ Kod adları arastirma_cikti/alim_yogunluk/alim_yogunluk.py içindedir. Eşikler 
    hesaplanmaz (5); 7-12 numaralı kararlar (şüpheli pencere, giriş barı maskesi eşlerde de, olaysız eş 'aynı kol', plasebo seçimi,
    BH p'si, liste 2022-01'den, geçerli barsız bildirim Y'siz) olduğu gibi.
 
+### AŞAMA 1c DÜZELTMESİ (5 Aralık 2026; HATA düzeltmesi, hiçbir sonuç üretilmeden)
+19. ay_olay_yukle tarih okuma hatası: olay_B.csv'deki 'yayin' KAP'ın ham dizgisi (gg.aa.yyyy) biçimsiz to_datetime ile okunuyordu;
+   AŞAMA 2'de 'plasebo' veri yüklerken çöktü (hiçbir plasebo / sonuç sayısı üretilmedi, plasebo.json yazılmadı). Düzeltme: dosyadan
+   okunan tarih sütunları yalnız ISO sütunlarından ve açık biçimle (ISO8601) okunur; B'de yayin = yayin_t. Ayrıca olay_hipotez.csv'nin
+   B satırlarında 'yayin' artık ISO yayın zamanı (aynı giriş günlü bildirimler arasında sıralama gerçek zamana göre). 'olay' yeniden
+   koşuldu: hipotez x hücre olay sayıları AŞAMA 1b ile birebir aynı. Test: dosyadan yükleme yolu + sentetik uçtan uca plasebo / kos
+   çekirdeği (test_dosyadan_yukleme_ve_uctan_uca).
+
 ## 3. VERİ SAYILARI (AŞAMA 1)
 
 - Evren: V_BIST sembol listesi 581 ∪ A bildirim sembolleri 674 ∪ B listesi sembolleri 237 = 785 istendi; Yahoo'dan 609 geldi, 176 kayıp (K7; liste aşağıda).
@@ -220,7 +228,7 @@ A_* ve B_duyuru_hepsi / B_program satırları bilgi satırıdır (karar değil).
 
 ## 7. MÜHÜR
 
-AY_KOD_SHA: `5927af32d6837665d86385baba6b6a5a2b9bb13d6a072d7cdfb56c5aa1340b53`
+AY_KOD_SHA: `772420ba360aa70e18ba3c242692952e3c18d1c1fd65f5183ca2845d40a9e968`
 AY_ESIK_SHA: `051101d38a95ef160dce228f0bf7a59ef925a88c41d076318aa8f0a20f1e6d4b`
 
 Kod: arastirma_cikti/alim_yogunluk/alim_yogunluk.py; test: test_alim_yogunluk.py. Ham veri repo dışı (AY_VERI).
