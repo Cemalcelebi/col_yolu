@@ -5,7 +5,7 @@ description: Haftalık KÜÇÜK MUM taraması (BIST + ABD) - haftalık grafikte 
 
 # Küçük mum taraması (haftalık bölge + son günlerde günlük küçük)
 
-Kural tarihi: 5 Aralık 2026 (Cemal'in son sözü: günlük son bölüm şartı). CLAUDE.md'de bu tarihten sonra yazılmış bir küçük mum kuralı varsa O geçerlidir; önce onu uygula, sonra bu dosyayı güncelle.
+Kural tarihi: 5 Aralık 2026 (Cemal'in son sözleri: günlük son bölüm şartı; doji benzeri gövde ölçüsü, bilgi sütunu). CLAUDE.md'de bu tarihten sonra yazılmış bir küçük mum kuralı varsa O geçerlidir; önce onu uygula, sonra bu dosyayı güncelle.
 
 ## 0. Bu skill neyin yerine geçmez
 - CLAUDE.md'deki bütün kurallar yürürlüktedir (çalışma düzeni, defter yetkisi, model dağılımı, göz kapısı, sonuç dili, dürüstlük, güvenlik). Bu skill onları bu işe sırayla uygular. Cemal'in iki kuralı çelişirse en son tarihli olan geçerlidir (CLAUDE.md "Kural önceliği").
@@ -25,6 +25,11 @@ GÜNLÜK SON BÖLÜM (v3; Cemal: "alım günü yaklaşırken günlük mumlar da 
 
 LİSTE = 1-3 ve 4 birlikte. Sıra: haftalık ortanca oran (küçükten büyüğe).
 
+GÖVDE (DOJİ) ÖLÇÜSÜ: BİLGİ / SIRALAMA, ELEME DEĞİL (Cemal, 5 Aralık 2026: "küçük mum doji, sonra dojiden biraz büyük; tam doji şart değil; açılış-kapanış farkı %0,5 gibi"):
+5. Gövde = |kapanış - açılış| / açılış. DOJİ <= %0,5; KÜÇÜK <= %1,0. Son 5 geçerli günün gövde ortancası (<= %1,00) ve en büyüğü (<= %2,00) her liste hissesinin yanında yazılır; "gövdede de küçük" = ikisi birden.
+Neden eleme değil: bu yazım Cemal'in TEHOL 13 Aralık 2024 örneğini eliyor (dört gün doji, son gün gövde %3,4). Örnek kapıdan kalıyorsa kusur kapıdadır; Cemal'in tarihli örneklerinde tutan bir yazım bulunmadan şart olmaz.
+"DAHA KÜÇÜK MUMLU" ADAY = listede olmayan, ayıklanmamış, gövde ortancası <= %1,00, en büyük gövde <= %2,00 ve günlük boy şartını (madde 4) geçen hisse; sıra günlük boy oranı. Bunlar haftalık bölge şartından kaldıkları için listede değildir (Cemal: "günlük küçük, ancak haftalıkta desteklemeli"); ayrı tablo ve ayrı PDF olarak verilir, listeye katılmaz.
+
 Eleme OLMAYANLAR: yer (dip / raf / tepe) yalnız bilgi notudur, eleme ya da sıralama ölçütü değildir. Ana modelin gözü eleme yapmaz; yalnız bozuk sayfayı ve devralmayı ayıklar.
 AYIKLANANLAR: bekleyen devralma (fiyat sabit bir teklife yapışır: sahte küçük mum) ve bozuk veri. Fiyat süzgeci devralmayı iki kez kaçırdı; listedeki her yeni ad web / SEC ile teyit edilir, teyitli devralma arastirma_cikti/oneri/kucuk_mum_devralma.csv dosyasına satır olur.
 
@@ -40,6 +45,7 @@ Ortam: `KM_SCR=<oturumun scratchpad'i>/oneri` (zorunlu). ABD evreni için bir ke
 3. Çıktılar (arastirma_cikti/oneri/, <et> = karar günü): kucuk_mum_bolge_<et>.csv, KUCUK_MUM_BOLGE_<et>.md, kucuk_mum_bolge_gunluk_son_<et>.csv, KUCUK_MUM_V3_<et>.md, KUCUK_MUM_V3_GRAFIK_<et>.pdf. Levhalar: KM_SCR/kucuk/levha/levha_V3_GUNLUK_NN_<et>.png; kapak KM_SCR/kucuk/onay_v3_kapak_<et>.png.
 4. Yeni teyitli devralma: arastirma_cikti/oneri/kucuk_mum_devralma.csv dosyasına satır (sembol, pazar, teyit_tarihi, ilan_tarihi, kaynak, not), sonra 2. adım yeniden.
 5. csv'ler .gitignore altındadır: commit için `git add -f`.
+6. Gövde tablosu ve "daha küçük mumlu" adaylar (kod arastirma_cikti/oneri/kucuk_mum_sirala.py; 2. adım bitmiş olmalı): `KM_SCR=... python arastirma_cikti/oneri/kucuk_mum_sirala.py test`, sonra `kos --karar YYYY-AA-GG`; yeni adların web teyidi (sonnet alt ajan; sonuç KM_SCR/kucuk/sirala/ altındaki teyit json'una; "temiz" için AÇILMIŞ kaynak adresi şart, yoksa "teyit_edilemedi" ve ad PDF'e girmez); sonra `pdf --karar YYYY-AA-GG`. Çıktılar: kucuk_mum_sirala_v2_<et>.csv (büyük; repoya yalnız liste + aday satırları konur), KUCUK_MUM_SIRALA_V2_<et>.md, KUCUK_MUM_SIRALA_V2_GRAFIK_<et>.pdf; levhalar KM_SCR/kucuk/levha/levha_SIRALA2_NN.png. Fiyat adımı kaba hissede (1 adım > %0,25) gövde yüzdesi yapay olabilir: not sütunu, eleme değil.
 
 Bilinen sınırlar (her raporda bir satır): evren bugünün listesidir (hayatta kalma yanlılığı); ABD evreni tarama_v2_abd.py'deki SEC çeyreklerine bağlıdır, çeyrek değişince o dosya yenilenmeden evren eskir; yalnız ayı bilinen devralma ilanları ay sonu yazılıdır.
 
@@ -65,6 +71,7 @@ Ana model günlük levhalara bakar (son 5 gün koyu gri) ve her hisse için ön 
 ## 6. Cemal'e mesaj (kısa; bulgu diliyle)
 - İlk satır: "GÖREV TAMAMLANDI, AÇIK: …" ve Cemal'den istenen TEK şey, varsayılanıyla: "Mumları küçük OLMAYAN hisselerin adını yaz; yazmadıkların onaylı sayılır."
 - Liste (pazar pazar adlar), kaç bölgeden kaçının kaldığı, elenenler içinde Cemal'in pozisyonları (DGXX, QMLS, YEOTK) varsa adıyla.
+- Gövde ölçüsü: liste hisselerinden kaçı gövdede de küçük (adlarıyla), kaçı değil; listede olmayan "daha küçük mumlu" aday sayısı ve neden listede olmadıkları (haftalık şart).
 - Göz ön etiketi sayıyla; denetim tek satır; "aday listesi, ölçülmüş sinyal değil, karar senin".
 - Süreç anlatımı, birden çok soru, uzun düz yazı yok.
 

@@ -107,3 +107,37 @@ Günlük levhalara bakıldı (levha_V3_GUNLUK_01..04; son 60 gün, son 5 gün ko
 Özet v3 (20): K 14, KISMEN 6, değil 0; bozuk sayfa yok; sabit fiyata yapışmış görünüm yok. Eleme yapılmadı; 20 sayfanın hepsi Cemal'e gider (KUCUK_MUM_V3_GRAFIK_2026-12-05.pdf).
 
 Kalibrasyon (Cemal'in örnekleri): TEHOL (6 ve 13 Ara 2024) günlük şarttan GEÇER (0,53; 0,62); Cemal'in RKLB dairesi (13 ve 20 Mar 2026) KALIR (0,86; 1,30): v3 TEHOL türünü tutar, RKLB türünü eler. Günlük şarttan elenen 27 haftalık bölge arasında YEOTK da var (0,93).
+
+## EK 3 (5 Aralık 2026 gece): 'daha küçük mumlu hisseler' (gövde + boy; sıralama v2), ana modelin ön etiketi
+Bakılan: levha_SIRALA2_01..04 (günlük son 60 gün; son 5 gün koyu gri): PDF'teki 23 aday + tarama dışı CMENT. Soru: son 5 günde mumlar gerçekten küçük mü. Eleme yok; etiketler PDF gönderilmeden önce yazıldı.
+
+| pazar # | hisse | ön etiket | not |
+|---|---|---|---|
+| BIST 1 | ZRGYO | K | beş gün neredeyse aynı fiyat (18,1), çok küçük; yükseliş sonrası geri çekilmede; 'son 5 gün sabit fiyat' notu |
+| BIST 2 | KLSYN | K | sert düşüşün dibinde çok küçük mumlar; son gün üst fitil; VBTS tedbiri notu |
+| BIST 3 | GEDIK | KISMEN | 60 günün dibinde; iki gün belirgin gövdeli (%1,5) |
+| BIST 4 | ALGYO | K | düşüş sonrası dipte çok küçük; fiyat adımı kaba (%0,40) |
+| BIST 5 | OZYSR | KISMEN | mumlar küçük ama yükselişin tepesinde yukarı kayıyor |
+| BIST 6 | PLTUR | KISMEN | küçük ama aşağı kayıyor; son gün en büyük gövde (%1,97) |
+| BIST 7 | TBORG | KISMEN | ilk gün uzun alt fitil; gövdeler orta |
+| BIST 8 | LRSHO | K | dipte çok küçük; fiyat adımı kaba (%0,71) |
+| ABD 1 | ICE | KISMEN | tepede; son iki gün kırmızı, fitilli |
+| ABD 2 | ESAB | K | küçük yeşil mumlar, hafif yukarı |
+| ABD 3 | GFL | KISMEN | fitiller uzun (ilk gün üst fitil) |
+| ABD 4 | BC | K | yatay, küçük |
+| ABD 5 | HRMY | K | dipten dönüşte küçük mumlar |
+| ABD 6 | TRMB | K | sert düşüş (boşluk) sonrası yatay, küçük |
+| ABD 7 | FBIN | KISMEN | fitilli; gövde %0,9 |
+| ABD 8 | UBS | K | dipte çok küçük |
+| ABD 9 | TRS | KISMEN | ilk gün uzun üst fitil; gövdeler orta |
+| ABD 10 | FDS | KISMEN | gövde %1'e yakın, fitilli, yukarı kayıyor |
+| ABD 11 | CMBT | KISMEN | dört gün çok küçük, son gün belirgin yeşil gövde (%1,8) |
+| ABD 12 | IRT | KISMEN | fitilli; son gün yeşil gövde |
+| ABD 13 | SHW | KISMEN | tepede; gövdeler orta (%0,9-1,1) |
+| ABD 14 | PAA | KISMEN | ilk iki gün yükseliş mumu, sonra küçük |
+| ABD 15 | CBL | KISMEN | fitilli; son gün yeşil gövde |
+| BIST dışı | CMENT | K | neredeyse düz çizgi; seyrek işlem (tarama dışı: likidite) |
+
+Sayı (23 PDF sayfası): K 9, KISMEN 14, değil 0.
+1. yöntem (v1) levhalarında görülen 18 sayfanın 9'u KISMEN ya da ölçü yapaydı (INVES son gün yaklaşık +%10; ARSAN, SAYAS, CLEBI, USHOL, RSG, OTIS belirgin gövde / fitil; KUTPO uzun üst fitil; GSRAY fiyat adımı): v1 PDF gönderilmedi, tanım düzeltildi (KUCUK_MUM_SIRALA_EK_IS_TANIMI_2026-12-05.md).
+Not: KISMEN'lerin çoğu 'gövde küçük ama fitil ya da tek gün belirgin'. Boy oranı sırası net küçükleri öne getiriyor (BIST ilk 4'ün 3'ü, ABD ilk 6'nın 4'ü K).
