@@ -4,6 +4,7 @@ Yazan: ana model. Yapan: alt ajanlar (A1 kod + koşu; A2 web teyidi; A3 PDF + ra
 
 Cemal (5 Ara 2026 gece): "Bunlardan daha küçük mumlu hisselerin olup olmadığını nasıl buluruz, bul; ne yapılması gerekiyorsa yap; ajanları görevlendir (Fable limitim çok azaldı); plan yap, hedefi net belirt; soruların varsa baştan sor."
 Cemal'in ölçü tarifi (soruya yazılı yanıtı, aynen): "Aslında benim gözüm bir küçüklük ölçüsü şu şekilde: göz alışık olduğu doji ve diniye çok benzerlik küçüklük; kod da buna benzer bir açılış kapanış neredeyse yüzde 1; hisseye özgül yükselmeye yüzde 1; doji yakın 0,5 ve küçük de doji kabul edebilir; bilmiyorum yani; gördüğünüz hisse özgün en küçük mumları esas alarak da."
+Cemal (ek, koşu başlamadan önce): "Bence küçük mum doji, sonra dojiden biraz büyük şeklinde gözüm görüyor; ama tam doji şart değil; neredeyse açılış kapanış farkı birkaç yüzde 0,5 olan gibi." Okuma: sınıflar aynen kalır (DOJİ <= 0,50; KÜÇÜK = dojiden biraz büyük, <= 1,00); tam doji şart DEĞİL: aday olmak için DOJİ sınıfı aranmaz, sıralama ve §5 tanımı değişmez.
 Evren ve pazar sorularını Cemal boş bıraktı: pazar BIST + ABD (eldeki veri); evren iki ayrı tabloda (taranan havuz = ana; tarama dışı kalanlar = ayrı).
 
 ## 0. HEDEF (tek cümle)
