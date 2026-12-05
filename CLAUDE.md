@@ -3,6 +3,12 @@
 Bu repo, Cemal'in Google Drive `MyDrive/col_tarayici/` klasöründeki Çöl Yolu (BIST çöl formasyonu) kodlarının aynasıdır.
 Kodlar Google Colab'da Drive'dan çalışır. Repodaki dosya adları Drive'dakiyle birebir aynıdır; yeni dosya açma, kopya üretme.
 
+## Kural önceliği ve skill'ler (Cemal, 5 Aralık 2026: "bunları skill'e dönüştür; önceki kurallarım geçerli olsun; birbiriyle çelişen kurallarımda son yazılan her zaman geçerli sayılsın; bunu da MD defterine yaz")
+- ÖNCEKİ KURALLAR GEÇERLİDİR: bu dosyadaki bütün kurallar yürürlüktedir. Skill bir kuralın yerine geçmez; bu dosyadaki kuralları belli bir işe sırayla uygular.
+- ÇELİŞKİDE SON YAZILAN GEÇERLİDİR: Cemal'in iki kuralı birbiriyle çelişirse EN SON TARİHLİ olan uygulanır (tarih aynıysa sonra söylenen / dosyada sonra yazılan). Eski kural silinmez (kayıttır); yalnız çelişen kısmı uygulanmaz, çelişmeyen kısmı aynen sürer. Çelişki görüldüğünde Cemal'e yeniden sorulmaz: son yazılan uygulanır ve hangi eski kuralın yerine geçtiği mesajda tek satırla, defterde açıkça yazılır (eski maddenin yanına 'DEĞİŞTİ: bkz. <tarih>' notu).
+- 'Son yazılan' Cemal'in sözleri içindir: ana modelin kendi yazımı ('[yazım ana modelin]') Cemal'in sözünden sonra yazılmış olsa bile Cemal'in sözünü değiştirmez; Cemal'in daha yeni sözü ana modelin her yazımını değiştirir. Skill ile bu dosya çelişirse yine en son tarihli Cemal kuralı geçerlidir ve skill ona göre güncellenir. [Bu bendin yazımı ana modelin; Cemal itiraz ederse değişir.]
+- SKILL'LER repoda `.claude/skills/<ad>/SKILL.md` altında durur ve yalnız ana modelce yazılır (alt ajan dokunmaz). İlk skill: `kucuk-mum-tarama` (haftalık küçük mum bölgesi + son 5 günde günlük küçük mum taraması; Cemal 'küçük mum taraması yap' dediğinde ya da /kucuk-mum-tarama yazdığında). Bir kural değişince ilgili skill aynı görevde güncellenir (skill'in başında kuralın tarihi yazar). Skill yeni oturumda ancak main'de ise görünür; main'e alma Cemal'in onayıyladır.
+
 ## İletişim
 - Her zaman Türkçe yaz. Açıklamalar kısa ve öz olsun, önemli noktalar mutlaka belirtilsin.
 - Cemal mobilden çalışır. Sonucu tek, indirilebilir dosya olarak ver; uzun kod bloğunu sohbete yapıştırma.
