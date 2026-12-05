@@ -48,3 +48,29 @@ Devralma (sabitlenmiş fiyat; bölge değil): MG, VRNS, QGEN, CART, LNTH.
 Özet: DİP 8, RAF 3, TEPE 8. #25-#37 için levha yok (bakılmadı).
 
 Karşılaştırma: Cemal'in ret örneği OZYSR bu ölçüyle BÖLGE değil (YAKIN #2).
+
+## EK (5 Ara 2026 gece): ABD #25-#37 ve Cemal'in yeni sözü
+
+Cemal (5 Ara, bu dosyadan sonra): "Hepsini; tek istediğim gerçekten mumları küçük olanı bulsun kod, başka sorun yok." Yer (dip / raf / tepe) artık eleme ya da sıralama ölçütü değil; yukarıdaki yer sütunu yalnız bilgi notudur.
+
+ABD #25-#37 levhalarına bakıldı (levha_ABD_BOLGE_05..07; Cemal'e giden PDF'ten ÖNCE yazıldı). Soru tek: son dört haftanın mumları grafikte gerçekten küçük mü. K = küçük, KISMEN = dört haftanın biri uzun fitilli ya da belirgin büyük.
+
+| Sıra | Hisse | Göz | Not |
+|---|---|---|---|
+| 25 | CARG | KISMEN | ilk hafta uzun üst fitil; bant ortası |
+| 26 | BOBS | K | sıçrama sonrası üstte küçük mumlar; kısa geçmiş (Şubat 2026'dan) |
+| 27 | LCLN | KISMEN | ilk hafta büyük yeşil mum; kısa geçmiş (Mayıs 2026'dan) |
+| 28 | SPGI | KISMEN | bir hafta uzun fitilli; yükseliş sonrası |
+| 29 | H | K | yükseliş sonrası küçük mumlar |
+| 30 | VGNT | K | düşüş sonrası küçük mumlar |
+| 31 | IDA | KISMEN | bir hafta uzun alt fitil |
+| 32 | ESRT | K | dipten dönüş sonrası küçük mumlar |
+| 33 | DIN | KISMEN | ilk hafta uzun üst fitil; üstte |
+| 34 | PDM | K | üstte küçük mumlar |
+| 35 | DHC | KISMEN | ilk hafta uzun alt fitil; kutu sınırda (1,50) |
+| 36 | MWA | K | dipten sıçrama sonrası çok küçük mumlar |
+| 37 | DGX | K | yükselen trendin üstünde küçük mumlar |
+
+Özet #25-#37: K 7, KISMEN 6, değil 0; sabit fiyata yapışmış (devralma görünümlü) yok; bozuk sayfa yok. Bütün liste (BIST 15 + ABD 32): ön etiket K 41, KISMEN 6. Eleme yapılmadı; 47 sayfanın hepsi Cemal'e gider (KUCUK_MUM_BOLGE_GRAFIK_2026-12-05.pdf).
+
+Günlük ölçü (bilgi; KUCUK_MUM_GUNLUK_HAFTALIK_2026-12-05.md): haftalık bölgelerin BIST 6 / 15'i, ABD 6 / 32'si günlükte de küçük (son 20 gün / önceki 120 gün <= 0,75). Cemal'in RKLB dairesi haftalıkta bölge, günlükte değil (0,87); OZYSR günlükte küçük (0,67), haftalıkta değil; TEHOL ikisinde de küçük (0,50).

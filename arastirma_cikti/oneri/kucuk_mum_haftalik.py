@@ -9,6 +9,8 @@ Komutlar:
   python arastirma_cikti/oneri/kucuk_mum_haftalik.py kos     kontrol kapısı -> haftalık mumlar -> şart / süzgeç -> listeler -> csv + rapor
                                                              (+ öz denetim: Yahoo interval=1wk karşılaştırması, ilk 5 / pazar)
   python arastirma_cikti/oneri/kucuk_mum_haftalik.py rapor   rapor gövdesi + elle yazılan ek (öz denetim, KONTROL LİSTESİ, HATA) birleşir
+  python arastirma_cikti/oneri/kucuk_mum_haftalik.py goster  günlük oran (GUNLUK_ORAN) x haftalık BÖLGE çapraz tablosu + görsel onay PDF'i
+                                                             (KUCUK_MUM_GOSTER_IS_TANIMI_2026-12-05.md; ölçüm değil); goster_rapor = yalnız rapor
 Ham fiyat yalnız scratchpad'de (KM_SCR) durur; repoya yalnız bu kod, rapor ve csv girer.
 """
 from __future__ import annotations
@@ -60,6 +62,14 @@ KM_YOL = {
     "rapor_ek_bolge": os.path.join(SCR_KM, "kucuk", "bolge_rapor_ek.md"),
     "rapor_bolge": os.path.join(CIKTI_KM, "KUCUK_MUM_BOLGE_2026-12-05.md"),
     "csv_bolge": os.path.join(CIKTI_KM, "kucuk_mum_bolge_2026-12-05.csv"),
+    # ---- goster (günlük + haftalık çapraz tablo, görsel onay PDF'i)
+    "onkayit_goster": os.path.join(SCR_KM, "kucuk", "ONKAYIT_GOSTER.md"),
+    "test_goster": os.path.join(SCR_KM, "kucuk", "test_goster.json"),
+    "G_goster": os.path.join(SCR_KM, "kucuk", "G_goster.pkl"),
+    "meta_goster": os.path.join(SCR_KM, "kucuk", "goster_meta.json"),
+    "rapor_ek_goster": os.path.join(SCR_KM, "kucuk", "goster_rapor_ek.md"),
+    "rapor_goster": os.path.join(CIKTI_KM, "KUCUK_MUM_GUNLUK_HAFTALIK_2026-12-05.md"),
+    "pdf_goster": os.path.join(CIKTI_KM, "KUCUK_MUM_BOLGE_GRAFIK_2026-12-05.pdf"),
 }
 KM_SURUM = "kucuk_mum_haftalik 1.0 (2026-12-05)"
 
@@ -103,6 +113,13 @@ KM_ESIK: Dict[str, Any] = {
         ("TEHOL", "BIST", "2024-12-20", 3, 0.64, 2.58, 2.88, False), ("OZYSR", "BIST", "2026-12-04", 2, 0.68, 1.48, 1.41, False)],
     "b_rapor_n": 30, "b_yakin_n": 15, "b_bitti_yakin_n": 10, "b_levha_bolge": 24, "b_levha_yakin": 6, "b_oz_n": 10,
     "b_gecmis_hafta": 26, "b_levha_hafta": 52, "b_bb_hafta": 20,
+    # ---- `goster` (KUCUK_MUM_GOSTER_IS_TANIMI_2026-12-05.md §2-§3 + ONKAYIT_GOSTER.md G1-G8; ayrı anahtarlar, v1 / v2'ye dokunmaz)
+    "g_son": 20, "g_once": 120, "g_once_min": 100, "g_kucuk": 0.75,   # GUNLUK_ORAN = son 20 geçerli gün / önceki 120 (>= 100)
+    "g_cikar": ["MG", "VRNS", "QGEN", "CART", "LNTH"],                   # teyitli devralmalar (v2 BITTI_BOLGE; PDF'ten çıkar)
+    "g_gun_panel": 126, "g_hafta_panel": 52, "g_sayfa": (6.0, 9.0), "g_font_min": 9,
+    "g_pdf_mb": 8.0, "g_levha_bas": 25, "g_levha_son": 37, "g_levha_no": 5,
+    "g_tek": [("OZYSR", "BIST", "2026-12-04"), ("KTB", "ABD", "2026-12-04"), ("RKLB", "ABD", "2026-12-04"),
+              ("RKLB", "ABD", "2026-03-13"), ("TEHOL", "BIST", "2024-12-13")],
 }
 KM_UZAK = ["TEHOL", "PEKGY", "ODINE", "ANELE", "MANAS", "IEYHO", "GUNDG", "DSTKF", "OZATD", "TRHOL", "SKYLP", "HEDEF"]
 KM_ABD_PIYASA_ETF = ["SPY", "IWM", "QQQ", "DIA"]   # hazır sette piyasa vekili olarak bulunabilecek ETF'ler (fon -> evren dışı)
@@ -1260,6 +1277,559 @@ def km_bolge_rapor() -> None:
     log_km.info("rapor (v2) %s", KM_YOL["rapor_bolge"])
 
 
+# ============================================================ 9) GÖSTER — günlük + haftalık çapraz tablo ve görsel onay PDF'i
+# İş tanımı: arastirma_cikti/oneri/KUCUK_MUM_GOSTER_IS_TANIMI_2026-12-05.md; okumalar <SCR>/kucuk/ONKAYIT_GOSTER.md (G1-G8).
+# ÖLÇÜM DEĞİL: sonrası getirisi hesaplanmaz. v2 listesi csv'den okunur, yeniden hesaplanmaz; v1 / v2 fonksiyonları yalnız çağrılır.
+KM_UYARI_G = "Aday listesi; ölçülmüş sinyal değil; küçük mum yön söylemez; karar senin."
+_KM_AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+
+
+def km_gunluk_oran(d: Optional[pd.DataFrame], son: Any = None) -> Dict[str, Any]:
+    """G1-G2: GUNLUK_ORAN = son 20 geçerli günün boy ortancası / ondan önceki 120 geçerli günün boy ortancası (>= 100; yoksa NA).
+    Geçerli gün V > 0 ve H > L; boy = (H - L) / C düzeltilmiş. son verilirse yalnız o güne kadarki bar kullanılır (K2)."""
+    E = KM_ESIK
+    o: Dict[str, Any] = {"gunluk_oran": np.nan, "g_son_med": np.nan, "g_once_med": np.nan, "g_son_n": 0, "g_once_n": 0,
+                         "g_son_bas": "", "g_son_gun": "", "g_neden": ""}
+    if d is None or not len(d):
+        o["g_neden"] = "veri_yok"; return o
+    if son is not None:
+        d = _km_kes(d, son)
+    gec = (d["Volume"] > 0) & (d["High"] > d["Low"])
+    f = (d["Adj Close"] / d["Close"]).replace([np.inf, -np.inf], np.nan).fillna(1.0)
+    boy = ((d["High"] - d["Low"]) * f / d["Adj Close"])[gec].replace([np.inf, -np.inf], np.nan).dropna()
+    sn = boy.tail(E["g_son"])
+    once = boy.iloc[:max(0, len(boy) - E["g_son"])].tail(E["g_once"])
+    o.update(g_son_n=int(len(sn)), g_once_n=int(len(once)))
+    if len(sn) < E["g_son"]:
+        o["g_neden"] = "son20_yok"; return o
+    if len(once) < E["g_once_min"]:
+        o["g_neden"] = "once_yok"; return o
+    sm, om = float(sn.median()), float(once.median())
+    if not om > 0:
+        o["g_neden"] = "once_sifir"; return o
+    o.update(gunluk_oran=sm / om, g_son_med=sm, g_once_med=om, g_son_bas=sn.index[0].date().isoformat(),
+             g_son_gun=sn.index[-1].date().isoformat())
+    return o
+
+
+def km_gunluk_kucuk(v: Any) -> Optional[bool]:
+    """G3: GÜNLÜK KÜÇÜK = GUNLUK_ORAN <= 0,75; NA -> None."""
+    try:
+        v = float(v)
+    except Exception:
+        return None
+    return None if np.isnan(v) else bool(v <= KM_ESIK["g_kucuk"])
+
+
+def _km_g_sentetik(n_once: int, n_son: int, a_once: float = 0.04, a_son: float = 0.02) -> pd.DataFrame:
+    gun = pd.bdate_range(end="2026-12-04", periods=n_once + n_son)
+    c = np.full(len(gun), 100.0)
+    a = np.r_[np.full(n_once, a_once), np.full(n_son, a_son)]
+    return pd.DataFrame({"Open": c, "High": c * (1 + a / 2), "Low": c * (1 - a / 2), "Close": c, "Adj Close": c,
+                         "Volume": np.full(len(gun), 1e5)}, index=gun)
+
+
+def km_goster_test() -> Dict[str, Any]:
+    """goster birim testleri (sentetik): oran, geçersiz gün atlama, NA koşulu, eşik, geleceğe bakma kesiği."""
+    E = KM_ESIK
+    s: Dict[str, Any] = {}
+    o = km_gunluk_oran(_km_g_sentetik(140, 20))
+    s["G1_oran_yarim"] = bool(abs(o["gunluk_oran"] - 0.5) < 1e-9 and km_gunluk_kucuk(o["gunluk_oran"]) is True and o["g_once_n"] == 120)
+    o = km_gunluk_oran(_km_g_sentetik(140, 20, 0.04, 0.04))
+    s["G1b_oran_bir_kucuk_degil"] = bool(abs(o["gunluk_oran"] - 1.0) < 1e-9 and km_gunluk_kucuk(o["gunluk_oran"]) is False)
+    # G2 geçersiz gün atlanır: son 25 günün 12'si hacimsiz ya da kilitli ve aralığı çok büyük; sayılsaydı son ortanca ~%30 olurdu
+    d = _km_g_sentetik(140, 25)
+    son = d.index[-25:]
+    for k, g in enumerate(son[::2][:12]):
+        if k % 3 == 0:
+            d.loc[g, "High"] = d.loc[g, "Low"] = d.loc[g, "Close"]
+        else:
+            d.loc[g, "Volume"] = 0.0; d.loc[g, "High"] = 115.0; d.loc[g, "Low"] = 85.0
+    for g in d.index[10:20]:
+        d.loc[g, "Volume"] = 0.0; d.loc[g, "High"] = 101.0; d.loc[g, "Low"] = 99.0   # önceki pencerede hacimsiz günler
+    o = km_gunluk_oran(d)
+    s["G2_gecersiz_gun_atlanir"] = bool(abs(o["gunluk_oran"] - 0.5) < 1e-9 and o["g_son_n"] == 20)
+    # G3 NA koşulu: önceki pencerede 99 geçerli gün -> NA; 100 -> değer; 20'den az geçerli gün -> NA
+    o99, o100, o10 = km_gunluk_oran(_km_g_sentetik(99, 20)), km_gunluk_oran(_km_g_sentetik(100, 20)), km_gunluk_oran(_km_g_sentetik(5, 10))
+    s["G3_na_kosulu"] = bool(np.isnan(o99["gunluk_oran"]) and o99["g_neden"] == "once_yok" and not np.isnan(o100["gunluk_oran"])
+                             and np.isnan(o10["gunluk_oran"]) and o10["g_neden"] == "son20_yok" and km_gunluk_kucuk(np.nan) is None)
+    # G4 eşik 0,75: 0,74 küçük, 0,76 küçük değil
+    a = km_gunluk_oran(_km_g_sentetik(140, 20, 0.04, 0.0296))["gunluk_oran"]
+    b = km_gunluk_oran(_km_g_sentetik(140, 20, 0.04, 0.0304))["gunluk_oran"]
+    s["G4_esik"] = bool(km_gunluk_kucuk(a) is True and km_gunluk_kucuk(b) is False)
+    # G5 K2: karar gününden sonraki bar sonucu değiştirmez
+    d = _km_g_sentetik(140, 20)
+    gel = pd.bdate_range(start="2026-12-07", periods=10)
+    ek = pd.DataFrame({"Open": 100.0, "High": 100.05, "Low": 99.95, "Close": 100.0, "Adj Close": 100.0, "Volume": 1e5}, index=gel)
+    o = km_gunluk_oran(pd.concat([d, ek]), son=E["karar_son"])
+    s["G5_gelecek_bar_kesilir"] = bool(abs(o["gunluk_oran"] - 0.5) < 1e-9 and o["g_son_gun"] == "2026-12-04")
+    # G6 e-posta kapısı yazım yolunda
+    try:
+        _km_yaz(os.path.join(KM_YOL["kucuk"], "_g_kapı_deneme.txt"), "a" + "@" + "b.com"); s["G6_eposta_kapisi"] = False
+    except KMHata:
+        s["G6_eposta_kapisi"] = True
+    for k, v in s.items():
+        log_km.info("test goster %s: %s", k, "GEÇTİ" if v else "KALDI")
+    s["hepsi"] = bool(all(v for v in s.values()))
+    s["iş_tanımı_sha256"] = _km_sha(os.path.join(CIKTI_KM, "KUCUK_MUM_GOSTER_IS_TANIMI_2026-12-05.md"))
+    s["zaman_utc"] = pd.Timestamp.now(tz="UTC").isoformat()
+    json.dump(s, open(KM_YOL["test_goster"], "w"), indent=1)
+    if not s["hepsi"]:
+        raise KMHata(f"test goster KALDI: {[k for k, v in s.items() if v is False]}")
+    log_km.info("test goster: bütün testler geçti")
+    return s
+
+
+def _km_bool(x: pd.Series) -> pd.Series:
+    return x.astype(str).str.strip().str.lower().eq("true")
+
+
+def _km_tehol() -> Optional[pd.DataFrame]:
+    """TEHOL kalibrasyon günlük verisi (yfinance TEHOL.IS; scratchpad); km_bolge_kalibrasyon ile aynı okuma."""
+    if not os.path.exists(KM_YOL["tehol"]):
+        return None
+    t = pd.read_pickle(KM_YOL["tehol"])
+    if isinstance(t.columns, pd.MultiIndex):
+        t.columns = t.columns.get_level_values(0)
+    idx = pd.to_datetime(t.index)
+    t.index = idx.tz_localize(None) if getattr(idx, "tz", None) is not None else idx
+    return t.dropna(subset=["Open", "High", "Low", "Close", "Adj Close", "Volume"])
+
+
+def km_goster_hesap() -> Tuple[pd.DataFrame, Dict[str, Dict[str, pd.DataFrame]]]:
+    """G4: v2 havuzu (csv havuz_b) + GUNLUK_ORAN. v2 BÖLGE / sıra / stop csv'den okunur, değiştirilmez."""
+    E = KM_ESIK
+    if not os.path.exists(KM_YOL["csv_bolge"]):
+        raise KMHata(f"v2 csv yok: {KM_YOL['csv_bolge']}")
+    R = pd.read_csv(KM_YOL["csv_bolge"])
+    for c in ("havuz_b", "bolge", "sart_b"):
+        R[c] = _km_bool(R[c])
+    H = R[R["havuz_b"]].copy()
+    say = H.groupby("pazar")["bolge"].agg(["size", "sum"]).to_dict("index")
+    bek = {"BIST": (429, 15), "ABD": (2270, 37)}
+    for pz, (n, b) in bek.items():
+        if (int(say[pz]["size"]), int(say[pz]["sum"])) != (n, b):
+            raise KMHata(f"v2 havuz / BÖLGE sayısı beklenenden farklı: {pz} {say[pz]} (beklenen {n} / {b})")
+    cik = set(H[(H.pazar == "ABD") & H.bolge].sembol)
+    if not set(E["g_cikar"]) <= cik:
+        raise KMHata(f"çıkarılacak devralmalar ABD BÖLGE'de değil: {sorted(set(E['g_cikar']) - cik)}")
+    FF = {pz: km_veri_yukle(pz)[0] for pz in ("BIST", "ABD")}
+    rows = []
+    for _, r in H.iterrows():
+        try:
+            rows.append(km_gunluk_oran(FF[r.pazar].get(r.sembol)))
+        except Exception as ex:
+            log_km.warning("goster %s %s günlük oran hesaplanamadı: %s", r.pazar, r.sembol, ex)
+            rows.append({"gunluk_oran": np.nan, "g_neden": f"hata {type(ex).__name__}"})
+    G = pd.concat([H.reset_index(drop=True), pd.DataFrame(rows)], axis=1)
+    G["g_kucuk"] = G["gunluk_oran"].map(km_gunluk_kucuk)
+    G["g_durum"] = G["g_kucuk"].map(lambda v: "NA" if v is None else ("evet" if v else "hayır"))
+    G["g_pdf"] = G["bolge"] & ~((G.pazar == "ABD") & G.sembol.isin(E["g_cikar"]))
+    log_km.info("goster: havuz BIST %d, ABD %d; GÜNLÜK KÜÇÜK BIST %d, ABD %d; NA %d", int((G.pazar == "BIST").sum()),
+                int((G.pazar == "ABD").sum()), int(((G.pazar == "BIST") & (G.g_durum == "evet")).sum()),
+                int(((G.pazar == "ABD") & (G.g_durum == "evet")).sum()), int((G.g_durum == "NA").sum()))
+    return G, FF
+
+
+def km_goster_tek(G: pd.DataFrame, FF: Dict[str, Dict[str, pd.DataFrame]]) -> List[Dict[str, Any]]:
+    """G8: tek tek değerler (o cumaya kesik veriyle GUNLUK_ORAN + haftalık K4 ölçüleri)."""
+    out: List[Dict[str, Any]] = []
+    for s, pz, cuma in KM_ESIK["g_tek"]:
+        x: Dict[str, Any] = {"sembol": s, "pazar": pz, "cuma": cuma}
+        try:
+            if s == "TEHOL" and pd.Timestamp(cuma) < pd.Timestamp("2025-06-01"):
+                d, x["kaynak"] = _km_tehol(), "tehol_gunluk.pkl (yfinance TEHOL.IS)"
+            else:
+                d, x["kaynak"] = FF[pz].get(s), "hazır set"
+            if d is None or not len(_km_kes(d, cuma)):
+                x["not"] = "VERİ YETMEDİ (veri yok)"; out.append(x); continue
+            dk = _km_kes(d, cuma)
+            x["veri_bas"] = dk.index.min().date().isoformat()
+            x.update(km_gunluk_oran(dk))
+            if np.isnan(x["gunluk_oran"]):
+                x["not"] = f"VERİ YETMEDİ ({x['g_neden']}; önceki pencere {x['g_once_n']} geçerli gün)"
+            m = km_bolge_olcu(km_haftalik(dk), pd.Period(cuma, freq="W-FRI"))
+            x.update({k: m.get(k) for k in ("b_olcu", "b_neden", "k4_say", "k4_med", "k4_max", "kutu4", "bolge_olcu")})
+            v = G[(G.sembol == s) & (G.pazar == pz)]
+            x["v2_havuz"] = bool(len(v)) if cuma == "2026-12-04" else None
+            x["v2_bolge"] = bool(v.iloc[0].bolge) if (len(v) and cuma == "2026-12-04") else None
+        except Exception as ex:
+            x["not"] = f"hata {type(ex).__name__}: {ex}"
+            log_km.warning("goster tek %s %s: %s", s, cuma, ex)
+        x["g_kucuk"] = km_gunluk_kucuk(x.get("gunluk_oran"))
+        out.append(x)
+    return out
+
+
+def _km_tr(v: Any, nd: int = 2) -> str:
+    return _x(v, nd).replace(".", ",")
+
+
+def _km_tr_g(v: Any) -> str:
+    """GUNLUK_ORAN gösterimi: eşiğe (0,75) 0,005'ten yakınsa 3 hane (yuvarlama 'küçük / değil' ile çelişmesin)."""
+    try:
+        return _km_tr(v, 3 if abs(float(v) - KM_ESIK['g_kucuk']) < 0.005 else 2)
+    except Exception:
+        return '-'
+
+
+def _km_tr_fiyat(v: Any) -> str:
+    return _fiyat(v).replace(".", ",")
+
+
+def _km_tr_yuzde(v: Any, nd: int = 1) -> str:
+    try:
+        v = float(v)
+        if np.isnan(v):
+            return "-"
+        return ("−" if v < 0 else "+") + "%" + f"{abs(100 * v):.{nd}f}".replace(".", ",")
+    except Exception:
+        return "-"
+
+
+def _km_mum(ax: Any, x: np.ndarray, O: Any, H: Any, L: Any, C: Any, gen: float = 0.7, lw: float = 0.8) -> np.ndarray:
+    """Mum çizimi (vektör): yeşil = kapanış >= açılış, kırmızı = kapanış < açılış; gövdesiz mum ince çizgi görünür."""
+    O, H, L, C = (np.asarray(v, dtype=float) for v in (O, H, L, C))
+    renk = np.where(C >= O, "#1a9850", "#d73027")
+    ax.vlines(x, L, H, color=renk, linewidth=lw)
+    taban = np.nanmedian(C) * 0.0012
+    ax.bar(x, np.maximum(np.abs(C - O), taban), bottom=np.minimum(C, O), color=renk, width=gen, linewidth=0)
+    return renk
+
+
+def _km_ay_tik(tarih: List[pd.Timestamp], adim: int, yil: bool) -> Tuple[List[int], List[str]]:
+    """Ay başı tikleri (adim ayda bir); Türkçe kısa ay adı."""
+    tk, et, son_ay = [], [], None
+    for i, t in enumerate(tarih):
+        ay = (t.year, t.month)
+        if ay != son_ay:
+            if son_ay is not None and (t.month - 1) % adim == 0:
+                tk.append(i); et.append(f"{_KM_AY[t.month - 1]} {t.strftime('%y')}" if yil else _KM_AY[t.month - 1])
+            son_ay = ay
+    return tk, et
+
+
+def km_goster_sayfa(r: pd.Series, d: pd.DataFrame, sayfa: int, toplam: int, plt: Any) -> Any:
+    """§3 hisse sayfası: başlık + haftalık 52 hafta (BB20, MA50, pencere gölgesi, stop) + günlük 126 gün (BB20, son 20 gün, hacim)."""
+    from matplotlib.patches import Rectangle
+    E = KM_ESIK
+    fs = E["g_font_min"]
+    fig = plt.figure(figsize=E["g_sayfa"])
+    # --- başlık
+    fig.text(0.06, 0.962, f"{r.pazar}  #{int(r.bolge_sira)}", fontsize=12, va="center")
+    fig.text(0.27, 0.962, str(r.sembol), fontsize=20, fontweight="bold", va="center")
+    fig.text(0.95, 0.962, f"Kapanış {_km_tr_fiyat(r.kapanis)}", fontsize=12, ha="right", va="center")
+    gk = km_gunluk_kucuk(r.gunluk_oran)
+    gks = "günlükte de küçük" if gk else ("günlükte küçük değil" if gk is False else "günlük ölçülemedi")
+    fig.text(0.06, 0.925, f"Haftalık: son 4 haftanın {int(r.k4_say)}'ünde mum küçük; ortanca oran {_km_tr(r.k4_med)}", fontsize=10)
+    fig.text(0.06, 0.902, f"Günlük oran {_km_tr_g(r.gunluk_oran)} ({gks})  ·  Stop çizgisi {_km_tr_fiyat(r.stop_aday_b)} "
+                          f"({_km_tr_yuzde(r.stop_uzak_b)})", fontsize=10)
+    # --- haftalık panel
+    ax = fig.add_axes([0.11, 0.565, 0.85, 0.295])
+    w = km_haftalik(d)
+    bb_m = w["Ch"].rolling(E["b_bb_hafta"]).mean(); bb_s = w["Ch"].rolling(E["b_bb_hafta"]).std(ddof=0)
+    ma50 = w["Ch"].rolling(E["ma_hafta"]).mean()
+    W = w.tail(E["g_hafta_panel"]); x = np.arange(len(W))
+    _km_mum(ax, x, W["Oh"], W["Hh"], W["Lh"], W["Ch"])
+    for seri, lw, ls in ((bb_m + 2 * bb_s, 0.9, "-"), (bb_m - 2 * bb_s, 0.9, "-"), (bb_m, 0.6, "--")):
+        ax.plot(x, seri.reindex(W.index).to_numpy(), color="#7570b3", lw=lw, ls=ls)
+    ax.plot(x, ma50.reindex(W.index).to_numpy(), color="#e6ab02", lw=1.3)
+    pb = pd.Period(r.pencere_bas, freq="W-FRI")
+    ic = [k for k, p in enumerate(W.index) if pb <= p <= E["karar_hafta"]]
+    if ic:
+        ax.axvspan(ic[0] - 0.5, ic[-1] + 0.5, color="grey", alpha=0.25, lw=0)
+    stop = float(r.stop_aday_b)
+    ax.axhline(stop, color="#b2182b", ls=(0, (5, 3)), lw=1.1)
+    ax.text(0.5, stop, f" stop {_km_tr_fiyat(stop)}", fontsize=fs, color="#b2182b", va="bottom", ha="left",
+            bbox=dict(facecolor="white", edgecolor="none", alpha=0.75, pad=0.5))
+    y0, y1 = ax.get_ylim()
+    ax.set_ylim(min(y0, stop * 0.97), y1)
+    ax.set_xlim(-1, len(W))
+    tk, et = _km_ay_tik([p.end_time for p in W.index], 2, True)
+    ax.set_xticks(tk); ax.set_xticklabels(et)
+    ax.tick_params(labelsize=fs)
+    ax.set_title("Haftalık · son 52 hafta · gri = ölçülen 4 hafta", fontsize=fs, loc="left", pad=3)
+    ax.grid(alpha=0.15)
+    # --- günlük panel
+    axd = fig.add_axes([0.11, 0.205, 0.85, 0.27])
+    axv = fig.add_axes([0.11, 0.125, 0.85, 0.07], sharex=axd)
+    D = d.tail(E["g_gun_panel"]); xd = np.arange(len(D))
+    renk = _km_mum(axd, xd, D["Open"], D["High"], D["Low"], D["Close"], gen=0.65, lw=0.7)
+    m20 = d["Close"].rolling(E["bb_gun"]).mean(); s20 = d["Close"].rolling(E["bb_gun"]).std(ddof=0)
+    for seri, lw, ls in ((m20 + 2 * s20, 0.9, "-"), (m20 - 2 * s20, 0.9, "-"), (m20, 0.6, "--")):
+        axd.plot(xd, seri.reindex(D.index).to_numpy(), color="#7570b3", lw=lw, ls=ls)
+    gec = ((D["Volume"] > 0) & (D["High"] > D["Low"])).to_numpy()
+    gp = np.flatnonzero(gec)
+    if len(gp) >= E["g_son"]:
+        for a in (axd, axv):
+            a.axvspan(gp[-E["g_son"]] - 0.5, len(D) - 0.5, color="grey", alpha=0.25, lw=0)
+    axv.bar(xd, D["Volume"].to_numpy(dtype=float), color=renk, width=0.65, linewidth=0)
+    axv.set_yticks([])
+    axd.set_xlim(-1, len(D))
+    from matplotlib.ticker import FuncFormatter
+    virgul = FuncFormatter(lambda v, _p: f"{v:g}".replace(".", ","))
+    ax.yaxis.set_major_formatter(virgul); axd.yaxis.set_major_formatter(virgul)
+    tk, et = _km_ay_tik(list(D.index), 1, False)
+    axv.set_xticks(tk); axv.set_xticklabels(et)
+    plt.setp(axd.get_xticklabels(), visible=False)
+    for a in (axd, axv):
+        a.tick_params(labelsize=fs)
+    axd.grid(alpha=0.15)
+    axd.set_title("Günlük · son 126 işlem günü · gri = son 20 gün · altta hacim", fontsize=fs, loc="left", pad=3)
+    # --- sayfa altı: işaretlenebilir kutular + sayfa numarası
+    for x0, et_ in ((0.06, "✓ gerçekten küçük"), (0.50, "✗ değil")):
+        fig.add_artist(Rectangle((x0, 0.028), 0.045, 0.030, transform=fig.transFigure, fill=False, lw=1.4, edgecolor="black"))
+        fig.text(x0 + 0.06, 0.043, et_, fontsize=11, va="center")
+    fig.text(0.95, 0.043, f"s. {sayfa} / {toplam}", fontsize=fs, ha="right", va="center")
+    return fig
+
+
+def km_goster_kapak(Bl: pd.DataFrame, Al: pd.DataFrame, ozet: str, toplam: int, plt: Any) -> Any:
+    """§3 kapak: başlık, uyarı, kural, nasıl bakılır, sayılar, çapraz tablo özeti, içindekiler."""
+    import textwrap
+    E = KM_ESIK
+    fs = E["g_font_min"]
+    fig = plt.figure(figsize=E["g_sayfa"])
+    y = [0.965]
+
+    def satir(t: str, boy: float = 9.5, kalin: bool = False, gir: float = 0.06, gen: int = 74, bosluk: float = 0.0) -> None:
+        y[0] -= bosluk
+        for parca in textwrap.wrap(t, gen) or [""]:
+            fig.text(gir, y[0], parca, fontsize=boy, fontweight="bold" if kalin else "normal", va="top")
+            y[0] -= 0.0215 * boy / 9.5
+    satir("Haftalık küçük mum bölgesi — 30 Kas – 4 Ara 2026", 13, True, gen=60)
+    satir(KM_UYARI_G, 10.5, True, gen=64, bosluk=0.006)
+    satir("KURAL", 10, True, bosluk=0.012)
+    satir("1) Son 4 haftanın en az 3'ünde haftalık mum, hissenin önceki 26 haftalık normalinin en çok 0,75 katı.", gir=0.08, gen=72)
+    satir("2) Arada normalin 1,5 katından büyük mum yok.", gir=0.08, gen=72)
+    satir("3) Dört haftalık kutu en çok 1,5 normal mum yüksekliğinde.", gir=0.08, gen=72)
+    satir("NASIL BAKILIR", 10, True, bosluk=0.010)
+    satir("Her sayfada üstte haftalık grafik (1 yıl), altta günlük grafik (6 ay). Gri alan = ölçülen dönem (haftalıkta son 4 hafta, "
+          "günlükte son 20 gün). Mor = Bollinger bandı (20), sarı = 50 haftalık ortalama, kırmızı kesikli = stop çizgisi. "
+          "Her sayfanın altındaki ✓ / ✗ kutusuna işaret koy: mumlar gerçekten küçük mü?", gir=0.08, gen=72)
+    satir("SAYILAR", 10, True, bosluk=0.010)
+    satir(f"BIST {len(Bl)} hisse, ABD {len(Al)} hisse. ABD'de bölgeye giren 37 hisseden teyitli 5 devralma çıkarıldı: "
+          f"{', '.join(E['g_cikar'])} (fiyatı teklif fiyatına sabitlenmiş). ABD sayfalarındaki sıra numarası özgün listedeki sıradır.",
+          gir=0.08, gen=72)
+    satir(ozet, gir=0.08, gen=72)
+    satir("İÇİNDEKİLER", 10, True, bosluk=0.010)
+    giris = [("BIST", int(r.bolge_sira), r.sembol) for _, r in Bl.iterrows()] + [("ABD", int(r.bolge_sira), r.sembol) for _, r in Al.iterrows()]
+    n_kol = 3; n_sat = int(np.ceil(len(giris) / n_kol)); y0 = y[0] - 0.004
+    for i, (pz, sr, sm) in enumerate(giris):
+        k, j = divmod(i, n_sat)
+        xk = 0.06 + k * 0.30
+        yy = y0 - j * 0.0205
+        fig.text(xk, yy, f"{pz} #{sr} {sm}", fontsize=fs, va="top")
+        fig.text(xk + 0.26, yy, str(i + 2), fontsize=fs, va="top", ha="right")
+    if y0 - n_sat * 0.0205 < 0.06:
+        raise KMHata("kapak taştı (içindekiler sayfa altına sığmadı)")
+    fig.text(0.95, 0.03, f"s. 1 / {toplam}", fontsize=fs, ha="right")
+    return fig
+
+
+def km_goster_ozet(G: pd.DataFrame) -> str:
+    """Kapak için §2 çapraz tablonun tek cümlelik özeti."""
+    E = KM_ESIK
+    Bb = G[(G.pazar == "BIST") & G.bolge]; Ba = G[(G.pazar == "ABD") & G.g_pdf]
+    nb = int((G[(G.pazar == "BIST") & ~G.bolge].g_durum == "evet").sum()); na = int((G[(G.pazar == "ABD") & ~G.bolge].g_durum == "evet").sum())
+    return (f"Günlük ölçü (son 20 günün mum boyu / önceki 120 günün; küçük = en çok {_km_tr(E['g_kucuk'])}): bu sayfalardaki "
+            f"BIST hisselerinin {int((Bb.g_durum == 'evet').sum())} / {len(Bb)}'i, ABD hisselerinin {int((Ba.g_durum == 'evet').sum())} / "
+            f"{len(Ba)}'si günlükte de küçük; taranan havuzda günlükte küçük olup haftalık bölge olmayan BIST {nb}, ABD {na} hisse var.")
+
+
+def km_goster_pdf(G: pd.DataFrame, FF: Dict[str, Dict[str, pd.DataFrame]]) -> Dict[str, Any]:
+    """§3 görsel onay PDF'i (kapak + 47 hisse) + onay PNG'leri (pdftoppm; yoksa aynı figürden PNG)."""
+    import shutil
+    import subprocess
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+    E = KM_ESIK
+    Bl = G[(G.pazar == "BIST") & G.g_pdf].sort_values("bolge_sira")
+    Al = G[(G.pazar == "ABD") & G.g_pdf].sort_values("bolge_sira")
+    if (len(Bl), len(Al)) != (15, 32):
+        raise KMHata(f"PDF listesi beklenenden farklı: BIST {len(Bl)} / 15, ABD {len(Al)} / 32")
+    toplam = 1 + len(Bl) + len(Al)
+    onay = {1: "onay_sayfa_kapak.png"}
+    sira = list(Bl.itertuples(index=False)) + list(Al.itertuples(index=False))
+    for i, r in enumerate(sira):
+        if (r.pazar, int(r.bolge_sira)) in (("BIST", 1), ("ABD", 5), ("ABD", 37)):
+            onay[i + 2] = {("BIST", 1): "onay_sayfa_bist01.png", ("ABD", 5): "onay_sayfa_abd05.png",
+                           ("ABD", 37): "onay_sayfa_abd37.png"}[(r.pazar, int(r.bolge_sira))]
+    pdftoppm = shutil.which("pdftoppm")
+    os.makedirs(KM_YOL["levha"], exist_ok=True)
+    yol = KM_YOL["pdf_goster"]
+    ozet = km_goster_ozet(G)
+    km_sizinti_kapisi(ozet, "kapak")
+    sayfa_bilgi: List[Dict[str, Any]] = []
+    # yazı tipi ortamdan bağımsız: DejaVu Sans (Türkçe + ✓ ✗ glifleri var), TrueType gömülü (metin aranabilir / kopyalanabilir)
+    with matplotlib.rc_context({"font.family": "DejaVu Sans", "pdf.fonttype": 42}), PdfPages(yol, metadata={"Title": "Haftalık küçük mum bölgesi — görsel onay (30 Kas – 4 Ara 2026)", "Author": "",
+                                 "Subject": KM_UYARI_G}) as pdf:
+        fig = km_goster_kapak(Bl, Al, ozet, toplam, plt)
+        pdf.savefig(fig)
+        if not pdftoppm:
+            fig.savefig(os.path.join(KM_YOL["levha"], onay[1]), dpi=150)
+        plt.close(fig)
+        for i, r in enumerate(sira):
+            no = i + 2
+            d = FF[r.pazar].get(r.sembol)
+            if d is None:
+                raise KMHata(f"PDF: fiyat verisi yok {r.pazar} {r.sembol}")
+            fig = km_goster_sayfa(pd.Series(r._asdict()), d, no, toplam, plt)
+            pdf.savefig(fig)
+            if not pdftoppm and no in onay:
+                fig.savefig(os.path.join(KM_YOL["levha"], onay[no]), dpi=150)
+            plt.close(fig)
+            sayfa_bilgi.append({"sayfa": no, "pazar": r.pazar, "sira": int(r.bolge_sira), "sembol": r.sembol})
+        n_sayfa = pdf.get_pagecount()
+    if n_sayfa != toplam:
+        raise KMHata(f"PDF sayfa sayısı {n_sayfa} != {toplam}")
+    mb = os.path.getsize(yol) / 1e6
+    if mb > E["g_pdf_mb"]:
+        raise KMHata(f"PDF {mb:.2f} MB > {E['g_pdf_mb']} MB")
+    png = []
+    for no, ad in sorted(onay.items()):
+        hedef = os.path.join(KM_YOL["levha"], ad)
+        if pdftoppm:
+            kok = hedef[:-4]
+            subprocess.run([pdftoppm, "-r", "150", "-f", str(no), "-l", str(no), "-png", "-singlefile", yol, kok], check=True,
+                           capture_output=True, timeout=120)
+        if not os.path.exists(hedef):
+            raise KMHata(f"onay PNG üretilemedi: {hedef}")
+        png.append({"sayfa": no, "yol": hedef})
+    log_km.info("goster PDF %s: %d sayfa, %.2f MB; onay PNG %d (%s)", yol, n_sayfa, mb, len(png), "pdftoppm" if pdftoppm else "figür")
+    return {"pdf": yol, "sayfa": n_sayfa, "mb": mb, "sayfalar": sayfa_bilgi, "png": png, "png_yol": "pdftoppm" if pdftoppm else "figür",
+            "ozet": ozet}
+
+
+def km_goster_levha(G: pd.DataFrame, FF: Dict[str, Dict[str, pd.DataFrame]]) -> List[str]:
+    """§3 son madde: ABD BÖLGE #25-#37 levhaları, mevcut km_bolge_levha değiştirilmeden geçici klasörde çizilir ve
+    levha_ABD_BOLGE_05.. adıyla taşınır (mevcut _01-_04 ezilmez)."""
+    import shutil
+    import tempfile
+    E = KM_ESIK
+    A = G[(G.pazar == "ABD") & G.bolge & G.bolge_sira.between(E["g_levha_bas"], E["g_levha_son"])].copy()
+    if len(A) != E["g_levha_son"] - E["g_levha_bas"] + 1:
+        raise KMHata(f"levha: ABD BÖLGE #{E['g_levha_bas']}-#{E['g_levha_son']} {len(A)} satır")
+    A["yakin_sira"] = np.nan
+    eski = KM_YOL["levha"]
+    gecici = tempfile.mkdtemp(prefix="_g_levha_", dir=KM_YOL["kucuk"])
+    try:
+        KM_YOL["levha"] = gecici
+        yollar = km_bolge_levha(A, {"ABD": FF["ABD"]})
+    finally:
+        KM_YOL["levha"] = eski
+    out: List[str] = []
+    for i, y in enumerate(sorted(yollar)):
+        hedef = os.path.join(eski, f"levha_ABD_BOLGE_{E['g_levha_no'] + i:02d}.png")
+        if os.path.exists(hedef):
+            raise KMHata(f"levha ezilecekti: {hedef}")
+        shutil.move(y, hedef); out.append(hedef)
+    shutil.rmtree(gecici, ignore_errors=True)
+    log_km.info("goster levha: %s", out)
+    return out
+
+
+def km_goster_kos() -> None:
+    import IZ_KARNE
+    kap = IZ_KARNE.ik_kontrol_kapisi(KM_YOL["onkayit_goster"])
+    log_km.info("kontrol kapısı (goster) açık (%d madde)", kap["n"])
+    tg = json.load(open(KM_YOL["test_goster"])) if os.path.exists(KM_YOL["test_goster"]) else {}
+    if not tg.get("hepsi"):
+        raise KMHata("önce `test` (goster birim testleri) geçmeli; goster koşulmadı")
+    G, FF = km_goster_hesap()
+    tek = km_goster_tek(G, FF)
+    pdf = km_goster_pdf(G, FF)
+    levha_hedef = [os.path.join(KM_YOL["levha"], f"levha_ABD_BOLGE_{KM_ESIK['g_levha_no'] + i:02d}.png") for i in range(3)]
+    for y in levha_hedef:   # yeniden koşuda yalnız bu işin kendi levhaları yenilenir
+        if os.path.exists(y):
+            os.remove(y)
+    levha = km_goster_levha(G, FF)
+    G.to_pickle(KM_YOL["G_goster"])
+    meta = {"tek": tek, "pdf": pdf, "levha": levha, "test": tg, "surum": KM_SURUM + " + goster",
+            "zaman_utc": pd.Timestamp.now(tz="UTC").isoformat()}
+    json.dump(meta, open(KM_YOL["meta_goster"], "w"), default=str, indent=1)
+    km_goster_rapor()
+
+
+def km_goster_rapor() -> None:
+    """§2 raporu (G_goster.pkl + goster_meta.json) + elle yazılan ek (öz denetim, KONTROL LİSTESİ, HATA)."""
+    E = KM_ESIK
+    G = pd.read_pickle(KM_YOL["G_goster"]); meta = json.load(open(KM_YOL["meta_goster"]))
+    k = _km_tr(E["g_kucuk"])
+    L = ["# KÜÇÜK MUM — GÜNLÜK + HAFTALIK ÇAPRAZ TABLO VE GÖRSEL ONAY DOSYASI, 5 Aralık 2026", "",
+         f"**{KM_UYARI_G}** Bu bir ölçüm değildir: sonrası getirisi hesaplanmadı; v2 haftalık BÖLGE listesi değişmedi (csv'den okundu).", "",
+         "Kod: arastirma_cikti/oneri/kucuk_mum_haftalik.py `goster`. İş tanımı: KUCUK_MUM_GOSTER_IS_TANIMI_2026-12-05.md (sha256 "
+         f"{meta['test'].get('iş_tanımı_sha256', '')[:12]}…). Bilgi tarihi <= 4 Aralık 2026.", "",
+         "## TANIM", "",
+         "- Geçerli gün: hacim > 0 ve yüksek > düşük (kilitli / hacimsiz gün atlanır). Günlük boy = (yüksek − düşük) / kapanış.",
+         "- GUNLUK_ORAN = son 20 geçerli günün boy ortancası / ondan önceki 120 geçerli günün boy ortancası (önceki pencerede en az "
+         "100 geçerli gün; yoksa NA). Önceki pencere 120 GEÇERLİ gün olarak okundu (bar değil).",
+         f"- GÜNLÜK KÜÇÜK = GUNLUK_ORAN <= {k}. Haftalık BÖLGE = v2 (K4_SAY >= 3 VE K4_MAX <= 1,50 VE KUTU4 <= 1,50).",
+         "- Evren = v2 havuzu (şartı geçen, süzgece takılmayan): BIST 429, ABD 2.270. ABD BÖLGE 37 hissenin 5'i teyitli devralmadır "
+         "(MG, VRNS, QGEN, CART, LNTH); tablolarda içeridedir, PDF'te yoktur; ayrıca devralmasız satır verilir.", ""]
+    L += ["## ÇAPRAZ TABLO (GÜNLÜK KÜÇÜK x HAFTALIK BÖLGE)", ""]
+    for pz in ("BIST", "ABD"):
+        T = G[G.pazar == pz]
+        L += [f"### {pz} (havuz {len(T)})", "", "| GÜNLÜK KÜÇÜK | BÖLGE evet | BÖLGE hayır | Toplam |", "|---|---|---|---|"]
+        for dr in ("evet", "hayır", "NA"):
+            a = int(((T.g_durum == dr) & T.bolge).sum()); b = int(((T.g_durum == dr) & ~T.bolge).sum())
+            L.append(f"| {dr} | {a} | {b} | {a + b} |")
+        L.append(f"| Toplam | {int(T.bolge.sum())} | {int((~T.bolge).sum())} | {len(T)} |")
+        L.append("")
+        na = T[T.g_durum == "NA"].g_neden.value_counts().to_dict()
+        if na:
+            L.append("NA nedenleri: " + ", ".join(f"{a} {b}" for a, b in na.items()) + " (once_yok = önceki pencerede < 100 geçerli gün; "
+                     "son20_yok = 20 geçerli gün yok).")
+            L.append("")
+    L += ["## BÖLGE OLANLARDA GUNLUK_ORAN", "", "| Pazar | Küme | n | Ortanca | En küçük | En büyük | GÜNLÜK KÜÇÜK | NA |", "|---|---|---|---|---|---|---|---|"]
+    for pz, ad, M in (("BIST", "BÖLGE", G[(G.pazar == "BIST") & G.bolge]), ("ABD", "BÖLGE (37, devralmalar dahil)", G[(G.pazar == "ABD") & G.bolge]),
+                      ("ABD", "BÖLGE devralmasız (32, PDF'tekiler)", G[(G.pazar == "ABD") & G.g_pdf])):
+        v = M.gunluk_oran.dropna()
+        L.append(f"| {pz} | {ad} | {len(M)} | {_km_tr(v.median())} | {_km_tr(v.min())} | {_km_tr(v.max())} | "
+                 f"{int((M.g_durum == 'evet').sum())} | {int((M.g_durum == 'NA').sum())} |")
+    L += ["", "Karşılaştırma için havuzun tamamında GUNLUK_ORAN ortancası: " + ", ".join(
+        f"{pz} {_km_tr(G[G.pazar == pz].gunluk_oran.median())}" for pz in ("BIST", "ABD")) + ".", ""]
+    L += ["## GÜNLÜK KÜÇÜK OLUP HAFTALIK BÖLGE OLMAYANLAR", "",
+          "| Pazar | n | K4_SAY 0 | 1 | 2 | 3+ | KUTU4 ortanca | K4_SAY < 3 | K4_MAX > 1,50 | KUTU4 > 1,50 |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for pz in ("BIST", "ABD"):
+        N = G[(G.pazar == pz) & ~G.bolge & (G.g_durum == "evet")]
+        ks = N.k4_say
+        L.append(f"| {pz} | {len(N)} | {int((ks == 0).sum())} | {int((ks == 1).sum())} | {int((ks == 2).sum())} | {int((ks >= 3).sum())} | "
+                 f"{_km_tr(N.kutu4.median())} | {int((ks < E['b_say_min']).sum())} | {int((N.k4_max > E['b_max']).sum())} | "
+                 f"{int((N.kutu4 > E['b_kutu']).sum())} |")
+    L += ["", "Bir hisse birden çok şarttan kalabilir (son üç sütun toplamı n'den büyük olabilir).", ""]
+    L += ["## TEK TEK DEĞERLER", "", "| Hisse | Pazar | Hafta sonu (cuma) | GUNLUK_ORAN | Son 20 ortanca boy | Önceki 120 ortanca boy | Önceki pencere geçerli gün | "
+          "GÜNLÜK KÜÇÜK | K4_SAY | K4_MED | K4_MAX | KUTU4 | Haftalık BÖLGE | Veri kaynağı / not |", "|" + "---|" * 14]
+    for x in meta["tek"]:
+        gk = x.get("g_kucuk")
+        L.append(f"| {x['sembol']} | {x['pazar']} | {x['cuma']} | {_km_tr(x.get('gunluk_oran'), 3)} | {_km_tr_yuzde(x.get('g_son_med'), 2).lstrip('+')} | "
+                 f"{_km_tr_yuzde(x.get('g_once_med'), 2).lstrip('+')} | {x.get('g_once_n', '-')} | {'evet' if gk else ('hayır' if gk is False else 'NA')} | "
+                 f"{x.get('k4_say', '-')} | {_km_tr(x.get('k4_med'))} | {_km_tr(x.get('k4_max'))} | {_km_tr(x.get('kutu4'))} | "
+                 f"{'EVET' if x.get('bolge_olcu') else 'HAYIR'} | {x.get('kaynak', '')}; veri başı {x.get('veri_bas', '-')}{'; ' + x['not'] if x.get('not') else ''} |")
+    L += ["", "4 Aralık satırlarında haftalık ölçüler o güne kadarki veriyle yeniden hesaplandı ve v2 csv'si ile aynı olmalı; geçmiş tarihler "
+          "(RKLB 13 Mart 2026, TEHOL 13 Aralık 2024) için veri o cumaya kesildi.", ""]
+    L += ["## BÖLGE HİSSELERİ (v2 sırası)", "", "| Pazar | Sıra | Hisse | K4_SAY | K4_MED | GUNLUK_ORAN | Günlük küçük mü | PDF sayfası |", "|---|---|---|---|---|---|---|---|"]
+    sayfa = {(s["pazar"], s["sira"]): s["sayfa"] for s in meta["pdf"]["sayfalar"]}
+    for pz in ("BIST", "ABD"):
+        for _, r in G[(G.pazar == pz) & G.bolge].sort_values("bolge_sira").iterrows():
+            L.append(f"| {pz} | {int(r.bolge_sira)} | {r.sembol} | {int(r.k4_say)} | {_km_tr(r.k4_med)} | {_km_tr(r.gunluk_oran, 3)} | {r.g_durum} | "
+                     f"{sayfa.get((pz, int(r.bolge_sira)), 'yok (teyitli devralma)')} |")
+    p = meta["pdf"]
+    L += ["", "## GÖRSEL ONAY DOSYASI VE LEVHALAR", "",
+          f"- PDF: arastirma_cikti/oneri/{os.path.basename(p['pdf'])} — {p['sayfa']} sayfa (kapak + {p['sayfa'] - 1} hisse), {p['mb']:.2f} MB, "
+          "6 x 9 inç dikey, mumlar vektör.",
+          f"- Kapak özeti: {p['ozet']}",
+          "- Ana modelin göz kapısı için levhalar (scratchpad oneri/kucuk/levha/): " + ", ".join(os.path.basename(y) for y in meta["levha"]) + ".",
+          "- Onay PNG'leri (150 dpi, " + p["png_yol"] + "): " + ", ".join(os.path.basename(x["yol"]) for x in p["png"]) + ".", ""]
+    g = "\n".join(L) + "\n"
+    ek = open(KM_YOL["rapor_ek_goster"], encoding="utf-8").read() if os.path.exists(KM_YOL["rapor_ek_goster"]) else \
+        "\n## KONTROL LİSTESİ\n\n(ek bölüm henüz yazılmadı)\n\n## HATA\n\n(ek bölüm henüz yazılmadı)\n"
+    _km_yaz(KM_YOL["rapor_goster"], g + "\n" + ek)
+    log_km.info("rapor (goster) %s", KM_YOL["rapor_goster"])
+
+
 def _cakisma_kontrol_km(_once=_CK_ONCE_KM, _dosya="kucuk_mum_haftalik.py"):
     """Çakışma kapısı: bu dosya bellekteki mevcut bir adı (başka dosyanın) ezdiyse durur."""
     g = globals(); kayit = g.setdefault("_CK_KAYIT", {})
@@ -1278,12 +1848,17 @@ _cakisma_kontrol_km()
 
 if __name__ == "__main__" and "get_ipython" not in globals():
     ap = argparse.ArgumentParser(description=KM_SURUM)
-    ap.add_argument("komut", choices=["test", "kos", "rapor", "bolge", "bolge_rapor"])
+    ap.add_argument("komut", choices=["test", "kos", "rapor", "bolge", "bolge_rapor", "goster", "goster_rapor"])
     a = ap.parse_args()
     try:
         if a.komut == "test":
             km_test()
             km_bolge_test()          # v2 (ayrı dosya test_bolge.json; v1 test_sonuc.json'a dokunmaz)
+            km_goster_test()         # goster birim testleri (test_goster.json)
+        elif a.komut == "goster":
+            km_goster_kos()
+        elif a.komut == "goster_rapor":
+            km_goster_rapor()
         elif a.komut == "kos":
             km_kos()
         elif a.komut == "bolge":
