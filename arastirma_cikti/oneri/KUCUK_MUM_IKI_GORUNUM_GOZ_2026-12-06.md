@@ -39,3 +39,12 @@ Yani çalışma örneğinde de kod "tamamen doğru" değildi: kodun gördüğü 
 - "Önce süper, sonra ilgisiz" farkı kodun değişmesinden değil GÖRÜNÜMDEN geliyor: çalışma örneğinde kutu son haliyle, sonrasıyla, hisse adıyla ve Cemal'in kendi kutularıyla aynı grafikteydi; kör sette yalnız kodun gördüğü an vardı.
 - Hata ana modelin: kutuyu sonrası görünür biçimde gösterdi ve "çok iyi" sözünü kör set gelmeden iyi işaret saydı.
 - Durum: geçerli bir kutu dedektörü YOK (YK4 kör sette 4 / 16; YK5 ve YK6 gönderilmeden elendi).
+
+## 4. DÜZELTME (aynı gece; Cemal'in itirazı)
+
+Cemal: "dur bir dakika, ben bu yüzden berbat demedim; bana seçilmiş bölge, mumların küçük gelmediği; tamamıyla bir sıçrama noktasına göre gözüme farklı görünüyor olması mı diyorsun".
+
+- 3. bölümdeki 'fark GÖRÜNÜMDEN geliyor' cümlesi ana modelin okumasıdır, kanıtlanmış sonuç değildir; dayanağı yukarıdaki 12 sayfalık kendi göz okumamdır.
+- Kesin olan yalnız kodun aynı olduğudur.
+- Cemal'in ✗'leri doğrudur: o bölgelerde mumlar ona küçük görünmedi. Kodun kusuru: küçüklüğü 156 haftalık ortancaya göre ölçüyor; göz grafikte yanındaki mumlara göre görüyor.
+- Okumanın sınaması Cemal'in gözündedir: 1. bölümün SOL panellerinde mumlar ona küçük geliyorsa okuma yanlıştır (fark hisselerden / kutulardan gelir); gelmiyorsa okuma tutar.
