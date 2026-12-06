@@ -1,0 +1,751 @@
+{
+ "surum": "kucuk_mum_kor_set2 1.0 (2026-12-06)",
+ "tohum": 20261207,
+ "aciklama": "sayfa -> sembol, pazar, kol, t, s, L, T, ölçüler, dönem. YALNIZ ana model açar.",
+ "sayfalar": [
+  {
+   "sembol": "HUBS",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 459,
+   "T": "2023-07-28",
+   "s": 451,
+   "pencere_bas": "2023-06-02",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2023-07-28",
+    "T_son": "2023-07-28",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.11115766281566122,
+    "YON_S": 0.7907966719067928,
+    "YUK_S": 0.8054966955921993,
+    "DUSUS_S": 4.51724193984762,
+    "INCELIK": 0.17831604025605305,
+    "KS_sayi": 8,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 1
+  },
+  {
+   "sembol": "KRTEK",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 662,
+   "T": "2026-01-16",
+   "s": 654,
+   "pencere_bas": "2025-11-21",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2026-01-16",
+    "T_son": "2026-01-16",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.11657554443329032,
+    "YON_S": 0.19691462444418653,
+    "YUK_S": 1.0151234925280999,
+    "DUSUS_S": 4.637575174254074,
+    "INCELIK": 0.2188910054037833,
+    "KS_sayi": 7,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 2
+  },
+  {
+   "sembol": "VERUS",
+   "pazar": "BIST",
+   "kol": "R",
+   "t": 630,
+   "T": "2025-12-19",
+   "s": 622,
+   "pencere_bas": "2025-10-24",
+   "L": 9,
+   "donem": {
+    "tur": "rastgele"
+   },
+   "olcu": {
+    "S": 0.09789994477016534,
+    "YON_S": 0.8023824636575455,
+    "YUK_S": 4.947244377443142,
+    "DUSUS_S": 7.609628400282136,
+    "INCELIK": 0.6501295618140456,
+    "KS_sayi": 0,
+    "KI_gecer": false,
+    "KS_gecer": true
+   },
+   "sayfa": 3
+  },
+  {
+   "sembol": "POET",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 187,
+   "T": "2016-09-16",
+   "s": 177,
+   "pencere_bas": "2016-07-08",
+   "L": 11,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2016-09-16",
+    "T_son": "2016-09-23",
+    "aktif_hafta": 2
+   },
+   "olcu": {
+    "S": 0.13333336512247723,
+    "YON_S": -0.46890268792047074,
+    "YUK_S": 1.2890620616964195,
+    "DUSUS_S": 8.911681118714418,
+    "INCELIK": 0.14464858476470904,
+    "KS_sayi": 9,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 4
+  },
+  {
+   "sembol": "SAFKR",
+   "pazar": "BIST",
+   "kol": "E",
+   "t": 396,
+   "T": "2025-08-22",
+   "s": 388,
+   "pencere_bas": "2025-06-27",
+   "L": 9,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2025-08-22",
+    "T_son": "2025-09-19",
+    "aktif_hafta": 5
+   },
+   "olcu": {
+    "S": 0.11873047071354656,
+    "YON_S": 0.6258879314898924,
+    "YUK_S": 0.8697085163475547,
+    "DUSUS_S": 0.7721725128346515,
+    "INCELIK": 1.126313747111831,
+    "KS_sayi": 7,
+    "KI_gecer": false,
+    "KS_gecer": true
+   },
+   "sayfa": 5
+  },
+  {
+   "sembol": "EUHOL",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 265,
+   "T": "2018-02-09",
+   "s": 257,
+   "pencere_bas": "2017-12-15",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2018-02-09",
+    "T_son": "2018-02-23",
+    "aktif_hafta": 3
+   },
+   "olcu": {
+    "S": 0.09478780186885652,
+    "YON_S": -0.17155844477030027,
+    "YUK_S": 1.0377042596002388,
+    "DUSUS_S": 4.784114792444276,
+    "INCELIK": 0.2169062208204373,
+    "KS_sayi": 7,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 6
+  },
+  {
+   "sembol": "ARCT",
+   "pazar": "ABD",
+   "kol": "E",
+   "t": 542,
+   "T": "2023-10-13",
+   "s": 534,
+   "pencere_bas": "2023-08-18",
+   "L": 9,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2023-10-13",
+    "T_son": "2023-10-13",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.17350362313194065,
+    "YON_S": -0.9548911943266483,
+    "YUK_S": 1.8336790110742611,
+    "DUSUS_S": 4.1317007904691465,
+    "INCELIK": 0.44380730940249197,
+    "KS_sayi": 7,
+    "KI_gecer": false,
+    "KS_gecer": false
+   },
+   "sayfa": 7
+  },
+  {
+   "sembol": "GOZDE",
+   "pazar": "BIST",
+   "kol": "E",
+   "t": 503,
+   "T": "2022-08-26",
+   "s": 489,
+   "pencere_bas": "2022-05-20",
+   "L": 15,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2022-08-26",
+    "T_son": "2022-08-26",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.09022084560828263,
+    "YON_S": 0.7455243209547273,
+    "YUK_S": 1.7259616994666627,
+    "DUSUS_S": 2.9948100164308107,
+    "INCELIK": 0.5763175927679209,
+    "KS_sayi": 12,
+    "KI_gecer": false,
+    "KS_gecer": true
+   },
+   "sayfa": 8
+  },
+  {
+   "sembol": "ANHYT",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 661,
+   "T": "2025-09-05",
+   "s": 653,
+   "pencere_bas": "2025-07-11",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2025-09-05",
+    "T_son": "2025-09-05",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.0945823189881847,
+    "YON_S": 0.21854991813902813,
+    "YUK_S": 1.2576128251171763,
+    "DUSUS_S": 5.29912036971042,
+    "INCELIK": 0.23732482702330102,
+    "KS_sayi": 7,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 9
+  },
+  {
+   "sembol": "KCHOL",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 674,
+   "T": "2025-12-26",
+   "s": 666,
+   "pencere_bas": "2025-10-31",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2025-12-26",
+    "T_son": "2026-01-02",
+    "aktif_hafta": 2
+   },
+   "olcu": {
+    "S": 0.07431907307907851,
+    "YON_S": -0.15876950996232786,
+    "YUK_S": 0.9549068035867909,
+    "DUSUS_S": 5.608889993569977,
+    "INCELIK": 0.1702488022909158,
+    "KS_sayi": 7,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 10
+  },
+  {
+   "sembol": "HYMC",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 343,
+   "T": "2025-01-31",
+   "s": 334,
+   "pencere_bas": "2024-11-29",
+   "L": 10,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2025-01-31",
+    "T_son": "2025-02-14",
+    "aktif_hafta": 3
+   },
+   "olcu": {
+    "S": 0.16353027792984456,
+    "YON_S": -0.20731096782768826,
+    "YUK_S": 0.9603355812452162,
+    "DUSUS_S": 8.038225252986207,
+    "INCELIK": 0.11947109604678605,
+    "KS_sayi": 9,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 11
+  },
+  {
+   "sembol": "FLR",
+   "pazar": "ABD",
+   "kol": "E",
+   "t": 576,
+   "T": "2024-01-19",
+   "s": 568,
+   "pencere_bas": "2023-11-24",
+   "L": 9,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2024-01-19",
+    "T_son": "2024-02-02",
+    "aktif_hafta": 3
+   },
+   "olcu": {
+    "S": 0.08785195181598832,
+    "YON_S": -0.3310154372872548,
+    "YUK_S": 0.7665781423366624,
+    "DUSUS_S": 0.16518384083258586,
+    "INCELIK": 4.6407574643671765,
+    "KS_sayi": 7,
+    "KI_gecer": false,
+    "KS_gecer": true
+   },
+   "sayfa": 12
+  },
+  {
+   "sembol": "ULAS",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 490,
+   "T": "2022-05-27",
+   "s": 482,
+   "pencere_bas": "2022-04-01",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2022-05-27",
+    "T_son": "2022-06-10",
+    "aktif_hafta": 3
+   },
+   "olcu": {
+    "S": 0.11303796383415121,
+    "YON_S": -0.028491416717387686,
+    "YUK_S": 0.9356970262400776,
+    "DUSUS_S": 6.560911825282849,
+    "INCELIK": 0.1426169183731925,
+    "KS_sayi": 7,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 13
+  },
+  {
+   "sembol": "CANTE",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 146,
+   "T": "2024-02-23",
+   "s": 138,
+   "pencere_bas": "2023-12-29",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2024-02-23",
+    "T_son": "2024-03-29",
+    "aktif_hafta": 6
+   },
+   "olcu": {
+    "S": 0.11632901490952162,
+    "YON_S": 0.9912475643420401,
+    "YUK_S": 1.4639164902487731,
+    "DUSUS_S": 11.950545848975361,
+    "INCELIK": 0.12249787656136972,
+    "KS_sayi": 7,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 14
+  },
+  {
+   "sembol": "ELS",
+   "pazar": "ABD",
+   "kol": "R",
+   "t": 207,
+   "T": "2016-12-23",
+   "s": 199,
+   "pencere_bas": "2016-10-28",
+   "L": 9,
+   "donem": {
+    "tur": "rastgele"
+   },
+   "olcu": {
+    "S": 0.034550962548532876,
+    "YON_S": -1.6649844113983028,
+    "YUK_S": 3.1797077587080627,
+    "DUSUS_S": 4.728420766357467,
+    "INCELIK": 0.6724671757918758,
+    "KS_sayi": 0,
+    "KI_gecer": false,
+    "KS_gecer": false
+   },
+   "sayfa": 15
+  },
+  {
+   "sembol": "QUBT",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 293,
+   "T": "2023-02-03",
+   "s": 282,
+   "pencere_bas": "2022-11-18",
+   "L": 12,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2023-02-03",
+    "T_son": "2023-02-03",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.22597445366977842,
+    "YON_S": 0.5960562212553724,
+    "YUK_S": 2.368459323463134,
+    "DUSUS_S": 11.717570050512448,
+    "INCELIK": 0.20212888109506574,
+    "KS_sayi": 10,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 16
+  },
+  {
+   "sembol": "LVS",
+   "pazar": "ABD",
+   "kol": "R",
+   "t": 347,
+   "T": "2019-08-30",
+   "s": 339,
+   "pencere_bas": "2019-07-05",
+   "L": 9,
+   "donem": {
+    "tur": "rastgele"
+   },
+   "olcu": {
+    "S": 0.04697217920660228,
+    "YON_S": -2.441305345354207,
+    "YUK_S": 4.431503976815001,
+    "DUSUS_S": 6.403817475229679,
+    "INCELIK": 0.6920097260667256,
+    "KS_sayi": 2,
+    "KI_gecer": false,
+    "KS_gecer": false
+   },
+   "sayfa": 17
+  },
+  {
+   "sembol": "SHO",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 580,
+   "T": "2024-02-16",
+   "s": 572,
+   "pencere_bas": "2023-12-22",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2024-02-16",
+    "T_son": "2024-02-16",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.06839023102334213,
+    "YON_S": 0.44389480513442237,
+    "YUK_S": 0.44249724571543003,
+    "DUSUS_S": 1.8323228671230432,
+    "INCELIK": 0.24149523735966982,
+    "KS_sayi": 8,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 18
+  },
+  {
+   "sembol": "MAKTK",
+   "pazar": "BIST",
+   "kol": "E",
+   "t": 635,
+   "T": "2025-03-07",
+   "s": 627,
+   "pencere_bas": "2025-01-10",
+   "L": 9,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2025-03-07",
+    "T_son": "2025-03-07",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.0955958985468821,
+    "YON_S": 0.40238452061445773,
+    "YUK_S": 2.156513749675195,
+    "DUSUS_S": 4.230714114323069,
+    "INCELIK": 0.5097280722359199,
+    "KS_sayi": 7,
+    "KI_gecer": false,
+    "KS_gecer": true
+   },
+   "sayfa": 19
+  },
+  {
+   "sembol": "KAPLM",
+   "pazar": "BIST",
+   "kol": "R",
+   "t": 179,
+   "T": "2016-08-26",
+   "s": 171,
+   "pencere_bas": "2016-07-01",
+   "L": 9,
+   "donem": {
+    "tur": "rastgele"
+   },
+   "olcu": {
+    "S": 0.057829509122334866,
+    "YON_S": -0.33255157550539566,
+    "YUK_S": 2.82321712094081,
+    "DUSUS_S": 20.677609726719066,
+    "INCELIK": 0.13653498437455866,
+    "KS_sayi": 5,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 20
+  },
+  {
+   "sembol": "ISBIR",
+   "pazar": "BIST",
+   "kol": "E",
+   "t": 616,
+   "T": "2025-03-07",
+   "s": 607,
+   "pencere_bas": "2025-01-03",
+   "L": 10,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2025-03-07",
+    "T_son": "2025-03-07",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.09792908402117036,
+    "YON_S": -0.859789845229535,
+    "YUK_S": 1.8921258243432937,
+    "DUSUS_S": 7.144597638547938,
+    "INCELIK": 0.2648330836903291,
+    "KS_sayi": 8,
+    "KI_gecer": false,
+    "KS_gecer": false
+   },
+   "sayfa": 21
+  },
+  {
+   "sembol": "GLBE",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 126,
+   "T": "2023-10-13",
+   "s": 118,
+   "pencere_bas": "2023-08-18",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2023-10-13",
+    "T_son": "2023-10-20",
+    "aktif_hafta": 2
+   },
+   "olcu": {
+    "S": 0.1678456733958849,
+    "YON_S": -0.22729343321878015,
+    "YUK_S": 0.8004913959246485,
+    "DUSUS_S": 4.5548583201167885,
+    "INCELIK": 0.17574452149021477,
+    "KS_sayi": 8,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 22
+  },
+  {
+   "sembol": "BALAT",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 456,
+   "T": "2022-02-11",
+   "s": 448,
+   "pencere_bas": "2021-12-17",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2022-02-11",
+    "T_son": "2022-02-18",
+    "aktif_hafta": 2
+   },
+   "olcu": {
+    "S": 0.09908963815866784,
+    "YON_S": -0.48092186217135957,
+    "YUK_S": 0.8438398938204449,
+    "DUSUS_S": 3.957979507152571,
+    "INCELIK": 0.2131996621749858,
+    "KS_sayi": 8,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 23
+  },
+  {
+   "sembol": "JBLU",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 286,
+   "T": "2018-06-29",
+   "s": 278,
+   "pencere_bas": "2018-05-04",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2018-06-29",
+    "T_son": "2018-07-20",
+    "aktif_hafta": 4
+   },
+   "olcu": {
+    "S": 0.062420377847078753,
+    "YON_S": -0.12611218948179256,
+    "YUK_S": 0.540202971709525,
+    "DUSUS_S": 3.84602086808639,
+    "INCELIK": 0.14045762886832858,
+    "KS_sayi": 7,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 24
+  },
+  {
+   "sembol": "RTALB",
+   "pazar": "BIST",
+   "kol": "Y",
+   "t": 390,
+   "T": "2021-11-26",
+   "s": 382,
+   "pencere_bas": "2021-10-01",
+   "L": 9,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2021-11-26",
+    "T_son": "2021-12-10",
+    "aktif_hafta": 3
+   },
+   "olcu": {
+    "S": 0.11580860202178644,
+    "YON_S": 0.4723090605749199,
+    "YUK_S": 1.0641365468660697,
+    "DUSUS_S": 9.610115192688701,
+    "INCELIK": 0.1107308836085187,
+    "KS_sayi": 8,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 25
+  },
+  {
+   "sembol": "CMI",
+   "pazar": "ABD",
+   "kol": "E",
+   "t": 196,
+   "T": "2016-10-07",
+   "s": 188,
+   "pencere_bas": "2016-08-12",
+   "L": 9,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2016-10-07",
+    "T_son": "2016-10-07",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.04293012061234616,
+    "YON_S": 0.6399668144521519,
+    "YUK_S": 2.2292427778158714,
+    "DUSUS_S": 3.018492916187377,
+    "INCELIK": 0.738528411268098,
+    "KS_sayi": 7,
+    "KI_gecer": false,
+    "KS_gecer": true
+   },
+   "sayfa": 26
+  },
+  {
+   "sembol": "SYF",
+   "pazar": "ABD",
+   "kol": "Y",
+   "t": 113,
+   "T": "2016-09-30",
+   "s": 104,
+   "pencere_bas": "2016-07-29",
+   "L": 10,
+   "donem": {
+    "tur": "YK5",
+    "T_ilk": "2016-09-30",
+    "T_son": "2016-09-30",
+    "aktif_hafta": 1
+   },
+   "olcu": {
+    "S": 0.052644259429065136,
+    "YON_S": -0.12036701353230513,
+    "YUK_S": 0.9781555704090334,
+    "DUSUS_S": 5.213040892324268,
+    "INCELIK": 0.18763627422322338,
+    "KS_sayi": 8,
+    "KI_gecer": true,
+    "KS_gecer": true
+   },
+   "sayfa": 27
+  },
+  {
+   "sembol": "DELL",
+   "pazar": "ABD",
+   "kol": "E",
+   "t": 108,
+   "T": "2018-09-14",
+   "s": 100,
+   "pencere_bas": "2018-07-20",
+   "L": 9,
+   "donem": {
+    "tur": "YK4 SIKI",
+    "T_ilk": "2018-09-14",
+    "T_son": "2018-10-05",
+    "aktif_hafta": 4
+   },
+   "olcu": {
+    "S": 0.04242013070499201,
+    "YON_S": 0.8317621790366256,
+    "YUK_S": 1.436607587301042,
+    "DUSUS_S": 0.2811703196330119,
+    "INCELIK": 5.109385617856556,
+    "KS_sayi": 9,
+    "KI_gecer": false,
+    "KS_gecer": true
+   },
+   "sayfa": 28
+  }
+ ]
+}
