@@ -72,3 +72,9 @@ Gösterim: 12 sayfanın hepsine bakıldı; kutular mumların üstünde, tablolar
 3. GEVŞEK düzey aynı bölgeye 2 - 4 iç içe kutu çiziyor (KOCMT g1 - g4; TEHOL g2 - g5; GSDDE g6 - g9).
 4. Cemal'in kısa kutuları (ESAB 8, RKLB 6 hafta) 'en az 9 hafta' şartından kalıyor.
 5. Cemal'in TEHOL 2024 kutusu 'yukarı kayma' şartından kalıyor (+1,35).
+
+## Cemal'in ilk işaretleri (6 Aralık 2026 gece; ön etiketten SONRA eklendi)
+
+- ESAB g4 (s.9): Cemal ✗; ön etiketim DEĞİL: uyumlu (1 / 1; tek işaretle uyum ölçülmez).
+- TEHOL s.3: Cemal kodun görmediği bir kutu çizdi (yaklaşık 2026-01-30 .. 2026-04-03; 10 hafta; okuma kesinliği düşük). Kod görmedi: küçük mum 5 / 10 (SIKI), 7 / 10 (GEVŞEK) ve yukarı kayma +1,53 (sınır +1,00). Kusur listesinin 5. maddesine ikinci örnek.
+- İşaretlenmeyen kutular onaylı sayılmadı. Cemal'in sorusu: 'kod ileriyi görüp mü işaretledi?' -> KUCUK_MUM_KESME_DENETIM_2026-12-06.md (Ç338): görmedi.

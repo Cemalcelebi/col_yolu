@@ -511,5 +511,44 @@
     "olcu": "dar okuma: L 16, gövde yüksekliği 2,32 x S, fitil 2,79, net +0,65, küçük hafta 7 / 16; geniş okuma: L 18, gövde 2,98, fitil 3,56, net +2,27, küçük hafta 7 / 18"
    }
   ]
+ },
+ "cemal_ornek_2026_12_06": {
+  "kaynak": "Çalışma örneği PDF'i (KUCUK_MUM_ORNEK_2026-12-06.pdf; dedektör YK4; Ç337). Cemal'in işaretli PDF'i repoda yok; uçlar ana modelin okuması.",
+  "sozler": [
+   {
+    "tarih": "2026-12-06 gece",
+    "soz": "Bu çok iyi, birkaç hata o da olur; ama asıl merak ettiğim acaba kod ileriyi görüp mü işaretledi; bu olmamalı."
+   }
+  ],
+  "not": "Çalışma örneği ONAY SETİ DEĞİLDİR: ad ve sonrası görünürken işaretlendi; işaretler GERİYE BAKIŞLI etikettir. İşaretlenmeyen kutular onaylı SAYILMAZ (Cemal 'birkaç hata' dedi, hangileri olduğunu yazmadı).",
+  "isaretler": [
+   {
+    "kod": "ESAB_g4_KOD_2025",
+    "pazar": "ABD",
+    "sembol": "ESAB",
+    "sayfa": 9,
+    "tur": "kod_kutusu",
+    "duzey": "GEVŞEK (1,00)",
+    "bolge_ilk": "2025-05-16",
+    "bolge_son": "2025-07-11",
+    "karar": "✗",
+    "olcu": "L 9; küçük hafta (1,00) 7 / 9; gövde yüksekliği 2,20 x S; kayma -0,54 x S",
+    "ana_model_on_etiket": "DEĞİL (gözle mumlar büyük ve zikzak): uyumlu"
+   },
+   {
+    "kod": "TEHOL_CEMAL_2026",
+    "pazar": "BIST",
+    "sembol": "TEHOL",
+    "sayfa": 3,
+    "tur": "cemal_kutusu",
+    "bolge_ilk": "2026-01-30",
+    "bolge_son": "2026-04-03",
+    "karar": "1",
+    "kesinlik": "düşük (PDF üstündeki daire + ✓ çizgisinden okuma; Ocak 2026 çöküşünden sonraki 13,7 - 17,3 bandı; 10 Nisan haftası kırılım)",
+    "gelecek": "GERİYE BAKIŞLI: kutudan sonraki aylar sayfada görünüyordu",
+    "olcu": "L 10; S %13,99; küçük hafta 5 / 10 (0,75) ve 7 / 10 (1,00); gövde yüksekliği 1,79 x S; fitil 2,67; kayma +1,53 x S",
+    "kod_gordu_mu": "hayır: SIKI'da küçük mum az (5 / 10; en çok 2 büyük hafta), GEVŞEK'te 3 büyük hafta (sınır 2) ve iki düzeyde yukarı kayma +1,53 (sınır +1,00). TEHOL'de yukarı kayma kapısına takılan ikinci Cemal kutusu (ilki 2024: +1,35)."
+   }
+  ]
  }
 }
