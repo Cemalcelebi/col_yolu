@@ -17,6 +17,15 @@
      "soz": "Cemal'in haftalık çöl örneği (B02: 2024-10-07 .. 2024-12-13); v2 ve v3'ten geçer."},
     {"kod": "RKLB_DAIRE", "pazar": "ABD", "sembol": "RKLB", "tur": "olumlu", "konu": "haftalik_destek (günlük son bölüm şartından kalır)",
      "karar_gunleri": ["2026-03-13", "2026-03-20"], "zorunlu_karar": "2026-03-20",
-     "soz": "Cemal'in 5 Ara 2026 haftalık RKLB dairesi; v2 haftalık bölgeden geçer, v3 günlük şarttan kalır."}
+     "soz": "Cemal'in 5 Ara 2026 haftalık RKLB dairesi; v2 haftalık bölgeden geçer, v3 günlük şarttan kalır."},
+    {"kod": "KOCMT_K1", "pazar": "BIST", "sembol": "KOCMT", "tur": "olumlu", "konu": "kucuk_mum_bolgesi", "periyot": "haftalik",
+     "bolge_ilk": "2026-03-02", "bolge_son": "2026-06-12", "karar_gunleri": ["2026-05-15", "2026-06-05", "2026-06-12"], "zorunlu_karar": "2026-06-12",
+     "kirilim_haftasi": "2026-06-19", "genis_okuma_ilk": "2025-12-01",
+     "uc_kaynagi": "ana modelin grafik okuması (Cemal'in 6 Ara 2026 ekran görüntüsü, haftalık grafikte '1' daire) + veri; Aralık 2025 - Şubat 2026 haftaları da küçük (geniş okuma)",
+     "soz": "Cemal, 6 Ara 2026: 'benim çizdiğim 1. kutu ... birincide sanki enerji biriktirip zıplama yapacak ve mumlar küçük, bu bariz gözüküyor.' Ayrıca: 'bu kutu uzun olmalı, yani çok sayıda mum içermeli.'"},
+    {"kod": "KOCMT_K2", "pazar": "BIST", "sembol": "KOCMT", "tur": "olumsuz", "konu": "kucuk_mum_bolgesi", "periyot": "haftalik",
+     "bolge_ilk": "2026-10-26", "bolge_son": "2026-12-04", "karar_gunleri": ["2026-12-04"], "zorunlu_karar": "2026-12-04",
+     "uc_kaynagi": "kodun v4 penceresi (son 6 hafta; 4 Ara 2026 taraması BIST grup A #7: BANT_6 1,78; NET_6 -0,23; G5 0,60)",
+     "soz": "Cemal, 6 Ara 2026: 'ikide senin [kodun] çizdiğin: bir zorlama veya pay alım, bir iki zıplama ama mum küçük değil, eğim yukarı değil.'"}
   ]
 }
