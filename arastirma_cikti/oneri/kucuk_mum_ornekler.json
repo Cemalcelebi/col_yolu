@@ -518,6 +518,10 @@
    {
     "tarih": "2026-12-06 gece",
     "soz": "Bu çok iyi, birkaç hata o da olur; ama asıl merak ettiğim acaba kod ileriyi görüp mü işaretledi; bu olmamalı."
+   },
+   {
+    "tarih": "2026-12-06 gece",
+    "soz": "Şimdi kod gerçekten bu kutuları doğru buluyor mu, nasıl öğreneceğiz; yani şimdiye kadarki kutular iyi, sonrasında keskin fiyat hareketi var."
    }
   ],
   "not": "Çalışma örneği ONAY SETİ DEĞİLDİR: ad ve sonrası görünürken işaretlendi; işaretler GERİYE BAKIŞLI etikettir. İşaretlenmeyen kutular onaylı SAYILMAZ (Cemal 'birkaç hata' dedi, hangileri olduğunu yazmadı).",
@@ -549,6 +553,7 @@
     "olcu": "L 10; S %13,99; küçük hafta 5 / 10 (0,75) ve 7 / 10 (1,00); gövde yüksekliği 1,79 x S; fitil 2,67; kayma +1,53 x S",
     "kod_gordu_mu": "hayır: SIKI'da küçük mum az (5 / 10; en çok 2 büyük hafta), GEVŞEK'te 3 büyük hafta (sınır 2) ve iki düzeyde yukarı kayma +1,53 (sınır +1,00). TEHOL'de yukarı kayma kapısına takılan ikinci Cemal kutusu (ilki 2024: +1,35)."
    }
-  ]
+  ],
+  "not_2": "'Şimdiye kadarki kutular iyi' sözü çalışma örneği (ad ve sonrası görünür) için söylendi: görsel onay DEĞİLDİR. Onay kör setle ölçülür: KUCUK_MUM_KOR_SET_2026-12-06.pdf (Ç339)."
  }
 }
