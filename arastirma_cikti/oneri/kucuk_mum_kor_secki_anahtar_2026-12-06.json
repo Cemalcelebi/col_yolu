@@ -1,0 +1,235 @@
+{
+ "surum": "kucuk_mum_kor_secki 1.0 (2026-12-06)",
+ "tohum": 20261209,
+ "aciklama": "yeni sayfa -> küme, eski sayfa, ana modelin etiketi, kaynak. YALNIZ ana model açar.",
+ "sayfalar": [
+  {
+   "kume": "set2",
+   "eski_sayfa": 11,
+   "etiket": "KUTU",
+   "sembol": "HYMC",
+   "pazar": "ABD",
+   "kol": "Y",
+   "T": "2025-01-31",
+   "t": 343,
+   "s": 334,
+   "L": 10,
+   "pencere_bas": "2024-11-29",
+   "kaynak_anahtar_sha256": "fb3d56d386ef53e793b228a3322d7a3d7720e1533d04789b0487791b155d690c",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 1
+  },
+  {
+   "kume": "set2",
+   "eski_sayfa": 9,
+   "etiket": "KUTU",
+   "sembol": "ANHYT",
+   "pazar": "BIST",
+   "kol": "Y",
+   "T": "2025-09-05",
+   "t": 661,
+   "s": 653,
+   "L": 9,
+   "pencere_bas": "2025-07-11",
+   "kaynak_anahtar_sha256": "fb3d56d386ef53e793b228a3322d7a3d7720e1533d04789b0487791b155d690c",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 2
+  },
+  {
+   "kume": "set2",
+   "eski_sayfa": 14,
+   "etiket": "KUTU",
+   "sembol": "CANTE",
+   "pazar": "BIST",
+   "kol": "Y",
+   "T": "2024-02-23",
+   "t": 146,
+   "s": 138,
+   "L": 9,
+   "pencere_bas": "2023-12-29",
+   "kaynak_anahtar_sha256": "fb3d56d386ef53e793b228a3322d7a3d7720e1533d04789b0487791b155d690c",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 3
+  },
+  {
+   "kume": "set2",
+   "eski_sayfa": 13,
+   "etiket": "KUTU",
+   "sembol": "ULAS",
+   "pazar": "BIST",
+   "kol": "Y",
+   "T": "2022-05-27",
+   "t": 490,
+   "s": 482,
+   "L": 9,
+   "pencere_bas": "2022-04-01",
+   "kaynak_anahtar_sha256": "fb3d56d386ef53e793b228a3322d7a3d7720e1533d04789b0487791b155d690c",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 4
+  },
+  {
+   "kume": "set3",
+   "eski_sayfa": 21,
+   "etiket": "KUTU",
+   "sembol": "TUKAS",
+   "pazar": "BIST",
+   "kol": "Y",
+   "T": "2021-07-30",
+   "t": 447,
+   "s": 439,
+   "L": 9,
+   "pencere_bas": "2021-06-04",
+   "kaynak_anahtar_sha256": "93419906d4b5f0d954cd906bfbeaac58807114adb6bd21f49b125d2aea30ea5d",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 5
+  },
+  {
+   "kume": "set3",
+   "eski_sayfa": 27,
+   "etiket": "KUTU",
+   "sembol": "WMB",
+   "pazar": "ABD",
+   "kol": "E",
+   "T": "2017-05-12",
+   "t": 227,
+   "s": 219,
+   "L": 9,
+   "pencere_bas": "2017-03-17",
+   "kaynak_anahtar_sha256": "93419906d4b5f0d954cd906bfbeaac58807114adb6bd21f49b125d2aea30ea5d",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 6
+  },
+  {
+   "kume": "set3",
+   "eski_sayfa": 4,
+   "etiket": "KISMEN (sınır)",
+   "sembol": "NTLA",
+   "pazar": "ABD",
+   "kol": "Y",
+   "T": "2023-08-25",
+   "t": 381,
+   "s": 373,
+   "L": 9,
+   "pencere_bas": "2023-06-30",
+   "kaynak_anahtar_sha256": "93419906d4b5f0d954cd906bfbeaac58807114adb6bd21f49b125d2aea30ea5d",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 7
+  },
+  {
+   "kume": "set3",
+   "eski_sayfa": 20,
+   "etiket": "KISMEN (sınır)",
+   "sembol": "APPS",
+   "pazar": "ABD",
+   "kol": "Y",
+   "T": "2023-09-01",
+   "t": 556,
+   "s": 548,
+   "L": 9,
+   "pencere_bas": "2023-07-07",
+   "kaynak_anahtar_sha256": "93419906d4b5f0d954cd906bfbeaac58807114adb6bd21f49b125d2aea30ea5d",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 8
+  },
+  {
+   "kume": "set3",
+   "eski_sayfa": 7,
+   "etiket": "KUTU",
+   "sembol": "IHEVA",
+   "pazar": "BIST",
+   "kol": "E",
+   "T": "2021-08-06",
+   "t": 448,
+   "s": 439,
+   "L": 10,
+   "pencere_bas": "2021-06-04",
+   "kaynak_anahtar_sha256": "93419906d4b5f0d954cd906bfbeaac58807114adb6bd21f49b125d2aea30ea5d",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 9
+  },
+  {
+   "kume": "set3",
+   "eski_sayfa": 13,
+   "etiket": "KUTU",
+   "sembol": "TDGYO",
+   "pazar": "BIST",
+   "kol": "Y",
+   "T": "2021-09-17",
+   "t": 186,
+   "s": 178,
+   "L": 9,
+   "pencere_bas": "2021-07-23",
+   "kaynak_anahtar_sha256": "93419906d4b5f0d954cd906bfbeaac58807114adb6bd21f49b125d2aea30ea5d",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 10
+  },
+  {
+   "kume": "set2",
+   "eski_sayfa": 25,
+   "etiket": "KUTU",
+   "sembol": "RTALB",
+   "pazar": "BIST",
+   "kol": "Y",
+   "T": "2021-11-26",
+   "t": 390,
+   "s": 382,
+   "L": 9,
+   "pencere_bas": "2021-10-01",
+   "kaynak_anahtar_sha256": "fb3d56d386ef53e793b228a3322d7a3d7720e1533d04789b0487791b155d690c",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 11
+  },
+  {
+   "kume": "set2",
+   "eski_sayfa": 24,
+   "etiket": "KUTU",
+   "sembol": "JBLU",
+   "pazar": "ABD",
+   "kol": "Y",
+   "T": "2018-06-29",
+   "t": 286,
+   "s": 278,
+   "L": 9,
+   "pencere_bas": "2018-05-04",
+   "kaynak_anahtar_sha256": "fb3d56d386ef53e793b228a3322d7a3d7720e1533d04789b0487791b155d690c",
+   "denetim": {
+    "fark_ohlcv": 0,
+    "fark_bagimsiz": 0
+   },
+   "sayfa": 12
+  }
+ ]
+}
