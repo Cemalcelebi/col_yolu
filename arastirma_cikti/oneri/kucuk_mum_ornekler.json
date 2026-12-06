@@ -772,5 +772,305 @@
     "not": "✗ + sayfa altına taşan sapma çizgi"
    }
   ]
+ },
+ "cemal_iki_gorunum_2026_12_06": {
+  "kaynak": "KUCUK_MUM_IKI_GORUNUM_2026-12-06.pdf (kapak + 28 sayfa; sol = kodun ilk gördüğü haftada kesik, sağ = son hali ve sonrası; 1. bölümde ad görünür); Cemal işaretleyip 6 Aralık 2026 gece yükledi (işaretli dosya repoya konmaz)",
+  "soz": "Ya bazı kutuların içindeki mumları oluşturduğu öbek dizilimi de önemli olduğunu anladım ki ana sadece bir düzen içinde olmayan kutu içerisinde mumların hepsi de doji olsa düzen yoksa gözüme uygun gelmiyor",
+  "soz_okuma": "kutunun içindeki mumların oluşturduğu öbek dizilimi de önemli; bir düzen içinde olmayan kutuda mumların hepsi doji olsa bile düzen yoksa gözüme uygun gelmiyor (okuma ana modelin)",
+  "okuma": "bütün işaretler SOL panelin üstünde / boşluğunda; ✓ = kısa sol bacak + uzun dik çizgi, ✗ = kesişen iki çizgi; daire = mum öbeği; çift çizgi = kanal / üçgen; hafta aralıkları grafikten gözle okundu (± 2 hafta); okuma ana modelin (28 sayfanın hepsine bakıldı). ONAY SETİ DEĞİLDİR: ad (1. bölüm) ve sonrası (sağ panel) görünür; işaretler geriye bakışlı etikettir.",
+  "sayfalar": [
+   {
+    "sayfa": 1,
+    "bolum": 1,
+    "isaret": "✗",
+    "not_": "TEHOL SIKI ▲2019-07-12"
+   },
+   {
+    "sayfa": 2,
+    "bolum": 1,
+    "isaret": "✗",
+    "not_": "TEHOL GEVŞEK ▲2022-01-14"
+   },
+   {
+    "sayfa": 3,
+    "bolum": 1,
+    "isaret": "işaretsiz",
+    "not_": "TEHOL GEVŞEK ▲2022-10-07"
+   },
+   {
+    "sayfa": 4,
+    "bolum": 1,
+    "isaret": "daire x2 (hüküm yok)",
+    "not_": "TEHOL SIKI ▲2026-08-28: kodun kutusu (tepedeki yükseliş) daire + dalgalı çizgi; okla bağlı ikinci daire = düşüş sonrası dipte düz küçük mum sırası",
+    "cemal_obek_hafta": [
+     [
+      -31,
+      -20
+     ]
+    ]
+   },
+   {
+    "sayfa": 5,
+    "bolum": 1,
+    "isaret": "daire x2 (hüküm yok)",
+    "not_": "GSDDE SIKI ▲2019-09-13: kodun kutusu daire + dalgalı kuyruk; okla bağlı ikinci daire = düşüşün dibindeki küçük mum sırası",
+    "cemal_obek_hafta": [
+     [
+      -55,
+      -40
+     ]
+    ]
+   },
+   {
+    "sayfa": 6,
+    "bolum": 1,
+    "isaret": "Kutu Değil (el yazısı)",
+    "not_": "GSDDE SIKI ▲2021-01-22: yükselen iki çizgi (kanal) çizdi; kutu yükselen kanalın içinde"
+   },
+   {
+    "sayfa": 7,
+    "bolum": 1,
+    "isaret": "✗",
+    "not_": "GSDDE SIKI ▲2024-09-06"
+   },
+   {
+    "sayfa": 8,
+    "bolum": 1,
+    "isaret": "✗",
+    "not_": "GSDDE SIKI ▲2025-02-21"
+   },
+   {
+    "sayfa": 9,
+    "bolum": 1,
+    "isaret": "✗",
+    "not_": "GSDDE GEVŞEK ▲2025-05-30"
+   },
+   {
+    "sayfa": 10,
+    "bolum": 1,
+    "isaret": "✗",
+    "not_": "GSDDE GEVŞEK ▲2026-04-03"
+   },
+   {
+    "sayfa": 11,
+    "bolum": 1,
+    "isaret": "daire x2 (hüküm yok)",
+    "not_": "RKLB GEVŞEK ▲2023-11-24: kodun kutusu daire + dalgalı çizgi; okla bağlı ikinci daire = dipteki küçük mum sırası",
+    "cemal_obek_hafta": [
+     [
+      -37,
+      -26
+     ]
+    ]
+   },
+   {
+    "sayfa": 12,
+    "bolum": 1,
+    "isaret": "daire x3 + ✗ (kod kutusunun yanında)",
+    "not_": "RKLB SIKI ▲2024-05-17: iki ayrı öbeği daire içine aldı (oklarla), üçüncü daire kodun kutusu ve yanında ✗",
+    "cemal_obek_hafta": [
+     [
+      -61,
+      -50
+     ],
+     [
+      -35,
+      -21
+     ]
+    ]
+   },
+   {
+    "sayfa": 13,
+    "bolum": 2,
+    "isaret": "✓",
+    "not_": "kör set s.2 (kör karar ✓): aynı"
+   },
+   {
+    "sayfa": 14,
+    "bolum": 2,
+    "isaret": "işaretsiz",
+    "not_": "kör set s.6 (kör karar ✗)"
+   },
+   {
+    "sayfa": 15,
+    "bolum": 2,
+    "isaret": "✗",
+    "not_": "kör set s.11 (kör karar ✗): aynı"
+   },
+   {
+    "sayfa": 16,
+    "bolum": 2,
+    "isaret": "çift çizgi: daralan üçgen (hüküm yok)",
+    "not_": "kör set s.13 (kör karar ✓): üst çizgi alçalıyor, alt çizgi yükseliyor; kutu üçgenin ucunda"
+   },
+   {
+    "sayfa": 17,
+    "bolum": 2,
+    "isaret": "çift çizgi: yükselen kanal + tek kavisli çizgi (anlamı belirsiz)",
+    "not_": "kör set s.14 (kör karar ✗)"
+   },
+   {
+    "sayfa": 18,
+    "bolum": 2,
+    "isaret": "çift çizgi: yükselen kanal + kod kutusu daire + ✗",
+    "not_": "kör set s.15 (kör karar ✗): aynı"
+   },
+   {
+    "sayfa": 19,
+    "bolum": 2,
+    "isaret": "✓",
+    "not_": "kör set s.16 (kör karar ✓): aynı"
+   },
+   {
+    "sayfa": 20,
+    "bolum": 2,
+    "isaret": "işaretsiz",
+    "not_": "kör set s.17 (kör karar ✗)"
+   },
+   {
+    "sayfa": 21,
+    "bolum": 2,
+    "isaret": "büyük daire + ok (hüküm yok)",
+    "not_": "kör set s.19 (kör karar ✓): daire kodun 9 haftalık kutusundan çok uzun düz sırayı kapsıyor",
+    "cemal_obek_hafta": [
+     [
+      -28,
+      0
+     ]
+    ]
+   },
+   {
+    "sayfa": 22,
+    "bolum": 2,
+    "isaret": "çift çizgi: daralan + ✗",
+    "not_": "kör set s.20 (kör karar ✗): aynı"
+   },
+   {
+    "sayfa": 23,
+    "bolum": 2,
+    "isaret": "✓",
+    "not_": "kör set s.21 (kör karar ✗): FARKLI (kör sette aynı kesik görünüme ✗ vermişti)"
+   },
+   {
+    "sayfa": 24,
+    "bolum": 2,
+    "isaret": "✗",
+    "not_": "kör set s.23 (kör karar ✗): aynı"
+   },
+   {
+    "sayfa": 25,
+    "bolum": 2,
+    "isaret": "✗",
+    "not_": "kör set s.24 (kör karar ✗): aynı"
+   },
+   {
+    "sayfa": 26,
+    "bolum": 2,
+    "isaret": "✗",
+    "not_": "kör set s.28 (kör karar ✗): aynı"
+   },
+   {
+    "sayfa": 27,
+    "bolum": 2,
+    "isaret": "✗",
+    "not_": "kör set s.30 (kör karar ✗): aynı"
+   },
+   {
+    "sayfa": 28,
+    "bolum": 2,
+    "isaret": "✗",
+    "not_": "kör set s.32 (kör karar ✗): aynı"
+   }
+  ],
+  "ozet": {
+   "bolum1_12_kutu": {
+    "onay": 0,
+    "ret": 8,
+    "ret_sayfalar": [
+     1,
+     2,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12
+    ],
+    "daire_hukumsuz": [
+     4,
+     5,
+     11
+    ],
+    "isaretsiz": [
+     3
+    ]
+   },
+   "bolum2_16_kutu": {
+    "net_isaretli": 11,
+    "kor_setle_ayni": 10,
+    "kor_setten_farkli": [
+     23
+    ],
+    "cizim_hukumsuz": [
+     16,
+     17,
+     21
+    ],
+    "isaretsiz": [
+     14,
+     20
+    ]
+   },
+   "cizimler": {
+    "yukselen_kanal": [
+     6,
+     17,
+     18
+    ],
+    "daralan_ucgen": [
+     16,
+     22
+    ],
+    "obek_dairesi": [
+     4,
+     5,
+     11,
+     12,
+     21
+    ]
+   }
+  },
+  "iki_goz": {
+   "aciklama": "1. bölüm sol panel; ana modelin mühürlü etiketi (KUCUK_MUM_IKI_GORUNUM_GOZ_2026-12-06.md) / Cemal",
+   "ana_model_KUTU": {
+    "sayfalar": [
+     1,
+     5,
+     10,
+     12
+    ],
+    "cemal": "1, 10, 12 ✗; 5 hükümsüz (başka öbeği gösterdi)"
+   },
+   "ana_model_KISMEN": {
+    "sayfalar": [
+     3,
+     6,
+     11
+    ],
+    "cemal": "6 'Kutu Değil'; 3 işaretsiz; 11 hükümsüz (başka öbeği gösterdi)"
+   },
+   "ana_model_DEGIL": {
+    "sayfalar": [
+     2,
+     4,
+     7,
+     8,
+     9
+    ],
+    "cemal": "2, 7, 8, 9 ✗; 4 hükümsüz (başka öbeği gösterdi)"
+   },
+   "net_hukumlu_8_sayfada_uyum": "5 / 8 (KUTU = ✓ sayılırsa); ana modelin gözü Cemal'inkinden GENİŞ: KUTU dediği 4 sayfanın 3'üne Cemal ✗ verdi"
+  },
+  "not": "Dalgalı çizgilerin ve okların anlamı kesin okunamadı (Cemal'e soruldu). 'Düzen'in tanımı Cemal'in sözüyle kesinleşmeden kural / kapı yazılmaz."
  }
 }
