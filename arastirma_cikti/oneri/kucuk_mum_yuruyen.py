@@ -1,0 +1,1440 @@
+"""kucuk_mum_yuruyen.py — YÜRÜYEN KUTU: Cemal'in kutu kurallarını geleceği görmeden (haftalık karar) uygulayan tespit + betimleme.
+Tek dosya, hata yakalama, log, çakışma kapısı, kontrol kapısı, e-posta sızıntı kapısı (6 Aralık 2026 gece).
+
+İş tanımı (bağlayıcı): arastirma_cikti/oneri/KUCUK_MUM_YURUYEN_IS_TANIMI_2026-12-06.md
+Ön kayıt + kontrol kapısı: arastirma_cikti/oneri/KUCUK_MUM_YURUYEN_KONTROL.md (`kos` ölçüden önce IZ_KARNE.ik_kontrol_kapisi ile okur).
+TESPİT + BETİMLEME: kutudan sonraki getiri / isabet ölçülmez ve yazılmaz; 'al / öneri / kesin' yok.
+
+Dedektör YK (iş tanımı §2; eşikler SABİT):
+  haftalık geçerli barlar (günlük geçerli bar: hacim > 0 ve H > L; düzeltilmiş fiyat; haftalama kucuk_mum_yatay._kk_haftalik), b = (H - L) / C.
+  T karar haftası, L = 9 .. 30, pencere = T'de biten son L geçerli hafta; REF = pencere başından önceki en yeni 156 hafta (en az 52), S = REF b ortancası;
+  YK2 (DÜZELTME-1, KUCUK_MUM_YURUYEN_EK_IS_TANIMI_2026-12-06.md): küçük hafta = b <= e x S (ANA e = 0,75; merdiven 0,90, 1,00);
+  G2': pencerenin İLK haftası küçük VE küçük OLMAYAN hafta sayısı <= max(2, floor(0,20 x L)); G3: ln(C_T / O_ilk) >= -1,00 x S.
+  KM (en büyük 2'si atılmış ortalama) / S ve küçük hafta / L yalnız bilgi. (YK1: G2 = KM <= p x S; çıktıları '_yk1' ekiyle.)
+  KUTU(T) = G2' ve G3'ü sağlayan EN UZUN pencere. Art arda aktif haftalar tek KUTU DÖNEMİ (T_ilk, T_son; kutu = T_son penceresi).
+
+Komutlar (KM_SCR ortam değişkeni zorunlu; ham veri ve ara dosyalar KM_SCR/yuruyen/ altında):
+  python arastirma_cikti/oneri/kucuk_mum_yuruyen.py indir [--yeniden]   örnek dosyasındaki 23 sembol, Yahoo günlük 2013-01-01 .. 2026-12-04
+  python arastirma_cikti/oneri/kucuk_mum_yuruyen.py test                sentetik (bağımsız hesapla), Y-T1 kesme testi, K3, ham satır, eşitlik
+  python arastirma_cikti/oneri/kucuk_mum_yuruyen.py kos                 kontrol kapısı -> test geçmiş olmalı -> yürüyüş, kutular csv, §5 tabloları,
+                                                                         rastgele taban -> KM_SCR/yuruyen/kos_sonuc.pkl + rapor (PDF bölümü boş)
+  python arastirma_cikti/oneri/kucuk_mum_yuruyen.py pdf                 Cemal'in işaretleyeceği adsız PDF + levhalar + anahtar + rapor + BITTI
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import math
+import os
+import statistics
+import subprocess
+import sys
+import traceback
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+_CK_ONCE_YR = {k: id(v) for k, v in globals().items()}
+
+# ---------------------------------------------------------------- yollar
+try:
+    _YR_DOSYA = os.path.abspath(__file__)
+except NameError:   # Colab exec()
+    _YR_DOSYA = os.path.abspath(os.path.join("arastirma_cikti", "oneri", "kucuk_mum_yuruyen.py"))
+YR_KLASOR = os.path.dirname(_YR_DOSYA)
+YR_KOK = os.path.dirname(os.path.dirname(YR_KLASOR))
+for _p in (YR_KOK, YR_KLASOR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+YR_SCR = os.environ.get("KM_SCR", "").strip()
+if not YR_SCR:
+    raise RuntimeError("KM_SCR ortam değişkeni yok: scratch klasörünü verin (KM_SCR=<scratchpad>/oneri)")
+YR_SCR = os.path.abspath(YR_SCR)
+os.environ["KM_SCR"] = YR_SCR
+
+import kucuk_mum_yatay as KY   # noqa: E402  (yalnız okunur; dosya DEĞİŞMEZ)
+KMH = KY.KMH                    # kucuk_mum_haftalik (yalnız okunur; dosya DEĞİŞMEZ)
+
+YR_ARA = os.path.join(YR_SCR, "yuruyen")
+os.makedirs(YR_ARA, exist_ok=True)
+YR_SURUM = "kucuk_mum_yuruyen 2.0 (2026-12-06; YK2 = DÜZELTME-1)"
+YR_ETIKET = "2026-12-06"
+YR_KONTROL = os.path.join(YR_KLASOR, "KUCUK_MUM_YURUYEN_KONTROL.md")
+YR_ORNEK = os.path.join(YR_KLASOR, "kucuk_mum_ornekler.json")
+YR_FIYAT = os.path.join(YR_ARA, "fiyat_uzun.pkl")
+YR_INDIR_DURUM = os.path.join(YR_ARA, "indir_durum.json")
+YR_TEST_SON = os.path.join(YR_ARA, "test_son.json")
+YR_KOS_SON = os.path.join(YR_ARA, "kos_sonuc.pkl")
+YR_PDF_META = os.path.join(YR_ARA, "pdf_meta.json")
+YR_ANAHTAR = os.path.join(YR_ARA, "anahtar.json")
+YR_BAGIMSIZ = os.path.join(YR_ARA, "bagimsiz.json")
+YR_GUNLUK = os.path.join(YR_ARA, "komut_gunlugu.json")
+YR_BITTI = os.path.join(YR_ARA, "BITTI_YURUYEN2.md")              # YK2 (YK1: BITTI_YURUYEN.md)
+YR_KOS_YK1 = os.path.join(YR_ARA, "kos_sonuc_yk1.pkl")             # YK1 koşusu (yan yana özet için; yalnız okunur)
+YR_CSV = os.path.join(YR_KLASOR, f"kucuk_mum_yuruyen_kutular_{YR_ETIKET}.csv")
+YR_RAPOR = os.path.join(YR_KLASOR, f"KUCUK_MUM_YURUYEN_{YR_ETIKET}.md")
+YR_PDF = os.path.join(YR_KLASOR, f"KUCUK_MUM_YURUYEN_{YR_ETIKET}.pdf")
+
+# ---------------------------------------------------------------- EŞİKLER / PARAMETRELER (iş tanımı; sonuca göre DEĞİŞMEZ)
+YR_ESIK: Dict[str, Any] = {
+    "L_min": 9, "L_max": 30, "ref_n": 156, "ref_min": 52, "atla": 2, "fazla_pay": 0.20, "fazla_min": 2, "p_ana": 0.75, "p_merdiven": (0.75, 0.90, 1.00), "g3": -1.00,
+    "yuru_bas": 52, "once_n": 26, "supheli_ln": 0.70, "eps": 1e-12,
+    "veri_bas": "2013-01-01", "veri_son": "2026-12-04", "fon_krizi": "2026-08-31",
+    "rastgele_n": 200, "rastgele_tohum": 20261206,
+    "pdf_bas": "2016-01-01", "pdf_son": "2019-12-31", "pdf_grafik_bas": "2014-01-01", "pdf_secim_bas": "2014-01-01",
+    "pdf_secim_son": "2018-12-31", "pdf_gecerli_min": 0.95, "pdf_pazar_n": 2, "pdf_birles": 4, "pdf_yakin": 52, "pdf_bos": 52,
+    "pdf_sayfa_hedef": (20, 36), "pdf_sayfa": (7.2, 10.2), "pdf_mb": 15.0, "levha_n": 6, "levha_dpi": 65,
+    "yt1_sembol_n": 4, "sentetik_S": 0.06,
+}
+YR_UYARI = "Tespit denemesi; ölçülmüş sinyal değil. Getiri, yön ve isabet yazılmaz; karar senin."
+YR_HATA: List[str] = [          # bulunan hatalar (rapora 'HATA' başlığıyla; ana model IK_HATA'ya işler)
+    "Y-H1 (kendi, ön kayıt biçimi): KUCUK_MUM_YURUYEN_KONTROL.md K6 satırındaki '|ln|' yazımı tablo ayıracını bozdu; kontrol kapısı K6'yı "
+    "eksik saydı ve ilk `kos` başlamadı (kapı doğru çalıştı). Metin 'mutlak ln' olarak düzeltildi; anlam değişmedi; sonuç okunmadan önce.",
+    "Y-H2 (kendi, kod): kısa seride (MAIR, 34 geçerli hafta < 52 + 9) yr_yuru sütunsuz boş tablo döndürdü; ikinci `kos` KeyError ile durdu. "
+    "Boş tabloya sütunlar eklendi; sonuç okunmadan önce; dedektör değişmedi.",
+    "Y-H3 (kendi, rapor biçimi): rapor veri tablosu başlığındaki '|ln|' markdown tablosunu bozuyordu; 'mutlak ln' yapıldı.",
+    "Y-H4 (iş tanımı yazımı, ana model; DÜZELTME-1): YK1'de G2 pencere ORTALAMASIYDI; sentetik POZ 3. haftada görüldü, NEG-i / ii / iv kutu "
+    "sayıldı, 0,90 / 1,00'da rastgele taban gerçeği geçti. YK2 (küçük hafta SAYISI, ilk hafta küçük) ile yeniden koşuldu; YK1 çıktıları '_yk1'.",
+    "Y-H5 (kendi, PDF biçimi; YK1): 3 kutu satırlı sayfada başlık üst grafiğin başlığıyla çakışıyordu ve dönem sonu 26 hafta noktasına denk "
+    "gelince sayfa 'boş' etiketli kalıyordu; ikisi de gösterim düzeltmesi (sonuç değişmedi).",
+]
+YR_AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+
+log_yr = logging.getLogger("kucuk_mum_yuruyen")
+if not log_yr.handlers:
+    log_yr.setLevel(logging.INFO)
+    log_yr.propagate = False
+    _fmt_yr = logging.Formatter("%(asctime)s %(levelname)s yr: %(message)s", "%H:%M:%S")
+    for _h in (logging.StreamHandler(sys.stderr), logging.FileHandler(os.path.join(YR_ARA, "kucuk_mum_yuruyen.log"), encoding="utf-8")):
+        _h.setFormatter(_fmt_yr)
+        log_yr.addHandler(_h)
+
+
+class YRHata(RuntimeError):
+    pass
+
+
+# ============================================================ 0) YARDIMCI
+def _yr_yaz(yol: str, metin: str) -> None:
+    """E-posta sızıntı kapısından geçirip yazar; commit'li dosyanın üzerine yazmaz (yalnız repo içi)."""
+    KMH.km_sizinti_kapisi(metin, os.path.basename(yol))
+    if yol.startswith(YR_KOK + os.sep) and os.path.exists(yol) and KMH._km_git_izli(yol):
+        raise YRHata(f"commit'li dosyanın üzerine yazılmaz: {yol}")
+    gec = yol + ".yaziliyor"
+    with open(gec, "w", encoding="utf-8") as f:
+        f.write(metin)
+    os.replace(gec, yol)
+
+
+def _yr_ser(x: Any) -> Any:
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, (np.floating,)):
+        return None if np.isnan(x) else float(x)
+    if isinstance(x, (np.bool_,)):
+        return bool(x)
+    return str(x)
+
+
+def _yr_json(yol: str, veri: Any) -> None:
+    _yr_yaz(yol, json.dumps(veri, indent=1, ensure_ascii=False, default=_yr_ser))
+
+
+def _yr_pkl(obj: Any, yol: str) -> None:
+    gec = yol + ".yaziliyor"
+    pd.to_pickle(obj, gec)
+    os.replace(gec, yol)
+
+
+def _f(v: Any, nd: int = 2, isaret: bool = False) -> str:
+    try:
+        x = float(v)
+    except Exception:
+        return "-"
+    if not np.isfinite(x):
+        return "-"
+    s = f"{x:+.{nd}f}" if isaret else f"{x:.{nd}f}"
+    return s.replace(".", ",")
+
+
+def _yuz(v: Any, nd: int = 1) -> str:
+    try:
+        x = float(v)
+    except Exception:
+        return "-"
+    return "-" if not np.isfinite(x) else f"%{100 * x:.{nd}f}".replace(".", ",")
+
+
+def _gun(t: Any) -> str:
+    t = pd.Timestamp(t)
+    return f"{t.day} {YR_AY[t.month - 1]} {t.year}"
+
+
+def _d(t: Any) -> str:
+    return pd.Timestamp(t).date().isoformat()
+
+
+def _yr_gunluk_kayit(komut: str, kod: int, not_: str = "") -> None:
+    try:
+        G = json.load(open(YR_GUNLUK, encoding="utf-8")) if os.path.exists(YR_GUNLUK) else []
+    except Exception:
+        G = []
+    G.append({"komut": komut, "exit": kod, "zaman": pd.Timestamp.now(tz="UTC").isoformat(), "not": not_[:300]})
+    _yr_json(YR_GUNLUK, G)
+
+
+# ============================================================ 1) VERİ
+def yr_semboller() -> List[Dict[str, str]]:
+    """kucuk_mum_ornekler.json içindeki bütün semboller (ornekler + cemal_isaret olumlu / olumsuz / onay). Dosya yalnız okunur."""
+    J = json.load(open(YR_ORNEK, encoding="utf-8"))
+    out: Dict[str, str] = {}
+    kaynak = list(J.get("ornekler", []))
+    ci = J.get("cemal_isaret_2026_12_06", {})
+    for k in ("olumlu", "olumsuz", "onay"):
+        kaynak += list(ci.get(k, []))
+    for o in kaynak:
+        s, pz = str(o["sembol"]).upper(), str(o["pazar"]).upper()
+        if s in out and out[s] != pz:
+            raise YRHata(f"örnek dosyasında {s} iki pazarda: {out[s]} / {pz}")
+        out[s] = pz
+    return [{"sembol": s, "pazar": out[s]} for s in sorted(out)]
+
+
+def _yr_yahoo_ad(s: str, pz: str) -> str:
+    return s + ".IS" if pz == "BIST" else s
+
+
+def yr_indir(yeniden: bool = False) -> Dict[str, Any]:
+    """Yahoo günlük OHLCV 2013-01-01 .. 2026-12-04 (ham, auto_adjust=False; Adj Close ayrı). kucuk_mum_haftalik._km_yf_parti ile
+    (genel istemci; kimlik / e-posta yok; ağ engeli dolanılmaz). İnmeyen sembol rapora yazılır, uydurulmaz."""
+    import time
+    E = YR_ESIK
+    if os.path.exists(YR_FIYAT) and not yeniden:
+        raise YRHata(f"fiyat dosyası zaten var: {YR_FIYAT} (yenilemek için --yeniden)")
+    S = yr_semboller()
+    tk = {_yr_yahoo_ad(x["sembol"], x["pazar"]): x for x in S}
+    son = pd.Timestamp(E["veri_son"])
+    bit = (son + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    t0 = time.time()
+    R = KMH._km_yf_parti(list(tk), E["veri_bas"], bit, False)
+    kalan = [t for t in tk if t not in R]
+    for t in kalan:                      # ikinci tur tek tek
+        time.sleep(2.0)
+        R.update(KMH._km_yf_parti([t], E["veri_bas"], bit, False))
+    V: Dict[str, pd.DataFrame] = {}
+    dur: Dict[str, Any] = {"istenen": len(tk), "bas": E["veri_bas"], "son": E["veri_son"], "semboller": {}, "inmeyen": {}}
+    for t, x in tk.items():
+        d = R.get(t)
+        if d is None or not len(d):
+            dur["inmeyen"][x["sembol"]] = "Yahoo boş / inmedi"
+            continue
+        d = d[["Open", "High", "Low", "Close", "Adj Close", "Volume"]].astype(float)
+        d = d[d.index <= son]
+        if len(d) and d.index.max() > son:
+            raise YRHata(f"K2: {t} karar sonrası bar kaldı")
+        V[x["sembol"]] = d
+        g = (d["Volume"] > 0) & (d["High"] > d["Low"])
+        dur["semboller"][x["sembol"]] = {"pazar": x["pazar"], "yahoo": t, "bar": int(len(d)), "gecerli_gun": int(g.sum()),
+                                        "ilk": _d(d.index.min()), "son": _d(d.index.max())}
+    if not V:
+        raise YRHata("hiçbir sembol inmedi (ağ / Yahoo); fiyat dosyası yazılmadı")
+    dur["inen"] = len(V)
+    dur["sure_sn"] = round(time.time() - t0, 1)
+    dur["tutarlilik"] = yr_tutarlilik(V, {x["sembol"]: x["pazar"] for x in S})
+    _yr_pkl({"veri": V, "pazar": {x["sembol"]: x["pazar"] for x in S}, "hata": dur["inmeyen"],
+             "zaman": pd.Timestamp.now(tz="UTC").isoformat()}, YR_FIYAT)
+    _yr_json(YR_INDIR_DURUM, dur)
+    log_yr.info("indir: %d / %d sembol indi (%.0f sn); inmeyen: %s", len(V), len(tk), dur["sure_sn"], sorted(dur["inmeyen"]) or "yok")
+    return dur
+
+
+def yr_tutarlilik(V: Dict[str, pd.DataFrame], pazar: Dict[str, str]) -> List[Dict[str, Any]]:
+    """Son 2 yıl: mevcut KM_SCR/bist/fiyat.pkl ve KM_SCR/abd/fiyat/fiyat.pkl ile aynı tarih aralığında haftalık b ortancası ve hafta sayısı."""
+    out: List[Dict[str, Any]] = []
+    eski: Dict[str, Dict[str, pd.DataFrame]] = {}
+    for pz, yol in (("BIST", os.path.join(YR_SCR, "bist", "fiyat.pkl")), ("ABD", os.path.join(YR_SCR, "abd", "fiyat", "fiyat.pkl"))):
+        try:
+            X = pd.read_pickle(yol)
+            eski[pz] = X["veri"] if isinstance(X, dict) and "veri" in X else X
+        except Exception as ex:
+            log_yr.warning("tutarlılık: %s okunamadı: %s", yol, ex)
+            eski[pz] = {}
+    for s, d in sorted(V.items()):
+        e = eski.get(pazar.get(s, ""), {}).get(s)
+        if e is None or not len(e) or "Adj Close" not in e.columns:
+            out.append({"sembol": s, "durum": "eski veride yok"})
+            continue
+        e = e[e.index <= pd.Timestamp(YR_ESIK["veri_son"])]
+        bas = max(e.index.min(), d.index.min())
+        son = min(e.index.max(), d.index.max())
+        wy = yr_haftalik(d[(d.index >= bas) & (d.index <= son)])
+        we = yr_haftalik(e[(e.index >= bas) & (e.index <= son)].astype(float))
+        out.append({"sembol": s, "bas": _d(bas), "son": _d(son), "hafta_yeni": int(len(wy)), "hafta_eski": int(len(we)),
+                    "b_ort_yeni": float(wy["b"].median()), "b_ort_eski": float(we["b"].median()),
+                    "fark": float(wy["b"].median() / we["b"].median() - 1) if len(we) else np.nan})
+    return out
+
+
+def yr_veri() -> Tuple[Dict[str, pd.DataFrame], Dict[str, str], Dict[str, str]]:
+    if not os.path.exists(YR_FIYAT):
+        raise YRHata(f"önce `indir`: {YR_FIYAT} yok")
+    X = pd.read_pickle(YR_FIYAT)
+    son = pd.Timestamp(YR_ESIK["veri_son"])
+    for s, d in X["veri"].items():
+        if len(d) and d.index.max() > son:
+            raise YRHata(f"K2: {s} verisinde {son.date()} sonrası bar var")
+    return X["veri"], X["pazar"], X.get("hata", {})
+
+
+def yr_gunluk(d: pd.DataFrame) -> pd.DataFrame:
+    """Geçerli günlük bar (hacim > 0 ve H > L; kucuk_mum_yatay._kk_gunluk), düzeltilmiş O / H / L (x Adj Close / Close), C = Adj Close."""
+    d = d.sort_index()
+    f = (d["Adj Close"] / d["Close"]).replace([np.inf, -np.inf], np.nan).fillna(1.0)
+    a = pd.DataFrame({"Open": d["Open"] * f, "High": d["High"] * f, "Low": d["Low"] * f, "Close": d["Adj Close"],
+                      "Volume": d["Volume"]}, index=d.index).dropna()
+    return KY._kk_gunluk(a)
+
+
+def yr_haftalik(d: pd.DataFrame) -> pd.DataFrame:
+    """Haftalık geçerli barlar: kucuk_mum_yatay._kk_haftalik (aynen; index = hafta Cuma'sı) + b = (H - L) / C."""
+    w = KY._kk_haftalik(yr_gunluk(d))
+    w = w[w["n"] > 0].copy()
+    w["b"] = (w["High"] - w["Low"]) / w["Close"]
+    return w
+
+
+def yr_supheli(w: pd.DataFrame) -> List[Tuple[str, float]]:
+    r = np.log(w["Close"] / w["Close"].shift(1))
+    m = r.abs() > YR_ESIK["supheli_ln"]
+    return [(_d(t), float(v)) for t, v in r[m].items()]
+
+
+# ============================================================ 2) DEDEKTÖR YK
+def yr_karar(b: np.ndarray, O: np.ndarray, C: np.ndarray, p_list: Tuple[float, ...] = None) -> Dict[float, Optional[Dict[str, Any]]]:
+    """KARAR FONKSİYONU: yalnız verilen dizileri görür; T = son eleman. Her eşik için en uzun geçen pencere (yoksa None)."""
+    E = YR_ESIK
+    p_list = p_list or E["p_merdiven"]
+    t = len(b) - 1
+    out: Dict[float, Optional[Dict[str, Any]]] = {p: None for p in p_list}
+    for L in range(E["L_max"], E["L_min"] - 1, -1):          # en uzun önce
+        s = t - L + 1
+        if s < E["ref_min"]:
+            continue
+        ref = b[max(0, s - E["ref_n"]):s]
+        if len(ref) < E["ref_min"]:
+            continue
+        S = float(np.median(ref))
+        win = b[s:t + 1]
+        top2 = float(np.partition(win, L - E["atla"])[L - E["atla"]:].sum())
+        KM = (float(win.sum()) - top2) / (L - E["atla"])
+        yon = float(np.log(C[t] / O[s]))
+        if not (S > 0 and yon >= E["g3"] * S - E["eps"]):
+            continue
+        izin = max(E["fazla_min"], int(math.floor(E["fazla_pay"] * L + 1e-9)))
+        for p in p_list:
+            if out[p] is not None:
+                continue
+            esik = p * S + E["eps"]
+            if win[0] > esik:                                   # G2': ilk hafta küçük
+                continue
+            ks = int((win <= esik).sum())
+            if L - ks <= izin:                                  # G2': küçük olmayan <= max(2, floor(0,20 L))
+                out[p] = {"L": L, "s": s, "KM": KM, "S": S, "YON_S": yon / S, "KS": ks}
+        if all(v is not None for v in out.values()):
+            break
+    return out
+
+
+def yr_yuru(w: pd.DataFrame) -> pd.DataFrame:
+    """Yürüyüş: her hafta t >= 52 için yr_karar(b[:t+1], ...). Geleceğe bakma yapısal olarak yok (dilim)."""
+    E = YR_ESIK
+    b = w["b"].to_numpy(float); O = w["Open"].to_numpy(float); C = w["Close"].to_numpy(float)
+    rows = []
+    for t in range(E["yuru_bas"], len(w)):
+        k = yr_karar(b[:t + 1], O[:t + 1], C[:t + 1])
+        r: Dict[str, Any] = {"t": t, "hafta": w.index[t], "karar_var": (t - E["L_min"] + 1) >= E["ref_min"]}
+        for p, v in k.items():
+            r[f"aktif_{p}"] = v is not None
+            for key in ("L", "s", "KM", "S", "YON_S", "KS"):
+                r[f"{key}_{p}"] = (v or {}).get(key, np.nan)
+        rows.append(r)
+    kol = ["t", "hafta", "karar_var"] + [f"{k}_{p}" for p in E["p_merdiven"] for k in ("aktif", "L", "s", "KM", "S", "YON_S", "KS")]
+    return pd.DataFrame(rows, columns=kol)            # kısa seride (yürüyüş yok) de sütunlar var
+
+
+def yr_donemler(w: pd.DataFrame, Y: pd.DataFrame, p: float) -> List[Dict[str, Any]]:
+    """Kutu dönemleri (art arda aktif haftalar). Kutu = T_son penceresi; bilgi sütunları; çıkış yönü (yalnız csv)."""
+    E = YR_ESIK
+    b = w["b"].to_numpy(float); C = w["Close"].to_numpy(float); H = w["High"].to_numpy(float); Lo = w["Low"].to_numpy(float)
+    O = w["Open"].to_numpy(float)
+    ak = Y[f"aktif_{p}"].to_numpy(bool); tt = Y["t"].to_numpy(int)
+    D: List[Dict[str, Any]] = []
+    i = 0
+    while i < len(Y):
+        if not ak[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(Y) and ak[j + 1] and tt[j + 1] == tt[j] + 1:
+            j += 1
+        t_ilk, t_son = int(tt[i]), int(tt[j])
+        rr = Y.iloc[j]
+        L, s = int(rr[f"L_{p}"]), int(rr[f"s_{p}"])
+        KM, S = float(rr[f"KM_{p}"]), float(rr[f"S_{p}"])
+        tav, tab = float(H[s:t_son + 1].max()), float(Lo[s:t_son + 1].min())
+        if t_son + 1 < len(w):
+            c1 = C[t_son + 1]
+            cik = "YUKARI" if c1 > tav else ("AŞAĞI" if c1 < tab else "İÇERİDE")
+        else:
+            cik = "VERİ SONU"
+        bir = int(np.nanmin(Y[f"s_{p}"].to_numpy(float)[i:j + 1]))
+        once = b[max(0, s - E["once_n"]):s]
+        D.append({"esik": p, "T_ilk": w.index[t_ilk], "T_son": w.index[t_son], "t_ilk": t_ilk, "t_son": t_son, "s": s,
+                  "bas": w.index[s], "birlesim_bas": w.index[bir], "s_birlesim": bir, "aktif_hafta": t_son - t_ilk + 1, "L": L,
+                  "KM": KM, "S": S, "KM_S": KM / S, "KUCUK_L": float(rr[f"KS_{p}"]) / L, "YON_S": float(np.log(C[t_son] / O[s]) / S),
+                  "YUKSEKLIK_S": float((tav - tab) / np.median(C[s:t_son + 1]) / S), "ONCE26_S": float(np.median(once) / S) if len(once) else np.nan,
+                  "tavan": tav, "taban": tab, "cikis": cik})
+        i = j + 1
+    for k, x in enumerate(D):
+        onc = [y["KM"] for y in D[:k] if y["t_son"] < x["t_ilk"]]
+        x["ORAN_ONCEKI"] = float(x["KM"] / np.median(onc)) if onc else np.nan
+        x["kutu_no"] = k + 1
+    return D
+
+
+def yr_matris(b: np.ndarray, O: np.ndarray, C: np.ndarray, p_list: Tuple[float, ...] = None) -> Dict[float, np.ndarray]:
+    """Hızlı (vektör) sürüm: her t için en uzun geçen L (0 = yok). Yalnız rastgele taban ve eşitlik denetimi için; yr_karar ile birebir
+    denetlenir (test T-ESIT)."""
+    from numpy.lib.stride_tricks import sliding_window_view
+    E = YR_ESIK
+    p_list = p_list or E["p_merdiven"]
+    n = len(b)
+    RM = pd.Series(b).rolling(E["ref_n"], min_periods=E["ref_min"]).median().to_numpy()
+    best = {p: np.zeros(n, dtype=int) for p in p_list}
+    for L in range(E["L_min"], E["L_max"] + 1):
+        if n < L:
+            break
+        W = sliding_window_view(b, L)
+        top2 = np.partition(W, L - E["atla"], axis=1)[:, L - E["atla"]:].sum(1)
+        KM = (W.sum(1) - top2) / (L - E["atla"])
+        t = np.arange(L - 1, n); s = t - L + 1
+        ok_s = s >= E["ref_min"]
+        S = np.where(ok_s, RM[np.maximum(s - 1, 0)], np.nan)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            yon = np.log(C[t] / O[s])
+            g3 = (S > 0) & (yon >= E["g3"] * S - E["eps"])
+        izin = max(E["fazla_min"], int(math.floor(E["fazla_pay"] * L + 1e-9)))
+        for p in p_list:
+            esik = p * S + E["eps"]
+            with np.errstate(invalid="ignore"):
+                ks = (W <= esik[:, None]).sum(1)
+                ok = ok_s & g3 & (W[:, 0] <= esik) & ((L - ks) <= izin)
+            best[p][t[ok]] = L
+    for p in p_list:
+        best[p][:E["yuru_bas"]] = 0
+    return best
+
+
+def _yr_kosu_say(a: np.ndarray) -> int:
+    a = np.asarray(a, bool)
+    return int(a[0]) + int(np.sum(a[1:] & ~a[:-1])) if len(a) else 0
+
+
+# ============================================================ 3) TEST
+def _yr_oracle(b: List[float], O: List[float], C: List[float], p: float) -> List[int]:
+    """BAĞIMSIZ hesap (testin beklentisi): düz Python, statistics.median, listeler. Her t için en uzun geçen L (0 = yok)."""
+    out = []
+    for t in range(len(b)):
+        best = 0
+        if t >= 52:
+            for L in range(9, 31):
+                s = t - L + 1
+                if s < 52:
+                    continue
+                ref = b[max(0, s - 156):s]
+                S = statistics.median(ref)
+                pen = b[s:t + 1]
+                kucuk_olmayan = len([x for x in pen if x > p * S + 1e-12])
+                izin = 2 if L < 15 else (3 if L < 20 else (4 if L < 25 else (5 if L < 30 else 6)))   # max(2, floor(0,20 L)) elle
+                yon = math.log(C[t] / O[s])
+                if pen[0] <= p * S + 1e-12 and kucuk_olmayan <= izin and yon >= -S - 1e-12:
+                    best = L
+        out.append(best)
+    return out
+
+
+def _yr_oracle_donem(best: List[int]) -> List[Tuple[int, int, int]]:
+    """(t_ilk, t_son, pencere başı s = t_son - L + 1) listesi."""
+    D, t = [], 0
+    while t < len(best):
+        if best[t]:
+            u = t
+            while u + 1 < len(best) and best[u + 1]:
+                u += 1
+            D.append((t, u, u - best[u] + 1))
+            t = u + 1
+        else:
+            t += 1
+    return D
+
+
+YR_NORMAL_DESEN = (0.90, 0.92, 0.95, 1.00, 1.00, 1.10, 1.20, 1.30, 1.50)   # normal hafta b / S0 (ortanca 1,00; 0,75 altına inmez)
+
+
+def _yr_sentetik(parcalar: List[Tuple[int, Any, Any]], tohum: int = 0) -> pd.DataFrame:
+    """BELİRLENİMCİ haftalık sentetik seri (ek iş tanımı). parca = (hafta sayısı, b çarpanı, getiri (S0 biriminde)).
+    b çarpanı: 'n' = normal desen (YR_NORMAL_DESEN döngüsü; S'in 0,90 - 1,50 katı), sayı ya da liste. Getiri: 'n' = ±0,3 S0 zikzak
+    (sürüklenmesiz), sayı ya da liste. Açılış = önceki kapanış; fitil payı gövdenin iki yanına eşit. Rastgelelik yok (tohum kullanılmaz)."""
+    S0 = YR_ESIK["sentetik_S"]
+    rows, c, sayac = [], 100.0, 0
+    for n, bm, rt in parcalar:
+        for k in range(n):
+            if bm == "n":
+                m = YR_NORMAL_DESEN[sayac % len(YR_NORMAL_DESEN)]
+            else:
+                m = bm[k] if isinstance(bm, (list, tuple)) else bm
+            if rt == "n":
+                r = 0.3 if sayac % 2 == 0 else -0.3
+            else:
+                r = rt[k] if isinstance(rt, (list, tuple)) else rt
+            sayac += 1
+            r *= S0
+            bb = S0 * m
+            o = c; cl = o * math.exp(r)
+            ek = max(bb * cl - abs(cl - o), 0.02 * bb * cl)
+            h, lo = max(o, cl) + ek / 2, min(o, cl) - ek / 2
+            rows.append((o, h, lo, cl)); c = cl
+    w = pd.DataFrame(rows, columns=["Open", "High", "Low", "Close"],
+                     index=pd.date_range("2000-01-07", periods=len(rows), freq="W-FRI"))
+    w["b"] = (w["High"] - w["Low"]) / w["Close"]
+    return w
+
+
+def _yr_sent_vakalar() -> List[Dict[str, Any]]:
+    """Ek iş tanımı sentetik vakaları (segment = ölçülen bölüm; önce 120 normal hafta, sonra 30 normal hafta; belirlenimci)."""
+    zz = [0.1 if k % 2 == 0 else -0.1 for k in range(14)]
+    poz_b = [0.5] * 14; poz_b[3] = 2.5; poz_b[8] = 2.5        # kutunun 4. ve 9. haftası dev mum
+    iv_b = [0.5] * 14
+    for k in (1, 4, 7, 10, 13):
+        iv_b[k] = 2.5                                          # 5 dev mum, eşit aralıklı (3 haftada bir)
+    V = [
+        {"ad": "POZ", "aciklama": "14 haftalık yatay kutu, mum 0,5 x normal, 4. ve 9. haftada 2 dev mum (2,5 x)", "beklenti": "bulunur; T_ilk kutunun 9. - 11. haftası",
+         "parca": [(120, "n", "n"), (14, poz_b, zz), (30, "n", "n")], "seg": (120, 133)},
+        {"ad": "NEG-i", "aciklama": "4 hafta çöküş (3 x mum, -4 S / hafta), sonra 6 hafta sakinlik (0,5 x)", "beklenti": "kutu yok",
+         "parca": [(120, "n", "n"), (4, 3.0, -4.0), (6, 0.5, [0.1, -0.1] * 3), (30, "n", "n")], "seg": (120, 129)},
+        {"ad": "NEG-ii", "aciklama": "14 hafta küçük mum (0,5 x), toplamda -3 S aşağı kayma", "beklenti": "kutu yok",
+         "parca": [(120, "n", "n"), (14, 0.5, -3.0 / 14), (30, "n", "n")], "seg": (120, 133)},
+        {"ad": "NEG-iii", "aciklama": "14 hafta normal mum (1,0 x), yatay", "beklenti": "kutu yok",
+         "parca": [(120, "n", "n"), (14, 1.0, zz), (30, "n", "n")], "seg": (120, 133)},
+        {"ad": "NEG-iv", "aciklama": "14 hafta küçük mum (0,5 x) içinde 5 dev mum (2,5 x; 2., 5., 8., 11., 14. hafta), yatay", "beklenti": "kutu yok",
+         "parca": [(120, "n", "n"), (14, iv_b, zz), (30, "n", "n")], "seg": (120, 133)},
+    ]
+    return V
+
+
+def yr_test() -> Dict[str, Any]:
+    """Testler (gerçek sonuç okunmadan önce). Mekanik kapılar: T-ESIT (yr_karar = yr_matris = bağımsız hesap), Y-T1, T-K3, T-HAM, T-K2.
+    Sentetik vakaların 'beklenen' değeri bağımsız hesaptan gelir; sözlü beklenti ayrıca yazılır (DÜZELTME gerekirse ön kayda)."""
+    E = YR_ESIK
+    T: List[Dict[str, Any]] = []
+    sent: List[Dict[str, Any]] = []
+    # ---- sentetik
+    for i, v in enumerate(_yr_sent_vakalar()):
+        w = _yr_sentetik(v["parca"], 100 + i)
+        b, O, C = (w[k].to_numpy(float) for k in ("b", "Open", "Close"))
+        Y = yr_yuru(w)
+        M = yr_matris(b, O, C)
+        a0, a1 = v["seg"]
+        o: Dict[str, Any] = {"ad": v["ad"], "aciklama": v["aciklama"], "sozlu_beklenti": v["beklenti"]}
+        esit = True
+        for p in E["p_merdiven"]:
+            orc = _yr_oracle(list(b), list(O), list(C), p)
+            kar = [0] * len(b)
+            Lk = Y[f"L_{p}"].fillna(0).astype(int).to_numpy()
+            for t_, L_ in zip(Y["t"].to_numpy(int), Lk):
+                kar[t_] = int(L_)
+            esit = esit and kar == orc and list(M[p]) == orc
+            Do = _yr_oracle_donem(orc)
+            Dk = [(x["t_ilk"], x["t_son"], x["s"]) for x in yr_donemler(w, Y, p)]
+            esit = esit and Do == Dk
+            seg = set(range(a0, a1 + 1))
+            ilgili = list(Do)                                            # YK2: belirlenimci seride HERHANGİ bir dönem (segment dışı dahil)
+            if v["ad"] == "POZ":
+                bul = [d for d in Do if len(seg & set(range(d[2], d[1] + 1))) >= len(seg) / 2]
+                o[f"p{p}"] = {"bulundu": bool(bul), "T_ilk_kutu_haftasi": (bul[0][0] - a0 + 1) if bul else None,
+                              "donemler": [(d[0] - a0 + 1, d[1] - a0 + 1, d[2] - a0 + 1) for d in bul]}
+                if p == E["p_ana"]:
+                    o["sozlu_tuttu"] = bool(bul) and 9 <= (bul[0][0] - a0 + 1) <= 11
+            else:
+                o[f"p{p}"] = {"kutu_var": bool(ilgili), "donemler": [(d[0] - a0 + 1, d[1] - a0 + 1, d[2] - a0 + 1) for d in ilgili]}
+                if p == E["p_ana"]:
+                    o["sozlu_tuttu"] = not ilgili
+        o["dedektor_bagimsiz_esit"] = esit
+        sent.append(o)
+        T.append({"test": f"T-SENT {v['ad']} (dedektör = bağımsız hesap, üç eşik)", "gecti": esit})
+        T.append({"test": f"T-SÖZ {v['ad']} sözlü beklenti ANA eşikte ('{v['beklenti']}'; ek iş tanımı: ZORUNLU)", "gecti": bool(o.get("sozlu_tuttu")),
+                  "not": str(o.get(f"p{E['p_ana']}"))})
+    # ---- T-K3: hacimsiz / kilitli gün haftaya girmez
+    gun = pd.bdate_range("2020-01-06", periods=10)
+    d = pd.DataFrame({"Open": 10.0, "High": 10.5, "Low": 9.5, "Close": 10.0, "Adj Close": 10.0, "Volume": 1000.0}, index=gun)
+    d.loc[gun[2], ["High", "Volume"]] = [30.0, 0.0]               # hacimsiz gün, sahte tepe
+    d.loc[gun[3], ["High", "Low"]] = [10.0, 10.0]                 # kilitli gün (H = L)
+    d.loc[gun[3], ["Open", "Close", "Adj Close"]] = 10.0
+    w = yr_haftalik(d)
+    ok = abs(float(w["High"].iloc[0]) - 10.5) < 1e-12 and int(w["n"].iloc[0]) == 3 and int(w["n"].iloc[1]) == 5
+    T.append({"test": "T-K3 hacimsiz / kilitli gün haftaya girmez", "gecti": bool(ok)})
+    # ---- gerçek veri gerekenler
+    try:
+        V, PZ, _ = yr_veri()
+    except YRHata as ex:
+        T.append({"test": "T-VERİ (önce indir)", "gecti": False, "not": str(ex)})
+        V = {}
+    if V:
+        semb = sorted(V, key=lambda s: (-len(V[s]), s))[:E["yt1_sembol_n"]]
+        # T-HAM: haftalık bar = geçerli düzeltilmiş günlük satırların ilk / en yüksek / en düşük / son (elle döngü)
+        ham_ok = True
+        ham_not = []
+        for s in semb[:3]:
+            dd = V[s]; w = yr_haftalik(dd)
+            hf = w.index[len(w) // 2]
+            bas = hf - pd.Timedelta(days=6)
+            sat = dd[(dd.index > bas) & (dd.index <= hf)]
+            Oh = Hh = Lh = Ch = None
+            for t_, r in sat.iterrows():
+                if not (r["Volume"] > 0 and r["High"] > r["Low"]):
+                    continue
+                f = r["Adj Close"] / r["Close"]
+                if Oh is None:
+                    Oh = r["Open"] * f; Hh = r["High"] * f; Lh = r["Low"] * f
+                Hh = max(Hh, r["High"] * f); Lh = min(Lh, r["Low"] * f); Ch = r["Adj Close"]
+            x = w.loc[hf]
+            e = all(abs(a - bb) <= 1e-9 * abs(bb) for a, bb in ((Oh, x["Open"]), (Hh, x["High"]), (Lh, x["Low"]), (Ch, x["Close"])))
+            ham_ok = ham_ok and e
+            ham_not.append(f"{s} {_d(hf)}: {'aynı' if e else 'FARKLI'} ({len(sat)} ham gün)")
+        T.append({"test": "T-HAM 3 sembolde haftalık bar = ham günlük satırlar (elle döngü)", "gecti": ham_ok, "not": "; ".join(ham_not)})
+        # T-ESIT gerçek: yr_karar yürüyüşü = yr_matris (3 sembol)
+        es_ok = True
+        for s in semb[:3]:
+            w = yr_haftalik(V[s]); Y = yr_yuru(w)
+            M = yr_matris(*(w[k].to_numpy(float) for k in ("b", "Open", "Close")))
+            for p in E["p_merdiven"]:
+                Lk = np.zeros(len(w), int); Lk[Y["t"].to_numpy(int)] = Y[f"L_{p}"].fillna(0).astype(int).to_numpy()
+                es_ok = es_ok and bool((Lk == M[p]).all())
+        T.append({"test": "T-ESIT gerçek 3 sembol: yr_karar yürüyüşü = vektör sürüm (üç eşik)", "gecti": es_ok})
+        # Y-T1: veri T_son'da kesilip yeniden koşulduğunda kutu birebir
+        yt_ok, yt_say, yt_not = True, 0, []
+        for s in semb:
+            dd = V[s]; w = yr_haftalik(dd); Y = yr_yuru(w)
+            for p in E["p_merdiven"]:
+                for x in yr_donemler(w, Y, p):
+                    dk = dd[dd.index <= x["T_son"]]
+                    wk = yr_haftalik(dk)
+                    Dk = yr_donemler(wk, yr_yuru(wk), p)
+                    y = Dk[-1] if Dk else None
+                    e = (y is not None and y["T_son"] == x["T_son"] and y["T_ilk"] == x["T_ilk"] and y["bas"] == x["bas"]
+                         and y["KM"] == x["KM"] and y["S"] == x["S"] and y["L"] == x["L"])
+                    yt_say += 1
+                    if not e:
+                        yt_ok = False
+                        yt_not.append(f"{s} p={p} {_d(x['T_son'])}")
+        T.append({"test": f"Y-T1 kesme testi ({len(semb)} gerçek sembol, {yt_say} kutu, üç eşik): veri T_son'da kesilince kutu birebir",
+                  "gecti": yt_ok and yt_say > 0, "not": ("FARKLI: " + ", ".join(yt_not[:10])) if yt_not else f"semboller: {', '.join(semb)}"})
+        # T-K2: veri 2026-12-04 sonrasını içermez
+        T.append({"test": "T-K2 veri 2026-12-04 sonrası bar içermez", "gecti": all(d.index.max() <= pd.Timestamp(E["veri_son"]) for d in V.values())})
+    hepsi = all(x["gecti"] for x in T)
+    sonuc = {"zaman": pd.Timestamp.now(tz="UTC").isoformat(), "surum": YR_SURUM, "hepsi": hepsi, "testler": T, "sentetik": sent}
+    _yr_json(YR_TEST_SON, sonuc)
+    for x in T:
+        log_yr.info("%s %s%s", "GEÇTİ" if x["gecti"] else "KALDI", x["test"], f" ({x['not']})" if x.get("not") else "")
+    for o in sent:
+        log_yr.info("sentetik %s: sözlü beklenti '%s' -> %s; %s", o["ad"], o["sozlu_beklenti"], "tuttu" if o.get("sozlu_tuttu") else "TUTMADI",
+                    {k: v for k, v in o.items() if k.startswith("p")})
+    if not hepsi:
+        raise YRHata(f"test KALDI: {[x['test'] for x in T if not x['gecti']]}")
+    return sonuc
+
+
+# ============================================================ 4) KOŞU
+def _yr_cuma(t: Any) -> pd.Timestamp:
+    return pd.Period(pd.Timestamp(t), freq="W-FRI").end_time.normalize()
+
+
+def yr_cemal_kutu(w: pd.DataFrame, ilk: str, son: str) -> Dict[str, Any]:
+    """Cemal'in kutusu (YK2): kutu sonunda (son geçerli hafta <= son günün haftası), L = 9 .. kutu uzunluğu. Bilgi: en küçük KM / S (L),
+    tam kutuda (L = kutu uzunluğu, en az 9) küçük hafta / L ve ilk hafta küçük mü (ANA). Kapı: G2' ve G3'ü birlikte geçen L var mı."""
+    E = YR_ESIK
+    fi, fs = _yr_cuma(ilk), _yr_cuma(son)
+    hafta = [i for i, t in enumerate(w.index) if fi <= t <= fs]
+    if not hafta:
+        return {"durum": "veri yok"}
+    t = hafta[-1]; n_c = len(hafta)
+    b = w["b"].to_numpy(float); O = w["Open"].to_numpy(float); C = w["Close"].to_numpy(float)
+    Ls = list(range(E["L_min"], max(E["L_min"], n_c) + 1))
+    rows = []
+    for L in Ls:
+        s = t - L + 1
+        if s < E["ref_min"]:
+            continue
+        ref = b[max(0, s - E["ref_n"]):s]
+        S = float(np.median(ref)); win = b[s:t + 1]
+        KM = (win.sum() - np.sort(win)[::-1][:2].sum()) / (L - 2)
+        izin = max(E["fazla_min"], int(math.floor(E["fazla_pay"] * L + 1e-9)))
+        r = {"L": L, "KM_S": KM / S, "YON_S": float(np.log(C[t] / O[s]) / S)}
+        for p in E["p_merdiven"]:
+            es = p * S + E["eps"]
+            ks = int((win <= es).sum())
+            r[f"ks_{p}"] = ks; r[f"ilk_{p}"] = bool(win[0] <= es); r[f"g2_{p}"] = bool(win[0] <= es and L - ks <= izin)
+        rows.append(r)
+    if not rows:
+        return {"durum": "REF yetersiz", "hafta": hafta, "n": n_c}
+    R = pd.DataFrame(rows)
+    en = R.loc[R["KM_S"].idxmin()]
+    tam = R.iloc[-1]
+    o: Dict[str, Any] = {"durum": "ok", "hafta": hafta, "n": n_c, "t": t, "T": w.index[t], "L_en": int(en["L"]), "KM_S": float(en["KM_S"]),
+                         "YON_S": float(en["YON_S"]), "g1": n_c >= E["L_min"], "L_tam": int(tam["L"]),
+                         "kucuk_tam": f"{int(tam['ks_' + str(E['p_ana'])])} / {int(tam['L'])}", "ilk_kucuk_tam": bool(tam['ilk_' + str(E['p_ana'])]),
+                         "YON_S_tam": float(tam["YON_S"])}
+    for p in E["p_merdiven"]:
+        gec = R[R[f"g2_{p}"] & (R["YON_S"] >= E["g3"] - E["eps"])]
+        if len(gec):
+            o[f"kapi_{p}"] = f"geçti (L {int(gec['L'].max())})"
+        else:
+            k = []
+            if not o["g1"]:
+                k.append("G1 (kutu < 9 hafta)")
+            if not R[f"g2_{p}"].any():
+                k.append("G2'")
+            if not (R["YON_S"] >= E["g3"] - E["eps"]).any():
+                k.append("G3")
+            o[f"kapi_{p}"] = "kaldı: " + (", ".join(k) if k else "G2' / G3 farklı L'lerde")
+    return o
+
+
+def yr_yakala(D: List[Dict[str, Any]], c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """U1: T_ilk <= Cemal'in son haftası VE kod bölgesi (birleşim) Cemal haftalarının en az yarısıyla örtüşür."""
+    if c.get("durum") != "ok":
+        return None
+    hs = set(c["hafta"]); t_c = c["t"]
+    for x in D:
+        if x["t_ilk"] <= t_c and len(hs & set(range(x["s_birlesim"], x["t_son"] + 1))) >= len(hs) / 2:
+            return x
+    return None
+
+
+def yr_rastgele(W: Dict[str, pd.DataFrame]) -> Dict[str, Any]:
+    """U6 rastgele taban: sembolün haftaları (açılış boşluğu, getiri, b birlikte) karıştırılır; 200 tekrar; vektör dedektör."""
+    E = YR_ESIK
+    rng = np.random.default_rng(E["rastgele_tohum"])
+    P = E["p_merdiven"]
+
+    def olc(b, O, C):
+        M = yr_matris(b, O, C)
+        n = len(b)
+        kv = np.arange(n) >= (E["ref_min"] + E["L_min"] - 1)
+        yr_ = np.arange(n) >= E["yuru_bas"]
+        return {p: (int((M[p][kv] > 0).sum()), int(kv.sum()), _yr_kosu_say(M[p][yr_] > 0), int(yr_.sum())) for p in P}
+
+    gercek = {p: [0, 0, 0, 0] for p in P}
+    for s, w in W.items():
+        o = olc(*(w[k].to_numpy(float) for k in ("b", "Open", "Close")))
+        for p in P:
+            gercek[p] = [a + bb for a, bb in zip(gercek[p], o[p])]
+    rast = {p: {"pay": [], "yil": []} for p in P}
+    hazir = {}
+    for s, w in W.items():
+        C = w["Close"].to_numpy(float); O = w["Open"].to_numpy(float); b = w["b"].to_numpy(float)
+        hazir[s] = (np.log(O[1:] / C[:-1]), np.log(C[1:] / C[:-1]), b[1:], C[0], O[0], b[0])
+    for k in range(E["rastgele_n"]):
+        top = {p: [0, 0, 0, 0] for p in P}
+        for s, (gp, rt, bb, c0, o0, b0) in hazir.items():
+            ix = rng.permutation(len(rt))
+            Cn = c0 * np.exp(np.concatenate([[0.0], np.cumsum(rt[ix])]))
+            On = np.concatenate([[o0], Cn[:-1] * np.exp(gp[ix])])
+            bn = np.concatenate([[b0], bb[ix]])
+            o = olc(bn, On, Cn)
+            for p in P:
+                top[p] = [a + x for a, x in zip(top[p], o[p])]
+        for p in P:
+            rast[p]["pay"].append(top[p][0] / max(top[p][1], 1))
+            rast[p]["yil"].append(top[p][2] / max(top[p][3] / 52.18, 1e-9))
+    out = {}
+    for p in P:
+        g = gercek[p]
+        gp_, gy = g[0] / max(g[1], 1), g[2] / max(g[3] / 52.18, 1e-9)
+        rp, ry = np.array(rast[p]["pay"]), np.array(rast[p]["yil"])
+        out[p] = {"gercek_pay": gp_, "gercek_yil": gy, "rast_pay_ort": float(rp.mean()), "rast_pay_5": float(np.quantile(rp, 0.05)),
+                  "rast_pay_95": float(np.quantile(rp, 0.95)), "rast_yil_ort": float(ry.mean()), "rast_yil_5": float(np.quantile(ry, 0.05)),
+                  "rast_yil_95": float(np.quantile(ry, 0.95)), "pay_ust_oran": float((rp >= gp_).mean()),
+                  "ayirt_etmiyor": bool(gp_ <= rp.mean()), "aktif": g[0], "karar_hafta": g[1], "donem": g[2], "yurunen": g[3]}
+    return out
+
+
+def yr_kos() -> Dict[str, Any]:
+    import IZ_KARNE
+    E = YR_ESIK
+    kap = IZ_KARNE.ik_kontrol_kapisi(YR_KONTROL)
+    log_yr.info("kontrol kapısı açık (%d madde): %s", kap["n"], YR_KONTROL)
+    ts = json.load(open(YR_TEST_SON, encoding="utf-8")) if os.path.exists(YR_TEST_SON) else None
+    if not (ts and ts.get("hepsi")):
+        raise YRHata("önce `test` geçmeli; kos koşulmadı")
+    V, PZ, inmeyen = yr_veri()
+    J = json.load(open(YR_ORNEK, encoding="utf-8"))
+    W: Dict[str, pd.DataFrame] = {}; Ys: Dict[str, pd.DataFrame] = {}; DON: Dict[str, Dict[float, List[Dict[str, Any]]]] = {}
+    sembol_tab, supheli = [], {}
+    for s in sorted(V):
+        w = yr_haftalik(V[s])
+        if len(w) <= E["yuru_bas"] + E["L_min"]:
+            log_yr.warning("%s: %d geçerli hafta; yürüyüş yok", s, len(w))
+        Y = yr_yuru(w)
+        W[s], Ys[s] = w, Y
+        DON[s] = {p: yr_donemler(w, Y, p) for p in E["p_merdiven"]}
+        supheli[s] = yr_supheli(w)
+        r: Dict[str, Any] = {"sembol": s, "pazar": PZ.get(s), "ilk_hafta": _d(w.index[0]) if len(w) else "-", "hafta": len(w),
+                             "yurunen": len(Y), "karar_hafta": int(Y["karar_var"].sum()) if len(Y) else 0}
+        for p in E["p_merdiven"]:
+            D = DON[s][p]
+            r[f"kutu_{p}"] = len(D)
+            r[f"aktif_pay_{p}"] = float(Y[f"aktif_{p}"].sum() / max(r["karar_hafta"], 1)) if len(Y) else np.nan
+            r[f"L_ort_{p}"] = float(np.median([x["L"] for x in D])) if D else np.nan
+        sembol_tab.append(r)
+        log_yr.info("%s: %d hafta, kutu (0,75 / 0,90 / 1,00) = %d / %d / %d", s, len(w), *[len(DON[s][p]) for p in E["p_merdiven"]])
+    # ---- csv (bütün kutular, üç eşik)
+    rows = []
+    for s in sorted(DON):
+        for p in E["p_merdiven"]:
+            for x in DON[s][p]:
+                rows.append({"esik": p, "pazar": PZ.get(s), "sembol": s, "kutu_no": x["kutu_no"], "T_ilk": _d(x["T_ilk"]), "T_son": _d(x["T_son"]),
+                             "kutu_bas": _d(x["bas"]), "kutu_bit": _d(x["T_son"]), "birlesim_bas": _d(x["birlesim_bas"]), "L": x["L"],
+                             "aktif_hafta": x["aktif_hafta"], "KM": round(x["KM"], 6), "S": round(x["S"], 6), "KM_S": round(x["KM_S"], 4),
+                             "KUCUK_L": round(x["KUCUK_L"], 4), "YON_S": round(x["YON_S"], 4), "YUKSEKLIK_S": round(x["YUKSEKLIK_S"], 4),
+                             "ORAN_ONCEKI": round(x["ORAN_ONCEKI"], 4) if np.isfinite(x["ORAN_ONCEKI"]) else "",
+                             "ONCE26_S": round(x["ONCE26_S"], 4) if np.isfinite(x["ONCE26_S"]) else "", "cikis": x["cikis"],
+                             "fon_krizi_donemi": bool(PZ.get(s) == "BIST" and x["T_son"] > pd.Timestamp(E["fon_krizi"]))})
+    K = pd.DataFrame(rows)
+    _yr_yaz(YR_CSV, K.to_csv(index=False))
+    # ---- §5: Cemal'in '1' kutuları
+    ci = J["cemal_isaret_2026_12_06"]
+    bir = []
+    for o in ci["olumlu"]:
+        s = o["sembol"]
+        if s not in W:
+            bir.append({"kod": o["kod"], "sembol": s, "panel": o.get("panel"), "durum": "veri yok"}); continue
+        c = yr_cemal_kutu(W[s], o["bolge_ilk"], o["bolge_son"])
+        r = {"kod": o["kod"], "sembol": s, "pazar": o["pazar"], "panel": o.get("panel"), "ilk": o["bolge_ilk"], "son": o["bolge_son"], **{
+            k: v for k, v in c.items() if k not in ("hafta",)}}
+        for p in E["p_merdiven"]:
+            x = yr_yakala(DON[s][p], c)
+            r[f"yakala_{p}"] = x is not None
+            r[f"yakala_donem_{p}"] = f"{_d(x['T_ilk'])} .. {_d(x['T_son'])} (kutu {_d(x['bas'])} .. {_d(x['T_son'])}, L {x['L']})" if x else ""
+        bir.append(r)
+    # ---- '2' ve ✓: 2026-12-04 haftasında aktif mi
+    def _aktif(s: str, gun: str) -> Dict[str, Any]:
+        if s not in Ys or not len(Ys[s]):
+            return {"durum": "veri yok"}
+        Y = Ys[s]; fs = _yr_cuma(gun)
+        Yk = Y[Y["hafta"] <= fs]
+        if not len(Yk):
+            return {"durum": "yürüyüş yok"}
+        r = Yk.iloc[-1]
+        o = {"durum": "ok", "hafta": _d(r["hafta"])}
+        for p in E["p_merdiven"]:
+            o[f"aktif_{p}"] = bool(r[f"aktif_{p}"])
+            o[f"L_{p}"] = r[f"L_{p}"]
+            o[f"KM_S_{p}"] = r[f"KM_{p}"] / r[f"S_{p}"] if r[f"aktif_{p}"] else np.nan
+        return o
+    iki = [{"kod": o["kod"], "sembol": o["sembol"], "kesinlik": o.get("kesinlik"), **_aktif(o["sembol"], o["karar"])} for o in ci["olumsuz"]]
+    onay = [{"kod": o["kod"], "sembol": o["sembol"], **_aktif(o["sembol"], o["karar"])} for o in ci["onay"]]
+    eski = [{"kod": o["kod"], "sembol": o["sembol"], "tur": o["tur"], "gun": o["zorunlu_karar"], **_aktif(o["sembol"], o["zorunlu_karar"])}
+            for o in J["ornekler"]]
+    # ---- rastgele taban
+    log_yr.info("rastgele taban: %d tekrar ...", E["rastgele_n"])
+    rast = yr_rastgele({s: w for s, w in W.items() if len(w) > E["yuru_bas"] + E["L_min"]})
+    # ---- K10: bütün sembollerde yürüyüş = vektör sürüm
+    es = []
+    for s, w in W.items():
+        M = yr_matris(*(w[k].to_numpy(float) for k in ("b", "Open", "Close")))
+        for p in E["p_merdiven"]:
+            Lk = np.zeros(len(w), int)
+            if len(Ys[s]):
+                Lk[Ys[s]["t"].to_numpy(int)] = Ys[s][f"L_{p}"].fillna(0).astype(int).to_numpy()
+            if not (Lk == M[p]).all():
+                es.append(f"{s} p={p}")
+    if es:
+        YR_HATA.append(f"K10: yürüyüş ile vektör sürüm {len(es)} sembol-eşikte farklı: {es[:5]}")
+    sonuc = {"zaman": pd.Timestamp.now(tz="UTC").isoformat(), "surum": YR_SURUM, "sembol_tab": sembol_tab, "supheli": supheli, "bir": bir,
+             "iki": iki, "onay": onay, "eski": eski, "rastgele": rast, "inmeyen": inmeyen, "esitlik_farki": es, "DON": DON,
+             "kutu_say": {p: int((K["esik"] == p).sum()) if len(K) else 0 for p in E["p_merdiven"]}}
+    _yr_pkl({"sonuc": sonuc, "W": W, "Y": Ys}, YR_KOS_SON)
+    _yr_yaz(YR_RAPOR, yr_rapor(sonuc, None, None))
+    log_yr.info("kos bitti: kutu (0,75 / 0,90 / 1,00) = %s; csv %s; rapor %s", sonuc["kutu_say"], YR_CSV, YR_RAPOR)
+    return sonuc
+
+
+# ============================================================ 5) PDF
+def yr_pdf_secim(V: Dict[str, pd.DataFrame], PZ: Dict[str, str]) -> Dict[str, Any]:
+    """Mekanik hisse seçimi (sonuca bakmadan): 2014-01-01'den önce başlayan, 2014-2018'de geçerli hafta payı >= %95 (U3); pazar başına
+    işlem değeri ortancası en yüksek 2; eksik pazar öteki pazardan tamamlanır. Hisse no sırası sembol sha256 sırası (pazar gizli)."""
+    E = YR_ESIK
+    b0, b1 = pd.Timestamp(E["pdf_secim_bas"]), pd.Timestamp(E["pdf_secim_son"])
+    hafta_pazar: Dict[str, set] = {}
+    for s, d in V.items():
+        x = d[(d.index >= b0) & (d.index <= b1)]
+        hafta_pazar.setdefault(PZ[s], set()).update(set(x.index.to_period("W-FRI")))
+    tab = []
+    for s, d in V.items():
+        x = d[(d.index >= b0) & (d.index <= b1)]
+        g = x[(x["Volume"] > 0) & (x["High"] > x["Low"])]
+        payda = len(hafta_pazar.get(PZ[s], set()))
+        pay = len(set(g.index.to_period("W-FRI"))) / payda if payda else 0.0
+        tab.append({"sembol": s, "pazar": PZ[s], "ilk": _d(d.index.min()), "gecerli_pay": pay,
+                    "islem_degeri_ort": float((g["Close"] * g["Volume"]).median()) if len(g) else np.nan,
+                    "uygun": bool(d.index.min() < b0 and pay >= E["pdf_gecerli_min"])})
+    T = pd.DataFrame(tab)
+    sec: List[str] = []
+    yedek: List[str] = []
+    for pz in ("BIST", "ABD"):
+        u = T[(T["pazar"] == pz) & T["uygun"]].sort_values("islem_degeri_ort", ascending=False)["sembol"].tolist()
+        sec += u[:E["pdf_pazar_n"]]; yedek += u[E["pdf_pazar_n"]:]
+    hedef = 2 * E["pdf_pazar_n"]
+    if len(sec) < hedef:
+        sec += yedek[:hedef - len(sec)]
+    sec = sorted(sec, key=lambda s: hashlib.sha256(s.encode()).hexdigest())
+    return {"secim": sec, "tablo": T.to_dict("records"), "anahtar": {f"Hisse {i + 1}": s for i, s in enumerate(sec)}}
+
+
+def yr_pdf_noktalar(w: pd.DataFrame, Y: pd.DataFrame, D: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """U4 açılma noktaları: (i) dönemdeki kutu T_son'ları; (ii) son sayfadan 26 hafta geçtiyse boş bölüm; (iii) dönem sonu.
+    4 haftadan yakın kutu noktaları tek sayfada (sonraki tarihte); kutu sayfasına 4 haftadan yakın boş / son nokta düşer."""
+    E = YR_ESIK
+    p0, p1 = pd.Timestamp(E["pdf_bas"]), pd.Timestamp(E["pdf_son"])
+    ix = [i for i, t in enumerate(w.index) if p0 <= t <= p1]
+    if not ix:
+        return []
+    kutu = sorted({x["t_son"] for x in D if p0 <= x["T_son"] <= p1})
+    gruplar: List[List[int]] = []
+    for t in kutu:
+        if gruplar and t - gruplar[-1][-1] < E["pdf_birles"]:
+            gruplar[-1].append(t)
+        else:
+            gruplar.append([t])
+    kn = {g[-1]: g for g in gruplar}
+    N: List[Dict[str, Any]] = []
+    son = ix[0]
+    for t in ix:
+        if t in kn:
+            N.append({"t": t, "tur": "kutu", "kutular": kn[t]}); son = t
+        elif t - son >= E["pdf_bos"]:
+            N.append({"t": t, "tur": "bos", "kutular": []}); son = t
+    if not N or N[-1]["t"] != ix[-1]:
+        N.append({"t": ix[-1], "tur": "son", "kutular": []})
+    elif N[-1]["tur"] == "bos":                     # 26 hafta noktası dönem sonuna denk geldi: dönem sonu sayfası
+        N[-1]["tur"] = "son"
+    kt = [x["t"] for x in N if x["tur"] == "kutu"]
+    N = [x for x in N if x["tur"] == "kutu" or all(abs(x["t"] - k) >= E["pdf_birles"] for k in kt)]
+    out: List[Dict[str, Any]] = []
+    for x in N:                                     # iki kutusuz nokta 4 haftadan yakınsa sonraki kalır
+        if out and out[-1]["tur"] != "kutu" and x["tur"] != "kutu" and x["t"] - out[-1]["t"] < E["pdf_birles"]:
+            out[-1] = x
+        else:
+            out.append(x)
+    return out
+
+
+def _yr_tik_yil(tarih: List[pd.Timestamp]) -> Tuple[List[int], List[str]]:
+    tk, et, son = [], [], None
+    for i, t in enumerate(tarih):
+        if son is not None and t.year != son:
+            tk.append(i); et.append(str(t.year))
+        son = t.year
+    return tk, et
+
+
+def _yr_tik_ay(tarih: List[pd.Timestamp], adim: int = 2) -> Tuple[List[int], List[str]]:
+    tk, et, son = [], [], None
+    for i, t in enumerate(tarih):
+        ay = (t.year, t.month)
+        if son is not None and ay != son and (t.month - 1) % adim == 0:
+            tk.append(i); et.append(f"{YR_AY[t.month - 1]} {t.strftime('%y')}")
+        son = ay
+    return tk, et
+
+
+def yr_sayfa(h_ad: str, w: pd.DataFrame, Y: pd.DataFrame, D: List[Dict[str, Any]], nk: Dict[str, Any], no_map: Dict[int, int],
+             sayfa: int, toplam: int, plt: Any) -> Any:
+    """Bir açılma noktası sayfası. Grafik YALNIZ sayfa tarihine kadarki haftalardan kurulur (x ekseni sayfa tarihinde biter);
+    fiyat endeksi: sayfa günü kapanışı = 100 (U5)."""
+    from matplotlib.patches import Rectangle
+    from matplotlib.ticker import FuncFormatter
+    E = YR_ESIK
+    t = nk["t"]
+    Wk = w.iloc[:t + 1]                                   # sonrası yok
+    g0 = pd.Timestamp(E["pdf_grafik_bas"])
+    i0 = int(np.searchsorted(Wk.index, g0))
+    ref = float(Wk["Close"].iloc[-1])
+    X = Wk.iloc[i0:]
+    Oi, Hi, Li, Ci = (X[k].to_numpy(float) / ref * 100 for k in ("Open", "High", "Low", "Close"))
+    fig = plt.figure(figsize=E["pdf_sayfa"])
+    tarih = Wk.index[-1]
+    fig.text(0.06, 0.967, f"{h_ad} · {_gun(tarih)}", fontsize=15, fontweight="bold", va="center")
+    for x0_, et_ in ((0.66, "✓"), (0.81, "✗")):
+        fig.add_artist(Rectangle((x0_, 0.952), 0.045, 0.030, transform=fig.transFigure, fill=False, lw=1.4, edgecolor="black"))
+        fig.text(x0_ + 0.055, 0.967, et_, fontsize=15, va="center")
+    bu = [x for x in D if x["t_son"] in nk["kutular"]]
+    onceki = [x for x in D if x["t_son"] < t and x["t_son"] not in nk["kutular"]]
+    yr_ = Y[Y["t"] == t]
+    suren = None
+    if len(yr_) and bool(yr_.iloc[0][f"aktif_{E['p_ana']}"]) and not bu:
+        r = yr_.iloc[0]
+        suren = {"s": int(r[f"s_{E['p_ana']}"]), "t_son": t, "L": int(r[f"L_{E['p_ana']}"]), "KM_S": r[f"KM_{E['p_ana']}"] / r[f"S_{E['p_ana']}"]}
+    y = 0.925
+    if bu:
+        for x in bu:
+            fig.text(0.06, y, f"Kutu {no_map[x['t_son']]}: {_gun(x['bas'])} – {_gun(x['T_son'])} · {x['L']} hafta · KM / S {_f(x['KM_S'])}",
+                     fontsize=11.5, va="center"); y -= 0.024
+    elif suren:
+        fig.text(0.06, y, f"Kod bu haftada kutu görüyor (sürüyor): {_gun(w.index[suren['s']])} – {_gun(tarih)} · {suren['L']} hafta · "
+                          f"KM / S {_f(suren['KM_S'])}", fontsize=11, va="center"); y -= 0.024
+    else:
+        fig.text(0.06, y, "Kod bu bölümde kutu görmedi; sen görüyorsan çiz.", fontsize=11.5, fontweight="bold", va="center"); y -= 0.024
+    if nk["tur"] == "son":
+        fig.text(0.06, y, "Dönem sonu (2019).", fontsize=10.5, va="center"); y -= 0.022
+    fig.text(0.06, y, "Dolu mavi = bu sayfanın kutusu · kesikli gri = önceki kutular · endeks: sayfa günü kapanışı = 100", fontsize=9, va="center",
+             color="#444444")
+
+    def ciz(ax, a: int, etiket_yil: bool):
+        n = len(Oi) - a
+        xx = np.arange(n)
+        KMH._km_mum(ax, xx, Oi[a:], Hi[a:], Li[a:], Ci[a:], gen=0.62 if n < 80 else 0.75, lw=0.6 if n > 120 else 0.9)
+        ax.set_xlim(-1, n - 0.4)                        # sağ uç = sayfa haftası
+        ust = Hi[a:].max(); alt = Li[a:].min(); pay = (ust - alt) * 0.06
+        ax.set_ylim(alt - pay, ust + pay * 2.2)
+
+        def kutu(x, dolu: bool, etiket: str):
+            s_, e_ = x["s"] - i0 - a, x["t_son"] - i0 - a
+            if e_ < 0:
+                return
+            s_c = max(s_, -0.5)
+            ta = float(w["Low"].iloc[x["s"]:x["t_son"] + 1].min()) / ref * 100
+            tv = float(w["High"].iloc[x["s"]:x["t_son"] + 1].max()) / ref * 100
+            if dolu:
+                ax.add_patch(Rectangle((s_c - 0.5, ta), e_ - s_c + 1, tv - ta, facecolor="#2c7bb6", alpha=0.22, edgecolor="#2c7bb6", lw=1.6))
+            else:
+                ax.add_patch(Rectangle((s_c - 0.5, ta), e_ - s_c + 1, tv - ta, fill=False, edgecolor="#888888", lw=0.9, ls=(0, (3, 2))))
+            if etiket:
+                ax.text((s_c + e_) / 2, tv, etiket, ha="center", va="bottom", fontsize=10 if dolu else 8,
+                        color="#1a4f8a" if dolu else "#666666", fontweight="bold" if dolu else "normal")
+        for x in onceki:
+            kutu(x, False, str(no_map[x["t_son"]]) if x["t_son"] in no_map else "")
+        for x in bu:
+            kutu(x, True, str(no_map[x["t_son"]]))
+        if suren:
+            kutu(suren, True, "sürüyor")
+        if etiket_yil:
+            tk, et = _yr_tik_yil(list(X.index[a:]))
+        else:
+            tk, et = _yr_tik_ay(list(X.index[a:]), 2)
+        ax.set_xticks(tk); ax.set_xticklabels(et)
+        ax.tick_params(labelsize=10); ax.grid(alpha=0.15)
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _q: f"{v:g}".replace(".", ",")))
+
+    ust1 = min(0.84, y - 0.040)                         # başlık satırı sayısına göre üst grafik (başlıkla çakışmasın)
+    ax1 = fig.add_axes([0.10, 0.50, 0.86, ust1 - 0.50])
+    ciz(ax1, 0, True)
+    ax1.set_title(f"Haftalık · {X.index[0].year}'ten sayfa gününe", fontsize=10, loc="left", pad=3)
+    ax2 = fig.add_axes([0.10, 0.08, 0.86, 0.34])
+    a2 = max(0, len(Oi) - E["pdf_yakin"])
+    ciz(ax2, a2, False)
+    ax2.set_title("Yakın görünüm · son 52 hafta", fontsize=10, loc="left", pad=3)
+    fig.text(0.95, 0.025, f"s. {sayfa} / {toplam}", fontsize=10, ha="right")
+    return fig
+
+
+def _yr_metin_sayfa(baslik: str, satirlar: List[Tuple[str, bool]], sayfa: int, toplam: int, plt: Any) -> Any:
+    import textwrap
+    fig = plt.figure(figsize=YR_ESIK["pdf_sayfa"])
+    y = 0.955
+    for parca in textwrap.wrap(baslik, 52):
+        fig.text(0.07, y, parca, fontsize=14, fontweight="bold", va="top"); y -= 0.034
+    y -= 0.010
+    for t, kalin in satirlar:
+        for parca in textwrap.wrap(t, 66) or [""]:
+            fig.text(0.07, y, parca, fontsize=11, fontweight="bold" if kalin else "normal", va="top")
+            y -= 0.0235
+    if y < 0.05:
+        raise YRHata(f"metin sayfası taştı: {baslik}")
+    fig.text(0.95, 0.025, f"s. {sayfa} / {toplam}", fontsize=10, ha="right")
+    return fig
+
+
+def yr_pdf() -> Dict[str, Any]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+    E = YR_ESIK
+    if not os.path.exists(YR_KOS_SON):
+        raise YRHata("önce `kos`")
+    X = pd.read_pickle(YR_KOS_SON)
+    sonuc, W, Ys = X["sonuc"], X["W"], X["Y"]
+    V, PZ, _ = yr_veri()
+    sec = yr_pdf_secim(V, PZ)
+    p = E["p_ana"]
+    plan = []
+    for i, s in enumerate(sec["secim"]):
+        D = sonuc["DON"][s][p]
+        N = yr_pdf_noktalar(W[s], Ys[s], D)
+        p0, p1 = pd.Timestamp(E["pdf_bas"]), pd.Timestamp(E["pdf_son"])
+        no_map = {x["t_son"]: k + 1 for k, x in enumerate([y for y in D if p0 <= y["T_son"] <= p1])}
+        plan.append({"ad": f"Hisse {i + 1}", "sembol": s, "noktalar": N, "no_map": no_map, "D": D})
+    kapak = [
+        (YR_UYARI, True), ("", False),
+        ("Ne bu? Kod her hisseyi 2014'ten ileriye hafta hafta yürüdü; her hafta YALNIZ o haftaya kadarki veriyi gördü. "
+         "Kutu bulduğunda sayfa açıldı: grafik o günde biter, sonrası yok. Kutu yoksa en geç 52 haftada bir 'boş bölüm' sayfası gelir.", False),
+        ("", False), ("Nasıl işaretlenir?", True),
+        ("Sayfadaki dolu mavi kutu doğruysa ✓, yanlışsa ✗. Kodun görmediği bir kutu görüyorsan grafiğe çiz. "
+         "'Kod bu bölümde kutu görmedi' sayfalarında kutu görürsen onu da çiz.", False),
+        ("", False), ("Kural özeti (kodun kutusu)", True),
+        ("Uzun: en az 9 haftalık mum.", False),
+        ("Küçük mum: kutudaki haftalık mumların en az %80'i, hissenin kutudan önceki 3 yıllık haftalık mum boyu ortancasının 0,75'inden "
+         "küçük; kutunun ilk mumu küçük. Bir iki uzun mum bozmaz.", False),
+        ("Aşağı kaymıyor: kutu boyunca düşüş en çok bir normal haftalık mum boyu.", False),
+        ("Aynı kutu haftalarca sürerse tek kutu sayılır; sayfa kutunun bittiği haftada açılır.", False),
+        ("", False), ("Grafik", True),
+        ("Üstte 2014'ten sayfa gününe haftalık mumlar, altta son 52 hafta. Kesikli gri = önceki kutular. Fiyat endeks (sayfa günü "
+         "kapanışı = 100); hisse adı ve fiyat düzeyi gizli.", False),
+        ("", False), ("Hisseler ve sayfalar", True),
+    ]
+    for x in plan:
+        kapak.append((f"{x['ad']}: {len(x['noktalar'])} sayfa, {len(x['no_map'])} kutu (2016 – 2019)", False))
+    toplam = 1 + sum(len(x["noktalar"]) for x in plan)
+    meta: List[Dict[str, Any]] = []
+    no = 0
+    with matplotlib.rc_context({"font.family": "DejaVu Sans", "pdf.fonttype": 42}), PdfPages(
+            YR_PDF, metadata={"Title": "Küçük mum kutusu — yürüyen işaretleme (2016 – 2019)", "Author": "", "Subject": YR_UYARI}) as pdf:
+        no += 1
+        fig = _yr_metin_sayfa("Küçük mum kutusu — yürüyen işaretleme (2016 – 2019)", kapak, no, toplam, plt)
+        KMH.km_sizinti_kapisi(" ".join(t.get_text() for t in fig.texts), "kapak")
+        pdf.savefig(fig); plt.close(fig)
+        for x in plan:
+            s = x["sembol"]
+            for nk in x["noktalar"]:
+                no += 1
+                fig = yr_sayfa(x["ad"], W[s], Ys[s], x["D"], nk, x["no_map"], no, toplam, plt)
+                metin = " ".join(t.get_text() for t in fig.texts) + " " + " ".join(
+                    tt.get_text() for a in fig.axes for tt in a.texts + [a.title] + a.get_xticklabels())
+                KMH.km_sizinti_kapisi(metin, f"sayfa {no}")
+                for sm in sec["secim"]:            # ad sızıntı kapısı
+                    if f" {sm} " in f" {metin} " or f" {sm}." in metin:
+                        raise YRHata(f"PDF sayfa {no}: sembol adı metinde")
+                pdf.savefig(fig); plt.close(fig)
+                tarih = W[s].index[nk["t"]]
+                meta.append({"sayfa": no, "hisse": x["ad"], "tarih": _d(tarih), "tur": nk["tur"],
+                             "kutu_no": [x["no_map"][k] for k in nk["kutular"]],
+                             "kutu": [f"{_d(W[s].index[y['s']])} .. {_d(y['T_son'])} (L {y['L']}, KM / S {_f(y['KM_S'])})"
+                                      for y in x["D"] if y["t_son"] in nk["kutular"]],
+                             "x_son": _d(tarih)})
+        n_sayfa = pdf.get_pagecount()
+    if n_sayfa != toplam:
+        raise YRHata(f"PDF sayfa sayısı {n_sayfa} != {toplam}")
+    mb = os.path.getsize(YR_PDF) / 1e6
+    if mb > E["pdf_mb"]:
+        raise YRHata(f"PDF {mb:.2f} MB > {E['pdf_mb']} MB")
+    lev = yr_levha(YR_PDF)
+    _yr_json(YR_ANAHTAR, sec["anahtar"])
+    pm = {"pdf": YR_PDF, "sayfa": n_sayfa, "mb": round(mb, 3), "sayfalar": meta, "secim_tablo": sec["tablo"],
+          "hisse": [{"ad": x["ad"], "sayfa": len(x["noktalar"]), "kutu": len(x["no_map"]),
+                     "bos": sum(1 for n in x["noktalar"] if n["tur"] in ("bos", "son") and not n["kutular"])} for x in plan], "levha": lev,
+          "hedef_disi": not (E["pdf_sayfa_hedef"][0] <= n_sayfa <= E["pdf_sayfa_hedef"][1])}
+    _yr_json(YR_PDF_META, pm)
+    bag = json.load(open(YR_BAGIMSIZ, encoding="utf-8")) if os.path.exists(YR_BAGIMSIZ) else None
+    _yr_yaz(YR_RAPOR, yr_rapor(sonuc, pm, bag))
+    _yr_yaz(YR_BITTI, yr_bitti(sonuc, pm, bag, sec["anahtar"]))
+    log_yr.info("pdf: %s (%d sayfa, %.2f MB); levha %d; rapor %s", YR_PDF, n_sayfa, mb, len(lev), YR_RAPOR)
+    return pm
+
+
+def yr_levha(pdf: str) -> List[str]:
+    """Ana model için levhalar: PDF sayfaları 65 dpi PNG, 6 sayfa / levha (KM_SCR/yuruyen/levha_NN.png)."""
+    from PIL import Image
+    E = YR_ESIK
+    kl = os.path.join(YR_ARA, "sayfa_png")
+    os.makedirs(kl, exist_ok=True)
+    for f in os.listdir(kl):
+        os.remove(os.path.join(kl, f))
+    for f in os.listdir(YR_ARA):
+        if f.startswith("levha_") and f.endswith(".png"):
+            os.remove(os.path.join(YR_ARA, f))
+    r = subprocess.run(["pdftoppm", "-r", str(E["levha_dpi"]), "-png", pdf, os.path.join(kl, "s")], capture_output=True, timeout=600)
+    if r.returncode != 0:
+        raise YRHata(f"pdftoppm: {r.stderr.decode(errors='ignore')[:300]}")
+    S = sorted(os.path.join(kl, f) for f in os.listdir(kl) if f.endswith(".png"))
+    out = []
+    for i in range(0, len(S), E["levha_n"]):
+        im = [Image.open(x) for x in S[i:i + E["levha_n"]]]
+        gw, gh = max(x.width for x in im), max(x.height for x in im)
+        lv = Image.new("RGB", (gw * 3, gh * 2), "white")
+        for j, x in enumerate(im):
+            lv.paste(x, ((j % 3) * gw, (j // 3) * gh))
+        yol = os.path.join(YR_ARA, f"levha_{i // E['levha_n'] + 1:02d}.png")
+        lv.save(yol); out.append(yol)
+    return out
+
+
+# ============================================================ 6) RAPOR
+def _yr_kontrol_tablo() -> List[str]:
+    m = open(YR_KONTROL, encoding="utf-8").read().splitlines()
+    return [x for x in m if x.startswith("| K") or x.startswith("| Kod") or x.startswith("|---")]
+
+
+def _yr_ozet(s: Dict[str, Any]) -> Dict[float, Dict[str, Any]]:
+    """Bir koşunun (YK1 ya da YK2) üç eşikteki özet sayıları."""
+    out = {}
+    for p in YR_ESIK["p_merdiven"]:
+        rs = s["rastgele"][p]
+        out[p] = {"h": sum(1 for r in s["bir"] if r.get("panel") == "haftalik" and r.get(f"yakala_{p}")),
+                  "g": sum(1 for r in s["bir"] if r.get("panel") == "gunluk" and r.get(f"yakala_{p}")),
+                  "iki": sum(1 for r in s["iki"] if r.get(f"aktif_{p}")), "ok": sum(1 for r in s["onay"] if r.get(f"aktif_{p}")),
+                  "gp": rs["gercek_pay"], "rp": rs["rast_pay_ort"], "gy": rs["gercek_yil"], "ry": rs["rast_yil_ort"],
+                  "kutu": s["kutu_say"][p], "ayirt": not rs["ayirt_etmiyor"]}
+    return out
+
+
+def yr_yk_ozet(s: Dict[str, Any]) -> List[str]:
+    """Rapor başı: YK1 / YK2 yan yana özet (üç eşik)."""
+    L = ["## 0. YK1 / YK2 yan yana özet", ""]
+    try:
+        y1 = _yr_ozet(pd.read_pickle(YR_KOS_YK1)["sonuc"])
+    except Exception as ex:
+        return L + [f"(YK1 özeti okunamadı: {type(ex).__name__})"]
+    y2 = _yr_ozet(s)
+    L += ["| Eşik | Sürüm | '1' yakalanan haftalık / 10 | günlük / 5 | '2' aktif / 14 (istenen 0) | ✓ aktif / 5 (istenen 5) | "
+          "Aktif hafta payı gerçek / rastgele | Kutu / sembol-yıl gerçek / rastgele | Kutu dönemi |", "|---|---|---|---|---|---|---|---|---|"]
+    for p in YR_ESIK["p_merdiven"]:
+        for ad, y in (("YK1", y1[p]), ("YK2", y2[p])):
+            L.append(f"| {_f(p)} | {ad} | {y['h']} | {y['g']} | {y['iki']} | {y['ok']} | {_yuz(y['gp'])} / {_yuz(y['rp'])} | "
+                     f"{_f(y['gy'])} / {_f(y['ry'])} | {y['kutu']} |")
+    return L
+
+
+def yr_rapor(s: Dict[str, Any], pm: Optional[Dict[str, Any]], bag: Optional[Dict[str, Any]]) -> str:
+    E = YR_ESIK
+    P = E["p_merdiven"]
+    ts = json.load(open(YR_TEST_SON, encoding="utf-8")) if os.path.exists(YR_TEST_SON) else {}
+    ind = json.load(open(YR_INDIR_DURUM, encoding="utf-8")) if os.path.exists(YR_INDIR_DURUM) else {}
+    L: List[str] = [f"# KÜÇÜK MUM — YÜRÜYEN KUTU ({YR_ETIKET})", "",
+                    f"**{YR_UYARI}** Bu rapor tespit + betimlemedir: kutudan sonraki getiri / isabet ölçülmedi.", "",
+                    "İş tanımı: KUCUK_MUM_YURUYEN_IS_TANIMI_2026-12-06.md · ön kayıt + kontrol: KUCUK_MUM_YURUYEN_KONTROL.md · kod: "
+                    "kucuk_mum_yuruyen.py (indir, test, kos, pdf) · kutular: " + os.path.basename(YR_CSV) + ".", "",
+                    "Dedektör YK2 (DÜZELTME-1; ek iş tanımı KUCUK_MUM_YURUYEN_EK_IS_TANIMI_2026-12-06.md): L = 9 .. 30 hafta; S = pencereden "
+                    "önceki 156 haftanın (en az 52) haftalık mum boyu ortancası; küçük hafta = b <= e x S (ANA 0,75; merdiven 0,90 / 1,00); "
+                    "G2' ilk hafta küçük VE küçük olmayan hafta <= max(2, floor(0,20 L)); G3 ln(son kapanış / ilk açılış) >= -1 x S; en uzun "
+                    "geçen pencere; art arda aktif haftalar tek kutu dönemi. KM / S (en büyük 2 atılmış ortalama) ve küçük / L yalnız bilgi. "
+                    "YK1 (G2 = KM <= p x S) çıktıları '_yk1' ekiyle saklı.", ""] + yr_yk_ozet(s) + ["",
+                    "## 1. Veri", ""]
+    L.append(f"Yahoo günlük, {E['veri_bas']} .. {E['veri_son']}; istenen {ind.get('istenen', '-')}, inen {ind.get('inen', '-')}; inmeyen: "
+             f"{', '.join(f'{k} ({v})' for k, v in (ind.get('inmeyen') or {}).items()) or 'yok'}.")
+    L += ["", "| Sembol | Pazar | İlk gün | Son gün | Bar | Geçerli gün | Geçerli hafta | Yürünen hafta | Şüpheli hafta (mutlak ln > 0,70) |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    st = {r["sembol"]: r for r in s["sembol_tab"]}
+    for sm, x in sorted((ind.get("semboller") or {}).items()):
+        r = st.get(sm, {})
+        sp = s["supheli"].get(sm, [])
+        L.append(f"| {sm} | {x['pazar']} | {x['ilk']} | {x['son']} | {x['bar']} | {x['gecerli_gun']} | {r.get('hafta', '-')} | "
+                 f"{r.get('yurunen', '-')} | {'; '.join(f'{a} ({_f(b, 2, True)})' for a, b in sp) or '-'} |")
+    L += ["", "Tutarlılık (son 2 yıl, mevcut KM_SCR fiyat.pkl ile aynı tarih aralığı; haftalık b ortancası):", "",
+          "| Sembol | Aralık | Hafta yeni / eski | b ortanca yeni | b ortanca eski | Fark |", "|---|---|---|---|---|---|"]
+    for x in ind.get("tutarlilik", []):
+        if x.get("durum"):
+            L.append(f"| {x['sembol']} | {x['durum']} | | | | |")
+        else:
+            L.append(f"| {x['sembol']} | {x['bas']} .. {x['son']} | {x['hafta_yeni']} / {x['hafta_eski']} | {_f(x['b_ort_yeni'], 4)} | "
+                     f"{_f(x['b_ort_eski'], 4)} | {_yuz(x['fark'], 2)} |")
+    L += ["", "## 2. Testler (§4; gerçek sonuç okunmadan önce)", "", "| Test | Sonuç | Not |", "|---|---|---|"]
+    for x in ts.get("testler", []):
+        L.append(f"| {x['test']} | {'GEÇTİ' if x['gecti'] else 'KALDI'} | {x.get('not', '')} |")
+    L += ["", "Sentetik vakalar (beklenen = bağımsız düz Python hesabı; sözlü beklenti iş tanımından). Dönemler kutu haftası numarasıyla "
+          "(segmentin 1. haftası = 1): (T_ilk, T_son, pencere başı).", "",
+          "| Vaka | Tanım | Sözlü beklenti | 0,75 | 0,90 | 1,00 | Sözlü beklenti tuttu mu (0,75) |", "|---|---|---|---|---|---|---|"]
+    for o in ts.get("sentetik", []):
+        h = []
+        for p in P:
+            x = o.get(f"p{p}", {})
+            if "bulundu" in x:
+                h.append(f"{'bulundu' if x['bulundu'] else 'bulunmadı'}; T_ilk {x['T_ilk_kutu_haftasi']}; {x['donemler']}")
+            else:
+                h.append(f"{'KUTU VAR' if x.get('kutu_var') else 'yok'} {x.get('donemler', '')}")
+        L.append(f"| {o['ad']} | {o['aciklama']} | {o['sozlu_beklenti']} | " + " | ".join(h) + f" | {'tuttu' if o.get('sozlu_tuttu') else 'TUTMADI (DÜZELTME notu)'} |")
+    rs = s["rastgele"]
+    L += ["", f"Rastgele taban (U6; {E['rastgele_n']} tekrar; havuz: bütün semboller):", "",
+          "| Eşik | Gerçek aktif hafta payı | Rastgele ort. [%5; %95] | Rastgele >= gerçek payı | Gerçek kutu / sembol-yıl | Rastgele ort. [%5; %95] | Sonuç |",
+          "|---|---|---|---|---|---|---|"]
+    for p in P:
+        x = rs[p]
+        L.append(f"| {_f(p)} | {_yuz(x['gercek_pay'])} ({x['aktif']} / {x['karar_hafta']}) | {_yuz(x['rast_pay_ort'])} [{_yuz(x['rast_pay_5'])}; "
+                 f"{_yuz(x['rast_pay_95'])}] | {_yuz(x['pay_ust_oran'])} | {_f(x['gercek_yil'])} ({x['donem']} dönem) | {_f(x['rast_yil_ort'])} "
+                 f"[{_f(x['rast_yil_5'])}; {_f(x['rast_yil_95'])}] | {'DEDEKTÖR AYIRT ETMİYOR' if x['ayirt_etmiyor'] else 'gerçek > rastgele ortalaması'} |")
+    L += ["", "## 3. Bilinen etiketlerle mekanik karşılaştırma (§5; eşik oynatılmadı)", "",
+          "### 3a. Cemal'in 15 '1' kutusu", "",
+          "YAKALADI (U1): kodun kutu dönemi, T_ilk <= Cemal'in son haftası ve kod bölgesi (dönemdeki pencerelerin birleşimi) Cemal haftalarının "
+          "en az yarısıyla örtüşüyor. KM / S: Cemal'in kutu sonunda, L = 9 .. kutu uzunluğu içinde en küçük (bilgi). Küçük / L ve ilk hafta: "
+          "Cemal'in tam kutusunda (L = kutu uzunluğu, en az 9; ANA). Kapı: G2' ve G3'ü birlikte geçen L var mı (U2, DÜZELTME-1).", "",
+          "| Kod | Panel | Cemal kutusu | Hafta | KM / S (L) | Küçük / L (tam kutu; ilk hafta küçük mü) | YON / S (tam) | Kapı 0,75 | Kapı 0,90 | Kapı 1,00 | Yakaladı 0,75 / 0,90 / 1,00 | Kod dönemi (0,75) |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in s["bir"]:
+        if r.get("durum") != "ok":
+            L.append(f"| {r['kod']} | {r.get('panel')} | | | {r.get('durum')} | | | | | | | |"); continue
+        L.append(f"| {r['kod']} | {r['panel']} | {r['ilk']} .. {r['son']} | {r['n']} | {_f(r['KM_S'])} ({r['L_en']}) | "
+                 f"{r['kucuk_tam']}; {'evet' if r['ilk_kucuk_tam'] else 'hayır'} | {_f(r['YON_S_tam'], 2, True)} | "
+                 f"{r['kapi_0.75']} | {r['kapi_0.9']} | {r['kapi_1.0']} | "
+                 + " / ".join("EVET" if r[f"yakala_{p}"] else "hayır" for p in P) + f" | {r['yakala_donem_0.75'] or '-'} |")
+    L += ["", "| Eşik | Haftalık panel (10) | Günlük panel (5) | Toplam (15) |", "|---|---|---|---|"]
+    for p in P:
+        hp = sum(1 for r in s["bir"] if r.get("panel") == "haftalik" and r.get(f"yakala_{p}"))
+        gp = sum(1 for r in s["bir"] if r.get("panel") == "gunluk" and r.get(f"yakala_{p}"))
+        nh = sum(1 for r in s["bir"] if r.get("panel") == "haftalik"); ng = sum(1 for r in s["bir"] if r.get("panel") == "gunluk")
+        L.append(f"| {_f(p)} | {hp} / {nh} | {gp} / {ng} | {hp + gp} / {nh + ng} |")
+    L += ["", "### 3b. 14 '2' kutusu ve 5 ✓ (2026-12-04 haftasında kodun kutusu aktif mi; istenen: '2' hayır, ✓ evet)", "",
+          "| Kod | Tür | Hafta | Aktif 0,75 | Aktif 0,90 | Aktif 1,00 | L (0,75) | KM / S (0,75) |", "|---|---|---|---|---|---|---|---|"]
+    for tur, rr in (("2", s["iki"]), ("✓", s["onay"])):
+        for r in rr:
+            if r.get("durum") != "ok":
+                L.append(f"| {r['kod']} | {tur} | {r.get('durum')} | | | | | |"); continue
+            L.append(f"| {r['kod']} | {tur} | {r['hafta']} | " + " | ".join("EVET" if r[f"aktif_{p}"] else "hayır" for p in P) +
+                     f" | {int(r['L_0.75']) if r['aktif_0.75'] else '-'} | {_f(r['KM_S_0.75'])} |")
+    L += ["", "| Eşik | '2' aktif (istenen 0) | ✓ aktif (istenen 5) |", "|---|---|---|"]
+    for p in P:
+        L.append(f"| {_f(p)} | {sum(1 for r in s['iki'] if r.get(f'aktif_{p}'))} / {len(s['iki'])} | "
+                 f"{sum(1 for r in s['onay'] if r.get(f'aktif_{p}'))} / {len(s['onay'])} |")
+    L += ["", "### 3c. Eski örnek günleri (ornekler; zorunlu karar günü)", "",
+          "| Kod | Tür | Gün (hafta) | Aktif 0,75 | Aktif 0,90 | Aktif 1,00 | L (0,75) |", "|---|---|---|---|---|---|---|"]
+    for r in s["eski"]:
+        if r.get("durum") != "ok":
+            L.append(f"| {r['kod']} | {r['tur']} | {r['gun']} | {r.get('durum')} | | | |"); continue
+        L.append(f"| {r['kod']} | {r['tur']} | {r['gun']} ({r['hafta']}) | " + " | ".join("EVET" if r[f"aktif_{p}"] else "hayır" for p in P) +
+                 f" | {int(r['L_0.75']) if r['aktif_0.75'] else '-'} |")
+    L += ["", "ESAB_B1 7 haftalık zikzak örneğidir (G1'den kalması beklenir); olduğu gibi yazıldı.", "",
+          "### 3d. Sembol başına", "",
+          "| Sembol | Pazar | İlk geçerli hafta | Yürünen | Karar haftası | Kutu 0,75 / 0,90 / 1,00 | Aktif pay 0,75 / 0,90 / 1,00 | L ortanca 0,75 |",
+          "|---|---|---|---|---|---|---|---|"]
+    for r in s["sembol_tab"]:
+        L.append(f"| {r['sembol']} | {r['pazar']} | {r['ilk_hafta']} | {r['yurunen']} | {r['karar_hafta']} | "
+                 + " / ".join(str(r[f"kutu_{p}"]) for p in P) + " | " + " / ".join(_yuz(r[f"aktif_pay_{p}"]) for p in P) + f" | {_f(r['L_ort_0.75'], 0)} |")
+    fk = [(sm, x) for sm, D in s["DON"].items() for x in D[E["p_ana"]] if x["T_son"] > pd.Timestamp(E["fon_krizi"]) and
+          next((r["pazar"] for r in s["sembol_tab"] if r["sembol"] == sm), "") == "BIST"]
+    L += ["", f"Fon krizi dönemi (BIST, T_son > {E['fon_krizi']}; eleme yok; 0,75): " +
+          (", ".join(f"{sm} {_d(x['bas'])} .. {_d(x['T_son'])}" for sm, x in fk) or "yok") + ".", "",
+          "Hayatta kalma: semboller bugün işlem gören örnek dosyası adlarıdır (23); sayılar bu hisselere özgüdür, evren genellemesi yapılmaz."]
+    L += ["", "## 4. PDF (Cemal işaretleyecek)", ""]
+    if pm:
+        L.append(f"Dosya: {os.path.basename(pm['pdf'])} · {pm['sayfa']} sayfa ({pm['mb']} MB) · hedef 20 - 36 "
+                 f"{'DIŞINDA' if pm['hedef_disi'] else 'içinde'} · levha {len(pm['levha'])} (KM_SCR/yuruyen/levha_NN.png) · anahtar yalnız "
+                 "KM_SCR/yuruyen/anahtar.json.")
+        L += ["", "Hisse seçimi (mekanik; U3): 2014-01-01'den önce başlayan, 2014-2018 geçerli hafta payı >= %95; pazar başına işlem değeri "
+              "ortancası en yüksek 2. Uygun aday sayısı: " + ", ".join(
+                  f"{pz} {sum(1 for x in pm['secim_tablo'] if x['pazar'] == pz and x['uygun'])}" for pz in ("BIST", "ABD")) + ".", "",
+              "| Hisse | Sayfa | Kutu (2016 – 2019) | Boş bölüm sayfası |", "|---|---|---|"]
+        for h in pm["hisse"]:
+            L.append(f"| {h['ad']} | {h['sayfa']} | {h['kutu']} | {h.get('bos', '-')} |")
+        L += ["", "| Sayfa | Hisse | Sayfa tarihi (x ekseni sonu) | Tür | Kutu no | Kutu |", "|---|---|---|---|---|---|"]
+        for m in pm["sayfalar"]:
+            L.append(f"| {m['sayfa']} | {m['hisse']} | {m['tarih']} | {m['tur']} | {', '.join(map(str, m['kutu_no'])) or '-'} | {'; '.join(m['kutu']) or '-'} |")
+    else:
+        L.append("(henüz üretilmedi; `pdf` komutu)")
+    L += ["", "## 5. Bağımsız denetim (§7; kucuk_mum_yuruyen içe aktarılmadan; YK2: KM_SCR/yuruyen/bagimsiz2.py, YK1: bagimsiz.py -> bagimsiz_yk1.json)", ""]
+    if bag:
+        for x in bag.get("hucreler", []):
+            L.append(f"- {x['hucre']}: bağımsız {x['bagimsiz']} · kod {x['kod']} · {'AYNI' if x['ayni'] else 'FARKLI'}")
+    else:
+        L.append("(henüz koşulmadı)")
+    L += ["", "## 6. KONTROL LİSTESİ (ön kayıttan)", ""] + _yr_kontrol_tablo()
+    L += ["", "## 7. HATA", ""]
+    hata = list(YR_HATA)
+    for o in ts.get("sentetik", []):
+        if not o.get("sozlu_tuttu"):
+            hata.append(f"Sentetik {o['ad']}: iş tanımının sözlü beklentisi ('{o['sozlu_beklenti']}') bağımsız hesapla tutmadı; dedektör kendi "
+                        "tanımını birebir uyguluyor (T-SENT eşit); beklenti DÜZELTME notuyla ön kayda yazıldı, eşik değişmedi.")
+    if s.get("esitlik_farki"):
+        hata.append(f"K10 eşitlik farkı: {s['esitlik_farki']}")
+    L += [f"- {h}" for h in hata] if hata else ["- yok"]
+    return "\n".join(L) + "\n"
+
+
+def yr_bitti(s: Dict[str, Any], pm: Dict[str, Any], bag: Optional[Dict[str, Any]], anahtar: Dict[str, str]) -> str:
+    E = YR_ESIK
+    P = E["p_merdiven"]
+    ind = json.load(open(YR_INDIR_DURUM, encoding="utf-8")) if os.path.exists(YR_INDIR_DURUM) else {}
+    ts = json.load(open(YR_TEST_SON, encoding="utf-8")) if os.path.exists(YR_TEST_SON) else {}
+    G = json.load(open(YR_GUNLUK, encoding="utf-8")) if os.path.exists(YR_GUNLUK) else []
+    L = [f"# BITTI_YURUYEN2 ({YR_ETIKET}; YK2 = DÜZELTME-1)", "",
+         "Komut günlüğü (son koşular): " + "; ".join(f"{g['komut']} EXIT {g['exit']}" for g in G[-8:]) + "; pdf EXIT 0 (bu dosyayı yazan koşu).",
+         f"Veri: {ind.get('inen')} / {ind.get('istenen')} sembol indi; inmeyen: {', '.join(ind.get('inmeyen', {})) or 'yok'}.",
+         f"Test: {'hepsi geçti' if ts.get('hepsi') else 'KALDI'} ({len(ts.get('testler', []))} test); sentetik sözlü beklenti tutmayan: "
+         f"{', '.join(o['ad'] for o in ts.get('sentetik', []) if not o.get('sozlu_tuttu')) or 'yok'}.", ""]
+    for p in P:
+        hp = sum(1 for r in s["bir"] if r.get("panel") == "haftalik" and r.get(f"yakala_{p}"))
+        gp = sum(1 for r in s["bir"] if r.get("panel") == "gunluk" and r.get(f"yakala_{p}"))
+        rs = s["rastgele"][p]
+        L.append(f"Eşik {_f(p)}: '1' yakalanan haftalık {hp} / 10, günlük {gp} / 5; '2' aktif {sum(1 for r in s['iki'] if r.get(f'aktif_{p}'))} / 14; "
+                 f"✓ aktif {sum(1 for r in s['onay'] if r.get(f'aktif_{p}'))} / 5; aktif pay gerçek {_yuz(rs['gercek_pay'])} / rastgele "
+                 f"{_yuz(rs['rast_pay_ort'])}; kutu {s['kutu_say'][p]}.")
+    L += ["", "Eski örnekler (0,75 / 0,90 / 1,00 aktif): " + "; ".join(
+        f"{r['kod']} {r['gun']} " + "/".join("E" if r.get(f"aktif_{p}") else "h" for p in P) for r in s["eski"]), "",
+          "Cemal '1' kutuları kutu sonunda KM / S (L), YON / S: " + "; ".join(
+              f"{r['kod']} {_f(r.get('KM_S'))} ({r.get('L_en', '-')}), {_f(r.get('YON_S'), 2, True)}" for r in s["bir"]), "",
+          f"PDF: {pm['pdf']} · {pm['sayfa']} sayfa · " + ", ".join(f"{h['ad']} {h['sayfa']} sayfa / {h['kutu']} kutu / {h.get('bos', 0)} boş" for h in pm["hisse"]),
+          f"Anahtar (yalnız ana model): {YR_ANAHTAR}", f"Levhalar: {', '.join(pm['levha'])}",
+          f"Rapor: {YR_RAPOR}", f"CSV: {YR_CSV}", ""]
+    if bag:
+        L.append("Bağımsız denetim: " + "; ".join(f"{x['hucre']} {'AYNI' if x['ayni'] else 'FARKLI'}" for x in bag.get("hucreler", [])))
+    hata = list(YR_HATA) + [f"sentetik {o['ad']} sözlü beklenti tutmadı" for o in ts.get("sentetik", []) if not o.get("sozlu_tuttu")]
+    L += ["", "HATA: " + ("; ".join(hata) if hata else "yok")]
+    if len(L) > 60:
+        L = L[:60]
+    return "\n".join(L) + "\n"
+
+
+# ============================================================ 7) ÇAKIŞMA KAPISI + ANA
+def _cakisma_kontrol_yr(_once=_CK_ONCE_YR, _dosya="kucuk_mum_yuruyen.py"):
+    """Çakışma kapısı: bu dosya bellekteki mevcut bir adı (başka dosyanın) ezdiyse durur."""
+    g = globals(); kayit = g.setdefault("_CK_KAYIT", {})
+    atla = ("_CK_ONCE_YR", "_CK_KAYIT", "_cakisma_kontrol_yr", "In", "Out", "_", "_i", "_ii", "_iii", "get_ipython", "exit", "quit")
+    std = ("os", "sys", "np", "pd", "json", "math", "hashlib", "statistics", "subprocess", "logging", "argparse", "traceback", "annotations",
+           "Any", "Dict", "List", "Optional", "Tuple", "KY", "KMH", "_p", "_h", "_f", "_d")
+    degisen = [k for k, i in _once.items() if k in g and id(g[k]) != i and not k.startswith("__") and k not in atla
+               and not (k.startswith("_i") and k[2:].isdigit()) and not (k.startswith("_") and k[1:].isdigit())]
+    ezilen = sorted(k for k in degisen if kayit.get(k) != _dosya and k not in std)
+    for k in [k for k in g if k not in _once and not k.startswith("__") and k not in atla] + degisen:
+        kayit[k] = _dosya
+    if ezilen:
+        raise RuntimeError(f"{_dosya}: bellekteki şu adları EZDİ -> {ezilen}")
+
+
+_cakisma_kontrol_yr()
+
+if __name__ == "__main__" and "get_ipython" not in globals():
+    ap = argparse.ArgumentParser(description=YR_SURUM)
+    ap.add_argument("komut", choices=["indir", "test", "kos", "pdf"])
+    ap.add_argument("--yeniden", action="store_true", help="indir: mevcut fiyat dosyasını yenile")
+    a = ap.parse_args()
+    try:
+        if a.yeniden and a.komut != "indir":
+            raise YRHata("--yeniden yalnız indir ile")
+        if a.komut == "indir":
+            yr_indir(a.yeniden)
+        elif a.komut == "test":
+            yr_test()
+        elif a.komut == "kos":
+            yr_kos()
+        else:
+            yr_pdf()
+        _yr_gunluk_kayit(a.komut, 0)
+    except Exception as ex:
+        log_yr.error("%s: %s\n%s", a.komut, ex, traceback.format_exc())
+        try:
+            _yr_gunluk_kayit(a.komut, 1, str(ex))
+        except Exception:
+            pass
+        sys.exit(1)
