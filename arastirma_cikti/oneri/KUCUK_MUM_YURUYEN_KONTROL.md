@@ -145,3 +145,10 @@ aşağıyı kesiyor; sözün şarta çevrilmemesi = hata). Gerekçe 'sonuç tutm
 - Yeni sentetik NEG-vi (14 hafta 0,5 x mum, eşit adım +0,164 S / hafta, gövde yüksekliği 2,3 S) -> ANA eşikte kutu yok, alt pencere yok; YK3
   yazımıyla (G5 yok) bulunduğu testte gösterilir. `test` EXIT 0 (10 sentetik vakanın hepsi tuttu) alındıktan sonra `kos`.
 - YK3 çıktıları '_yk3' ekiyle saklandı (csv, rapor; scratch: kos_sonuc_yk3.pkl, test_son_yk3.json, bagimsiz_yk3.json). PDF ve levhalar değişmez.
+
+## ÖRNEK (ana modelin iş tanımı KUCUK_MUM_ORNEK_IS_TANIMI_2026-12-06.md, commit 3429fe0; dedektör DEĞİŞMEDİ, `kos` yeniden koşulmadı)
+Cemal'in isteği: 6 hissede (TEHOL, KOCMT, GSDDE, OZYSR, ESAB, RKLB) kodun YK4 kutuları ve Cemal'in kendi kutuları aynı grafikte (`ornek` komutu).
+- K2: çizilen kutular yürüyüş (`kos`) çıktısıdır; her kutu yalnız kendi T_ilk haftasına kadarki veriyle bulundu (▲); çizim kutu kararını
+  değiştirmez. Kutu listesi csv ile birebir denetlenir (T-ORNEK). Grafikte sonrası görünür; bu bir geleceğe bakma değil, gösterimdir.
+- K12: 'çalışma örneği, onay seti değil'. Hisse adı ve sonrası görünür; getiri, yön ve isabet ölçülmez ve yazılmaz. Yürüyen PDF'in kör
+  4 hissesi bu dosyaya girmez.
