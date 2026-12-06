@@ -465,5 +465,51 @@
    "PPL",
    "PRGO"
   ]
+ },
+ "cemal_yuruyen_2026_12": {
+  "kaynak": "Yürüyen kutu PDF'i (KUCUK_MUM_YURUYEN_2026-12-06.pdf; dedektör YK2). Cemal'in işaretli ekran görüntüleri repoda yok; uçlar ana modelin okuması.",
+  "sozler": [
+   {
+    "tarih": "2026-12-06 gece",
+    "soz": "Bir hata daha buldum: kutunun yüksekliği fazla olursa bu sıkışma değildir, trend içi olmuş olur."
+   },
+   {
+    "tarih": "2026-12-06 gece",
+    "soz": "Ama kutu yüksekliği de aynı küçük mum gibi şart olsun, önemli, skill; sadece kutu yüksekliği fitillerden hesaplanmasın, mumların gövdeleri esas alsın."
+   }
+  ],
+  "isaretler": [
+   {
+    "kod": "YH1_KOD_2017",
+    "hisse_pdf": "Hisse 1",
+    "pazar": "ABD",
+    "sembol": "A",
+    "sayfa": 3,
+    "sayfa_gunu": "2017-08-04",
+    "tur": "kod_kutusu",
+    "bolge_ilk": "2017-02-24",
+    "bolge_son": "2017-08-04",
+    "karar": "✗",
+    "neden": "kutunun yüksekliği fazla; sıkışma değil, trend içi (Cemal kutunun üstüne ve altına kırmızı çizgi çizdi)",
+    "olcu": "gövde yüksekliği 4,01 - 4,56 x S; fitil 4,14 - 5,02 x S; net +3,2 .. +4,4 x S; küçük hafta 16 / 20 ve 18 / 22",
+    "ana_model_on_etiket": "KISMEN (yatay değil, basamak basamak yükseliyor): uyumlu"
+   },
+   {
+    "kod": "YH1_CEMAL_2016",
+    "hisse_pdf": "Hisse 1",
+    "pazar": "ABD",
+    "sembol": "A",
+    "sayfa": 3,
+    "sayfa_gunu": "2017-08-04",
+    "tur": "cemal_kutusu",
+    "bolge_ilk": "2016-09-12",
+    "bolge_son": "2017-01-13",
+    "dar_okuma_son": "2016-12-30",
+    "karar": "1",
+    "kesinlik": "düşük (ekran görüntüsünden okuma; 'son 52 hafta' panelinde çizildi)",
+    "gelecek": "KISMEN GERİYE BAKIŞLI: kutu s.3'te çizildi; kutudan sonraki yaklaşık 7 ay sayfada görünüyordu (s.2'de, 30 Ara 2016 sayfasında çizip çizmediği bilinmiyor)",
+    "olcu": "dar okuma: L 16, gövde yüksekliği 2,32 x S, fitil 2,79, net +0,65, küçük hafta 7 / 16; geniş okuma: L 18, gövde 2,98, fitil 3,56, net +2,27, küçük hafta 7 / 18"
+   }
+  ]
  }
 }

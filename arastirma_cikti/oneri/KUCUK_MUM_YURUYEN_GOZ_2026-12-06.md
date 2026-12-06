@@ -15,3 +15,8 @@ Kodun görmediği, ana modelin gözünün kutu adayı gördüğü yerler (sonras
 - s.15 Hisse 4, 30 Ara 2016: üst grafikte kesikli gri kutu (2015 sonu; işaretleme döneminden önce) dipte yatay bölge.
 
 Sayım: kodun 2 kutusu: K 0, KISMEN 2, değil 0. Kodun görmediği göz adayı: 6 bölge (4 sayfa).
+
+## Cemal'in ilk işareti (6 Aralık 2026 gece; s.3) ve iki gözün uyumu
+- s.3 Hisse 1, kodun kutusu (Şub - Ağu 2017): Cemal ✗ ("kutunun yüksekliği fazla; sıkışma değil, trend içi"); ana modelin ön etiketi KISMEN (yatay değil, basamak basamak yükseliyor). Uyum: 1 / 1 (aynı gerekçe); ön etiket kusuru görmüş ama kapıya çevrilmemişti (hata defteri).
+- Cemal aynı sayfada kendi kutusunu çizdi: Eylül 2016 - Ocak 2017 yatay bandı (ana modelin göz adayları arasında YOKTU: o bant için ön etiket yazılmamıştı; kaçırma 1).
+- YK4 ile s.3'te kalan kutu 24 Şub - 21 Nis 2017 (9 hafta; gövde yüksekliği 0,83 x S; net +0,83). Yeni sayfa üretilmedi ve bu parçaya grafikte bakılmadı; ön etiket YOK, yalnız ölçü var. Cemal'in ✓ / ✗'si bekleniyor.
