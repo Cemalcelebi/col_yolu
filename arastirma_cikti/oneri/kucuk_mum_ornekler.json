@@ -555,5 +555,222 @@
    }
   ],
   "not_2": "'Şimdiye kadarki kutular iyi' sözü çalışma örneği (ad ve sonrası görünür) için söylendi: görsel onay DEĞİLDİR. Onay kör setle ölçülür: KUCUK_MUM_KOR_SET_2026-12-06.pdf (Ç339)."
+ },
+ "cemal_kor_set_2026_12_06": {
+  "kaynak": "KUCUK_MUM_KOR_SET_2026-12-06.pdf (kapak + 32 sayfa; adsız, tarihsiz, sonrası yok); Cemal işaretleyip 6 Aralık 2026 gece yükledi (işaretli dosya repoya konmaz)",
+  "soz": "Lânet bir kod yazdığı n yine yuh bir denli nasip bozdun aptal",
+  "soz_okuma": "lanet bir kod yazdın yine; bu denli nasıl bozdun (okuma ana modelin)",
+  "okuma": "her sayfada grafiğin üstüne elle tek büyük işaret: ✓ ya da ✗; kendi kutusunu çizmedi; okuma ana modelin (8 levha, 32 sayfanın hepsine bakıldı); ANAHTAR AÇILMADAN yazıldı",
+  "ozet": {
+   "onay": 5,
+   "ret": 27,
+   "onay_sayfalar": [
+    2,
+    9,
+    13,
+    16,
+    19
+   ]
+  },
+  "iki_goz": {
+   "ana_model_on_etiket": "KUTU 7 (2, 8, 11, 13, 16, 19, 23), KISMEN 11, DEĞİL 14",
+   "uyum_onay_karsi_digeri": "28 / 32 (%87,5)",
+   "kappa": 0.59,
+   "ayrisan": "ana model KUTU, Cemal ✗: 8, 11, 23; ana model DEĞİL, Cemal ✓: 9"
+  },
+  "isaretler": [
+   {
+    "sayfa": 1,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 2,
+    "karar": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 3,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 4,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 5,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 6,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 7,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 8,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 9,
+    "karar": "✓",
+    "kesinlik": "yüksek",
+    "not": "✓ (uzun kol dik, kısa kanca altta; 2, 13, 16, 19 ile aynı biçim)"
+   },
+   {
+    "sayfa": 10,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 11,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 12,
+    "karar": "✗",
+    "kesinlik": "orta",
+    "not": "uzun dikey sapma çizgi + ✗"
+   },
+   {
+    "sayfa": 13,
+    "karar": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 14,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 15,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 16,
+    "karar": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 17,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 18,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 19,
+    "karar": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 20,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 21,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 22,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 23,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 24,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 25,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 26,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 27,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 28,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 29,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 30,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 31,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 32,
+    "karar": "✗",
+    "kesinlik": "yüksek",
+    "not": "✗ + sayfa altına taşan sapma çizgi"
+   }
+  ]
  }
 }
