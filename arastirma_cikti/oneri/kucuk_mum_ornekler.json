@@ -1,31 +1,469 @@
 {
-  "aciklama": "Cemal'in küçük mum taraması örnekleri (olumlu / olumsuz). TEK KAYNAK: kodların bilinen-cevap testleri buradan okur. Yalnız ana model yazar; alt ajan değiştirmez.",
-  "ornekler": [
-    {"kod": "ESAB_B1", "pazar": "ABD", "sembol": "ESAB", "tur": "olumlu", "konu": "haftalik_destek",
-     "bolge_ilk": "2026-09-10", "bolge_son": "2026-10-27", "karar_gunleri": ["2026-10-16", "2026-10-23"], "zorunlu_karar": "2026-10-23",
-     "uc_kaynagi": "ana modelin grafik okuması (Cemal'in 6 Ara 2026 ekran görüntüsü, 1. daire); ajan veriden denetler",
-     "soz": "Cemal, 6 Ara 2026: 'birdeki gibi mumları aslında büyük ama zikzak, bir yukarı bir aşağı; toplamda fiyat bir bantta kalmış; bu olunca fiyat haftalık grafikte küçük mum görünür; uzunca bir dönem fiyatın yatayda kalması gerekir.'"},
-    {"kod": "ESAB_B2", "pazar": "ABD", "sembol": "ESAB", "tur": "olumsuz", "konu": "haftalik_destek",
-     "bolge_ilk": "2026-11-24", "bolge_son": "2026-12-04", "karar_gunleri": ["2026-12-04"], "zorunlu_karar": "2026-12-04",
-     "uc_kaynagi": "ana modelin grafik okuması (aynı görüntü, 2. daire)",
-     "soz": "Cemal, 6 Ara 2026: 'ikideki gibi azar azar yukarı yönlü ya da aşağı yönlü giderse haftalık görünümü küçük mum olmuyor.' (5 Ara 'daha küçük mumlu' yan listesi bunu aday diye göstermişti.)"},
-    {"kod": "OZYSR_0412", "pazar": "BIST", "sembol": "OZYSR", "tur": "olumsuz", "konu": "haftalik_destek",
-     "karar_gunleri": ["2026-12-04"], "zorunlu_karar": "2026-12-04",
-     "soz": "Cemal, 5 Ara 2026: tek haftalık küçük mum yetmez (haftalıkta bölge değil). Ana modelin notu: yükseliş içinde azar azar yukarı kayan küçük mumlar (ESAB 2. daire türü)."},
-    {"kod": "TEHOL_B02", "pazar": "BIST", "sembol": "TEHOL", "tur": "olumlu", "konu": "haftalik_destek + gunluk_son",
-     "karar_gunleri": ["2024-12-06", "2024-12-13"], "zorunlu_karar": "2024-12-13", "veri": "KM_SCR/kucuk/tehol_gunluk.pkl",
-     "soz": "Cemal'in haftalık çöl örneği (B02: 2024-10-07 .. 2024-12-13); v2 ve v3'ten geçer."},
-    {"kod": "RKLB_DAIRE", "pazar": "ABD", "sembol": "RKLB", "tur": "olumlu", "konu": "haftalik_destek (günlük son bölüm şartından kalır)",
-     "karar_gunleri": ["2026-03-13", "2026-03-20"], "zorunlu_karar": "2026-03-20",
-     "soz": "Cemal'in 5 Ara 2026 haftalık RKLB dairesi; v2 haftalık bölgeden geçer, v3 günlük şarttan kalır."},
-    {"kod": "KOCMT_K1", "pazar": "BIST", "sembol": "KOCMT", "tur": "olumlu", "konu": "kucuk_mum_bolgesi", "periyot": "haftalik",
-     "bolge_ilk": "2026-03-02", "bolge_son": "2026-06-12", "karar_gunleri": ["2026-05-15", "2026-06-05", "2026-06-12"], "zorunlu_karar": "2026-06-12",
-     "kirilim_haftasi": "2026-06-19", "genis_okuma_ilk": "2025-12-01",
-     "uc_kaynagi": "ana modelin grafik okuması (Cemal'in 6 Ara 2026 ekran görüntüsü, haftalık grafikte '1' daire) + veri; Aralık 2025 - Şubat 2026 haftaları da küçük (geniş okuma)",
-     "soz": "Cemal, 6 Ara 2026: 'benim çizdiğim 1. kutu ... birincide sanki enerji biriktirip zıplama yapacak ve mumlar küçük, bu bariz gözüküyor.' Ayrıca: 'bu kutu uzun olmalı, yani çok sayıda mum içermeli.'"},
-    {"kod": "KOCMT_K2", "pazar": "BIST", "sembol": "KOCMT", "tur": "olumsuz", "konu": "kucuk_mum_bolgesi", "periyot": "haftalik",
-     "bolge_ilk": "2026-10-26", "bolge_son": "2026-12-04", "karar_gunleri": ["2026-12-04"], "zorunlu_karar": "2026-12-04",
-     "uc_kaynagi": "kodun v4 penceresi (son 6 hafta; 4 Ara 2026 taraması BIST grup A #7: BANT_6 1,78; NET_6 -0,23; G5 0,60)",
-     "soz": "Cemal, 6 Ara 2026: 'ikide senin [kodun] çizdiğin: bir zorlama veya pay alım, bir iki zıplama ama mum küçük değil, eğim yukarı değil.'"}
+ "aciklama": "Cemal'in küçük mum taraması örnekleri (olumlu / olumsuz). TEK KAYNAK: kodların bilinen-cevap testleri buradan okur. Yalnız ana model yazar; alt ajan değiştirmez.",
+ "ornekler": [
+  {
+   "kod": "ESAB_B1",
+   "pazar": "ABD",
+   "sembol": "ESAB",
+   "tur": "olumlu",
+   "konu": "haftalik_destek",
+   "bolge_ilk": "2026-09-10",
+   "bolge_son": "2026-10-27",
+   "karar_gunleri": [
+    "2026-10-16",
+    "2026-10-23"
+   ],
+   "zorunlu_karar": "2026-10-23",
+   "uc_kaynagi": "ana modelin grafik okuması (Cemal'in 6 Ara 2026 ekran görüntüsü, 1. daire); ajan veriden denetler",
+   "soz": "Cemal, 6 Ara 2026: 'birdeki gibi mumları aslında büyük ama zikzak, bir yukarı bir aşağı; toplamda fiyat bir bantta kalmış; bu olunca fiyat haftalık grafikte küçük mum görünür; uzunca bir dönem fiyatın yatayda kalması gerekir.'"
+  },
+  {
+   "kod": "ESAB_B2",
+   "pazar": "ABD",
+   "sembol": "ESAB",
+   "tur": "olumsuz",
+   "konu": "haftalik_destek",
+   "bolge_ilk": "2026-11-24",
+   "bolge_son": "2026-12-04",
+   "karar_gunleri": [
+    "2026-12-04"
+   ],
+   "zorunlu_karar": "2026-12-04",
+   "uc_kaynagi": "ana modelin grafik okuması (aynı görüntü, 2. daire)",
+   "soz": "Cemal, 6 Ara 2026: 'ikideki gibi azar azar yukarı yönlü ya da aşağı yönlü giderse haftalık görünümü küçük mum olmuyor.' (5 Ara 'daha küçük mumlu' yan listesi bunu aday diye göstermişti.)"
+  },
+  {
+   "kod": "OZYSR_0412",
+   "pazar": "BIST",
+   "sembol": "OZYSR",
+   "tur": "olumsuz",
+   "konu": "haftalik_destek",
+   "karar_gunleri": [
+    "2026-12-04"
+   ],
+   "zorunlu_karar": "2026-12-04",
+   "soz": "Cemal, 5 Ara 2026: tek haftalık küçük mum yetmez (haftalıkta bölge değil). Ana modelin notu: yükseliş içinde azar azar yukarı kayan küçük mumlar (ESAB 2. daire türü)."
+  },
+  {
+   "kod": "TEHOL_B02",
+   "pazar": "BIST",
+   "sembol": "TEHOL",
+   "tur": "olumlu",
+   "konu": "haftalik_destek + gunluk_son",
+   "karar_gunleri": [
+    "2024-12-06",
+    "2024-12-13"
+   ],
+   "zorunlu_karar": "2024-12-13",
+   "veri": "KM_SCR/kucuk/tehol_gunluk.pkl",
+   "soz": "Cemal'in haftalık çöl örneği (B02: 2024-10-07 .. 2024-12-13); v2 ve v3'ten geçer."
+  },
+  {
+   "kod": "RKLB_DAIRE",
+   "pazar": "ABD",
+   "sembol": "RKLB",
+   "tur": "olumlu",
+   "konu": "haftalik_destek (günlük son bölüm şartından kalır)",
+   "karar_gunleri": [
+    "2026-03-13",
+    "2026-03-20"
+   ],
+   "zorunlu_karar": "2026-03-20",
+   "soz": "Cemal'in 5 Ara 2026 haftalık RKLB dairesi; v2 haftalık bölgeden geçer, v3 günlük şarttan kalır."
+  },
+  {
+   "kod": "KOCMT_K1",
+   "pazar": "BIST",
+   "sembol": "KOCMT",
+   "tur": "olumlu",
+   "konu": "kucuk_mum_bolgesi",
+   "periyot": "haftalik",
+   "bolge_ilk": "2026-03-02",
+   "bolge_son": "2026-06-12",
+   "karar_gunleri": [
+    "2026-05-15",
+    "2026-06-05",
+    "2026-06-12"
+   ],
+   "zorunlu_karar": "2026-06-12",
+   "kirilim_haftasi": "2026-06-19",
+   "genis_okuma_ilk": "2025-12-01",
+   "uc_kaynagi": "ana modelin grafik okuması (Cemal'in 6 Ara 2026 ekran görüntüsü, haftalık grafikte '1' daire) + veri; Aralık 2025 - Şubat 2026 haftaları da küçük (geniş okuma)",
+   "soz": "Cemal, 6 Ara 2026: 'benim çizdiğim 1. kutu ... birincide sanki enerji biriktirip zıplama yapacak ve mumlar küçük, bu bariz gözüküyor.' Ayrıca: 'bu kutu uzun olmalı, yani çok sayıda mum içermeli.'"
+  },
+  {
+   "kod": "KOCMT_K2",
+   "pazar": "BIST",
+   "sembol": "KOCMT",
+   "tur": "olumsuz",
+   "konu": "kucuk_mum_bolgesi",
+   "periyot": "haftalik",
+   "bolge_ilk": "2026-10-26",
+   "bolge_son": "2026-12-04",
+   "karar_gunleri": [
+    "2026-12-04"
+   ],
+   "zorunlu_karar": "2026-12-04",
+   "uc_kaynagi": "kodun v4 penceresi (son 6 hafta; 4 Ara 2026 taraması BIST grup A #7: BANT_6 1,78; NET_6 -0,23; G5 0,60)",
+   "soz": "Cemal, 6 Ara 2026: 'ikide senin [kodun] çizdiğin: bir zorlama veya pay alım, bir iki zıplama ama mum küçük değil, eğim yukarı değil.'"
+  }
+ ],
+ "cemal_isaret_2026_12_06": {
+  "kaynak": "Cemal'in işaretlediği KUCUK_MUM_YATAY_GRAFIK_2026-12-06.pdf (6 Ara 2026) + KOCMT ekran görüntüsü. '1' = Cemal'in kutusu (küçük mumlu, uzun bölge); '2' = kodun v4 kutusu (Cemal'e göre farklı şey); ✓ = kodun kutusu doğru. Uçlar ana modelin grafikten okuması (haftalık ±1 hafta, günlük ±3 gün); mürekkep ölçümüyle denetlenir. DİKKAT: '1' kutuları sonrası görülerek seçildi (geriye bakış).",
+  "soz": "Cemal, 6 Ara 2026: 'burada tamamen kutular farklı gözüküyorsa iki bölgeyi grafiklerde işaretledim; bazı ✓ koydum, o doğru diye.'",
+  "olumlu": [
+   {
+    "kod": "TKFEN_K1A",
+    "pazar": "BIST",
+    "sembol": "TKFEN",
+    "panel": "haftalik",
+    "bolge_ilk": "2025-12-15",
+    "bolge_son": "2026-02-20",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "TKFEN_K1B",
+    "pazar": "BIST",
+    "sembol": "TKFEN",
+    "panel": "gunluk",
+    "bolge_ilk": "2026-07-07",
+    "bolge_son": "2026-08-07",
+    "kesinlik": "kesin",
+    "not": "günlük panelde '1'; haftalık panelde aynı dönem (Haziran başı - Ağustos başı) ikinci daire"
+   },
+   {
+    "kod": "GSDDE_K1",
+    "pazar": "BIST",
+    "sembol": "GSDDE",
+    "panel": "haftalik",
+    "bolge_ilk": "2025-12-15",
+    "bolge_son": "2026-04-30",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "GEDIK_K1",
+    "pazar": "BIST",
+    "sembol": "GEDIK",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-03-09",
+    "bolge_son": "2026-05-15",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "AHGAZ_K1",
+    "pazar": "BIST",
+    "sembol": "AHGAZ",
+    "panel": "gunluk",
+    "bolge_ilk": "2026-07-27",
+    "bolge_son": "2026-09-01",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "SANEL_K1",
+    "pazar": "BIST",
+    "sembol": "SANEL",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-02-16",
+    "bolge_son": "2026-06-12",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "KLSYN_K1",
+    "pazar": "BIST",
+    "sembol": "KLSYN",
+    "panel": "gunluk",
+    "bolge_ilk": "2026-08-17",
+    "bolge_son": "2026-09-16",
+    "kesinlik": "kesin",
+    "not": "grafikte kutudan sonra sert düşüş görünüyor (Cemal: 'yukarı veya aşağı')"
+   },
+   {
+    "kod": "ESCOM_K1",
+    "pazar": "BIST",
+    "sembol": "ESCOM",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-01-12",
+    "bolge_son": "2026-03-06",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "OABI_K1",
+    "pazar": "ABD",
+    "sembol": "OABI",
+    "panel": "gunluk",
+    "bolge_ilk": "2026-07-17",
+    "bolge_son": "2026-08-20",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "NVEC_K1",
+    "pazar": "ABD",
+    "sembol": "NVEC",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-02-02",
+    "bolge_son": "2026-05-01",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "CNXC_K1",
+    "pazar": "ABD",
+    "sembol": "CNXC",
+    "panel": "gunluk",
+    "bolge_ilk": "2026-06-26",
+    "bolge_son": "2026-08-21",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "RBCAA_K1",
+    "pazar": "ABD",
+    "sembol": "RBCAA",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-02-09",
+    "bolge_son": "2026-04-17",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "KORDS_K1",
+    "pazar": "BIST",
+    "sembol": "KORDS",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-01-05",
+    "bolge_son": "2026-05-15",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "MAN_K1",
+    "pazar": "ABD",
+    "sembol": "MAN",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-03-02",
+    "bolge_son": "2026-07-10",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "KOCMT_K1",
+    "pazar": "BIST",
+    "sembol": "KOCMT",
+    "panel": "haftalik",
+    "bolge_ilk": "2026-03-02",
+    "bolge_son": "2026-06-12",
+    "kesinlik": "kesin",
+    "not": "ayrı ekran görüntüsü; ornekler listesinde de var"
+   }
+  ],
+  "olumsuz": [
+   {
+    "kod": "TKFEN_K2",
+    "pazar": "BIST",
+    "sembol": "TKFEN",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "GSDDE_K2",
+    "pazar": "BIST",
+    "sembol": "GSDDE",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "GEDIK_K2",
+    "pazar": "BIST",
+    "sembol": "GEDIK",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "AHGAZ_K2",
+    "pazar": "BIST",
+    "sembol": "AHGAZ",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "SANEL_K2",
+    "pazar": "BIST",
+    "sembol": "SANEL",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "KLSYN_K2",
+    "pazar": "BIST",
+    "sembol": "KLSYN",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "ESCOM_K2",
+    "pazar": "BIST",
+    "sembol": "ESCOM",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "OABI_K2",
+    "pazar": "ABD",
+    "sembol": "OABI",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "NVEC_K2",
+    "pazar": "ABD",
+    "sembol": "NVEC",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "CNXC_K2",
+    "pazar": "ABD",
+    "sembol": "CNXC",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "RBCAA_K2",
+    "pazar": "ABD",
+    "sembol": "RBCAA",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "KORDS_K2",
+    "pazar": "BIST",
+    "sembol": "KORDS",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": ""
+   },
+   {
+    "kod": "MAN_K2",
+    "pazar": "ABD",
+    "sembol": "MAN",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "belirsiz",
+    "not": "haftalık panelde '2'; günlük panelde ✓ var"
+   },
+   {
+    "kod": "KOCMT_K2",
+    "pazar": "BIST",
+    "sembol": "KOCMT",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "kesinlik": "kesin",
+    "not": "ayrı ekran görüntüsü"
+   }
+  ],
+  "onay": [
+   {
+    "kod": "A_OK",
+    "pazar": "ABD",
+    "sembol": "A",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "not": "haftalık panelde ✓"
+   },
+   {
+    "kod": "SPGI_OK",
+    "pazar": "ABD",
+    "sembol": "SPGI",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "not": "✓ + Mart - Aralık 2026 boyunca uzun kanal çizdi"
+   },
+   {
+    "kod": "ESTA_OK",
+    "pazar": "ABD",
+    "sembol": "ESTA",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "not": "günlük panelde ✓"
+   },
+   {
+    "kod": "MAIR_OK",
+    "pazar": "ABD",
+    "sembol": "MAIR",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "not": "haftalık ve günlük panelde ✓"
+   },
+   {
+    "kod": "SPNT_OK",
+    "pazar": "ABD",
+    "sembol": "SPNT",
+    "bolge_ilk": "2026-10-26",
+    "bolge_son": "2026-12-04",
+    "karar": "2026-12-04",
+    "not": "✓ + Mart - Aralık 2026 yükselen kanal çizdi"
+   }
+  ],
+  "isaretsiz": [
+   "GSDHO",
+   "AVGYO",
+   "OCTV",
+   "CME",
+   "RGEN",
+   "KLYPV",
+   "ASELS",
+   "BRSAN",
+   "DHR",
+   "PPL",
+   "PRGO"
   ]
+ }
 }

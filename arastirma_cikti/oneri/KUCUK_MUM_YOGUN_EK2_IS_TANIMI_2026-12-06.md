@@ -1,0 +1,26 @@
+# KÜÇÜK MUM: EK-2 İŞ TANIMI (İŞ C: Cemal'in işaretlediği kutular; 6 Aralık 2026; koşudan önce yazıldı, değiştirilmez)
+
+Ana iş tanımı ve EK (KUCUK_MUM_YOGUN_IS_TANIMI / _EK_IS_TANIMI_2026-12-06.md) aynen geçerli: K1-K14, yasaklar, betimleme. Kural önerisi ve getiri ölçümü YOK. Etiket kaynağı: arastirma_cikti/oneri/kucuk_mum_ornekler.json içindeki `cemal_isaret_2026_12_06` (olumlu 15 = Cemal'in "1" kutuları; olumsuz 14 = kodun v4 penceresi "2"; onay 5 = Cemal'in ✓ koyduğu kod pencereleri) ve okuma dosyası KUCUK_MUM_CEMAL_ISARET_2026-12-06.md. Alt ajan bu iki dosyayı değiştirmez.
+
+Cemal'in sözleri: "arada bir iki mum uzun olur; dip bölgesindeki küçük mumları arıyoruz; o bölgede diğer bölgelerde olmadığı kadar fazla küçük mum"; "kutu uzun olmalı, çok sayıda mum içermeli"; "belki ölçek mi perspektif mi; yani her şey".
+
+## C1. Uçların mekanik denetimi (mürekkep ölçümü)
+İşaretli PDF: /root/.claude/uploads/ae23a9a3-75cf-5c4e-8842-1d71a1d89fe2/f43f1940-KUCUK_MUM_YATAY_GRAFIK_2026-12-06.pdf; özgün: arastirma_cikti/oneri/KUCUK_MUM_YATAY_GRAFIK_2026-12-06.pdf (aynı 34 sayfa; fark = kırmızı mürekkep). Sayfa numaraları okuma dosyasında. Her "1" kutusu için: iki PDF'in farkından mürekkebin o daireye ait x aralığı; eksen kalibrasyonu özgün sayfadaki mumların x konumundan (sayfayı üreten kodla ya da eksen işaretlerinden); kutu içi = dairenin iç x aralığına düşen mumlar. Tablo: kod, panel, ana modelin okuması (ilk, son), mürekkep (ilk, son), mum sayısı, fark (gün). Fark haftalıkta > 14 gün ya da günlükte > 5 gün ise HATA başlığına yaz. Ölçümlerde MÜREKKEP uçları kullanılır (ölçülemeyen kutuda ana modelin okuması; hangisi kullanıldığı sütunda). KOCMT_K1 için json'daki uçlar (ekran görüntüsü). Kutunun son mumu, grafikte görülen sıçrama mumunun kendisiyse (son haftanın boyu kutu ortancasının 2,5 katından büyük VE kutunun en son mumu) kutu bir mum kısaltılır ve tabloya yazılır; başka kırpma yok.
+
+## C2. Kutu ölçüleri (34 kutu; her biri haftalık ve günlük)
+EK İŞ A'daki ölçü seti aynen (uzunluk; mutlak boy ve gövde; ölçek: 4 Aralık grafiğinde doğrusal ve log görünen yükseklik; perspektif: KOD cetveli = kutudan önceki 26 hafta, YIL cetveli = kutu sonuna kadar son 52 hafta [yalnız geçmiş], GRAFİK cetveli = 4 Aralık'a kadar 52 hafta; her cetvelle küçük hafta ve küçük gün payı; en büyük 2 mum atılmış ortalama; bant; net; eğim; zıplama; konum; önceki düşüş; hacim; öncesi). Ek ölçü: GORK = kutunun ortanca mum boyu (TL) / kutu sonuna kadar 52 haftanın (en yüksek - en düşük) [karar anındaki grafikte görünen yükseklik; yalnız geçmiş].
+"2" ve ✓ kutuları: 2026-10-26 .. 2026-12-04.
+
+## C3. Ayırma tablosu
+Her ölçü için: "1" kutuları ortanca [en küçük .. en büyük], "2" kutuları aynı, ✓ kutuları aynı; AUC(1, 2) = rastgele bir "1" kutusunun değerinin rastgele bir "2" kutusundan büyük olma payı (15 x 14 çift; MAN_K2 belirsiz: onunla ve onsuz); AUC(✓, 2). AUC >= 0,90 ya da <= 0,10 olan ölçüler ayrı listelenir, her biri için 'yalnız geçmiş veriyle hesaplanabilir mi' (evet / hayır: GRAFİK cetveli ve 4 Aralık ölçeği HAYIR). Ana soru sayıyla: yalnız geçmişe bakan ölçüler (YIL cetveli, GORK, uzunluk) "1" ile "2"yi, geleceği gören grafik ölçüleri kadar ayırıyor mu? Haftalık panelde işaretlenen ve günlük panelde işaretlenen "1" kutuları ayrı alt satırda da verilir.
+
+## C4. Karar anı (tarayıcı düzeyi; yalnız geçmiş veri)
+Karar günü: "1" kutusu için kutunun son günü (ayrıca ondan önceki iki Cuma; en iyi ve en kötü değer yazılır); "2" ve ✓ için 2026-12-04. Ölçüler (EK İŞ B tanımlarıyla): HKY_8, HKY_12, HKY_16, HKIRP_12, HMED_12, UZUN70_H, HBANTY_12, |HNETY_12|, HEGIM_12, GORK_12 (son 12 haftanın ortanca boyu TL / 52 haftalık aralık), KY_30, KY_40, KY_60, KIRP_30, KIRP_60, UZUN70_G, KONUM, DUSUS, v4 BANT_6, G5_MED. Her hücre: değer + aynı pazarın 2026-12-04 havuzundaki yüzdelik sırası.
+Önceden sabit dedektör ailesi (eşikler bu dosyada sabit; sonuca göre oynatılmaz; küçük hafta = boy <= 0,75 x CY, küçük gün = boy <= 0,75 x son 250 gün ortancası):
+- H1: HKY_8 >= 6. H2: HKY_12 >= 8. H3: HKY_12 >= 9. H4: UZUN70_H >= 8. H5: UZUN70_H >= 12. H6: HKIRP_12 <= 0,75.
+- G1: KY_30 >= 0,60. G2: KY_40 >= 0,60. G3: KY_60 >= 0,60. G4: UZUN70_G >= 30. G5: UZUN70_G >= 40. G6: KIRP_30 <= 0,75.
+- B1: H2 ya da G2. B2: H4 ya da G4. B3: H2 ve G1.
+Her dedektör için: "1" kutularında ateşleme (kutunun son 3 haftasındaki herhangi bir Cuma; günlük panel kutularında son 5 günün herhangi biri) kaç / 15; "2" kutularında (2026-12-04) kaç / 14; ✓ kutularında kaç / 5; havuzda 2026-12-04 ateşleme sayısı ve payı (BIST, ABD ayrı; teyitli devralmalar hariç); taban: son 52 haftanın her Cuma'sında havuzun ateşleme payının ortancası (pazar pazar; 'her hafta kaç ad çıkar'). Ayrıca Cemal'in eski örnekleri (ESAB_B1 23 Ekim, ESAB_B2, OZYSR, TEHOL, RKLB) aynı dedektörlerle (bilgi).
+
+## Teslim
+Rapor arastirma_cikti/oneri/KUCUK_MUM_CEMAL_KUTU_BETIM_2026-12-06.md (C1-C4 tabloları; KONTROL LİSTESİ ve HATA başlıklı; yorum yok, sayı), csv arastirma_cikti/oneri/kucuk_mum_cemal_kutu_2026-12-06.csv, bitince KM_SCR/kucuk/yogun/BITTI_C.md (özet: C3'te en iyi ayıran 8 ölçü; C4 dedektör tablosu). `kucuk_mum_yatay.py test` EXIT 0 kalır. Yasaklar aynen: defter dosyaları, .claude/, kucuk_mum_ornekler.json, KUCUK_MUM_CEMAL_ISARET md, commit / push / dosya gönderme yok; ham fiyat ve işaretli PDF repoya girmez.
