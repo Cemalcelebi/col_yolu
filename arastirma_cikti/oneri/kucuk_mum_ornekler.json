@@ -1,0 +1,22 @@
+{
+  "aciklama": "Cemal'in küçük mum taraması örnekleri (olumlu / olumsuz). TEK KAYNAK: kodların bilinen-cevap testleri buradan okur. Yalnız ana model yazar; alt ajan değiştirmez.",
+  "ornekler": [
+    {"kod": "ESAB_B1", "pazar": "ABD", "sembol": "ESAB", "tur": "olumlu", "konu": "haftalik_destek",
+     "bolge_ilk": "2026-09-10", "bolge_son": "2026-10-27", "karar_gunleri": ["2026-10-16", "2026-10-23"], "zorunlu_karar": "2026-10-23",
+     "uc_kaynagi": "ana modelin grafik okuması (Cemal'in 6 Ara 2026 ekran görüntüsü, 1. daire); ajan veriden denetler",
+     "soz": "Cemal, 6 Ara 2026: 'birdeki gibi mumları aslında büyük ama zikzak, bir yukarı bir aşağı; toplamda fiyat bir bantta kalmış; bu olunca fiyat haftalık grafikte küçük mum görünür; uzunca bir dönem fiyatın yatayda kalması gerekir.'"},
+    {"kod": "ESAB_B2", "pazar": "ABD", "sembol": "ESAB", "tur": "olumsuz", "konu": "haftalik_destek",
+     "bolge_ilk": "2026-11-24", "bolge_son": "2026-12-04", "karar_gunleri": ["2026-12-04"], "zorunlu_karar": "2026-12-04",
+     "uc_kaynagi": "ana modelin grafik okuması (aynı görüntü, 2. daire)",
+     "soz": "Cemal, 6 Ara 2026: 'ikideki gibi azar azar yukarı yönlü ya da aşağı yönlü giderse haftalık görünümü küçük mum olmuyor.' (5 Ara 'daha küçük mumlu' yan listesi bunu aday diye göstermişti.)"},
+    {"kod": "OZYSR_0412", "pazar": "BIST", "sembol": "OZYSR", "tur": "olumsuz", "konu": "haftalik_destek",
+     "karar_gunleri": ["2026-12-04"], "zorunlu_karar": "2026-12-04",
+     "soz": "Cemal, 5 Ara 2026: tek haftalık küçük mum yetmez (haftalıkta bölge değil). Ana modelin notu: yükseliş içinde azar azar yukarı kayan küçük mumlar (ESAB 2. daire türü)."},
+    {"kod": "TEHOL_B02", "pazar": "BIST", "sembol": "TEHOL", "tur": "olumlu", "konu": "haftalik_destek + gunluk_son",
+     "karar_gunleri": ["2024-12-06", "2024-12-13"], "zorunlu_karar": "2024-12-13", "veri": "KM_SCR/kucuk/tehol_gunluk.pkl",
+     "soz": "Cemal'in haftalık çöl örneği (B02: 2024-10-07 .. 2024-12-13); v2 ve v3'ten geçer."},
+    {"kod": "RKLB_DAIRE", "pazar": "ABD", "sembol": "RKLB", "tur": "olumlu", "konu": "haftalik_destek (günlük son bölüm şartından kalır)",
+     "karar_gunleri": ["2026-03-13", "2026-03-20"], "zorunlu_karar": "2026-03-20",
+     "soz": "Cemal'in 5 Ara 2026 haftalık RKLB dairesi; v2 haftalık bölgeden geçer, v3 günlük şarttan kalır."}
+  ]
+}
