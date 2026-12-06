@@ -1072,5 +1072,48 @@
    "net_hukumlu_8_sayfada_uyum": "5 / 8 (KUTU = ✓ sayılırsa); ana modelin gözü Cemal'inkinden GENİŞ: KUTU dediği 4 sayfanın 3'üne Cemal ✗ verdi"
   },
   "not": "Dalgalı çizgilerin ve okların anlamı kesin okunamadı (Cemal'e soruldu). 'Düzen'in tanımı Cemal'in sözüyle kesinleşmeden kural / kapı yazılmaz."
+ },
+ "cemal_bolge_butun_2026_12_06": {
+  "kaynak": "Cemal'in 6 Aralık 2026 gece (yerel 7 Aralık 00:44 ve 00:51) gönderdiği iki işaretli görsel + beş mesaj; görseller repoya konmaz",
+  "soz": "bir bölgedeki mumlar o hissenin mumlarının içindeki küçük mum bölgesi mi, değil mi; kenarında bariz şekilde ayrılmıyorsa ben küçük görmüyorum; 3 mum küçük, arada ikinci mum büyük tanımını bölge sayıyorsan yanlış; bir bölgede mumların büyük kısmını bariz küçük görmeliyim; asıl problem sen üç mum ya da bir ya da 5 küçük mum görünce kutu işaretliyorsun; bu bölge 10 - 15 mumun içinde küçük mumlar olmalı ki anlamlı olsun; yani küçük mum sayısı fazla olmalı; (levhada) burada aynı kutu yüksekliği içinde çok sayıda mum var ve en azından 5 tane küçük mum gözüküyor, 2'deki kutu çok anlamsız: 3 - 5 mum, ne küçük ne de yükseklikleri eşit, rastgele; (TEHOL 2008-09 grafiğinde) 2 ile işaretlediğim bölüm bölgenin içindeki bir parça, ona kutu dersen hayır derim; 1 ile gösterdiğim bütün bölgenin mumları bariz küçük geliyor",
+  "isaretler": [
+   {
+    "gorsel": "düzen levhası (duzen_levha.png) 1. hücre: D1 sıra 1 / 32",
+    "kor_sayfa": 16,
+    "isaret": "kodun 9 mumluk kutusu yerine dipteki bütün tabanı (yaklaşık 20 mum; kodun kutusunu da içine alan) daire içine aldı; '1' ve ok",
+    "okuma": "OLUMLU: bölge = aynı kutu yüksekliğindeki bütün taban; içinde en az 5 küçük mum",
+    "bant_n": 28,
+    "bant_kucuk": 23
+   },
+   {
+    "gorsel": "düzen levhası 2. hücre: D1 sıra 4 / 32",
+    "kor_sayfa": 4,
+    "isaret": "'2' ve büyük ✗",
+    "okuma": "OLUMSUZ: 'çok anlamsız; 3 - 5 mum, ne küçük ne yükseklikleri eşit, rastgele' (yükseliş sonrası tepede aşağı basamak)",
+    "bant_n": 16,
+    "bant_kucuk": 7
+   },
+   {
+    "gorsel": "düzen levhası 3. hücre: D1 sıra 27 / 32",
+    "kor_sayfa": 15,
+    "isaret": "işaretsiz",
+    "okuma": "hüküm yok",
+    "bant_n": 10,
+    "bant_kucuk": 7
+   },
+   {
+    "gorsel": "Cemal'in kendi uygulaması, TEHOL haftalık 2008-09 (doğrusal eksen 0,00 - 0,20)",
+    "isaret": "'1' = çöküşten sonraki bütün taban (yaklaşık 25 - 30 mum) büyük elips; '2' = tabanın sağ ucundaki son 5 - 6 mum küçük daire",
+    "okuma": "OLUMLU '1' (bütün bölge; mumları bariz küçük); OLUMSUZ '2' (bölgenin içinden bir parça: 'kutu dersen hayır derim')"
+   }
+  ],
+  "kurallar": [
+   "bölge en az 10 - 15 mum",
+   "küçük mum sayısı çok (en az 5); mumların büyük kısmı bariz küçük",
+   "kenarından bariz ayrılır",
+   "kutu bölgenin bütünüdür; içinden kesilmiş parça kutu değildir",
+   "basamaklı / aynı hizada olmayan 3 - 5 mum anlamsız"
+  ],
+  "not": "Onay seti DEĞİL (sayfalar daha önce görülmüş; TEHOL görseli adlı ve sonrası bilinen). Ölçümler: Ç346, Ç347."
  }
 }
