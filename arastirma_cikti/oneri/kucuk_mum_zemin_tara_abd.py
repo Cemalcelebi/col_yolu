@@ -56,7 +56,7 @@ ZK = ZT.ZK
 Z3 = ZT.Z3
 ZM = ZT.ZM
 
-ZTA_SURUM = "kucuk_mum_zemin_tara_abd 1.1 (2026-12-07; EK 0e9e1e8)"
+ZTA_SURUM = "kucuk_mum_zemin_tara_abd 1.2 (2026-12-07; EK 0e9e1e8, EK 2 bedb7d5)"
 ZTA_KARAR = "2026-12-04"
 ZTA_DIR = os.path.join(ZM.ZM_SCR, "zemin_tara_abd")
 ZTA_LEVHA_DIR = os.path.join(ZTA_DIR, "levha")
@@ -486,7 +486,7 @@ def zta_aday(karar: str) -> Dict[str, Any]:
 
 
 # ============================================================ 5) PDF (3.3)
-def _zta_kapak(plt: Any, say: Dict[str, int], karar: str, uyari: bool) -> Any:
+def _zta_kapak(plt: Any, say: Dict[str, int], karar: str, uyari: bool, tam: Tuple[str, ...] = ("EVET",)) -> Any:
     fig = plt.figure(figsize=ZT.ZT_E["sayfa_in"])
     tr = pd.Timestamp(karar)
     ay = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"][tr.month - 1]
@@ -497,7 +497,8 @@ def _zta_kapak(plt: Any, say: Dict[str, int], karar: str, uyari: bool) -> Any:
            ("ÇALIŞMA listesidir: bu yöntem BIST kör setinde sınırda geçti (16 sayfada 14) ve ABD'de ilk kez deneniyor.", 13, "bold"),
            ("Aday ya da öneri değildir; sonrası ölçülmedi; karar senin.", 13, "bold"),
            ("ABD'de haftalık bölgeler önde; haftalıkta 5 mumluk dar kutu da kabul edildi (senin sözün).", 13, "normal"),
-           ("Tam sayfalar: kodun bulup benim gözümle 'evet' dediklerim. Sonda küçük resimler: 'kısmen' / 'hayır' dediklerim.", 13, "normal"),
+           (zta_tam_metin(tam).split(" Sonda küçük resimler:")[0], 13, "normal"),
+           (("Sonda küçük resimler:" + zta_tam_metin(tam).split(" Sonda küçük resimler:")[1]) if " Sonda küçük resimler:" in zta_tam_metin(tam) else "", 13, "normal"),
            ("Son tabloda: kodun bulup bakmadığım bölgeler de var.", 13, "normal"), ("", 8, "normal"),
            (f"Kodun bulduğu bölge: {say['kod_tum']}. Benim baktığım: {say['aday']} (haftalık {say['haftalik']}, günlük {say['gunluk']}); "
             f"bakmadığım (sıra dışı): {say['sira_disi']}.", 13, "normal"),
@@ -510,6 +511,40 @@ def _zta_kapak(plt: Any, say: Dict[str, int], karar: str, uyari: bool) -> Any:
         fig.text(0.05, y, t, fontsize=fs, fontweight=fw, va="top")
         y -= 0.057 if t else 0.02
     return fig
+
+
+ZTA_ETIKET_AD = {"EVET": "'evet'", "KISMEN": "'kısmen'", "HAYIR": "'hayır'"}
+
+
+def zta_tam_coz(tam: Optional[str]) -> Tuple[str, ...]:
+    """EK 2 md. 1: `--tam` virgüllü etiket listesi; varsayılan EVET (eski davranış). Bilinmeyen / boş etiket durur."""
+    L = tuple(dict.fromkeys(t.strip().upper() for t in (tam or "EVET").split(",") if t.strip()))
+    if not L or any(t not in ZTA_ETIKET for t in L):
+        raise ZTAHata(f"--tam geçersiz: {tam!r} (geçerli: {', '.join(ZTA_ETIKET)})")
+    return tuple(e for e in ZTA_ETIKET if e in L)
+
+
+def zta_tam_metin(tam: Tuple[str, ...]) -> str:
+    """EK 2 md. 3: kapak / md cümlesi --tam değerine göre."""
+    ad = lambda L: " ya da ".join(ZTA_ETIKET_AD[e] for e in L)
+    ote = [e for e in ZTA_ETIKET if e not in tam]
+    m = f"Tam sayfalar: kodun bulup benim gözümle {ad(tam)} dediklerim"
+    m += " (hangisi olduğu sayfada yazmaz)." if len(tam) > 1 else "."
+    if ote:
+        m += f" Sonda küçük resimler: {ad(ote)} dediklerim."
+    if tuple(tam) == ("EVET",):   # eski davranışın metni aynen
+        m = "Tam sayfalar: kodun bulup benim gözümle 'evet' dediklerim. Sonda küçük resimler: 'kısmen' / 'hayır' dediklerim."
+    return m
+
+
+def zta_tam_sec(kod: List[Dict[str, Any]], tam: Tuple[str, ...]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """EK 2 md. 2 ve 4: tam sayfa = etiketi `tam` içinde ve teyitli devralma DEĞİL; küçük resim = öteki etiketler (devralma değil).
+    Sıra: haftalık önce; içinde çerçeve oranı sırası (mevcut `sira`), eşitlikte ad."""
+    sirala = lambda L: sorted(L, key=lambda b: (0 if b["periyot"] == "haftalik" else 1, b.get("sira") if b.get("sira") is not None else 10 ** 9,
+                                                b["hisse"]))
+    t = sirala([b for b in kod if b["etiket"] in tam and not b["ayik"]])
+    o = sirala([b for b in kod if b["etiket"] in ZTA_ETIKET and b["etiket"] not in tam and not b["ayik"]])
+    return t, o
 
 
 def zta_izgara(n: int) -> Tuple[int, int]:
@@ -538,12 +573,14 @@ def _zta_kucuk_sayfa(plt: Any, resimler: List[str], baslik: str) -> Any:
     return fig
 
 
-def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: Optional[str] = None) -> Dict[str, Any]:
+def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: Optional[str] = None,
+            tam: Optional[str] = None) -> Dict[str, Any]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
     E = ZT.ZT_E
+    TAM = zta_tam_coz(tam)
     if not os.path.exists(ZTA_ANAHTAR):
         raise ZTAHata("önce `aday`")
     A = json.load(open(ZTA_ANAHTAR, encoding="utf-8"))
@@ -585,8 +622,7 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
             raise ZTAHata(f"{b['ano']}: seri anahtarla uyuşmuyor")
         return x
     sirala = lambda L: sorted(L, key=lambda b: (0 if b["periyot"] == "haftalik" else 1, b["hisse"]))   # EK md. 5: haftalık önce
-    evet = sirala([b for b in kod.values() if b["etiket"] == "EVET" and not b["ayik"]])
-    oteki = sirala([b for b in kod.values() if b["etiket"] in ("KISMEN", "HAYIR") and not b["ayik"]])
+    evet, oteki = zta_tam_sec(list(kod.values()), TAM)   # EK 2: `evet` = tam sayfa olanlar (etiket sayfada yazmaz)
     say = {"aday": len(kod), "haftalik": sum(b["periyot"] == "haftalik" for b in kod.values()),
            "gunluk": sum(b["periyot"] == "gunluk" for b in kod.values()), "sira_disi": len(dis), "bosluk": len(bos), "devralma": len(dvr),
            "ayik": sum(b["ayik"] for b in tum), "kod_tum": len(kod) + len(dis) + len(bos) + len(dvr),
@@ -599,7 +635,7 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
     for f in os.listdir(hucre_dir):
         os.remove(os.path.join(hucre_dir, f))
     with PdfPages(Yol["pdf"], metadata={"Title": f"Küçük mum zemin taraması ABD {karar}", "Author": "", "Creator": "", "Producer": ""}) as pdf:
-        f = _zta_kapak(plt, say, karar, bool(I.get("eksik_veri_uyarisi")))
+        f = _zta_kapak(plt, say, karar, bool(I.get("eksik_veri_uyarisi")), TAM)
         pdf.savefig(f)
         plt.close(f)
         for b in evet:
@@ -621,7 +657,8 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
                 fig.savefig(y, dpi=E["hucre_dpi"])
                 plt.close(fig)
                 yollar.append(y)
-            fig = _zta_kucuk_sayfa(plt, yollar, "Öteki adaylar: kodun bulup benim 'kısmen' ya da 'hayır' dediklerim")
+            fig = _zta_kucuk_sayfa(plt, yollar, "Öteki adaylar: kodun bulup benim " +
+                                   " ya da ".join(ZTA_ETIKET_AD[e] for e in ZTA_ETIKET if e not in TAM) + " dediklerim")
             pdf.savefig(fig)
             plt.close(fig)
         bas = f"{'hisse':<10}{'periyot':<10}{'ilk':<12}{'son':<12}{'mum':>5}{'küçük':>7}  {'etiket':<8}veri notu"
@@ -630,7 +667,7 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
             t = b["teyit"]
             notlar = [n for n in b["notlar"] if n != "BOŞLUK"] + (["BOŞLUK"] if b["bosluk"] else [])
             if b["ayik"]:
-                notlar.append("ayıklandı: devralma")
+                notlar.append("devralma (teyitli)")
             elif t and t["durum"] != "temiz":
                 notlar.append(f"{t['durum']}: {t.get('not', '')}"[:60])
             sat.append(f"{b['hisse']:<10}{ZTA_ADLAR[b['periyot']]:<10}{b['ilk']:<12}{b['son']:<12}{b['n']:>5}{b['k']:>7}  {b['etiket']:<8}"
@@ -660,7 +697,7 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
     ad = lambda per: ", ".join(b["hisse"] for b in evet if b["periyot"] == per) or "-"
     md = [f"# KÜÇÜK MUM · ZEMİN CANLI TARAMA, ABD ({karar}) - ÇALIŞMA", "",
           "İş tanımı: arastirma_cikti/oneri/KUCUK_MUM_ZEMIN_TARA_ABD_IS_TANIMI_2026-12-07.md. Tanım ZEMİN v3 aynen; gösterilen = "
-          "'ZEMİN v3 adayı VE ana modelin EVET'i'. ÇALIŞMA listesidir: bu yöntem BIST kör setinde sınırda geçti (16 sayfada 14) ve ABD'de ilk kez "
+          f"'ZEMİN v3 adayı VE ana modelin {'/'.join(TAM)}'i' (tam sayfa; etiket sayfada yazmaz). " + "ÇALIŞMA listesidir: bu yöntem BIST kör setinde sınırda geçti (16 sayfada 14) ve ABD'de ilk kez "
           "deneniyor. Aday ya da öneri değildir; sonrası ölçülmedi; karar senin.", "",
           "ABD'de haftalık bölgeler önde; haftalıkta 5 mumluk dar kutu da kabul edildi (Cemal'in sözü; iş tanımı eki 0e9e1e8). Sıralama yalnız "
           "çerçeve oranı; levhaya haftalık en iyi 36, günlük en iyi 18.", "",
@@ -673,16 +710,17 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
           f"{oz['devralma']['haftalik']} / {oz['devralma']['gunluk']}.",
           f"- Göze giden (sıralamada ilk 36 haftalık / 18 günlük) {say['aday']}: EVET {say['EVET']}, KISMEN {say['KISMEN']}, HAYIR {say['HAYIR']}; "
           f"bakılmadı (sıra dışı) {say['sira_disi']}; ayıklanan (teyit: devralma) {say['ayik']}.",
-          f"- EVET (ABD, haftalık): {ad('haftalik')}", f"- EVET (ABD, günlük): {ad('gunluk')}", "",
+          "- " + zta_tam_metin(TAM),
+          f"- Tam sayfa (ABD, haftalık; {'/'.join(TAM)}): {ad('haftalik')}", f"- Tam sayfa (ABD, günlük; {'/'.join(TAM)}): {ad('gunluk')}", "",
           "## Sınırlar", "- Yalnız ABD; evren 4 - 5 Aralık SEC evreni (bugün işlem gören şirketler).",
-          "- Bölge SÜRERKEN görüldü; yöntem kör sette geçmedi; ABD'de hiç sınanmadı.",
+          "- Bölge SÜRERKEN görüldü; yöntem BIST kör setinde sınırda geçti (16 sayfada 14); ABD'de hiç sınanmadı.",
           "- Göze giden sayfalar bir SIRALAMAYLA sınırlandı (yalnız çerçeve oranı; eşik değil); sıra dışı kalanlara bakılmadı.",
           "- Haftalıkta en az 5 mum (ZEMİN v3'te 10); günlükte 10 aynen.",
           "- Tespitin yarısı ana modelin gözüdür, yeniden üretilebilir kod değildir.", "- Sonrası ölçülmedi.",
           "- ABD'de büyük açılış boşlukları çoğunlukla gerçek haberdir (bilanço vb.); BOŞLUK kapısı yine aynen uygulandı.",
           "- Adj Close indirme günündeki düzeltmeyi taşır (karar gününden sonraki temettü / bölünme fiyat düzeyini değiştirebilir; ölçüler oransal).", ""]
     ZM._zm_yaz(Yol["md"], "\n".join(md))
-    return {"say": say, "evet_sayfa": len(evet), "oteki": len(oteki), "cikti": Yol}
+    return {"say": say, "tam": list(TAM), "evet_sayfa": len(evet), "tam_sayfa": len(evet), "oteki": len(oteki), "cikti": Yol}
 
 
 # ============================================================ 6) TEST (3.4)
@@ -874,6 +912,31 @@ def zta_test() -> Dict[str, Any]:
     xg = pd.DataFrame({"Open": [100.0] * 4, "Close": [100.0, 100.4, 101.0, 99.0]})
     gv = zta_govde(xg, 0, 3)
     ekle("(i) gövde ortancası %0,7, doji payı 0,5 (elle)", abs(gv["govde_ort_yuzde"] - 0.7) < 1e-9 and gv["doji_pay"] == 0.5, gv)
+    # (j) EK 2: --tam seçimi. Uydurma yargı: 4 EVET, 5 KISMEN, 3 HAYIR; 1 EVET + 1 KISMEN teyitli devralma.
+    #     EVET,KISMEN -> tam = (4-1) + (5-1) = 7, küçük resim 3; varsayılan -> tam 3 (eski sayı), küçük resim 4 + 3 = 7.
+    uy = []
+    for i, (et, per) in enumerate([("EVET", "gunluk"), ("EVET", "haftalik"), ("EVET", "haftalik"), ("EVET", "gunluk"),
+                                   ("KISMEN", "gunluk"), ("KISMEN", "haftalik"), ("KISMEN", "gunluk"), ("KISMEN", "haftalik"), ("KISMEN", "gunluk"),
+                                   ("HAYIR", "haftalik"), ("HAYIR", "gunluk"), ("HAYIR", "gunluk")]):
+        uy.append({"hisse": f"T{i:02d}", "periyot": per, "etiket": et, "sira": 12 - i, "ayik": i in (0, 4)})
+    t2, o2 = zta_tam_sec(uy, zta_tam_coz("EVET,KISMEN"))
+    t1, o1 = zta_tam_sec(uy, zta_tam_coz(None))
+    sira_ok = all((0 if a["periyot"] == "haftalik" else 1, a["sira"]) <= (0 if b["periyot"] == "haftalik" else 1, b["sira"])
+                  for a, b in zip(t2, t2[1:]))
+    try:
+        zta_tam_coz("EVET,BELKI")
+        kotu = False
+    except ZTAHata:
+        kotu = True
+    m2 = zta_tam_metin(zta_tam_coz("kismen, evet"))
+    ekle("(j) --tam EVET,KISMEN: tam = EVET + KISMEN - teyitli devralma (7); varsayılan eski sayı (3); sıra haftalık önce, içinde çerçeve sırası; "
+         "devralma hiçbir yerde; geçersiz etiket durur; metin",
+         len(t2) == 7 and len(o2) == 3 and len(t1) == 3 and len(o1) == 7 and sira_ok and t2[0]["periyot"] == "haftalik"
+         and not any(b["ayik"] for b in t2 + o2 + t1 + o1) and kotu
+         and m2 == "Tam sayfalar: kodun bulup benim gözümle 'evet' ya da 'kısmen' dediklerim (hangisi olduğu sayfada yazmaz). "
+                   "Sonda küçük resimler: 'hayır' dediklerim."
+         and zta_tam_metin(("EVET",)).startswith("Tam sayfalar: kodun bulup benim gözümle 'evet' dediklerim. Sonda"),
+         {"tam2": len(t2), "kucuk2": len(o2), "tam1": len(t1), "kucuk1": len(o1), "sira": [b["hisse"] for b in t2]})
     # (f) küçük resim ızgarası sayfayı doldurur; evren / fon listesi okunur ve tekil
     ok_f = [zta_izgara(n) for n in range(1, 7)] == [(1, 1), (1, 2), (2, 2), (2, 2), (2, 3), (2, 3)]
     try:
@@ -924,6 +987,7 @@ if __name__ == "__main__" and "get_ipython" not in globals():
     ap.add_argument("--yargi", default=None)
     ap.add_argument("--teyit", default=None)
     ap.add_argument("--cikti", default=None)
+    ap.add_argument("--tam", default="EVET", help="tam sayfa olacak etiketler, virgüllü (EK 2); varsayılan EVET")
     a = ap.parse_args()
     kod = 0
     try:
@@ -938,7 +1002,7 @@ if __name__ == "__main__" and "get_ipython" not in globals():
             O = zta_aday(a.karar)
             _zta_gunluk("aday", 0, f"sayfa {O['sayfa']} levha {O['levha']} rastgele {O['rastgele']} sira_disi {O['sira_disi']}")
         else:
-            P = zta_pdf(a.karar, a.yargi, a.teyit, a.cikti)
+            P = zta_pdf(a.karar, a.yargi, a.teyit, a.cikti, a.tam)
             _zta_gunluk("pdf", 0, f"evet {P['evet_sayfa']} öteki {P['oteki']} çıktı {P['cikti']['pdf']}")
     except ZTAHata as e:
         kod = e.kod
