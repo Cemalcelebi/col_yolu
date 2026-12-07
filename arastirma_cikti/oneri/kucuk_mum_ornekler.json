@@ -1734,9 +1734,10 @@
    },
    {
     "sayfa": 22,
-    "cemal": "✓",
-    "kesinlik": "orta",
-    "not": "işaret grafiğin solunda, kutudan uzakta; dar V (iki çizgi yalnız dipte kesişiyor): ✓ okundu"
+    "cemal": "✗",
+    "kesinlik": "Cemal'in sözü (7 Aralık 2026, sonuç mesajından sonra)",
+    "not": "işaret grafiğin solunda, kutudan uzakta; dar V (iki çizgi yalnız dipte kesişiyor): ✓ okundu | DÜZELTME: Cemal: \"22 ve 24 öncesi bir bölge işaretlemişim o bölge ✓ ama kodun sonrada oluşturduğu bölge de X demişim\". Kodun kutusu ✗; ✓ önceki bir bölge içindi. İşaret çerçevenin solunda, yaklaşık 27. - 47. mumların (düşüş sonrası dip, sıçramadan önce) üstünde: yer kesin.",
+    "ilk_okuma": "✓"
    },
    {
     "sayfa": 23,
@@ -1746,9 +1747,10 @@
    },
    {
     "sayfa": 24,
-    "cemal": "✓",
-    "kesinlik": "orta",
-    "not": "✓ biçimli işaret (sol kol dik); üstünde '~' benzeri kısa dalga var, anlamı bilinmiyor (sorulacak)"
+    "cemal": "✗",
+    "kesinlik": "Cemal'in sözü (7 Aralık 2026, sonuç mesajından sonra)",
+    "not": "✓ biçimli işaret (sol kol dik); üstünde '~' benzeri kısa dalga var, anlamı bilinmiyor (sorulacak) | DÜZELTME: Cemal: \"22 ve 24 öncesi bir bölge işaretlemişim o bölge ✓ ama kodun sonrada oluşturduğu bölge de X demişim\". Kodun kutusu ✗; ✓ önceki bir bölge içindi. İşaret kodun şeridinin hemen üstünde / solunda (yaklaşık 79. - 94. mum hizası), üstünde \"~\"; önceki bölgenin hangisi olduğu görüntüden çıkmıyor: Cemal'e soruldu.",
+    "ilk_okuma": "✓"
    }
   ],
   "cemal_cizim": [
@@ -1763,8 +1765,46 @@
     "yer": "çerçevenin yaklaşık 53. - 80. mumları (kodun kutusundan önceki ince düz şerit; sert yükselişten önce)",
     "cemal": "✓ (daire + ✓)",
     "tur": "yükseliş öncesi düz taban; kör sayfada sonrası (sıçrama) görünüyor: geriye bakışlı çizim"
+   },
+   {
+    "sayfa": 22,
+    "cerceve_mum": "yaklaşık 27 - 47",
+    "cemal": "✓",
+    "not": "düşüş sonrası dip, sıçramadan önce; sayfada sonrası görünüyor (geriye bakışlı)"
+   },
+   {
+    "sayfa": 24,
+    "cerceve_mum": "belirsiz",
+    "cemal": "✓",
+    "not": "Cemal'in sözüyle önceki bir bölge; yeri soruldu"
    }
   ],
-  "acik": "Sayfa 24'teki '~' işaretinin anlamı; sayfa 22'nin ✓ mi ✗ mi olduğu (✓ okundu)."
+  "acik": "Sayfa 24'teki '~' işaretinin anlamı; sayfa 22'nin ✓ mi ✗ mi olduğu (✓ okundu).",
+  "duzeltme_2026_12_07": {
+   "cemal_sozu": "22 ve 24 öncesi bir bölge işaretlemişim o bölge ✓ ama kodun sonrada oluşturduğu bölge de X demişim",
+   "etki": "E kolu 14 / 16 yerine 12 / 16 (gereken 13): ön yazılı ölçüte göre TESPİT GEÇERSİZ; 24. sayfa tek başına belirleyici (✓ ise 13 / 16)",
+   "denetim": "öteki 13 ✓ sayfasında işaret kodun kutusunun üstünde (yeniden bakıldı)"
+  },
+  "kod_ayni_yerde": {
+   "aciklama": "Cemal'in kendi çizdiği önceki bölgelerde ZEMİN v3 de bölge başlatmış, ama küçük mum sayısı yarının altında kaldığı için GEÇERSİZ saymış (ana modelin kısa koduyla; çerçeve mum numarası)",
+   "sayfa_1": {
+    "cemal": "29 - 78",
+    "kod": "39 - 70",
+    "n": 32,
+    "kucuk": 4
+   },
+   "sayfa_2": {
+    "cemal": "53 - 80",
+    "kod": "54 - 76",
+    "n": 23,
+    "kucuk": 10
+   },
+   "sayfa_22": {
+    "cemal": "27 - 47",
+    "kod": "29 - 46",
+    "n": 18,
+    "kucuk": 5
+   }
+  }
  }
 }
