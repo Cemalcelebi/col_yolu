@@ -2169,5 +2169,49 @@
    "okuma": "Cemal PDF'e sayfa sayfa ✓ / ✗ koymadı; genel söz: kod aradığı bölgeleri bulmuş. Sayfa etiketi SAYILMAZ ('cemal' alanları boş kalır); görsel onay oranı yazılmaz.",
    "sonrasi_olcumu": "Ç358: arastirma_cikti/oneri/zemin_sonra_abd/ZEMIN_SONRA_ABD_SONUC.md"
   }
+ },
+ "cemal_abd_sonra_goster_2026_12_07": {
+  "tarih": "2026-12-07",
+  "sozler": [
+   "Sen bu bölgelerin hepsini bana gönder",
+   "En azından rastgele 100 tanesi",
+   "Çünkü her şeyi görmeliyim: bir, bölge doğru mu; iki, bölgeden sonrası ne oldu"
+  ],
+  "dosyalar": {
+   "rastgele100": {
+    "ad": "ZEMIN_SONRA_ABD_RASTGELE100_2026-12-07.pdf",
+    "sayfa": 60,
+    "pdf_sha": "83f5c0f2485d0198252b1c722e27149a2b998199682a11b68c8ab85aa6283657",
+    "bolum1_sayfa": [
+     2,
+     35
+    ],
+    "bolum2_sayfa": [
+     36,
+     60
+    ]
+   },
+   "butun": {
+    "ad": "ZEMIN_SONRA_ABD_BOLGELER_2026-12-07.pdf",
+    "sayfa": 453,
+    "pdf_sha": "001e40b58ee72f0d4690cc6d86f66006f163c4e9d065c7e12469002720031a1a",
+    "bolge": {
+     "haftalik": 948,
+     "gunluk": 1308,
+     "toplam": 2256
+    }
+   }
+  },
+  "ornek": {
+   "tohum": 20261207,
+   "haftalik": 42,
+   "gunluk": 58,
+   "onceden_etiketli": 24,
+   "anahtar": "arastirma_cikti/oneri/zemin_sonra_abd/zemin_sonra_abd_rastgele100_anahtar.json"
+  },
+  "olcut": "1. bölüm işaretleri 2. bölüme bakılmadan konduysa kör etiket; ✓ payı >= %80 ise 'kod tek başına, ABD, ilk görüş anı' tespiti geçerli, altı geçersiz (işaretlerden önce yazıldı: ZEMIN_SONRA_ABD_GOSTER_EK_2026-12-07.md, d02a29c)",
+  "ana_model_gozu": "yalnız önceden etiketli 24 bölge (ZEMIN_SONRA_ABD_GOZ_2026-12-07: 1 EVET, 8 KISMEN, 15 HAYIR); kalan 76 ve tam dosya görülmedi",
+  "isaretler": {},
+  "durum": "Cemal işaretleri bekleniyor"
  }
 }
