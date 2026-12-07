@@ -8,7 +8,9 @@ BIST canlı taraması (kucuk_mum_zemin_tara.py = ZT) yalnız içe aktarılır ve
 zt_rastgele, zt_karistir, zt_ciz, zt_levhalar, zt_yargi_oku, zt_teyit_oku, _zt_tablo_sayfa). Tanım ZEMİN v3 AYNEN. Bu dosyada yalnız ABD
 farkları: evren (SEC evren_ham.csv) + fon / ETF dışlama + likidite / fiyat VERİ kapısı (kucuk_mum_haftalik.py ABD süzgeci aynen), toplu
 indirme, teyitli devralma ayıklaması, levhaya giren aday sayısının SIRALAMA ile sınırlanması (eşik değil, eleme değil), kapak metni,
-küçük resim sayfası düzeni. ÇALIŞMA listesidir: aday / öneri değildir; getiri / isabet / sonrası ölçülmez, yazılmaz.
+küçük resim sayfası düzeni. EK (KUCUK_MUM_ZEMIN_TARA_ABD_IS_TANIMI_EK_2026-12-07.md, 0e9e1e8; Cemal'in sözü): HAFTALIK'ta en az
+mum sayısı 5 (Z3_E["bolge_n"] yalnız haftalık hesap süresince, bağlam yöneticisiyle; günlükte 10 aynen); sıralama yalnız çerçeve oranı;
+levha kesimi haftalık 36 / günlük 18; bilgi sütunları gövde ortancası ve doji payı; PDF'te haftalık sayfalar önce. ÇALIŞMA listesidir: aday / öneri değildir; getiri / isabet / sonrası ölçülmez, yazılmaz.
 
 KÖRLÜK (levha): ad, tarih, gerçek fiyat yok; A no -> hisse / kol eşlemesi yalnız KM_SCR/zemin_tara_abd/aday_anahtar.json'da.
 
@@ -22,6 +24,7 @@ EXIT: 0 tamam; 1 hata; 2 indirme başarısı < %80; 3 yargı eksik / geçersiz.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import logging
 import os
@@ -53,7 +56,7 @@ ZK = ZT.ZK
 Z3 = ZT.Z3
 ZM = ZT.ZM
 
-ZTA_SURUM = "kucuk_mum_zemin_tara_abd 1.0 (2026-12-07)"
+ZTA_SURUM = "kucuk_mum_zemin_tara_abd 1.1 (2026-12-07; EK 0e9e1e8)"
 ZTA_KARAR = "2026-12-04"
 ZTA_DIR = os.path.join(ZM.ZM_SCR, "zemin_tara_abd")
 ZTA_LEVHA_DIR = os.path.join(ZTA_DIR, "levha")
@@ -77,10 +80,12 @@ ZTA_PIYASA_ETF = ["SPY", "IWM", "QQQ", "DIA"]
 ZTA_FON_EK = ["AGQ", "USO", "FXE", "FXY"]
 ZTA_E: Dict[str, Any] = {"tohum": 20261210, "veri_bas": "2020-01-01", "basari_min": 0.80, "karar_bar_min": 0.90,
                          "likit_min": 5e6, "fiyat_min": 2.0, "likit_gun": 20, "parti": 150, "parti_deneme": 3,
-                         "levha_kes": {"haftalik": 18, "gunluk": 36}, "rast_n": 6, "b90_q": 90}
+                         "levha_kes": {"haftalik": 36, "gunluk": 18}, "rast_n": 6, "b90_q": 90,
+                         "bolge_n_haftalik": 5, "doji": 0.005}
 ZTA_YASAK = ZT.ZT_YASAK + ["arastirma_cikti/oneri/kucuk_mum_zemin_tara.py", "arastirma_cikti/oneri/KUCUK_MUM_ZEMIN_TARA_KONTROL.md",
                            "arastirma_cikti/oneri/KUCUK_MUM_ZEMIN_TARA_ABD_IS_TANIMI_2026-12-07.md",
-                           "arastirma_cikti/oneri/kucuk_mum_devralma.csv", "arastirma_cikti/oneri/kucuk_mum_haftalik.py"]
+                           "arastirma_cikti/oneri/kucuk_mum_devralma.csv", "arastirma_cikti/oneri/kucuk_mum_haftalik.py",
+                           "arastirma_cikti/oneri/KUCUK_MUM_ZEMIN_TARA_ABD_IS_TANIMI_EK_2026-12-07.md"]
 ZTA_ADLAR = ZT.ZT_ADLAR
 ZTA_ETIKET = ZT.ZT_ETIKET
 ZTA_BILGI = ZT.ZT_BILGI
@@ -327,17 +332,16 @@ def _zta_sira(v: np.ndarray) -> np.ndarray:
 
 
 def zta_sirala(adaylar: List[Dict[str, Any]], kes: Dict[str, int]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """Periyot içinde: puan = çerçeve oranının küçükten sırası + uzunluğun (n) büyükten sırası; bağ kırıcı sembol adı. En iyi kes[per]
-    levhaya; kalanlar 'bakılmadı (sıra dışı)'. Her adaya sira_puan / sira (1 tabanlı) yazılır."""
+    """Periyot içinde: puan = çerçeve oranının küçükten sırası (EK md. 2: uzunluk sırası ÇIKARILDI; eşitlikte ortalama sıra); bağ kırıcı
+    sembol adı. En iyi kes[per] levhaya; kalanlar 'bakılmadı (sıra dışı)'. Her adaya sira_puan / sira (1 tabanlı) yazılır."""
     lev, dis = [], []
     for per in ("haftalik", "gunluk"):
         L = [dict(b) for b in adaylar if b["periyot"] == per]
         if not L:
             continue
         ra = _zta_sira(np.array([b["b90"] for b in L], float))
-        rb = _zta_sira(-np.array([b["n"] for b in L], float))
-        for b, x, y in zip(L, ra, rb):
-            b["sira_puan"] = float(x + y)
+        for b, x in zip(L, ra):
+            b["sira_puan"] = float(x)
         L.sort(key=lambda b: (b["sira_puan"], b["hisse"]))
         for i, b in enumerate(L, 1):
             b["sira"] = i
@@ -347,6 +351,35 @@ def zta_sirala(adaylar: List[Dict[str, Any]], kes: Dict[str, int]) -> Tuple[List
 
 
 # ============================================================ 4) ADAY (3.2)
+@contextlib.contextmanager
+def zta_bolge_n(n: int):
+    """EK md. 1: Z3_E["bolge_n"] yalnız bu blok süresince n; çıkışta (hata olsa da) eski değere döner. kucuk_mum_zemin3.py DEĞİŞMEZ."""
+    eski = Z3.Z3_E["bolge_n"]
+    Z3.Z3_E["bolge_n"] = int(n)
+    try:
+        yield
+    finally:
+        Z3.Z3_E["bolge_n"] = eski
+
+
+def zta_hisse(d_ham: pd.DataFrame, karar: str, takvim20: pd.DatetimeIndex) -> Dict[str, Any]:
+    """ZT.zt_hisse AYNEN iki kez: (1) olduğu gibi (günlük sonucu; en az 10 mum), (2) bolge_n = 5 bağlamında (yalnız HAFTALIK sonucu alınır).
+    Seri, işlem, boşluk ve bölge hesabı zt_hisse'nin kendisidir; yalnız haftalık 'en az mum' şartı değişir."""
+    out = ZT.zt_hisse(d_ham, karar, takvim20)
+    with zta_bolge_n(ZTA_E["bolge_n_haftalik"]):
+        h5 = ZT.zt_hisse(d_ham, karar, takvim20)
+    out["per"]["haftalik"] = h5["per"]["haftalik"]
+    return out
+
+
+def zta_govde(x: pd.DataFrame, s: int, e: int) -> Dict[str, float]:
+    """EK md. 4 bilgi sütunu (kapı değil): bölgedeki mumların gövde ortancası (|kapanış - açılış| / açılış, %) ve doji payı (gövde <= %0,5)."""
+    O = x["Open"].to_numpy(float)[s:e + 1]
+    C = x["Close"].to_numpy(float)[s:e + 1]
+    g = np.abs(C - O) / O
+    return {"govde_ort_yuzde": float(np.median(g) * 100.0), "doji_pay": float(np.mean(g <= ZTA_E["doji"]))}
+
+
 def zta_tara(veri: Dict[str, pd.DataFrame], karar: str) -> Dict[str, Any]:
     takvim = ZT.zt_takvim(veri, karar)
     takvim20 = takvim[-ZT.ZT_E["islem_n"]:]
@@ -356,7 +389,7 @@ def zta_tara(veri: Dict[str, pd.DataFrame], karar: str) -> Dict[str, Any]:
     hata: Dict[str, str] = {}
     for i, s in enumerate(sorted(veri), 1):
         try:
-            H[s] = ZT.zt_hisse(veri[s], karar, takvim20)
+            H[s] = zta_hisse(veri[s], karar, takvim20)
         except Exception as e:  # noqa: BLE001
             hata[s] = str(e)[:200]
             log_zta.warning("hazırlık / tarama hatası (%d. sembol): %s", i, str(e)[:120])
@@ -407,8 +440,13 @@ def zta_aday(karar: str) -> Dict[str, Any]:
             if b is not None:
                 ham.append(dict(b, hisse=s))
     K = zta_siniflandir(ham, devr)
-    for b in K["temiz"]:
-        b["b90"] = zta_b90(H[b["hisse"]]["per"][b["periyot"]]["x"], b["s"], b["e"], b["periyot"])
+    if Z3.Z3_E["bolge_n"] != 10:
+        raise ZTAHata(f"bolge_n tarama sonrası {Z3.Z3_E['bolge_n']} (10 olmalı)")
+    for L_ in (K["temiz"], K["devralma"], K["bosluk"]):
+        for b in L_:
+            xx = H[b["hisse"]]["per"][b["periyot"]]["x"]
+            b["b90"] = zta_b90(xx, b["s"], b["e"], b["periyot"])
+            b.update(zta_govde(xx, b["s"], b["e"]))
     lev, dis = zta_sirala(K["temiz"], E["levha_kes"])
     adayli = {b["hisse"] for b in ham}
     havuz = {(s, per): {"x": H[s]["per"][per]["x"], "bolge": H[s]["per"][per]["bolge"], "islem": H[s]["islem"], "xg": H[s]["xg"]}
@@ -420,7 +458,7 @@ def zta_aday(karar: str) -> Dict[str, Any]:
             for b in sayfa}
     levha = ZT.zt_levhalar(sayfa, seri, semboller, ZTA_LEVHA_DIR)
     alan = ("kol", "hisse", "periyot", "ilk", "son", "son_mum", "n", "k", "s", "e", "son_idx", "lo", "hi", "son_kucukten_beri",
-            "karar_kapanis_yer", "bilgi", "bosluk", "notlar", "durum", "b90", "sira_puan", "sira")
+            "karar_kapanis_yer", "bilgi", "bosluk", "notlar", "durum", "b90", "sira_puan", "sira", "govde_ort_yuzde", "doji_pay")
     alan2 = tuple(k for k in alan if k != "kol") + ("devralma_not",)
     anahtar = {b["ano"]: {k: b.get(k) for k in alan} for b in sayfa}
     ZM._zm_json(ZTA_ANAHTAR, {"surum": ZTA_SURUM, "karar": karar, "kod_sha": ZM._zm_sha(_ZTA_DOSYA), "fiyat_sha": ZM._zm_sha(ZTA_FIYAT),
@@ -432,7 +470,8 @@ def zta_aday(karar: str) -> Dict[str, Any]:
                               "hazirlik_hatasi": R["hata"], "takvim20": R["takvim20"]})
     ps = lambda L, p: sum(1 for b in L if b["periyot"] == p)
     iki = lambda L: {"haftalik": ps(L, "haftalik"), "gunluk": ps(L, "gunluk")}
-    oz = {"surum": ZTA_SURUM, "karar": karar, "evren": I["evren"], "fon_cikan": I["fon_cikan"], "fon_sonrasi": I["fon_sonrasi"],
+    oz = {"surum": ZTA_SURUM, "karar": karar, "bolge_n": {"haftalik": ZTA_E["bolge_n_haftalik"], "gunluk": Z3.Z3_E["bolge_n"]},
+          "levha_kes": ZTA_E["levha_kes"], "evren": I["evren"], "fon_cikan": I["fon_cikan"], "fon_sonrasi": I["fon_sonrasi"],
           "indirilen": I["basarili"], "basari_payi": I["basari_payi"], "karar_bar": I["karar_bar"], "karar_bar_payi": I["karar_bar_payi"],
           "eksik_veri_uyarisi": I["eksik_veri_uyarisi"], "likidite_gecen": I["likidite_gecen"], "suzgec_sonrasi": len(sz),
           "taranan": len(H), "hazirlik_hatasi": len(R["hata"]), "ham_aday": iki(ham), "V1_kalan": iki(K["v1"]), "V2_kalan": iki(K["v2"]),
@@ -455,8 +494,9 @@ def _zta_kapak(plt: Any, say: Dict[str, int], karar: str, uyari: bool) -> Any:
            ("İşaret turuncu kutu içindir; başka bir bölgeyi beğenirsen daire içine al.", 13, "normal"), ("", 8, "normal"),
            (f"ABD hisseleri. Karar günü: {tr.day} {ay} {tr.year}. Bölgeler SÜRÜYOR.", 13, "normal"),
            ("Çerçeve hep aynı: bölgeden önce 60 hafta / 90 gün.", 13, "normal"),
-           ("ÇALIŞMA listesidir: bu yöntem kör sette geçmedi (16 sayfada 12; gereken 13) ve ABD'de ilk kez deneniyor.", 13, "bold"),
+           ("ÇALIŞMA listesidir: bu yöntem BIST kör setinde sınırda geçti (16 sayfada 14) ve ABD'de ilk kez deneniyor.", 13, "bold"),
            ("Aday ya da öneri değildir; sonrası ölçülmedi; karar senin.", 13, "bold"),
+           ("ABD'de haftalık bölgeler önde; haftalıkta 5 mumluk dar kutu da kabul edildi (senin sözün).", 13, "normal"),
            ("Tam sayfalar: kodun bulup benim gözümle 'evet' dediklerim. Sonda küçük resimler: 'kısmen' / 'hayır' dediklerim.", 13, "normal"),
            ("Son tabloda: kodun bulup bakmadığım bölgeler de var.", 13, "normal"), ("", 8, "normal"),
            (f"Kodun bulduğu bölge: {say['kod_tum']}. Benim baktığım: {say['aday']} (haftalık {say['haftalik']}, günlük {say['gunluk']}); "
@@ -465,10 +505,10 @@ def _zta_kapak(plt: Any, say: Dict[str, int], karar: str, uyari: bool) -> Any:
            (f"Veri sorunlu (fiyat boşluğu) {say['bosluk']}, devralma {say['devralma']}, ayıklanan {say['ayik']}: yalnız son tabloda.", 13, "normal")]
     if uyari:
         sat.append(("EKSİK VERİ UYARISI: karar günü barı hisselerin %90'ından azında var.", 13, "bold"))
-    y = 0.93
+    y = 0.94
     for t, fs, fw in sat:
         fig.text(0.05, y, t, fontsize=fs, fontweight=fw, va="top")
-        y -= 0.06 if t else 0.02
+        y -= 0.057 if t else 0.02
     return fig
 
 
@@ -544,7 +584,7 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
         if _zta_d(x.index[b["s"]]) != b["ilk"] or _zta_d(x.index[b["e"]]) != b["son"] or b["son_idx"] != len(x) - 1:
             raise ZTAHata(f"{b['ano']}: seri anahtarla uyuşmuyor")
         return x
-    sirala = lambda L: sorted(L, key=lambda b: (b["hisse"], 0 if b["periyot"] == "haftalik" else 1))
+    sirala = lambda L: sorted(L, key=lambda b: (0 if b["periyot"] == "haftalik" else 1, b["hisse"]))   # EK md. 5: haftalık önce
     evet = sirala([b for b in kod.values() if b["etiket"] == "EVET" and not b["ayik"]])
     oteki = sirala([b for b in kod.values() if b["etiket"] in ("KISMEN", "HAYIR") and not b["ayik"]])
     say = {"aday": len(kod), "haftalik": sum(b["periyot"] == "haftalik" for b in kod.values()),
@@ -611,6 +651,7 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
         rows.append({"hisse": b["hisse"], "pazar": "ABD", "periyot": b["periyot"], "ilk": b["ilk"], "son": b["son"], "karar": karar,
                      "n": b["n"], "k": b["k"], "kutu_lo": b["lo"], "kutu_hi": b["hi"], "etiket": b["etiket"], "son_kucukten_beri": b["son_kucukten_beri"],
                      "karar_kapanis_yer": b["karar_kapanis_yer"], "cerceve_orani": b.get("b90"), "sira_puan": b.get("sira_puan"), "sira": b.get("sira"),
+                     "govde_ort_yuzde": b.get("govde_ort_yuzde"), "doji_pay": b.get("doji_pay"),
                      **{k: (b["bilgi"] or {}).get(k) for k in ZTA_BILGI},
                      "bosluk": "; ".join(f"{d} {v:+.3f}" for d, v in b["bosluk"]), "notlar": "; ".join(b["notlar"]),
                      "devralma_not": b.get("devralma_not") or "", "teyit": t.get("durum", ""), "teyit_not": t.get("not", ""), "ayiklandi": b["ayik"]})
@@ -619,8 +660,10 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
     ad = lambda per: ", ".join(b["hisse"] for b in evet if b["periyot"] == per) or "-"
     md = [f"# KÜÇÜK MUM · ZEMİN CANLI TARAMA, ABD ({karar}) - ÇALIŞMA", "",
           "İş tanımı: arastirma_cikti/oneri/KUCUK_MUM_ZEMIN_TARA_ABD_IS_TANIMI_2026-12-07.md. Tanım ZEMİN v3 aynen; gösterilen = "
-          "'ZEMİN v3 adayı VE ana modelin EVET'i'. ÇALIŞMA listesidir: 'kod + göz' kör sette geçmedi (16 sayfada 12; gereken 13) ve ABD'de ilk kez "
-          "deneniyor; aday ya da öneri değildir.", "",
+          "'ZEMİN v3 adayı VE ana modelin EVET'i'. ÇALIŞMA listesidir: bu yöntem BIST kör setinde sınırda geçti (16 sayfada 14) ve ABD'de ilk kez "
+          "deneniyor. Aday ya da öneri değildir; sonrası ölçülmedi; karar senin.", "",
+          "ABD'de haftalık bölgeler önde; haftalıkta 5 mumluk dar kutu da kabul edildi (Cemal'in sözü; iş tanımı eki 0e9e1e8). Sıralama yalnız "
+          "çerçeve oranı; levhaya haftalık en iyi 36, günlük en iyi 18.", "",
           f"- Evren {oz['evren']} (fon / ETF çıkan {oz['fon_cikan']}), indirilen {oz['indirilen']} ({oz['basari_payi']:.1%}), karar günü barı olan "
           f"{oz['karar_bar']} ({oz['karar_bar_payi']:.1%})" + (" - EKSİK VERİ UYARISI" if oz["eksik_veri_uyarisi"] else "")
           + f"; likidite / fiyat süzgecinden kalan {oz['suzgec_sonrasi']}.",
@@ -628,12 +671,13 @@ def zta_pdf(karar: str, yargi_yol: str, teyit_yol: Optional[str] = None, cikti: 
           f"{oz['V1_kalan']['haftalik']} / {oz['V1_kalan']['gunluk']}; V2 sonrası {oz['V2_kalan']['haftalik']} / {oz['V2_kalan']['gunluk']} "
           f"(İŞLEM AZ {oz['islem_az']}); V3 BOŞLUK {oz['V3_bosluk']['haftalik']} / {oz['V3_bosluk']['gunluk']}; teyitli devralma "
           f"{oz['devralma']['haftalik']} / {oz['devralma']['gunluk']}.",
-          f"- Göze giden (sıralamada ilk 18 haftalık / 36 günlük) {say['aday']}: EVET {say['EVET']}, KISMEN {say['KISMEN']}, HAYIR {say['HAYIR']}; "
+          f"- Göze giden (sıralamada ilk 36 haftalık / 18 günlük) {say['aday']}: EVET {say['EVET']}, KISMEN {say['KISMEN']}, HAYIR {say['HAYIR']}; "
           f"bakılmadı (sıra dışı) {say['sira_disi']}; ayıklanan (teyit: devralma) {say['ayik']}.",
           f"- EVET (ABD, haftalık): {ad('haftalik')}", f"- EVET (ABD, günlük): {ad('gunluk')}", "",
           "## Sınırlar", "- Yalnız ABD; evren 4 - 5 Aralık SEC evreni (bugün işlem gören şirketler).",
           "- Bölge SÜRERKEN görüldü; yöntem kör sette geçmedi; ABD'de hiç sınanmadı.",
-          "- Göze giden sayfalar bir SIRALAMAYLA sınırlandı (çerçeve oranı + uzunluk; eşik değil); sıra dışı kalanlara bakılmadı.",
+          "- Göze giden sayfalar bir SIRALAMAYLA sınırlandı (yalnız çerçeve oranı; eşik değil); sıra dışı kalanlara bakılmadı.",
+          "- Haftalıkta en az 5 mum (ZEMİN v3'te 10); günlükte 10 aynen.",
           "- Tespitin yarısı ana modelin gözüdür, yeniden üretilebilir kod değildir.", "- Sonrası ölçülmedi.",
           "- ABD'de büyük açılış boşlukları çoğunlukla gerçek haberdir (bilanço vb.); BOŞLUK kapısı yine aynen uygulandı.",
           "- Adj Close indirme günündeki düzeltmeyi taşır (karar gününden sonraki temettü / bölünme fiyat düzeyini değiştirebilir; ölçüler oransal).", ""]
@@ -659,27 +703,28 @@ def zta_test() -> Dict[str, Any]:
         ekle("ZT test EXIT 0", False, str(e)[:300])
     finally:
         ZT.ZT_TEST, ZT.ZT_DIR = eski
-    # (a) sıralama: elle hesaplanmış beklenti
-    #   haftalık 4 aday: b90 [0,10; 0,20; 0,20; 0,40], n [30; 20; 40; 20]
-    #   b90 sırası (küçükten): 1; 2,5; 2,5; 4   n sırası (büyükten; 40 > 30 > 20 = 20): 2; 3,5; 1; 3,5
-    #   puan: AAA 3; BBB 6; CCC 3,5; DDD 7,5 -> sıra AAA, CCC, BBB, DDD; kes 2 -> levha AAA, CCC; sıra dışı BBB, DDD
-    #   bağ kırma: EEE ve AAB aynı (b90 0,30; n 25) -> puanları eşit, sembol adına göre AAB önce
+    # (a) sıralama (EK md. 2: yalnız çerçeve oranı): elle hesaplanmış beklenti
+    #   haftalık 4 aday: b90 AAA 0,10; BBB 0,20; CCC 0,20; DDD 0,40 -> sıra 1; 2,5; 2,5; 4 (uzunluk etkisiz: CCC n 40, BBB n 20)
+    #   eşitlikte sembol adı: BBB, CCC -> kes 2: levha AAA, BBB; sıra dışı CCC, DDD
+    #   günlük: ZZZ 0,05 (1); AAB ve EEE 0,30 (2,5; ad sırası AAB, EEE)
     mk = lambda h, p, b, n: {"hisse": h, "periyot": p, "b90": b, "n": n, "notlar": []}
-    L = [mk("BBB", "haftalik", 0.20, 20), mk("AAA", "haftalik", 0.10, 30), mk("DDD", "haftalik", 0.40, 20), mk("CCC", "haftalik", 0.20, 40),
-         mk("EEE", "gunluk", 0.30, 25), mk("AAB", "gunluk", 0.30, 25), mk("ZZZ", "gunluk", 0.05, 60)]
-    lev, dis = zta_sirala(L, {"haftalik": 2, "gunluk": 36})
+    L = [mk("BBB", "haftalik", 0.20, 20), mk("AAA", "haftalik", 0.10, 5), mk("DDD", "haftalik", 0.40, 90), mk("CCC", "haftalik", 0.20, 40),
+         mk("EEE", "gunluk", 0.30, 25), mk("AAB", "gunluk", 0.30, 10), mk("ZZZ", "gunluk", 0.05, 60)]
+    lev, dis = zta_sirala(L, {"haftalik": 2, "gunluk": 18})
     pu = {b["hisse"]: b["sira_puan"] for b in lev + dis}
-    ok_a = ([b["hisse"] for b in lev] == ["AAA", "CCC", "ZZZ", "AAB", "EEE"] and [b["hisse"] for b in dis] == ["BBB", "DDD"]
-            and pu == {"AAA": 3.0, "CCC": 3.5, "BBB": 6.0, "DDD": 7.5, "ZZZ": 2.0, "AAB": 5.0, "EEE": 5.0}
+    ok_a = ([b["hisse"] for b in lev] == ["AAA", "BBB", "ZZZ", "AAB", "EEE"] and [b["hisse"] for b in dis] == ["CCC", "DDD"]
+            and pu == {"AAA": 1.0, "BBB": 2.5, "CCC": 2.5, "DDD": 4.0, "ZZZ": 1.0, "AAB": 2.5, "EEE": 2.5}
             and all("bakılmadı (sıra dışı)" in b["notlar"] for b in dis) and not any(b["notlar"] for b in lev)
             and [b["sira"] for b in lev] == [1, 2, 1, 2, 3])
-    lev0, dis0 = zta_sirala([mk(f"H{i:02d}", "haftalik", 0.1 * (i + 1), 10) for i in range(20)] + [mk("G1", "gunluk", 0.5, 10)],
-                            ZTA_E["levha_kes"])
-    ok_a2 = (sum(b["periyot"] == "haftalik" for b in lev0) == 18 and len(dis0) == 2 and [b["hisse"] for b in dis0] == ["H18", "H19"]
-             and sum(b["periyot"] == "gunluk" for b in lev0) == 1)
-    nan_l, nan_d = zta_sirala([mk("NAN", "gunluk", float("nan"), 50), mk("OKK", "gunluk", 0.9, 50)], {"haftalik": 18, "gunluk": 1})
-    ekle("(a) sıralama: puanlar 3 / 3,5 / 6 / 7,5 ve 2 / 5 / 5; eşitlikte sembol adı; kesim 2; 20 haftalıkta 18 levha + 2 sıra dışı; "
-         "NaN oran en sona", ok_a and ok_a2 and [b["hisse"] for b in nan_l] == ["OKK"], {"lev": [b["hisse"] for b in lev], "puan": pu})
+    lev0, dis0 = zta_sirala([mk(f"H{i:02d}", "haftalik", 0.01 * (i + 1), 5) for i in range(40)]
+                            + [mk(f"G{i:02d}", "gunluk", 0.01 * (i + 1), 10) for i in range(20)], ZTA_E["levha_kes"])
+    ok_a2 = (ZTA_E["levha_kes"] == {"haftalik": 36, "gunluk": 18} and ZTA_E["rast_n"] == 6
+             and sum(b["periyot"] == "haftalik" for b in lev0) == 36 and sum(b["periyot"] == "gunluk" for b in lev0) == 18
+             and [b["hisse"] for b in dis0] == ["H36", "H37", "H38", "H39", "G18", "G19"])
+    nan_l, nan_d = zta_sirala([mk("NAN", "gunluk", float("nan"), 50), mk("OKK", "gunluk", 0.9, 50)], {"haftalik": 36, "gunluk": 1})
+    ekle("(a) sıralama yalnız çerçeve oranı (uzunluk etkisiz): puanlar 1 / 2,5 / 2,5 / 4; eşitlikte sembol adı; kesim haftalık 36, günlük 18, "
+         "rastgele 6; 40 + 20 adayda 36 + 18 levha, 4 + 2 sıra dışı; NaN oran en sona",
+         ok_a and ok_a2 and [b["hisse"] for b in nan_l] == ["OKK"], {"lev": [b["hisse"] for b in lev], "puan": pu})
     # (a2) çerçeve oranı elle: günlük, çerçeve 90 mum boy 4 (H - L), bölge 30 mum boy 1 -> 1 / 4 = 0,25; boyların 90. yüzdeliği:
     #      çerçevede 89 mum boy 4 + 1 mum boy 40 -> np.percentile 90 = 4 (sıralı 90 değerin %90'ı 81. ve 82. arası, ikisi de 4)
     S = ZT.zt_sent_kur()
@@ -800,6 +845,35 @@ def zta_test() -> Dict[str, Any]:
             and list(o1["AAA"].columns) == alan and o2["AAA"].equals(o1["AAA"]) and o3["AAA"].equals(o1["AAA"]) and tek_hata)
     ekle("(e) toplu indirme: (sembol, alan) ve (alan, sembol) çok düzeyli sütun sembol başına doğru ayrılır; boş / olmayan sembol atılır; "
          "tek sembol; karar sonrası bar atılır; tz'siz gün", ok_e, {"o1": sorted(o1), "o2": sorted(o2)})
+    # (h) EK md. 1: haftalıkta en az 5 mum, günlükte 10; Z3_E["bolge_n"] çıkışta 10
+    #   seri A: 1500 iş günü (300 tam hafta; boy 4, kapanış 100) + 25 gün boy 1 = son 5 HAFTA küçük (haftalık boy 1) ve 25 GÜN küçük
+    #     -> haftalık aday ilk 0 tabanlı 300, n 5, k 5; günlük aday n 25
+    #   seri B: 1500 + 5 gün boy 1 -> günlükte 5 küçük mum: zta_hisse günlük aday YOK (10 aynen); aynı seri bolge_n 5 bağlamında n 5 aday
+    #     (engelleyenin yalnız mum sayısı olduğu); haftalıkta son hafta tek mum (n 1) -> aday yok
+    pA = ZT._zt_sent([100.0] * 1525, [4.0] * 1500 + [1.0] * 25, V=[1e6] * 1525)
+    pB = ZT._zt_sent([100.0] * 1505, [4.0] * 1500 + [1.0] * 5, V=[1e6] * 1505)
+    once_n = Z3.Z3_E["bolge_n"]
+    HA = zta_hisse(pA, _zta_d(pA.index[-1]), pA.index[-20:])
+    HB = zta_hisse(pB, _zta_d(pB.index[-1]), pB.index[-20:])
+    with zta_bolge_n(5):
+        HB5 = ZT.zt_hisse(pB, _zta_d(pB.index[-1]), pB.index[-20:])
+    try:
+        with zta_bolge_n(5):
+            raise ValueError("bilerek")
+    except ValueError:
+        pass
+    ha, ga = HA["per"]["haftalik"]["aday"], HA["per"]["gunluk"]["aday"]
+    gb, hb, gb5 = HB["per"]["gunluk"]["aday"], HB["per"]["haftalik"]["aday"], HB5["per"]["gunluk"]["aday"]
+    ozt = lambda b: None if b is None else (b["s"], b["n"], b["k"], b["durum"])
+    ok_h5 = (once_n == 10 and Z3.Z3_E["bolge_n"] == 10 and ha is not None and (ha["s"], ha["n"], ha["k"]) == (300, 5, 5)
+             and ga is not None and (ga["n"], ga["k"]) == (25, 25) and gb is None and hb is None and gb5 is not None and (gb5["n"], gb5["k"]) == (5, 5))
+    ekle("(h) haftalıkta 5 mumluk gömülü zemin aday (ilk 301. hafta, n 5, k 5); günlükte 5 mumluk zemin aday değil (bolge_n 5 bağlamında olurdu); "
+         "çıkışta ve hatada Z3_E['bolge_n'] == 10", ok_h5, {"ha": ozt(ha), "ga": ozt(ga), "gb": ozt(gb), "hb": ozt(hb), "gb5": ozt(gb5),
+                                                          "bolge_n": Z3.Z3_E["bolge_n"]})
+    # (i) gövde bilgi sütunu elle: açılış 100, kapanış 100 / 100,4 / 101 / 99 -> gövde % 0; 0,4; 1; 1 -> ortanca 0,7; doji payı 2 / 4
+    xg = pd.DataFrame({"Open": [100.0] * 4, "Close": [100.0, 100.4, 101.0, 99.0]})
+    gv = zta_govde(xg, 0, 3)
+    ekle("(i) gövde ortancası %0,7, doji payı 0,5 (elle)", abs(gv["govde_ort_yuzde"] - 0.7) < 1e-9 and gv["doji_pay"] == 0.5, gv)
     # (f) küçük resim ızgarası sayfayı doldurur; evren / fon listesi okunur ve tekil
     ok_f = [zta_izgara(n) for n in range(1, 7)] == [(1, 1), (1, 2), (2, 2), (2, 2), (2, 3), (2, 3)]
     try:
