@@ -2238,6 +2238,14 @@
     "kod_kusuru": "ZEMİN v3 küçük mumu önce FİYAT BİRİMİYLE ölçüyor (boy <= bölge başında dondurulan ölçünün yarısı); yüzde şartı (yüzde boy <= hissenin son 250 mumunun ortancası) gevşek ve düşüşün oynak mumlarını içeren geçmişe göre. Fiyat düşünce aynı yüzdelik mum fiyat birimiyle kendiliğinden küçülür; kod onu küçük mum sayar. Cemal'in 5 Aralık ölçüsü (gövde %1 ve altı küçük, %0,5 ve altı doji) düşen hissedeki günlük bölgelerin %22'sinde tutuyor",
     "gerilim": "Cemal'in ✓ dediği kendi TEHOL 2026 haftalık kutusu yüzdeyle hissenin normaline göre küçük değildi (0,93; Ç350) ve 5 Aralık gövde yazımı TEHOL 13 Aralık 2024 örneğini eliyordu: salt 'yüzdeyle küçük' kapısı Cemal'in kendi örneğini eleyebilir; yeni yazım önce Cemal'in tarihli örneklerinde (TEHOL, BINBN) sınanır (örnek kapıdan kalıyorsa kusur kapıdadır)",
     "not": "Cemal sayfa sayfa ✓ / ✗ yazmadı; etiket yazılmadı. '[çöl değil]' ana modelin tamamlamasıdır (söz: 'Bunların hiç biri aşağı yuvarlanıyor')"
+   },
+   {
+    "tarih": "2026-12-07",
+    "dosya": "rastgele 100 + tam dosya (genel söz; sayfa sayfa işaret yok)",
+    "soz": "neyse evet sen biliyorsun artık her şeyi baktım senin kararıyla hepsı uyuştu nerdeyse",
+    "okuma": "işaret gelmeyecek; ana modelin vardığı sonuçlarla (kodun iki kusuru) neredeyse aynı fikirde; onay oranı yazılmaz; kör etiket değil",
+    "sonuc": "ZEMİN v4 yazıldı (Ç359): göz kapısından kaldı (60 bölgenin 6'sı EVET); kör set gönderilmedi",
+    "not": "okuma ana modelin; Cemal itiraz ederse değişir"
    }
   ]
  }
