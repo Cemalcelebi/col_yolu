@@ -2212,6 +2212,23 @@
   "olcut": "1. bölüm işaretleri 2. bölüme bakılmadan konduysa kör etiket; ✓ payı >= %80 ise 'kod tek başına, ABD, ilk görüş anı' tespiti geçerli, altı geçersiz (işaretlerden önce yazıldı: ZEMIN_SONRA_ABD_GOSTER_EK_2026-12-07.md, d02a29c)",
   "ana_model_gozu": "yalnız önceden etiketli 24 bölge (ZEMIN_SONRA_ABD_GOZ_2026-12-07: 1 EVET, 8 KISMEN, 15 HAYIR); kalan 76 ve tam dosya görülmedi",
   "isaretler": {},
-  "durum": "Cemal işaretleri bekleniyor"
+  "durum": "Cemal işaretleri bekleniyor",
+  "gozlemler": [
+   {
+    "tarih": "2026-12-07",
+    "dosya": "tam dosya (sonrası görünür; kör etiket değil)",
+    "soz": "Hepsi aşağı yuvarlanıyor",
+    "sayfa": "s. 11 - 12 (#51 DRK, #52 ALGN, #53 FLGT ve bir önceki bölge)",
+    "okuma": "kodun bölgeleri düşüşü süren yerde; kod düşüşün durduğunu sınamıyor",
+    "sayim": "2.256 bölgenin %19'u son 3 ayda %20'den çok düşmüş hissede (rastgele hisse-günde %22: nüfusun geneli düşen hisseye yığılmamış); dosyanın başı öyle: haftalık ilk 100 bölgenin %54'ü, günlük ilk 100'ün %47'si. Düşen hissedeki 435 bölgede 15 mum sonra ortanca -%3,8; %39'u -%10'un altında, %26'sı +%10'un üstünde (düşmeyen 1.821 bölgede +%0,4; %20 / %22); aynı hızla düşen bölgesiz eşlerden farkı küçük (-0,022)"
+   },
+   {
+    "tarih": "2026-12-07",
+    "dosya": "EMPD günlük ekran görüntüsü (Cemal'in uygulaması), imleç 3 Ekim 2025",
+    "soz": "İlgisi var mı, sen olsan bu hisseyi alır mıydın, bir geçmişine bak",
+    "yanit": "EMPD (Empery Digital; eski adı Volcon): tam dosyada #4 (haftalık; 8 Ağu - 10 Eki 2025) ve #962 (günlük; 6 Ağu - 3 Eki 2025; 42 mum, 36 küçük); kod 3 Ekim 2025'te 7,80 $'da gördü; sonrası en yüksek kapanış 8,00 $ (8 Eki 2025), 15 gün sonra -%12,7, 15 hafta sonra -%42, Ağustos 2026 dibi 2,52 $, bugün 2,20 $ (-%72). DOSYA KAPISINDAN KALIR: 9 ayda gelir 405 bin $; esas faaliyet zararda (3Ç26 kârı yalnız bitcoin değerlemesinden); Mart 2026 varantlı artırım ve açık raf kaydı; işletme sürekliliği dili; süren hissedar davası (ATG Capital). Geçmiş: halka arz Ekim 2021 5,50 $; beş ters bölünme (fiyat verisindeki düzeltme çarpanı tam 1.440.000 = 5 x 45 x 100 x 8 x 8; üçü şirket duyurusundan, ikisi yalnız fiyat verisinden); Temmuz 2025'te 10 $'dan 501 M$ özel plasmanla bitcoin kasası; Ekim 2025'ten beri bitcoin teminatlı borçla geri alım (4 Aralık 2026'ya kadar 29.545.568 pay; 5 Kasım'a kadar 150,9 M$, ortalama 5,66 $); teminat çağrıları 4 Şubat ve 3 Haziran 2026; 4 Aralık 2026 haftasında bütün bitcoin satıldı, borç kapandı; 4 Aralık 2026: 72 M$ nakit, borç yok, 26.512.886 pay (pay başı nakit yaklaşık 2,72 $), 65 M$ veri merkezi ortaklığı taahhüdü (kira sözleşmesi yok)",
+    "not": "Cemal bölgeye ✓ / ✗ demedi; etiket yazılmadı"
+   }
+  ]
  }
 }
