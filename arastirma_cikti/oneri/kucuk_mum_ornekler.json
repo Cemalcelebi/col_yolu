@@ -1599,5 +1599,172 @@
    }
   ],
   "acik": "N4 ve M1 işaretsiz (onaylı / değil bilinmiyor); N3 ikinci işaret okunamadı; M5 ✓ okuması orta kesinlikte. Cemal'e soruldu (7 Aralık 2026)."
+ },
+ "cemal_zemin_kor_2026_12_07": {
+  "kaynak": "Cemal'in işaretlediği kör set PDF'i (KUCUK_MUM_ZEMIN_KOR_2026-12-07.pdf; 24 sayfa; yüklenen dosya repoya konmaz); söz yazmadı",
+  "okuyan": "ana model (7 Aralık 2026); her sayfada işaret olduğu piksel farkıyla doğrulandı (kapak işaretsiz); ANAHTAR AÇILMADAN ÖNCE yazıldı",
+  "isaret_bicimi": "✓ = uzun dik çizgi + solda kısa kanca; ✗ = iki çizginin ortada kesiştiği çarpı (ikinci çizginin ucunda küçük ilmek)",
+  "uyari": "Sayfa 22 ve 24'ün okuması orta kesinlikte; sonuç iki okumayla da yazılır. Kol / hisse bilgisi bu kayıtta YOKTUR (anahtar ayrı dosyada).",
+  "sayfalar": [
+   {
+    "sayfa": 1,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": "kodun kutusu daire içine alınıp çarpılanmış; Cemal aynı sayfada kendi çölünü çizdi (bkz. cemal_cizim)"
+   },
+   {
+    "sayfa": 2,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": "kodun kutusu çarpılanmış; Cemal aynı sayfada kendi çölünü çizdi (bkz. cemal_cizim)"
+   },
+   {
+    "sayfa": 3,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 4,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 5,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 6,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 7,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 8,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 9,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 10,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 11,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 12,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 13,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 14,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 15,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 16,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 17,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 18,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 19,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 20,
+    "cemal": "✓",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 21,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 22,
+    "cemal": "✓",
+    "kesinlik": "orta",
+    "not": "işaret grafiğin solunda, kutudan uzakta; dar V (iki çizgi yalnız dipte kesişiyor): ✓ okundu"
+   },
+   {
+    "sayfa": 23,
+    "cemal": "✗",
+    "kesinlik": "yüksek",
+    "not": ""
+   },
+   {
+    "sayfa": 24,
+    "cemal": "✓",
+    "kesinlik": "orta",
+    "not": "✓ biçimli işaret (sol kol dik); üstünde '~' benzeri kısa dalga var, anlamı bilinmiyor (sorulacak)"
+   }
+  ],
+  "cemal_cizim": [
+   {
+    "sayfa": 1,
+    "yer": "çerçevenin yaklaşık 29. - 78. mumları (kodun kutusundan önceki düz taban; yükselişten önce)",
+    "cemal": "✓ (daire + ok ucu daireye değen ✓)",
+    "tur": "yükseliş öncesi düz taban; kör sayfada sonrası (sıçrama) görünüyor: geriye bakışlı çizim"
+   },
+   {
+    "sayfa": 2,
+    "yer": "çerçevenin yaklaşık 53. - 80. mumları (kodun kutusundan önceki ince düz şerit; sert yükselişten önce)",
+    "cemal": "✓ (daire + ✓)",
+    "tur": "yükseliş öncesi düz taban; kör sayfada sonrası (sıçrama) görünüyor: geriye bakışlı çizim"
+   }
+  ],
+  "acik": "Sayfa 24'teki '~' işaretinin anlamı; sayfa 22'nin ✓ mi ✗ mi olduğu (✓ okundu)."
  }
 }
