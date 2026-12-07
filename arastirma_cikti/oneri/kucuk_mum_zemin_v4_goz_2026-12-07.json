@@ -1,0 +1,379 @@
+{
+ "tarih": "2026-12-07",
+ "olcut": "KUCUK_MUM_ZEMIN_KOR_GOZ_2026-12-07.md ölçütü + 7 Aralık düzeltmeleri (15 mumdan kısa günlük bölge ve sivri yükseliş sonrası raf EVET sayılmaz; yüzdeyle büyük mum küçük sayılmaz; dibi belli olmayan taban EVET sayılmaz)",
+ "sayim": {
+  "EVET": 6,
+  "KISMEN": 18,
+  "HAYIR": 68
+ },
+ "hucreler": {
+  "L001": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş sonrası üst raf"
+  },
+  "L002": {
+   "etiket": "KISMEN",
+   "neden": "uzun düşüş sonrası dipte küçük mumlar ama 6 mum; dip yeni"
+  },
+  "L003": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş tepesinde raf"
+  },
+  "L004": {
+   "etiket": "KISMEN",
+   "neden": "çöküş sonrası 5 küçük mum; çevre çok oynak, dip savunması görülmüyor"
+  },
+  "L005": {
+   "etiket": "KISMEN",
+   "neden": "tepe sonrası çizgi gibi düz fiyat (boy %0,5): sabit teklif kuşkusu"
+  },
+  "L006": {
+   "etiket": "HAYIR",
+   "neden": "kutu yüksek; mumlar çevresinden bariz küçük değil; sonda sıçrama"
+  },
+  "L007": {
+   "etiket": "HAYIR",
+   "neden": "görüntü dipte ince şerit ama mum boyu %18: yüzdeyle küçük değil (düşmüş fiyat)"
+  },
+  "L008": {
+   "etiket": "KISMEN",
+   "neden": "düşüş sonrası taban ama kutu V toparlanmasını içeriyor; geniş"
+  },
+  "L009": {
+   "etiket": "HAYIR",
+   "neden": "sert V sonrası üst raf; kısa"
+  },
+  "L010": {
+   "etiket": "HAYIR",
+   "neden": "tepe; kutu içinde büyük, düzensiz mumlar"
+  },
+  "L011": {
+   "etiket": "EVET",
+   "neden": "sert düşüş sonrası dipte ince, düz, küçük mumlu uzun şerit"
+  },
+  "L012": {
+   "etiket": "HAYIR",
+   "neden": "kutu içinde yeni dip + V dönüşü + sıçrama"
+  },
+  "L013": {
+   "etiket": "HAYIR",
+   "neden": "dipten dönüşte tırmanan; kısa"
+  },
+  "L014": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası tepeye tırmanan"
+  },
+  "L015": {
+   "etiket": "HAYIR",
+   "neden": "çöküş sonrası geniş zikzak kutu"
+  },
+  "L016": {
+   "etiket": "EVET",
+   "neden": "uzun düşüş sonrası dipte düz ince şerit; başta kısa tırmanış"
+  },
+  "L017": {
+   "etiket": "EVET",
+   "neden": "düşüş sonrası düz, ince, küçük mumlu şerit; başta kısa tırmanış"
+  },
+  "L018": {
+   "etiket": "KISMEN",
+   "neden": "düşüş sonrası ama kutu geniş, zikzak, sonda tırmanış"
+  },
+  "L019": {
+   "etiket": "HAYIR",
+   "neden": "dik yükselişin içinde"
+  },
+  "L020": {
+   "etiket": "HAYIR",
+   "neden": "dipten dönüşte tırmanan; mumlar küçük değil"
+  },
+  "L021": {
+   "etiket": "HAYIR",
+   "neden": "uzun yükseliş sonrası üst raf"
+  },
+  "L022": {
+   "etiket": "HAYIR",
+   "neden": "V tırmanışı + üst raf"
+  },
+  "L023": {
+   "etiket": "HAYIR",
+   "neden": "düşüşün kendisi (aşağı kayan)"
+  },
+  "L024": {
+   "etiket": "HAYIR",
+   "neden": "geniş yatay zikzak; her yerde aynı boy mum"
+  },
+  "L025": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası üstte; mumlar küçük değil; aşağı kayan"
+  },
+  "L026": {
+   "etiket": "HAYIR",
+   "neden": "oynak bölgede kısa raf"
+  },
+  "L027": {
+   "etiket": "HAYIR",
+   "neden": "tepe + düşüş kutunun içinde"
+  },
+  "L028": {
+   "etiket": "HAYIR",
+   "neden": "sıçrama sonrası tepe; geniş kutu; sonda çöküş"
+  },
+  "L029": {
+   "etiket": "HAYIR",
+   "neden": "dik yükselişin kendisi; boy %20"
+  },
+  "L030": {
+   "etiket": "KISMEN",
+   "neden": "düşüş sonrası kısa; düşüş yeni durmuş; bloklu mumlar"
+  },
+  "L031": {
+   "etiket": "KISMEN",
+   "neden": "uzun düşüş sonrası dipte kısa; düşüş yeni durmuş"
+  },
+  "L032": {
+   "etiket": "HAYIR",
+   "neden": "sıçrama sonrası çizgi gibi düz fiyat: sabit teklif kuşkusu"
+  },
+  "L033": {
+   "etiket": "KISMEN",
+   "neden": "çöküş sonrası düz taban ama kutu 10 mum; asıl taban kutunun solunda"
+  },
+  "L034": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası orta bölgede aşağı kayan"
+  },
+  "L035": {
+   "etiket": "HAYIR",
+   "neden": "çöküş sonrası toparlanmada tırmanan; kısa"
+  },
+  "L036": {
+   "etiket": "HAYIR",
+   "neden": "düşüşün kendisi; boy %11"
+  },
+  "L037": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası tırmanan"
+  },
+  "L038": {
+   "etiket": "KISMEN",
+   "neden": "uzun tırmanış sonrası tepede ince düz raf"
+  },
+  "L039": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası tırmanan; büyük mumlar"
+  },
+  "L040": {
+   "etiket": "HAYIR",
+   "neden": "dipten dönüş + tepe + geri çekilme; düzensiz"
+  },
+  "L041": {
+   "etiket": "HAYIR",
+   "neden": "zikzak sonrası tırmanan; kısa"
+  },
+  "L042": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası tırmanan geniş kutu"
+  },
+  "L043": {
+   "etiket": "HAYIR",
+   "neden": "geniş, dalgalı, aşağı sarkan taban; boy %5,1"
+  },
+  "L044": {
+   "etiket": "HAYIR",
+   "neden": "zikzak bandın üstünde; fitiller uzun"
+  },
+  "L045": {
+   "etiket": "HAYIR",
+   "neden": "çöküş sonrası V + tırmanan geniş kutu"
+  },
+  "L046": {
+   "etiket": "HAYIR",
+   "neden": "tırmanan"
+  },
+  "L047": {
+   "etiket": "HAYIR",
+   "neden": "dipten dönüşte tırmanan; kısa"
+  },
+  "L048": {
+   "etiket": "HAYIR",
+   "neden": "tırmanan; seyrek işlem"
+  },
+  "L049": {
+   "etiket": "HAYIR",
+   "neden": "geniş dalgalı bant; boy %5,1"
+  },
+  "L050": {
+   "etiket": "KISMEN",
+   "neden": "sert düşüş sonrası dipte düz ama 15 mum; düşüş yeni durmuş"
+  },
+  "L051": {
+   "etiket": "KISMEN",
+   "neden": "dipten tırmanış + kısa raf"
+  },
+  "L052": {
+   "etiket": "EVET",
+   "neden": "tepe ve geri çekilme sonrası uzun, düz, çevresine göre küçük mumlu şerit (haftalık 25)"
+  },
+  "L053": {
+   "etiket": "KISMEN",
+   "neden": "boşluklu çöküş sonrası kısa düzlük (13 mum)"
+  },
+  "L054": {
+   "etiket": "HAYIR",
+   "neden": "tepe sonrası toparlanma; kısa; mumlar küçük değil"
+  },
+  "L055": {
+   "etiket": "HAYIR",
+   "neden": "dik yükselişin tepesi"
+  },
+  "L056": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş + sıçrama kutuda"
+  },
+  "L057": {
+   "etiket": "HAYIR",
+   "neden": "çok geniş kutu: iniş + tırmanış + raf + düşüş"
+  },
+  "L058": {
+   "etiket": "HAYIR",
+   "neden": "orta bölgede aşağı kayan"
+  },
+  "L059": {
+   "etiket": "HAYIR",
+   "neden": "zikzak içinde tırmanan"
+  },
+  "L060": {
+   "etiket": "KISMEN",
+   "neden": "çöküş sonrası uzun taban, dip korunuyor ama geniş zikzak"
+  },
+  "L061": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş tepesi; büyük mumlar"
+  },
+  "L062": {
+   "etiket": "HAYIR",
+   "neden": "düşüş sonrası kısa; mumlar küçük değil"
+  },
+  "L063": {
+   "etiket": "HAYIR",
+   "neden": "tepe sonrası geri çekilmede kısa raf"
+  },
+  "L064": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası tırmanan"
+  },
+  "L065": {
+   "etiket": "HAYIR",
+   "neden": "zikzak sonrası tırmanan"
+  },
+  "L066": {
+   "etiket": "KISMEN",
+   "neden": "üst bölgede uzun yatay bant; içinde büyük mum"
+  },
+  "L067": {
+   "etiket": "KISMEN",
+   "neden": "uzun düşüşün dibinde kısa şerit; dibi belli değil"
+  },
+  "L068": {
+   "etiket": "HAYIR",
+   "neden": "zikzak içinde; büyük mumlar"
+  },
+  "L069": {
+   "etiket": "HAYIR",
+   "neden": "toparlanma tepesi; kısa"
+  },
+  "L070": {
+   "etiket": "HAYIR",
+   "neden": "tepe sonrası aşağı kayan"
+  },
+  "L071": {
+   "etiket": "EVET",
+   "neden": "sert düşüş sonrası dipte ince, düz, küçük mumlu uzun şerit"
+  },
+  "L072": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş tepesinde tırmanan"
+  },
+  "L073": {
+   "etiket": "HAYIR",
+   "neden": "geniş zikzak; her yerde aynı boy mum"
+  },
+  "L074": {
+   "etiket": "HAYIR",
+   "neden": "uzun tırmanış tepesinde raf"
+  },
+  "L075": {
+   "etiket": "HAYIR",
+   "neden": "dipten dönüşte tırmanan"
+  },
+  "L076": {
+   "etiket": "HAYIR",
+   "neden": "çöküş mumu + çizgi gibi düz fiyat (veri kuşkusu)"
+  },
+  "L077": {
+   "etiket": "HAYIR",
+   "neden": "kutu düşüşü içeriyor; boy %6,6; düşük fiyat"
+  },
+  "L078": {
+   "etiket": "HAYIR",
+   "neden": "düşüş sonrası zikzak; mumlar küçük değil (boy %9)"
+  },
+  "L079": {
+   "etiket": "HAYIR",
+   "neden": "V sonrası üstte zikzak bant; aynı boy mum"
+  },
+  "L080": {
+   "etiket": "HAYIR",
+   "neden": "düzensiz büyük mumlar"
+  },
+  "L081": {
+   "etiket": "HAYIR",
+   "neden": "sivri tepe sonrası düşüş; mumlar küçük değil"
+  },
+  "L082": {
+   "etiket": "EVET",
+   "neden": "düşüş sonrası ince düz şerit, küçük mumlar; son mum çıkış"
+  },
+  "L083": {
+   "etiket": "HAYIR",
+   "neden": "sivri tepe sonrası geniş dalgalı"
+  },
+  "L084": {
+   "etiket": "KISMEN",
+   "neden": "uzun düşüşün en dibinde 5 küçük mum; düşüş sürüyor olabilir"
+  },
+  "L085": {
+   "etiket": "HAYIR",
+   "neden": "dipten dönüşte tırmanan; mumlar küçük değil"
+  },
+  "L086": {
+   "etiket": "HAYIR",
+   "neden": "yükseliş sonrası geri çekilme rafı"
+  },
+  "L087": {
+   "etiket": "HAYIR",
+   "neden": "çöküş sonrası geniş dalgalı; sonda yeni dip"
+  },
+  "L088": {
+   "etiket": "HAYIR",
+   "neden": "toparlanma tepesinde; büyük mumlar"
+  },
+  "L089": {
+   "etiket": "HAYIR",
+   "neden": "sivri tepe; boy %16"
+  },
+  "L090": {
+   "etiket": "KISMEN",
+   "neden": "tepe sonrası kısa ince şerit; hafif aşağı kayan"
+  },
+  "L091": {
+   "etiket": "HAYIR",
+   "neden": "kutu iniş + sıçrama + raf"
+  },
+  "L092": {
+   "etiket": "KISMEN",
+   "neden": "çöküş sonrası V + tırmanış; geniş"
+  }
+ }
+}

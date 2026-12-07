@@ -22,3 +22,22 @@
 | K12 | ifade | EVET | rapor yalnız tablo ve sayı; kör sayfaların hisse adı / tarihi ve ABD satır verisi md'ye yazılmaz; yorum / öneri / kapı yok |
 | K13 | süreç | EVET | çakışma kapısı (önek z4_); yasak dosyalar (defterler, kucuk_mum_ornekler.json, CEMAL_BOLGELER.json, kucuk_mum_devralma.csv, mevcut kucuk_mum_*.py) git status ile denetlenir; commit / push yok; e-posta / anahtar yok |
 | K14 | boyut (gerçek para) | UYGULANMAZ | öneri / alım işi değil |
+
+## B AŞAMASI KONTROL LİSTESİ (EK iş tanımı KUCUK_MUM_ZEMIN_V4_IS_TANIMI_EK_2026-12-07.md, 9e29f72; `v4test` / `nufus` / `kor` öncesi yazıldı; kapı bu satırları okur)
+
+| Kod | Madde | Yanıt | Kanıt (dosya / fonksiyon / sayı) |
+|---|---|---|---|
+| K1 | kontrol grubu | EVET | getiri / sonrası ölçülmez; kör sette kontrol kolları: B (v3-geçerli, v4 değil) 10 + 10 ve C (aynı evrenden bölge olmayan rastgele pencere, uzunluk A'nın N dağılımından) 6 + 6; hepsi aynı çizim ve başlıkla, karışık |
+| K2 | geleceğe bakma | EVET | v4(t) yalnız bölgenin ilk mumundan t'ye kadarki mumlarla (z4_v4_g); v3 açık / geçerli bilgisi gerçek zaman durumundan (Ç358 segment yolu); `v4test` c: 20 ABD hissesi x 50 karar, veri t'de fiziksel kesik = tam seri, fark 0 şartı; sızıntılı kopya (KAYMA t + 5) fark > 0 şartı; kör sayfalar bölgenin son mumunda kesik seriden çizilir |
+| K3 | geçerli bar | EVET | Z3.z3_seriler (hacim > 0 ve H > L); ABD 2026-08-31 kesik (ZS.zs_seriler) |
+| K4 | tekilleştirme | EVET | Ç358 süzgeci: tekil_atildi, bayrak, devralma dışı, likit; bölge kimliği (hisse, periyot, ilk); örnekte aynı bölge bir kez |
+| K5 | giriş fiyatı | UYGULANMAZ | alım / giriş / getiri yok (EK B2 ve B3: sonrası ölçülmez) |
+| K6 | veri birimi | EVET | G1 / G2 oransal ((H-L)/C, kapanış oranı); tespit serisi Z3.z3_hazirla (boşluk düzeltmeli) ile Ç358 aynı; 63 gün değişimi ham günlük (boşluk düzeltmesiz) kapanıştan; çerçeve boşluk taraması ham kapanıştan |
+| K7 | hayatta kalma | EVET | ABD evreni yaşayan hisseler (fiyat_2013.pkl; batanlar yok): raporda sınır olarak yazılır |
+| K8 | örneklem ve dönem | EVET | 2016 - 2026-08-31; nüfus periyot ayrı; kör set n = 24 (A 16) küçük: ölçüt EK B3'te önceden yazılı, bu işte uygulanmaz |
+| K9 | ön kayıt | EVET | v4 tanımı ve eşikler (G1 0,05 / 0,10; G2 KAYMA >= -ortanca boy; G3 15 / v3 alt sınırı) EK B1'de koşudan önce commit (9e29f72); bu satırlar `v4test`ten önce; eşik arama yok |
+| K10 | ayrıştırma | UYGULANMAZ | metin ayrıştırma yok; v3 olayları Ç358 csv'siyle (hisse, periyot, ilk, tarih) mekanik karşılaştırılır |
+| K11 | yeniden üretim | EVET | `nufus`: v3 G olayları Ç358 olay csv'siyle fark 0 olmadan durur; kör örnekteki her A / B bölgesi kesik seride yeniden taranıp v4 kararı nüfus satırıyla karşılaştırılır |
+| K12 | ifade | EVET | NUFUS md yalnız sayı; kör sayfada / levhada hisse adı, tarih, kol yok (pdftotext taraması); anahtar içeriği rapora yazılmaz |
+| K13 | süreç | EVET | çakışma kapısı (önek z4_); kucuk_mum_zemin_sonra_abd.py ve öteki kucuk_mum_*.py yalnız içe aktarılır, değiştirilmez (git status denetimi); commit / push / dosya gönderme yok |
+| K14 | boyut (gerçek para) | UYGULANMAZ | öneri / alım işi değil |
