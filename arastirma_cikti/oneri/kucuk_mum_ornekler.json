@@ -1734,8 +1734,8 @@
    },
    {
     "sayfa": 22,
-    "cemal": "✗",
-    "kesinlik": "Cemal'in sözü (7 Aralık 2026, sonuç mesajından sonra)",
+    "cemal": "✓",
+    "kesinlik": "Cemal'in son sözü (7 Aralık 2026; kendi işaretli sayfasına bakarak, yalnız turuncu kutu soruldu): ✓. Geçmiş: işaret ✓ okundu -> Cemal \"önceki bölge ✓, kodun bölgesi X\" dedi -> resme bakıp turuncu kutuya ✓ dedi. Teyit KÖR DEĞİL (sonuca etkisi kendisine yazılmıştı).",
     "not": "işaret grafiğin solunda, kutudan uzakta; dar V (iki çizgi yalnız dipte kesişiyor): ✓ okundu | DÜZELTME: Cemal: \"22 ve 24 öncesi bir bölge işaretlemişim o bölge ✓ ama kodun sonrada oluşturduğu bölge de X demişim\". Kodun kutusu ✗; ✓ önceki bir bölge içindi. İşaret çerçevenin solunda, yaklaşık 27. - 47. mumların (düşüş sonrası dip, sıçramadan önce) üstünde: yer kesin.",
     "ilk_okuma": "✓"
    },
@@ -1747,8 +1747,8 @@
    },
    {
     "sayfa": 24,
-    "cemal": "✗",
-    "kesinlik": "Cemal'in sözü (7 Aralık 2026, sonuç mesajından sonra)",
+    "cemal": "✓",
+    "kesinlik": "Cemal'in son sözü (7 Aralık 2026; kendi işaretli sayfasına bakarak, yalnız turuncu kutu soruldu): ✓. Geçmiş: işaret ✓ okundu -> Cemal \"önceki bölge ✓, kodun bölgesi X\" dedi -> resme bakıp turuncu kutuya ✓ dedi. Teyit KÖR DEĞİL (sonuca etkisi kendisine yazılmıştı).",
     "not": "✓ biçimli işaret (sol kol dik); üstünde '~' benzeri kısa dalga var, anlamı bilinmiyor (sorulacak) | DÜZELTME: Cemal: \"22 ve 24 öncesi bir bölge işaretlemişim o bölge ✓ ama kodun sonrada oluşturduğu bölge de X demişim\". Kodun kutusu ✗; ✓ önceki bir bölge içindi. İşaret kodun şeridinin hemen üstünde / solunda (yaklaşık 79. - 94. mum hizası), üstünde \"~\"; önceki bölgenin hangisi olduğu görüntüden çıkmıyor: Cemal'e soruldu.",
     "ilk_okuma": "✓"
    }
@@ -1805,6 +1805,16 @@
     "n": 18,
     "kucuk": 5
    }
+  },
+  "duzeltme2_2026_12_07": {
+   "cemal_sozu": "Senin dediğin 22 sayfadaki işaretim olumlu ✓; bakınca işaret her iki arada bir işaret gibi duruyor, anladım; o işaret ✓",
+   "soru": "22. ve 24. sayfanın işaretli görüntüsü gönderildi; iki soru: turuncu kutu senin gözünle çöl zemini mi (✓ / ✗)",
+   "yanit": {
+    "22": "✓ Turuncu kutu çöl",
+    "24": "✓ Turuncu kutu çöl"
+   },
+   "etki": "E kolu 14 / 16 (ilk okuma); en kötü okuma (ikinci söz) 12 / 16",
+   "sinir": "teyit kör değil; iki sayfanın etiketi iki kez değişti"
   }
  },
  "cemal_zemin_tara_2026_12_07": {
