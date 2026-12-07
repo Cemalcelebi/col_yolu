@@ -1806,5 +1806,25 @@
     "kucuk": 5
    }
   }
+ },
+ "cemal_zemin_tara_2026_12_07": {
+  "kaynak": "Cemal, 7 Aralık 2026: YBTAS 3 aylık günlük ekran görüntüsü (üstüne büyük ✗ çizili; bandın üstüne ve altına iki çizgi) + söz",
+  "cemal_sozu": "Hayır bu daha en dip oluşup oluşmadığı bilinmiyor; BIST çökmüş, kimi alsak elimizde kaldı; YEOTK de 6 düşerek bizim kârı eritip yüzde 3 eksiye düştü; toparlanma yok; bazı hisseler zıplıyor ama daha sonra daha derin dip oluşuyor. / Amerika bak",
+  "isaretler": [
+   {
+    "hisse": "YBTAS",
+    "pazar": "BIST",
+    "periyot": "gunluk",
+    "ilk": "2026-10-22",
+    "son": "2026-12-03",
+    "karar": "2026-12-04",
+    "kod": "ZEMİN v3 adayı (açık, geçerli; 30 mum, 17 küçük)",
+    "ana_model": "KISMEN",
+    "cemal": "✗",
+    "neden_cemal": "en dibin oluşup oluşmadığı bilinmiyor (piyasa çökmüş; zıplayan hisse sonra daha derin dip yapıyor)"
+   }
+  ],
+  "okuma": "adlı, tarihli ekran (kör değil); ana modelin KISMEN etiketiyle aynı yönde (EVET değil)",
+  "pozisyon_notu": "YEOTK: Cemal'in sözüyle maliyetin yaklaşık %3 altında (kâr eridi); yazılı çıkış çizgisi hâlâ yok (açık madde)"
  }
 }
