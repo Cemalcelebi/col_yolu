@@ -1115,5 +1115,130 @@
    "basamaklı / aynı hizada olmayan 3 - 5 mum anlamsız"
   ],
   "not": "Onay seti DEĞİL (sayfalar daha önce görülmüş; TEHOL görseli adlı ve sonrası bilinen). Ölçümler: Ç346, Ç347."
+ },
+ "cemal_bollinger_2026_12_07": {
+  "kaynak": "Cemal'in 7 Aralık 2026 mesajı (yazıyla); dosya KUCUK_MUM_BOLLINGER_TEHOL_2026-12-07.pdf (TEHOL; ders kitabı Bollinger sıkışması + küçülmüş mum; çalışma örneği, onay seti DEĞİL; ad ve geçmiş görünür)",
+  "soz": "H1 ve H2'deki mumlar etrafında kıyas yapınca her yerde aynı boy mum var, dolayısıyla bu bölgede kutu var demez benim gözüm. H3'te seçili alanı oluşturan mumların bazıları küçük ancak genel görünüm aşağı düşüyor izlenimi yüzünden onu da kabul etmiyor. Şöyle düşün: bir çölde mumları çöl kumları say; kum tepeleri oluşması için kumun yapısı nasıldır; kum yığınları birikiyor; göz üstteki kumları görür; rüzgârla gelecek kumların artık daha üste yığın oluşturacağı zemin hazırlanmış; bu oluşuma dip oluşturma deniliyor; bana bu mantıklı geliyor. H4 haftalık 11 mum gözüme küçük gelmiyor ama demin dediğim kum dip hazırlığı yığını gibi gözüküyor; buradan gelecek mumlar artık üste yığın oluşturacak izlenimi var. Senin bölge 2 haftalık, 7. sayfa grafiği: bu açıdan bakılınca net dip savunması, küçük mum, çöl zemini yığını oluşmuş; gelecek yığınlar tepe oluşturacağı net gözüküyor. 8. sayfadaki G23 demin dediğim kum tepenin güney yakası, yani kumlar tepeden aşağı düşüyor izlenimi var; bunu çöl kabul etmiyor gözüm. G24 ise büyük bir kum tepesinden sonraki düzlük ve zemin dolgusu tamamlanmış gibi; burada ne zaman yükseleceği net değil; bazı hisseler bıktırır sonra yükselir, bazıları bir silkeleme yapıp yükselir, bazılarında daha da derin diplerin oluşumu gözlenir. G25 ve G26 tam istenilen çöl görüntüsü var; gözüm G26'yı G25'in devamı, tek çöl der; ama şu var: G25'te alım yapardım, sonra zararına satardım, daha sonra G26'yı da korktuğum için kaçırırdım, gerçek olayda. G27 tam korkutma ve kaçırtma izlenimi var. G28 ve G29: çöl görmüyor.",
+  "isaretler": [
+   {
+    "no": "H1",
+    "periyot": "haftalik",
+    "ilk": "2015-03-27",
+    "son": "2015-11-27",
+    "karar": "OLUMSUZ",
+    "neden": "mumlar çevresindekilerle aynı boy; küçük mum bölgesi yok",
+    "ana_model_on_etiket": "KISMEN"
+   },
+   {
+    "no": "H2",
+    "periyot": "haftalik",
+    "ilk": "2016-09-16",
+    "son": "2016-12-30",
+    "karar": "OLUMSUZ",
+    "neden": "mumlar çevresindekilerle aynı boy",
+    "ana_model_on_etiket": "EVET"
+   },
+   {
+    "no": "H3",
+    "periyot": "haftalik",
+    "ilk": "2021-08-20",
+    "son": "2022-02-04",
+    "karar": "OLUMSUZ",
+    "neden": "bazı mumlar küçük ama genel görünüm aşağı düşüyor",
+    "ana_model_on_etiket": "KISMEN"
+   },
+   {
+    "no": "H4",
+    "periyot": "haftalik",
+    "ilk": "2023-06-30",
+    "son": "2023-09-08",
+    "karar": "KARMA",
+    "neden": "mumlar küçük gelmiyor; ama 'dip hazırlığı / zemin yığını' görüntüsü var, gelecek mumlar üste yığılacak izlenimi",
+    "ana_model_on_etiket": "HAYIR"
+   },
+   {
+    "no": "SENIN_KUTUN_2 (TEHOL_CEMAL_2026)",
+    "periyot": "haftalik",
+    "ilk": "2026-01-30",
+    "son": "2026-04-03",
+    "karar": "OLUMLU",
+    "neden": "net dip savunması, küçük mum, çöl zemini yığını oluşmuş; kod haftalıkta bölge bulmamıştı",
+    "ana_model_on_etiket": "(kod bölgesi değil)"
+   },
+   {
+    "no": "G23",
+    "periyot": "gunluk",
+    "ilk": "2024-02-19",
+    "son": "2024-03-06",
+    "karar": "OLUMSUZ",
+    "neden": "kum tepesinin yamacı; kumlar tepeden aşağı düşüyor",
+    "ana_model_on_etiket": "HAYIR"
+   },
+   {
+    "no": "G24",
+    "periyot": "gunluk",
+    "ilk": "2024-11-12",
+    "son": "2024-12-17",
+    "karar": "OLUMLU",
+    "neden": "büyük kum tepesinden sonraki düzlük; zemin dolgusu tamamlanmış; yükseliş zamanı belirsiz",
+    "ana_model_on_etiket": "EVET"
+   },
+   {
+    "no": "G25",
+    "periyot": "gunluk",
+    "ilk": "2025-05-22",
+    "son": "2025-06-11",
+    "karar": "OLUMLU",
+    "neden": "tam istenilen çöl görüntüsü; G26 ile TEK çöl",
+    "ana_model_on_etiket": "KISMEN"
+   },
+   {
+    "no": "G26",
+    "periyot": "gunluk",
+    "ilk": "2025-06-17",
+    "son": "2025-06-30",
+    "karar": "OLUMLU",
+    "neden": "G25'in devamı, tek çöl",
+    "ana_model_on_etiket": "KISMEN"
+   },
+   {
+    "no": "G27",
+    "periyot": "gunluk",
+    "ilk": "2026-02-17",
+    "son": "2026-03-11",
+    "karar": "SILKELEME (hüküm yok)",
+    "neden": "'tam korkutma ve kaçırtma izlenimi'; ✓ / ✗ yazılmadı, tahminle çevrilmedi",
+    "ana_model_on_etiket": "KISMEN"
+   },
+   {
+    "no": "G28",
+    "periyot": "gunluk",
+    "ilk": "2026-06-01",
+    "son": "2026-06-15",
+    "karar": "OLUMSUZ",
+    "neden": "çöl görmüyor (düzgün yükseliş içinde)",
+    "ana_model_on_etiket": "HAYIR"
+   },
+   {
+    "no": "G29",
+    "periyot": "gunluk",
+    "ilk": "2026-07-10",
+    "son": "2026-08-03",
+    "karar": "OLUMSUZ",
+    "neden": "çöl görmüyor (düzgün yükseliş içinde)",
+    "ana_model_on_etiket": "HAYIR"
+   }
+  ],
+  "ozet": "11 kod bölgesi: OLUMLU 3 (G24, G25, G26; G25 + G26 tek çöl), KARMA 1 (H4), SİLKELEME 1 (G27), OLUMSUZ 6 (H1, H2, H3, G23, G28, G29). Cemal'in 2026 haftalık kutusu (kod görmemişti) OLUMLU. 6. sayfa (2024 haftalık kutusu) için söz yok.",
+  "iki_goz_uyumu": "Net 9 işarette (H4 ve G27 hariç) EVET / değil uyumu 6 / 9 (%67), kappa 0,18: ana model H2'ye EVET dedi (Cemal ✗), G25 ve G26'ya KISMEN dedi (Cemal ✓).",
+  "kurallar": [
+   "küçük mum ÇEVRESİNDEKİ mumlarla kıyaslanır: her yerde aynı boy mum varsa bölge yok",
+   "genel görünüm aşağı düşüyorsa (tepenin yamacı) çöl değil",
+   "düzgün yükseliş içindeki sakin mumlar çöl değil",
+   "çöl = kum zemini: büyük tepeden sonraki düzlük, dip savunması, zemin dolgusu; gelecek mumlar üste yığılır (dip oluşturma)",
+   "kısa aralıkla ayrılmış iki parça aynı düzlükteyse TEK çöldür (G25 + G26)",
+   "mumlar küçük olmasa da zemin / yığın görüntüsü olabilir (H4): ayrı tür, kapı değil"
+  ],
+  "not": "Çalışma örneği işaretleridir (ad ve geçmiş görünür; geriye bakışlı); kapı eşiği bu işaretlerden yazılmaz. Gerçek işlem notu (G25'te alıp zararına satma, G26'yı korkudan kaçırma) giriş / stop tasarımı için kayıttır; ölçülmedi."
  }
 }
