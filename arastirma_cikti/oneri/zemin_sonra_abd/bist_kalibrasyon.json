@@ -1,0 +1,235 @@
+{
+ "surum": "kucuk_mum_zemin_sonra_abd 1.0 (2026-12-07; ön kayıt cd3c70b)",
+ "pazar": "BIST",
+ "tekrar": 200,
+ "satir": {
+  "gunluk_P1": {
+   "olay_n": 2999,
+   "etki": {
+    "1.0": {
+     "aday_pay": 0.02,
+     "ort": -0.0007509583621969915
+    },
+    "1.15": {
+     "aday_pay": 1.0,
+     "ort": 0.043038044188689124
+    },
+    "1.25": {
+     "aday_pay": 1.0,
+     "ort": 0.06874807754862268
+    },
+    "1.5": {
+     "aday_pay": 1.0,
+     "ort": 0.1230882402090391
+    }
+   },
+   "yanlis_alarm": 0.02,
+   "yakalama_hedef": 1.0,
+   "hedef_etki": "1.25",
+   "gecti": true
+  },
+  "gunluk_P2": {
+   "olay_n": 1078,
+   "etki": {
+    "1.0": {
+     "aday_pay": 0.04,
+     "ort": 0.0010249139194585014
+    },
+    "1.15": {
+     "aday_pay": 0.995,
+     "ort": 0.04354569087025266
+    },
+    "1.25": {
+     "aday_pay": 1.0,
+     "ort": 0.06852648158402724
+    },
+    "1.5": {
+     "aday_pay": 1.0,
+     "ort": 0.1210364375189868
+    }
+   },
+   "yanlis_alarm": 0.04,
+   "yakalama_hedef": 1.0,
+   "hedef_etki": "1.25",
+   "gecti": true
+  },
+  "gunluk_P3": {
+   "olay_n": 820,
+   "etki": {
+    "0.0": {
+     "aday_pay": 0.05,
+     "ort": -0.000834569229113706
+    },
+    "0.03": {
+     "aday_pay": 1.0,
+     "ort": 0.09522919919009269
+    },
+    "0.05": {
+     "aday_pay": 1.0,
+     "ort": 0.15221134753628607
+    }
+   },
+   "yanlis_alarm": 0.05,
+   "yakalama_hedef": 1.0,
+   "hedef_etki": "0.05",
+   "gecti": true
+  },
+  "gunluk_P4": {
+   "olay_n": 258,
+   "etki": {
+    "0.0": {
+     "aday_pay": 0.03,
+     "ort": -0.0009801715562720076
+    },
+    "0.03": {
+     "aday_pay": 1.0,
+     "ort": 0.10613783611276499
+    },
+    "0.05": {
+     "aday_pay": 1.0,
+     "ort": 0.1686794041296751
+    }
+   },
+   "yanlis_alarm": 0.03,
+   "yakalama_hedef": 1.0,
+   "hedef_etki": "0.05",
+   "gecti": true
+  },
+  "gunluk_P5": {
+   "olay_n": 2999,
+   "etki": {
+    "0.0": {
+     "aday_pay": 0.035,
+     "ort": 0.0002469574686891436
+    },
+    "0.03": {
+     "aday_pay": 1.0,
+     "ort": 0.10463242889882184
+    },
+    "0.05": {
+     "aday_pay": 1.0,
+     "ort": 0.165492358617692
+    }
+   },
+   "yanlis_alarm": 0.035,
+   "yakalama_hedef": 1.0,
+   "hedef_etki": "0.05",
+   "gecti": true
+  },
+  "haftalik10_P1": {
+   "olay_n": 543,
+   "etki": {
+    "1.0": {
+     "aday_pay": 0.025,
+     "ort": -0.0005887366535160386
+    },
+    "1.15": {
+     "aday_pay": 0.855,
+     "ort": 0.042816689756133695
+    },
+    "1.25": {
+     "aday_pay": 0.995,
+     "ort": 0.0682684848193863
+    },
+    "1.5": {
+     "aday_pay": 1.0,
+     "ort": 0.12221951973695183
+    }
+   },
+   "yanlis_alarm": 0.025,
+   "yakalama_hedef": 0.995,
+   "hedef_etki": "1.25",
+   "gecti": true
+  },
+  "haftalik10_P2": {
+   "olay_n": 283,
+   "etki": {
+    "1.0": {
+     "aday_pay": 0.035,
+     "ort": 0.000285099669659286
+    },
+    "1.15": {
+     "aday_pay": 0.695,
+     "ort": 0.045066255265203775
+    },
+    "1.25": {
+     "aday_pay": 0.965,
+     "ort": 0.07136238902646809
+    },
+    "1.5": {
+     "aday_pay": 1.0,
+     "ort": 0.12573469394965123
+    }
+   },
+   "yanlis_alarm": 0.035,
+   "yakalama_hedef": 0.965,
+   "hedef_etki": "1.25",
+   "gecti": true
+  },
+  "haftalik10_P3": {
+   "olay_n": 209,
+   "etki": {
+    "0.0": {
+     "aday_pay": 0.04,
+     "ort": 0.0010315082619713558
+    },
+    "0.05": {
+     "aday_pay": 0.885,
+     "ort": 0.06638919303224958
+    },
+    "0.1": {
+     "aday_pay": 1.0,
+     "ort": 0.12453317262013643
+    }
+   },
+   "yanlis_alarm": 0.04,
+   "yakalama_hedef": 1.0,
+   "hedef_etki": "0.1",
+   "gecti": true
+  },
+  "haftalik10_P4": {
+   "olay_n": 74,
+   "etki": {
+    "0.0": {
+     "aday_pay": 0.025,
+     "ort": 0.002139510872160851
+    },
+    "0.05": {
+     "aday_pay": 0.555,
+     "ort": 0.07830367161899891
+    },
+    "0.1": {
+     "aday_pay": 0.97,
+     "ort": 0.14768068214819458
+    }
+   },
+   "yanlis_alarm": 0.025,
+   "yakalama_hedef": 0.97,
+   "hedef_etki": "0.1",
+   "gecti": true
+  },
+  "haftalik10_P5": {
+   "olay_n": 543,
+   "etki": {
+    "0.0": {
+     "aday_pay": 0.045,
+     "ort": -0.00039132357943432285
+    },
+    "0.05": {
+     "aday_pay": 1.0,
+     "ort": 0.07103517745066051
+    },
+    "0.1": {
+     "aday_pay": 1.0,
+     "ort": 0.13584876932075013
+    }
+   },
+   "yanlis_alarm": 0.045,
+   "yakalama_hedef": 1.0,
+   "hedef_etki": "0.1",
+   "gecti": true
+  }
+ },
+ "gecti": true,
+ "kural": "yanlış alarm (etki 1,00 / 0) <= 0,05; 1,25 / +%5 (haftalık +%10) yakalama < 0,80 ise 'geçmedi' en fazla ÖLÇÜLEMEDİ"
+}
