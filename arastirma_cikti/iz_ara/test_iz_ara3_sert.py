@@ -33,8 +33,83 @@ class TestSert(unittest.TestCase):
             self.assertFalse(self.R[ad]["deger"]["UCLU"], ad)
 
     def test_t_sonrasi_bagimsiz(self):
-        for ad in ("POZ", "N_F1", "N_F2", "N_F3"):
+        for ad in ("POZ", "N_F1", "N_F2", "N_F3", "N_YATAY_YUKARI", "N_YATAY_ASAGI", "N_YER", "POZ_HAFTA"):
             self.assertTrue(self.R[ad]["t_sonrasi_bagimsiz"], ad)
+
+    # ---- 1b (ek ön kayıt): ÇÖL_d / ÇÖL_H
+    def test_col_d_gomulu_raf(self):
+        self.assertTrue(self.R["POZ"]["deger"]["COL_d"], self.R["POZ"])
+        self.assertTrue(self.R["POZ"]["deger"]["YATAY"])
+
+    def test_tek_yone_kayan_bant_col_degil(self):
+        # yükselen dipler: F1-F4 tutar, yalnız YATAY bozulur -> ÇÖL_d HAYIR
+        r = self.R["N_YATAY_YUKARI"]
+        self.assertTrue(r["tuttu"], r)
+        self.assertTrue(r["deger"]["F3"] and r["deger"]["F1"] and r["deger"]["F2"] and r["deger"]["F4"])
+        self.assertFalse(r["deger"]["YATAY"]); self.assertFalse(r["deger"]["COL_d"])
+        r = self.R["N_YATAY_ASAGI"]
+        self.assertTrue(r["tuttu"], r)
+        self.assertFalse(r["deger"]["YATAY"]); self.assertFalse(r["deger"]["COL_d"])
+
+    def test_yer_tepede_raf(self):
+        r = self.R["N_YER"]
+        self.assertTrue(r["tuttu"], r)
+        self.assertTrue(r["deger"]["COL_d_yersiz"]); self.assertFalse(r["deger"]["COL_d"])
+
+    def test_hafta_ici_onceki_gun(self):
+        r = self.R["POZ_HAFTA"]
+        self.assertTrue(r["tuttu"], r)
+        self.assertFalse(r["deger"]["COL_d"])
+        self.assertTrue(r["d_gunu"]["COL_d"] and r["d_gunu"]["ayni_hafta"])
+
+    def test_panel_col_h(self):
+        self.assertTrue(self.R["panel_col_h"]["tuttu"], self.R["panel_col_h"])
+        self.assertTrue(self.R["hafta_ici_birikim"]["tuttu"])
+
+    def test_hafta_ici_birikim_gelecek_sizmaz(self):
+        tarih = pd.bdate_range("2024-01-01", periods=10)     # Pzt 1 Oca .. Cum 12 Oca
+        wk = S.sr_hafta_no(pd.DatetimeIndex(tarih))
+        X = np.zeros((10, 3), bool)
+        X[3, 0] = True                                      # Perşembe
+        X[4, 1] = True                                      # Cuma (yalnız Cuma)
+        X[2, 2] = True; X[7, 2] = True                      # Çarşamba ve sonraki Çarşamba
+        H = S.sr_hafta_ici(X, wk)
+        self.assertEqual(np.nonzero(H[:, 0])[0].tolist(), [3, 4])
+        self.assertEqual(np.nonzero(H[:, 1])[0].tolist(), [4])
+        self.assertEqual(np.nonzero(H[:, 2])[0].tolist(), [2, 3, 4, 7, 8, 9])
+        # tarih takvimi boşluklu (tatil): hafta yine W-FRI numarasıyla
+        t2 = pd.DatetimeIndex(["2024-12-23", "2024-12-24", "2024-12-26", "2024-12-27", "2024-12-30", "2024-12-31",
+                               "2025-01-02", "2025-01-03"])
+        X2 = np.zeros((8, 1), bool); X2[5, 0] = True     # 31 Aralık
+        H2 = S.sr_hafta_ici(X2, S.sr_hafta_no(t2))
+        self.assertEqual(np.nonzero(H2[:, 0])[0].tolist(), [5, 6, 7])
+
+    def test_yatay_esik_sinir(self):
+        # |ln(A_d / A_d-20)| = 2 x M120 tam sınırda EVET; biraz üstünde HAYIR; iki yönlü
+        n = 300
+        m = 0.02
+        for yon in (1, -1):
+            for kat, beklenen in ((0.999, True), (1.001, False)):
+                A = np.full(n, 100.0)
+                A[-1] = 100.0 * np.exp(yon * kat * 2 * m)
+                C = A.copy(); O = A.copy(); H = C * (1 + m / 2); L = C * (1 - m / 2)
+                f = S.sr_ozellik_seri(O, H, L, C, A)
+                self.assertAlmostEqual(f["m120"][-1], m, places=12)
+                self.assertEqual(bool(S.sr_bayrak(f)["YATAY"][-1]), beklenen, (yon, kat, f["yatay_ln"][-1]))
+        # 20 geçerli bar geri: 21. bar geri değişse YATAY değişmez
+        A = np.full(n, 100.0); A[-22] = 300.0
+        C = A.copy(); O = A.copy(); H = C * 1.01; L = C * 0.99
+        self.assertAlmostEqual(S.sr_ozellik_seri(O, H, L, C, A)["yatay_ln"][-1], 0.0, places=12)
+
+    def test_col_d_bes_kapinin_kesisimi(self):
+        f = {"f1_oran": np.array([0.5, 0.5, 0.5, 0.5, 0.5, 0.8]), "bw_pay": np.array([0.1, 0.1, 0.1, 0.1, 0.3, 0.1]),
+             "f3_oran": np.array([1.0, 1.0, 1.0, 0.98, 1.0, 1.0]), "f4_oran": np.array([0.7, 0.9, 0.7, 0.7, 0.7, 0.7]),
+             "yatay_ln": np.array([0.01, 0.01, 0.05, 0.01, 0.01, 0.01]), "m120": np.full(6, 0.02)}
+        B = S.sr_bayrak(f)
+        self.assertEqual(B["COL_d"].tolist(), [True, False, False, False, False, False])
+        self.assertEqual(B["COL_d_yersiz"].tolist(), [True, True, False, False, False, False])
+        f["m120"] = np.array([np.nan] * 6)
+        self.assertFalse(S.sr_bayrak(f)["YATAY"].any())
 
     def test_kayan_sira_kaba_kuvvet(self):
         self.assertTrue(self.R["kayan_sira"]["tuttu"])
@@ -51,6 +126,7 @@ class TestSert(unittest.TestCase):
         self.assertEqual((S.SR_Y50, S.SR_D33, S.SR_H), (1.5, 0.667, 60))
         self.assertEqual((str(S.SR_BAS.date()), str(S.SR_SON.date())), ("2014-01-01", "2026-05-29"))
         self.assertEqual(S.SR_DISLA, ("DIOD",))
+        self.assertEqual((S.SR_YATAY_N, S.SR_YATAY_CARPAN, S.SR_TEKIL_HAFTA, S.SR_TOHUM_LEVHA2), (20, 2.0, 13, 20261208))
 
     def test_f3_pencere_10_10(self):
         # son 20 bar: ilk 10 dip 100, son 10 dip 99,0 -> oran 0,99 (EVET); 98,9 -> HAYIR
