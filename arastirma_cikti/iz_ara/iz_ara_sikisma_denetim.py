@@ -59,6 +59,10 @@ def dsk_hafta_sembol(df, pazar, kes=True):
     h = df['High'].values.astype(float)
     l = df['Low'].values.astype(float)
     ok = (v > 0) & (h > l) & np.isfinite(df['Close'].values) & np.isfinite(df['Open'].values)
+    # denetcinin veri hatasi kurali (on kayitta yok; raporda yazili): fiyat <= 0 ya da duzeltilmis kapanis <= 0 olan gun gecersiz
+    ok &= (df['Close'].values > 0) & (df['Open'].values > 0) & (l > 0)
+    if 'Adj Close' in df.columns:
+        ok &= np.isfinite(df['Adj Close'].values) & (df['Adj Close'].values > 0)
     df = df[ok]
     if len(df) < 30:
         return None
@@ -360,8 +364,24 @@ def dsk_olay_cmd():
         yil = np.array([np.datetime64(int(P['tum'][g]), 'D').astype('datetime64[Y]').astype(int) + 1970 for j, g in olay_tab[pazar]])
         rap['%s_yil' % pazar] = {int(y): int((yil == y).sum()) for y in np.unique(yil)}
     json.dump(rap, open(OUT + '/olay_karsilastirma.json', 'w'), indent=1, default=str)
-    np.save(OUT + '/olay_ABD.npy', np.array(olay_tab['ABD']))
-    np.save(OUT + '/olay_AVR.npy', np.array(olay_tab['AVR']))
+    np.save(OUT + '/olay_A_ABD.npy', np.array(olay_tab['ABD']))
+    np.save(OUT + '/olay_A_AVR.npy', np.array(olay_tab['AVR']))
+    # olcum ajaninin olaylari (kimlik kopyasi) panel indislerine: duyarlilik kolu 'K'
+    for pazar in ['ABD', 'AVR']:
+        P = dsk_yukle(pazar)
+        sidx = {str(s): j for j, s in enumerate(P['sem'])}
+        L = []
+        yok = 0
+        for s_, t_ in kim[kim.pazar == pazar][['sembol', 't']].values.tolist():
+            j = sidx.get(s_)
+            g = np.searchsorted(P['tum'], t_)
+            if j is None or g >= len(P['tum']) or P['tum'][g] != t_ or not P['var'][g, j]:
+                yok += 1
+                continue
+            L.append((j, g))
+        rap['%s_K_eslenemeyen' % pazar] = yok
+        np.save(OUT + '/olay_K_%s.npy' % pazar, np.array(L))
+    json.dump(rap, open(OUT + '/olay_karsilastirma.json', 'w'), indent=1, default=str)
     dsk_log('olay bitti')
 
 
@@ -451,20 +471,25 @@ class Havuz:
         else:
             raise ValueError(mod)
         self.mod = mod
+        self.cache = {}
+
+    def _taban(self, g, qq, alan, genis):
+        k = (g, qq, alan, genis)
+        if k not in self.cache:
+            P = self.P
+            qs = [qq] if genis == 0 else [x for x in range(qq - genis, qq + genis + 1) if 0 <= x <= 4]
+            m = self.esmask[g] & np.isin(self.q[g], qs) & np.isfinite(P[alan][g])
+            self.cache[k] = np.where(m)[0]
+        return self.cache[k]
 
     def havuz(self, g, qq, alan, haric=-1):
-        P = self.P
-        val = P[alan][g]
-        for genis in (0, 1, 2):
-            qs = [qq] if genis == 0 else [x for x in range(qq - genis, qq + genis + 1) if 0 <= x <= 4]
-            m = self.esmask[g] & np.isin(self.q[g], qs) & np.isfinite(val)
-            if haric >= 0:
-                m[haric] = False
-            idx = np.where(m)[0]
+        # en az 5 es; yoksa komsu oynaklik dilimleri (bir yan) eklenir; yine yoksa olay atilir
+        for genis in (0, 1):
+            idx = self._taban(g, qq, alan, genis)
+            if haric >= 0 and len(idx) and (idx == haric).any():
+                idx = idx[idx != haric]
             if len(idx) >= 5:
                 return idx, genis
-            if genis == 1:
-                break
         return None, None
 
 
@@ -553,13 +578,14 @@ def dsk_portfoy(kayitlar, getiri, sira=None):
 
 
 # ----------------------------------------------------------------------------- olcum
-def dsk_main_olc():
+def dsk_main_olc(kaynak='A'):
     t0 = time.time()
+    OUTK = OUT + '/olc_' + kaynak
     rngA = np.random.default_rng(2026)
     PAZ = {}
     for pazar in ['ABD', 'AVR']:
         P = dsk_yukle(pazar)
-        ol = [tuple(x) for x in np.load(OUT + '/olay_%s.npy' % pazar)]
+        ol = [tuple(int(y) for y in x) for x in np.load(OUT + '/olay_%s_%s.npy' % (kaynak, pazar))]
         PAZ[pazar] = dict(P=P, ol=ol, HV=Havuz(P, 'ana'))
         dsk_log(pazar, 'olay', len(ol))
     R = {}
@@ -573,15 +599,14 @@ def dsk_main_olc():
             for (j, g), x in zip(D['ol'], v):
                 if x is None:
                     continue
-                x.update(pazar=pazar, j=j, sem=str(P['sem'][j]), t=int(P['tum'][g]), ay=dsk_ay(P, g, j),
+                x.update(pazar=pazar, j=j, sembol=str(P['sem'][j]), t=int(P['tum'][g]), ay=dsk_ay(P, g, j),
                          gun1=int(P['gun1'][g, j]), hucre=dsk_hucre(pazar, P['gun1'][g, j]),
                          dv20=float(P['dv20'][g, j]), dusus=float(P['dusus'][g, j]))
                 satir.append(x)
         df = pd.DataFrame(satir)
-        df.to_pickle(OUT + '/satir_%s.pkl' % tip)
+        df.to_pickle(OUTK + '_satir_%s.pkl' % tip)
         R[tip] = df
         dsk_log(tip, 'n', len(df))
-    json.dump({}, open(OUT + '/bos.json', 'w'))
     sonuc = {}
     for tip, ana in [('H1', 'm2r'), ('H2', 'd2x')]:
         df = R[tip]
@@ -691,7 +716,7 @@ def dsk_main_olc():
             P = PAZ[x.pazar]['P']
             gi = x.gun1
             ci = int(P['tum'][x.g]) + 7 * uz  # cikis haftasinin Cuma etiketi (yaklasik)
-            kay.append((gi, ci, '%s_%s' % (x.pazar, x.sem)))
+            kay.append((gi, ci, '%s_%s' % (x.pazar, x.sembol)))
         gr = df.r.values
         val, alinan = dsk_portfoy(kay, gr)
         rng = np.random.default_rng(505)
@@ -785,7 +810,7 @@ def dsk_main_olc():
     sicrama = {}
     for pazar, pk in [('ABD', ABD_PKL), ('AVR', AVR_PKL)]:
         veri = pd.read_pickle(pk)['veri'] if pazar == 'ABD' else pd.read_pickle(pk)
-        semler = set(R['H1'][R['H1'].pazar == pazar].sem) | set(R['H2'][R['H2'].pazar == pazar].sem)
+        semler = set(R['H1'][R['H1'].pazar == pazar].sembol) | set(R['H2'][R['H2'].pazar == pazar].sembol)
         for s in semler:
             d = veri[s]
             d = d[(d.Volume > 0) & (d.High > d.Low)]
@@ -797,10 +822,10 @@ def dsk_main_olc():
         bayrak_b = np.zeros(len(df), bool); bayrak_s = np.zeros(len(df), bool)
         for k, x in enumerate(df.itertuples()):
             bas = x.t - 7 * 72; son = x.t + 7 * (uz + 1)
-            if x.pazar == 'ABD' and bol_gun is not None and x.sem in bol_gun:
-                bg = bol_gun[x.sem]
+            if x.pazar == 'ABD' and bol_gun is not None and x.sembol in bol_gun:
+                bg = bol_gun[x.sembol]
                 bayrak_b[k] = ((bg >= bas) & (bg <= son)).any()
-            sg = sicrama.get((x.pazar, x.sem), np.array([]))
+            sg = sicrama.get((x.pazar, x.sembol), np.array([]))
             bayrak_s[k] = ((sg >= bas) & (sg <= son)).any()
         d = df[~(bayrak_b | bayrak_s)]
         sonuc[tip]['curutme']['bolunme_sicrama_haric'] = dict(n_bolunme=int(bayrak_b.sum()), n_sicrama=int(bayrak_s.sum()),
@@ -843,7 +868,7 @@ def dsk_main_olc():
         S['sartlar'] = sart; S['e_ayrinti'] = e_det; S['etiket'] = et
         dsk_log(tip, 'sartlar', sart, e_det, et)
     sonuc['sure_sn'] = round(time.time() - t0)
-    json.dump(sonuc, open(OUT + '/olc.json', 'w'), indent=1, default=float)
+    json.dump(sonuc, open(OUTK + '.json', 'w'), indent=1, default=float)
     dsk_log('olc bitti', sonuc['sure_sn'])
 
 
@@ -861,7 +886,7 @@ def dsk_main():
     elif k == 'kesme':
         dsk_kesme()
     elif k == 'olc':
-        dsk_main_olc()
+        dsk_main_olc(sys.argv[2] if len(sys.argv) > 2 else 'A')
     else:
         print(__doc__)
 
