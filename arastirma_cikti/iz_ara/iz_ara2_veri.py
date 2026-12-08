@@ -24,7 +24,8 @@ Kurallar (iş tanımından; değiştirilmez):
   sp500_degisim_tarihsel.csv olarak yanına yazılır ve karşılaştırılır.
 
 Komutlar:  python iz_ara2_veri.py evren | fiyat | sec [--yalniz-indir --evrenden] | wiki | frames | saglama | kapsam | hepsi
-           (EK, iş tanımı dışı: companyfacts -> ek_companyfacts.parquet; frames accn sorunu için, rapor HATA 3)
+           (EK, iş tanımı dışı: companyfacts -> ek_companyfacts.parquet; ek_karsilastir -> ek_companyfacts_karsilastirma.json;
+            frames accn sorunu için, rapor HATA 3)
 İndirmeler kesilirse önbellekten kaldığı yerden sürer (ham dosyası / parçası olan atlanır).
 """
 from __future__ import annotations
@@ -883,7 +884,44 @@ def i2_companyfacts(args=None) -> Dict[str, Any]:
     _log.info("companyfacts: %d CIK, %d satır; hata %d", len(cikler), len(C), len(hata))
     if hata:
         raise I2Hata(f"companyfacts indirme hatası {len(hata)} (yeniden koşulmalı)")
+    meta["karsilastirma"] = i2_ek_karsilastir()
     return meta
+
+
+def i2_ek_karsilastir(args=None) -> Dict[str, Any]:
+    """Yalnız sayım (getiri yok): panel CIK'lerinde (şirket, kavram, end) başına T7'nin '10-Q / 10-K ve kabul - end <= 120
+    gün' süzgecinden geçen pay, (1) frames accn'si ile, (2) companyfacts İLK 10-Q / 10-K bildirimi ile; yıla göre.
+    Ayrıca frames accn'sinin ilk bildirimden farklı olma payı ve değer farkı (> %0,5) payı. -> ek_companyfacts_karsilastirma.json"""
+    S = pd.read_parquet(os.path.join(I2_DIZIN, "sec_tum.parquet"),
+                        columns=["cik", "accession", "form", "kabul_utc"]).drop_duplicates("accession")
+    S["kabul"] = pd.to_datetime(S["kabul_utc"]).dt.tz_convert(I2_NY).dt.tz_localize(None).dt.normalize()
+    F = pd.read_parquet(os.path.join(I2_DIZIN, "frames.parquet"))
+    F = F[F["cik"].isin(set(S["cik"].unique()))]
+    X = F.merge(S[["accession", "form", "kabul"]], left_on="accn", right_on="accession", how="left")
+    X["gec"] = X["form"].isin(["10-Q", "10-K"]) & ((X["kabul"] - X["end"]).dt.days <= 120)
+    C = pd.read_parquet(os.path.join(I2_DIZIN, "ek_companyfacts.parquet"))
+    C = C[C["form"].isin(["10-Q", "10-K"])]
+    ilk = C.sort_values("filed").groupby(["cik", "kavram", "end"], as_index=False).first()
+    ilk["gecikme"] = (ilk["filed"] - ilk["end"]).dt.days
+    out: Dict[str, Any] = {}
+    for kav in sorted(set(X["kavram"])):
+        x = X[X["kavram"] == kav]
+        y = ilk[ilk["kavram"] == kav]
+        m = x[["cik", "end", "accn", "val"]].drop_duplicates(["cik", "end"]).merge(
+            y[["cik", "end", "gecikme", "accn", "val"]], on=["cik", "end"], how="left", suffixes=("_fr", "_ilk"))
+        b = m["gecikme"].notna()
+        fark = (m.loc[b, "val_fr"] - m.loc[b, "val_ilk"]).abs() > 0.005 * m.loc[b, "val_ilk"].abs().clip(lower=1)
+        out[kav] = {
+            "frames_satir_panel": int(len(x)), "frames_gecen": int(x["gec"].sum()), "frames_pay": round(float(x["gec"].mean()), 3),
+            "ilk_bulunan": int(b.sum()), "ilk_gecen": int((m["gecikme"] <= 120).sum()),
+            "ilk_pay": round(float((m["gecikme"] <= 120).mean()), 3),
+            "accn_farkli_pay": round(float((m.loc[b, "accn_fr"] != m.loc[b, "accn_ilk"]).mean()), 3),
+            "deger_farkli_pay": round(float(fark.mean()), 3),
+            "yil_frames": {int(k): round(float(v), 3) for k, v in x.groupby(x["end"].dt.year)["gec"].mean().items()},
+            "yil_ilk": {int(k): round(float((g <= 120).mean()), 3) for k, g in m.groupby(m["end"].dt.year)["gecikme"]}}
+    _i2_json(os.path.join(I2_DIZIN, "ek_companyfacts_karsilastirma.json"), out)
+    _log.info("ek karşılaştırma: %s", {k: (v["frames_pay"], v["ilk_pay"]) for k, v in out.items()})
+    return out
 
 
 # ------------------------------------------------------------------ SAĞLAMA
@@ -1181,15 +1219,16 @@ _cakisma_kontrol_i2()
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=I2_SURUM)
     p.add_argument("komut", choices=["evren", "fiyat", "sec", "wiki", "frames", "saglama", "kapsam", "hepsi",
-                                     "companyfacts"])
+                                     "companyfacts", "ek_karsilastir"])
     p.add_argument("--is-parcacigi", type=int, default=4)
     p.add_argument("--yalniz-indir", action="store_true", help="sec: yalnız ham indir, ayrıştırma yok")
     p.add_argument("--evrenden", action="store_true", help="sec: sembolleri panel yerine evren_ham.csv'den al")
     a = p.parse_args(argv)
     os.makedirs(I2_DIZIN, exist_ok=True)
     adimlar = {"evren": i2_evren, "fiyat": i2_fiyat, "sec": i2_sec, "wiki": i2_wiki, "frames": i2_frames,
-               "saglama": i2_saglama, "kapsam": i2_kapsam, "companyfacts": i2_companyfacts}
-    sira = [k for k in adimlar if k != "companyfacts"] if a.komut == "hepsi" else [a.komut]
+               "saglama": i2_saglama, "kapsam": i2_kapsam, "companyfacts": i2_companyfacts,
+               "ek_karsilastir": i2_ek_karsilastir}
+    sira = [k for k in adimlar if k not in ("companyfacts", "ek_karsilastir")] if a.komut == "hepsi" else [a.komut]
     try:
         for k in sira:
             _log.info("=== %s ===", k)

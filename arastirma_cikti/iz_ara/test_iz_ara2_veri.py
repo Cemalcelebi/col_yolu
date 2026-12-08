@@ -259,6 +259,22 @@ def test_kurulu_veri_sema():
     assert set(Fr["kavram"]) <= {t for _, t, _ in V.I2_FRAMES_KAVRAM}
 
 
+def test_ek_companyfacts():
+    """EK (iş tanımı dışı) companyfacts tablosu varsa: şema ve AAPL 2023-09-30 nakdinin İLK 10-K bildirimi (yoksa atlanır)."""
+    yol = os.path.join(V.I2_DIZIN, "ek_companyfacts.parquet")
+    if not os.path.exists(yol):
+        print("  ATLANDI: ek_companyfacts.parquet yok"); return
+    C = pd.read_parquet(yol)
+    assert list(C.columns) == ["cik", "kavram", "end", "val", "accn", "form", "filed", "fy", "fp", "frame"]
+    assert set(C["kavram"]) <= {t for _, t, _ in V.I2_FRAMES_KAVRAM}
+    a = C[(C["cik"] == 320193) & (C["kavram"] == "CashAndCashEquivalentsAtCarryingValue")
+          & (C["end"] == pd.Timestamp("2023-09-30")) & C["form"].isin(["10-Q", "10-K"])].sort_values("filed")
+    assert len(a) >= 2, "AAPL nakdi en az iki kez bildirilmiş olmalı (ilk + karşılaştırmalı)"
+    ilk = a.iloc[0]
+    assert ilk["accn"] == "0000320193-23-000106" and ilk["filed"] == pd.Timestamp("2023-11-03")
+    assert abs(ilk["val"] - 29.965e9) < 1
+
+
 if __name__ == "__main__":
     import time
     hata = 0
