@@ -1,0 +1,1232 @@
+{
+ "durustluk": "DÜRÜSTLÜK: bu liste 'izleme / ileri test' listesidir, ÖNERİ DEĞİLDİR. CLAUDE.md öneri modülünün üç kapısından (tarama + dosya + risk) burada yalnız tarama kapısı var ve seçici ÖLÇÜLEMEDİ düzeyindedir (dipte + gövdeli kırılım KATKI+ ama hücre başına +3..+9 puan). Alım-satım kararı Cemal'indir; Claude yatırım danışmanı değildir.",
+ "surum": "CANLI_TARAMA v1.0 (2026-11-20): S6 son 5 gün + havuz Ş1 VE Ş7 (kademeli) + puan7 sırası; ileri test olc (YAPI_HEDEF cetveli)",
+ "etiket": "2026-12-07",
+ "uretim_utc": "2026-12-08T05:52:32Z",
+ "esik_sha": "bb85545e07832f3cd0a667bf67fb641b74a801503d4337854365bf31f82d83f1",
+ "kapi": {
+  "esik_sha": "bb85545e07832f3cd0a667bf67fb641b74a801503d4337854365bf31f82d83f1",
+  "kontrol": true
+ },
+ "veri": {
+  "ABD": {
+   "son_tarih": "2026-12-07",
+   "son5": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+   ],
+   "hisse": 1411,
+   "kaynak": "/tmp/veri_canli",
+   "not": [
+    "k34_yahoo ya da k34_evren.csv yok: ABD evreni yalnız V_ABD",
+    "evren dışı (fon / ETF) çıkarılan: 0 []",
+    "hayatta kalma: evren bugün işlem gören hisseler; getiriler yukarı, -%50 olasılığı aşağı yanlı okunmalı"
+   ]
+  },
+  "AVR": {
+   "son_tarih": "2026-12-07",
+   "son5": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+   ],
+   "hisse": 580,
+   "kaynak": "/tmp/veri_canli",
+   "not": [
+    "hayatta kalma: evren bugün işlem gören hisseler; getiriler yukarı, -%50 olasılığı aşağı yanlı okunmalı"
+   ]
+  },
+  "BIST": {
+   "son_tarih": "2026-12-07",
+   "son5": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+   ],
+   "hisse": 581,
+   "kaynak": "/tmp/veri_canli",
+   "not": [
+    "hayatta kalma: evren bugün işlem gören hisseler; getiriler yukarı, -%50 olasılığı aşağı yanlı okunmalı"
+   ]
+  }
+ },
+ "guncelleme": {
+  "zaman_utc": "2026-12-08T05:46:09Z",
+  "pazar": {
+   "ABD": {
+    "istenen": 1411,
+    "basarili": 1411,
+    "basarisiz": [],
+    "yeni_bar": 1396,
+    "fark_sembol": 10,
+    "olcek_sembol": 10,
+    "supheli": 16,
+    "taban": "/tmp/veri_canli",
+    "yarim_bar_siniri": "2026-12-07",
+    "son_tarih": "2026-12-07",
+    "son_tarih_mod": "2026-12-07",
+    "son_gun_payi": 0.9879518072289156,
+    "sure_sn": 81.7,
+    "basarisiz_n": 0
+   },
+   "AVR": {
+    "istenen": 581,
+    "basarili": 580,
+    "basarisiz": [
+     "MT.PA"
+    ],
+    "yeni_bar": 37,
+    "fark_sembol": 1,
+    "olcek_sembol": 1,
+    "supheli": 5,
+    "taban": "/tmp/veri_canli",
+    "yarim_bar_siniri": "2026-12-07",
+    "son_tarih": "2026-12-07",
+    "son_tarih_mod": "2026-12-04",
+    "son_gun_payi": 0.06368330464716007,
+    "sure_sn": 37.9,
+    "basarisiz_n": 1
+   },
+   "BIST": {
+    "istenen": 581,
+    "basarili": 581,
+    "basarisiz": [],
+    "yeni_bar": 581,
+    "fark_sembol": 2,
+    "olcek_sembol": 2,
+    "supheli": 19,
+    "taban": "/tmp/veri_canli",
+    "yarim_bar_siniri": "2026-12-07",
+    "son_tarih": "2026-12-07",
+    "son_tarih_mod": "2026-12-04",
+    "son_gun_payi": 0.0034423407917383822,
+    "sure_sn": 31.7,
+    "basarisiz_n": 0
+   }
+  },
+  "supheli": [
+   {
+    "pazar": "ABD",
+    "sembol": "ABTC",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %45"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "AEHL",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %178"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "ARI",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.364 (bölünme / birim)"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "ASPI",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %52"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "CADL",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %60"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "CAPR",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %75"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "EMBC",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %41"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "GDYN",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %41"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "SGRY",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %48"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "SLS",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %156"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "SMMT",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %92"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "SOC",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %54"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "STLN",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %46"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "VCYT",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %54"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "XRX",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %40"
+   },
+   {
+    "pazar": "ABD",
+    "sembol": "ZURA",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %70"
+   },
+   {
+    "pazar": "AVR",
+    "sembol": "BCG.L",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.010 (bölünme / birim)"
+   },
+   {
+    "pazar": "AVR",
+    "sembol": "CLDN.L",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 99.939 (bölünme / birim)"
+   },
+   {
+    "pazar": "AVR",
+    "sembol": "MEGP.L",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.010 .. 1.000; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "AVR",
+    "sembol": "ROSE.L",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.010 .. 1.000; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "AVR",
+    "sembol": "VTY.L",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %75"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "BRMEN",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.888; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "CVKMD",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 2.623 (bölünme / birim)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "DITAS",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.983 .. 1.790; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "DUNYH",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 6.923 (bölünme / birim)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "FENER",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.964 .. 2.754; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "FLAP",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.232 (bölünme / birim)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "KENT",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.499; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "KONTR",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.986 .. 1.944; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "KRTEK",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 3.529 (bölünme / birim)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "MANAS",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.868; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "MARTI",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.926 .. 1.579; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "MERCN",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.330 (bölünme / birim)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "MERKO",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 7.388 (bölünme / birim)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "MRGYO",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.940 .. 1.474; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "PKART",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %93"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "SEKFK",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 1.809 (bölünme / birim)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "TUCLK",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.990 .. 1.724; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "USAK",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.596; ayarlama / birim karışık)"
+   },
+   {
+    "pazar": "BIST",
+    "sembol": "YKSLN",
+    "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.973 .. 1.693; ayarlama / birim karışık)"
+   }
+  ],
+  "uyari": [
+   "AVR: sembollerin yalnız %6'inde son gün (2026-12-07) var, çoğunun son barı 2026-12-04 (Yahoo son barı eksik verdi ya da o pazarın bir kısmı tatilde); bu pazarın son 5 günü eksik okunur",
+   "BIST: sembollerin yalnız %0'inde son gün (2026-12-07) var, çoğunun son barı 2026-12-04 (Yahoo son barı eksik verdi ya da o pazarın bir kısmı tatilde); bu pazarın son 5 günü eksik okunur"
+  ]
+ },
+ "sayim": {
+  "ABD": {
+   "al_son5": 55,
+   "havuz_disi": 11,
+   "likidite_alt20": 9,
+   "bolunme": 0,
+   "tekil": 20,
+   "sinyal": 24,
+   "supheli_dislanan": 0,
+   "ozellik_hata": 0,
+   "ozellik_hata_liste": []
+  },
+  "AVR": {
+   "al_son5": 65,
+   "havuz_disi": 3,
+   "likidite_alt20": 3,
+   "bolunme": 0,
+   "tekil": 40,
+   "sinyal": 22,
+   "supheli_dislanan": 0,
+   "ozellik_hata": 0,
+   "ozellik_hata_liste": []
+  },
+  "BIST": {
+   "al_son5": 4,
+   "havuz_disi": 0,
+   "likidite_alt20": 0,
+   "bolunme": 0,
+   "tekil": 2,
+   "sinyal": 2,
+   "supheli_dislanan": 0,
+   "ozellik_hata": 0,
+   "ozellik_hata_liste": []
+  }
+ },
+ "havuz": {
+  "kademe": null,
+  "sayi": {
+   "S1_S7": 0,
+   "S1_F22": 0,
+   "S1": 0
+  },
+  "sayi_pazar": {
+   "S1_S7": {
+    "ABD": 0,
+    "AVR": 0,
+    "BIST": 0
+   },
+   "S1_F22": {
+    "ABD": 0,
+    "AVR": 0,
+    "BIST": 0
+   },
+   "S1": {
+    "ABD": 0,
+    "AVR": 0,
+    "BIST": 0
+   }
+  }
+ },
+ "adaylar": [],
+ "havuz_tumu": [],
+ "sinyal_tumu": [
+  {
+   "pazar": "ABD",
+   "sembol": "ADP",
+   "tarih": "2026-12-04",
+   "puan7": 0.19491453430337308,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.01428847782555176,
+   "F22": 0.00043755978051995825,
+   "F23": 0.009755710266321958
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "AWK",
+   "tarih": "2026-12-03",
+   "puan7": 0.21220899071668,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.014922338079038866,
+   "F22": 0.007919000649335484,
+   "F23": 0.8916958162337841
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "ITW",
+   "tarih": "2026-12-04",
+   "puan7": 0.19950537900976187,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.8117996999886335,
+   "F17": -0.042153774476718975,
+   "F22": -0.012809501725308814,
+   "F23": 0.01716670741503964
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "OKE",
+   "tarih": "2026-12-02",
+   "puan7": 0.44129501924372483,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.6186123879262151,
+   "F17": -0.08124788171596908,
+   "F22": 0.008389470879276217,
+   "F23": 0.42631416215261186
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "RTX",
+   "tarih": "2026-12-01",
+   "puan7": 0.28667085297707146,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.4578470495169671,
+   "F17": -0.06898337570649116,
+   "F22": -0.016162864089330875,
+   "F23": 0.5530986894963912
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "WELL",
+   "tarih": "2026-12-04",
+   "puan7": 0.17663509182618897,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.010323081831093206,
+   "F22": 0.011342856665700118,
+   "F23": 0.49999796005793434
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "AHR",
+   "tarih": "2026-12-04",
+   "puan7": 0.35369642202253415,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.01800784618147455,
+   "F22": 0.02007571518040474,
+   "F23": 0.3170758938955517
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "CCEP",
+   "tarih": "2026-12-03",
+   "puan7": 0.2979580441341504,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.0072303935025834765,
+   "F22": 0.014334806533227828,
+   "F23": 0.8544471566617381
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "KNX",
+   "tarih": "2026-12-01",
+   "puan7": 0.35431023859476246,
+   "S1": false,
+   "S7": true,
+   "S9": true,
+   "F15": 0.2932405867036727,
+   "F17": -0.12067905550138625,
+   "F22": 0.016003673718793854,
+   "F23": 0.6573428905262124
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "PCOR",
+   "tarih": "2026-12-02",
+   "puan7": 0.369520615377306,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.013863426252760824,
+   "F22": 0.011659983453703227,
+   "F23": 0.2674426169396095
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "SBRA",
+   "tarih": "2026-12-03",
+   "puan7": 0.30960347032193003,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.9585064645200663,
+   "F17": -0.0033191405238652827,
+   "F22": 0.00936324203539085,
+   "F23": 0.7719278285660746
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "WMG",
+   "tarih": "2026-12-07",
+   "puan7": 0.30023674820801527,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.022720113189078295,
+   "F22": 0.002075294864340771,
+   "F23": 0.1818177877383641
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "AMPL",
+   "tarih": "2026-12-01",
+   "puan7": 0.5483584300797134,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.006880781855428064,
+   "F22": 0.0843575564838932,
+   "F23": 0.8977779812282987
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "CME",
+   "tarih": "2026-12-02",
+   "puan7": 0.2554245916979036,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.03445012389544155,
+   "F22": 0.006969694552661387,
+   "F23": 0.504178107228168
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "MGA",
+   "tarih": "2026-12-01",
+   "puan7": 0.4391816643564,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.4053016268283005,
+   "F17": -0.1531827798803198,
+   "F22": 0.005798447326779588,
+   "F23": 0.5889561076071567
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "PEG",
+   "tarih": "2026-12-02",
+   "puan7": 0.30255360250727303,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.6147902957768345,
+   "F17": -0.0924606244628593,
+   "F22": 0.0020941888680545695,
+   "F23": 0.6204355985721366
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "TOST",
+   "tarih": "2026-12-01",
+   "puan7": 0.5149487310958045,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.8646733999619731,
+   "F17": -0.08033543745299987,
+   "F22": -0.0035335689045936647,
+   "F23": 0.7231629651181586
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "WTRG",
+   "tarih": "2026-12-03",
+   "puan7": 0.24360503820491664,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.015526594285605544,
+   "F22": 0.0038535711561513697,
+   "F23": 0.8915658220692254
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "AVNT",
+   "tarih": "2026-12-04",
+   "puan7": 0.38699698681597605,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.9353264622185645,
+   "F17": -0.04993730378539751,
+   "F22": 0.007494613884435841,
+   "F23": 0.7096770224041609
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "CMG",
+   "tarih": "2026-12-01",
+   "puan7": 0.41334418894386227,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.9836363358931108,
+   "F17": -0.048805842309805114,
+   "F22": 0.013749351188779402,
+   "F23": 0.7812484167548317
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "MKTX",
+   "tarih": "2026-12-02",
+   "puan7": 0.13828783706670983,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.0010888419942800542,
+   "F22": 6.031323656396914e-05,
+   "F23": 0.24285558583106268
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "PRM",
+   "tarih": "2026-12-01",
+   "puan7": 0.5283954937617592,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.37347303914225893,
+   "F17": -0.07924179988273772,
+   "F22": -0.04270294899428162,
+   "F23": 0.33125035017720456
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "TRP",
+   "tarih": "2026-12-01",
+   "puan7": 0.32079710721250076,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.6199568618548643,
+   "F17": -0.14124575043985266,
+   "F22": 0.0024578136076758295,
+   "F23": 0.4795951732191514
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "XYL",
+   "tarih": "2026-12-04",
+   "puan7": 0.38260438021849297,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.3439837897729902,
+   "F17": -0.18382391678059828,
+   "F22": 0.00029904733691998864,
+   "F23": 0.2350198820787056
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "ASSA-B.ST",
+   "tarih": "2026-12-02",
+   "puan7": 0.18136047325108146,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.01628752875859507,
+   "F22": 0.005002501403365889,
+   "F23": 0.42553080968768264
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "CPR.MI",
+   "tarih": "2026-12-02",
+   "puan7": 0.3812429621462586,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.019002413634144677,
+   "F22": 0.0214182696952383,
+   "F23": 0.742267382413088
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "DRX.L",
+   "tarih": "2026-12-01",
+   "puan7": 0.3148497918453603,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.03062790833193718,
+   "F22": 0.01012373453318327,
+   "F23": 1.0
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "GSK.L",
+   "tarih": "2026-12-03",
+   "puan7": 0.3432593461397764,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.8341816423134216,
+   "F17": -0.08197660218313751,
+   "F22": 0.014084507042253502,
+   "F23": 0.3902439024390244
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "OR.PA",
+   "tarih": "2026-12-02",
+   "puan7": 0.19531536025537286,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.05641643533406482,
+   "F22": 0.006394694369314946,
+   "F23": 0.8263849446869834
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "VITR.ST",
+   "tarih": "2026-12-04",
+   "puan7": 0.37664685279765786,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.009838984294229913,
+   "F22": 0.03731343330792525,
+   "F23": 0.932584394877158
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "BNZL.L",
+   "tarih": "2026-12-04",
+   "puan7": 0.2595515678827778,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.03275258845970552,
+   "F22": 0.012088650100738674,
+   "F23": 0.7878787878787878
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "CVSG.L",
+   "tarih": "2026-12-04",
+   "puan7": 0.3101666991651416,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.0007529689923121419,
+   "F22": 0.007644197359277349,
+   "F23": 1.0
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "GET.PA",
+   "tarih": "2026-12-04",
+   "puan7": 0.18945529570141004,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.013754481370702676,
+   "F22": 0.0019157527363558025,
+   "F23": 0.24999801317661272
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "HOLN.SW",
+   "tarih": "2026-12-04",
+   "puan7": 0.24584473751263913,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.9945353952497128,
+   "F17": 0.011376002287991849,
+   "F22": 0.005455938563654117,
+   "F23": 0.434785132602458
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "RR.L",
+   "tarih": "2026-12-02",
+   "puan7": 0.42191192538793443,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.5185406265338062,
+   "F17": -0.12469217395597054,
+   "F22": -0.014621490150293792,
+   "F23": 0.5896223020029309
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "WKL.AS",
+   "tarih": "2026-12-04",
+   "puan7": 0.4278615590066552,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.987164465763782,
+   "F17": -0.025319155856431297,
+   "F22": 0.003930995885058852,
+   "F23": 0.6339882317742096
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "BPT.L",
+   "tarih": "2026-12-04",
+   "puan7": 0.31839164675125076,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.025385856017579478,
+   "F22": 0.016666666666666607,
+   "F23": 0.7836984597723141
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "DG.PA",
+   "tarih": "2026-12-01",
+   "puan7": 0.3055457665388707,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.49161019480919904,
+   "F17": -0.12561869487554977,
+   "F22": 0.0060163694612545005,
+   "F23": 0.6470606714746683
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "GNC.L",
+   "tarih": "2026-12-01",
+   "puan7": 0.2357243299215939,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.014336917562723928,
+   "F22": 0.005921012476870935,
+   "F23": 0.31999969482421875
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "KNEBV.HE",
+   "tarih": "2026-12-01",
+   "puan7": 0.34688134289567707,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.004261393461776786,
+   "F22": 0.022456613171777384,
+   "F23": 0.6428565867785645
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "TRYG.CO",
+   "tarih": "2026-12-02",
+   "puan7": 0.20572769738110308,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.011585328637099934,
+   "F22": 0.004134654079292588,
+   "F23": 0.6666666666666666
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "CFR.SW",
+   "tarih": "2026-12-03",
+   "puan7": 0.3666730406924458,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.5894975568723513,
+   "F17": -0.08266161690086848,
+   "F22": 0.003313951033488971,
+   "F23": 0.279998779296875
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "DGE.L",
+   "tarih": "2026-12-02",
+   "puan7": 0.25321398158432273,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.031697905181918395,
+   "F22": 0.022000511639805653,
+   "F23": 0.935251798561151
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "GPE.L",
+   "tarih": "2026-12-04",
+   "puan7": 0.28755102850634595,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.004494348115484104,
+   "F22": 0.005043020393171949,
+   "F23": 0.8513504039458436
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "LONN.SW",
+   "tarih": "2026-12-01",
+   "puan7": 0.19689205031784107,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 1.0,
+   "F17": 0.004748338173414135,
+   "F22": 0.0038484853686366893,
+   "F23": 0.3392842545817189
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "VIE.PA",
+   "tarih": "2026-12-02",
+   "puan7": 0.29549802149113963,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 0.8144474336440024,
+   "F17": 0.006709438460518191,
+   "F22": 0.015708205739829673,
+   "F23": 0.7721517764879716
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "DZGYO",
+   "tarih": "2026-12-03",
+   "puan7": 0.5296081009321618,
+   "S1": false,
+   "S7": false,
+   "S9": false,
+   "F15": 0.4268291453721404,
+   "F17": -0.13135062032557754,
+   "F22": -0.06099110877425218,
+   "F23": 0.5238095238095238
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "ENERY",
+   "tarih": "2026-12-03",
+   "puan7": 0.3263295183290073,
+   "S1": false,
+   "S7": true,
+   "S9": false,
+   "F15": 1.0,
+   "F17": -0.05821920268910019,
+   "F22": 0.006688988812411312,
+   "F23": 0.7777783664646294
+  }
+ ],
+ "supheli": [
+  {
+   "pazar": "ABD",
+   "sembol": "ABTC",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %45"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "AEHL",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %178"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "ARI",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.364 (bölünme / birim)"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "ASPI",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %52"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "CADL",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %60"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "CAPR",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %75"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "EMBC",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %41"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "GDYN",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %41"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "SGRY",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %48"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "SLS",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %156"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "SMMT",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %92"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "SOC",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %54"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "STLN",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %46"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "VCYT",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %54"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "XRX",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %40"
+  },
+  {
+   "pazar": "ABD",
+   "sembol": "ZURA",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %70"
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "BCG.L",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.010 (bölünme / birim)"
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "CLDN.L",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 99.939 (bölünme / birim)"
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "MEGP.L",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.010 .. 1.000; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "ROSE.L",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.010 .. 1.000; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "AVR",
+   "sembol": "VTY.L",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %75"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "BRMEN",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.888; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "CVKMD",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 2.623 (bölünme / birim)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "DITAS",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.983 .. 1.790; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "DUNYH",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 6.923 (bölünme / birim)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "FENER",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.964 .. 2.754; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "FLAP",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.232 (bölünme / birim)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "KENT",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.499; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "KONTR",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.986 .. 1.944; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "KRTEK",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 3.529 (bölünme / birim)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "MANAS",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.868; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "MARTI",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.926 .. 1.579; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "MERCN",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 0.330 (bölünme / birim)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "MERKO",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 7.388 (bölünme / birim)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "MRGYO",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.940 .. 1.474; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "PKART",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): yeni barda günlük getiri %93"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "SEKFK",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde yeni/eski oranı 1.809 (bölünme / birim)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "TUCLK",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.990 .. 1.724; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "USAK",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (1.000 .. 1.596; ayarlama / birim karışık)"
+  },
+  {
+   "pazar": "BIST",
+   "sembol": "YKSLN",
+   "neden": "önceki güncellemede şüpheli (2026-12-04): ortak günlerde oran tek tip değil (0.973 .. 1.693; ayarlama / birim karışık)"
+  }
+ ],
+ "model": {
+  "n": 26508,
+  "pozitif": 0.3771691564810623,
+  "esik7_sha": "14f11dee1c6c96e976f60357771c7bb2b312ce91ad99cde691dad7dd2410ff26",
+  "sklearn": "1.9.1",
+  "egitim_sinir": "2026-08-31",
+  "giris_max": "2026-08-11",
+  "n_iter": 134,
+  "zaman_utc": "2026-12-04T21:30:18Z"
+ },
+ "ileri_test": {
+  "komut": "python CANLI_TARAMA.py olc --tarih 2026-12-07",
+  "olcum_tarihi": {},
+  "olcum_tarihi_en_gec": null,
+  "cetvel": "YAPI_HEDEF yh_olay_olc: giriş t+1 açılış, 15 geçerli bar, +%5 / +%10 kapanışla stop'tan önce (h5 / h10), stop önce (st5), takip stopu; eş = aynı giriş günü aynı OC momentum x likidite kovası (en az 3); liste (10) ve havuzun tamamı ölçülür; sonuç CANLI_SONUC.md'ye eklenir (satır silinmez)",
+  "kapsam": [
+   "adaylar",
+   "havuz_tumu"
+  ]
+ },
+ "sure_sn": 230.3
+}
