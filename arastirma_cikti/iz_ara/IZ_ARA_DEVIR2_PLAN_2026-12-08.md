@@ -30,3 +30,6 @@ Daha önce aynı tanımla ölçülmüş soru yeniden açılmaz; eksik biçimi ö
 - Çoklu sınama: Devir 2'deki her birincil sınama sayılır ve raporda toplam sayı yazılır (Devir 1: 22 + EK1 - EK5).
 - Bölge / kalıp tanımında 25 Kasım sırası: sonrası ölçülmeden önce ana model tanımın bulduğu en az 12 bölgeye adsız ve sonrasız bakar.
 - Sonuç dili: mutlak pay + benzer hisse payı; ortanca; olasılık tablosu; 'kesin / garanti' yok; karar Cemal'in.
+
+## DURUM GÜNLÜĞÜ (kol bittikçe ana model yazar; defter kaydı devir sonunda)
+- K1 (EK6; dipte haftalık sıkışma) BİTTİ: göz kapısı 24 hücrede 10 EVET, 10 KISMEN, 4 HAYIR (geçti). Ölçüm: H1 n 1.083 sıra farkı -0,008 [-0,026; +0,011] (ABD 2018-22 anlamlı ters -0,046); H2 n 1.047 26 haftada ikiye katlayan %8,3 / benzer dipteki hisse %9,1, yarıya inen %16,0 / %16,0; 15 haftada ortalama +%3,4 / +%2,4, ortanca -%4,5 / -%2,1; plasebo temiz; +%5'lik etki %100, +3 puanlık ikiye katlama farkı %85 yakalanırdı; portföy rastgele portföylerin gerisinde; Avrupa n 12 (ölçülemedi). ETİKET: TUTMADI (tanımın bulduğu bölgeler; Cemal'in görsel onayı yok). Ana model H1 birleşik ve hücre ortalamalarını, H2 paylarını satır dosyasından yeniden hesapladı (aynı). ASPN'nin kendi geçmişinde 4 ateşleme: 15 haftada -%18 / +%14 / +%10 / +%41.

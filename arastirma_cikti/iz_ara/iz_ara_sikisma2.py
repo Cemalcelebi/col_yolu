@@ -12,7 +12,7 @@ tekilleştirme (sk_tekil, sk_onceki_yok), hücre (sk_hucre) içe aktarılarak AY
 AŞAMA A (göz kapısı; GETİRİ YOK):  python iz_ara_sikisma2.py test | olay | levha
   Aşama A komutları ileri getiri / sonrası fiyat işlevi ÇAĞIRMAZ (EK5 sk_gostergeler dahil).
 AŞAMA B (yalnız ana model göz kapısından sonra ister):  python iz_ara_sikisma2.py plasebo | kos
-  Aşama B kapısı: IA_SCR/sikisma2/goz_kapisi_gecti.json (ana model yazar) yoksa durur.
+  Aşama B kapısı: ana modelin göz kapısı yargısı (IZ_ARA_SIKISMA2_GOZ_2026-12-08.md, 557f259) commit edilmiş olmalı.
 
 Önek `s2_`; yüklenirken bellekteki bir adı ezerse duran çakışma kapısı.
 Satır / olay dosyaları IA_SCR/sikisma2/ altında (repoya girmez).
@@ -38,7 +38,7 @@ if _S2_BURASI not in sys.path:
 import iz_ara_sikisma as SK  # noqa: E402  (EK5; değiştirilmez)
 
 # ------------------------------------------------------------------ SABİTLER (EK6; ön kayıttan)
-S2_SURUM = "iz_ara_sikisma2 1.0 (2026-12-08; Devir 2 / K1; aşama A)"
+S2_SURUM = "iz_ara_sikisma2 1.1 (2026-12-08; Devir 2 / K1; aşama A + B)"
 S2_DIR = os.path.join(SK.SK_IA_SCR, "sikisma2")
 S2_KONTROL = os.path.join(_S2_BURASI, "IZ_ARA_SIKISMA2_KONTROL.md")
 S2_SONUC_JSON = os.path.join(_S2_BURASI, "iz_ara_sikisma2_sonuc.json")
@@ -46,7 +46,7 @@ S2_YER = 0.50            # kapanış / 104 hafta tepe <= 0,50
 S2_DERIN = 0.25          # <= 0,25 derin; (0,25; 0,50] orta
 S2_TEPE_N, S2_TEPE_MIN = 104, 52
 S2_LEVHA_N, S2_LEVHA_TOHUM, S2_LEVHA_HAFTA = 24, 20261208, 104
-S2_GOZ_KAPISI = os.path.join(S2_DIR, "goz_kapisi_gecti.json")
+S2_GOZ_KAPISI = os.path.join(_S2_BURASI, "IZ_ARA_SIKISMA2_GOZ_2026-12-08.md")   # 557f259 (V13)
 
 s2_log = logging.getLogger("iz_ara_sikisma2")
 if not s2_log.handlers:
@@ -124,13 +124,14 @@ def s2_yukle(pazar: str) -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------ EŞ A (V6; yalnız sayım)
-def s2_esA(P: Dict[str, Any], w: int, j: int) -> Tuple[np.ndarray, int]:
-    """Olay (w, j) için EŞ A üyeleri ve düzey (1: aynı üçte bir; 2: komşu üçte bir; 3: + öteki derinlik; 0: yok)."""
+def s2_esA(P: Dict[str, Any], w: int, j: int, maske: Optional[np.ndarray] = None) -> Tuple[np.ndarray, int]:
+    """Olay (w, j) için EŞ A üyeleri ve düzey (1: aynı üçte bir; 2: komşu üçte bir; 3: + öteki derinlik; 0: yok).
+    maske (W x N) verilirse havuz o maskedir (aşama B: EŞ A / EŞ B; ölçülebilir ve kirli olmayan)."""
     q = int(P["Q3"][w, j])
     if q < 0:
         return np.array([], int), 0
     d = bool(P["derin"][w, j])
-    Q = P["Q3"][w].astype(int); H = P["havA"][w]; D = P["derin"][w]
+    Q = P["Q3"][w].astype(int); H = (P["havA"] if maske is None else maske)[w]; D = P["derin"][w]
     for lvl, m in ((1, H & (Q == q) & (D == d)),
                    (2, H & (Q >= 0) & (np.abs(Q - q) <= 1) & (D == d)),
                    (3, H & (Q >= 0) & (np.abs(Q - q) <= 1))):
@@ -440,24 +441,304 @@ def s2_levha_komut() -> Dict[str, Any]:
     return out
 
 
-# ------------------------------------------------------------------ AŞAMA B (yazılı; göz kapısından sonra)
+# ------------------------------------------------------------------ AŞAMA B (göz kapısından sonra; V13-V20)
 def _s2_asama_b_kapisi() -> None:
+    """V13: ana modelin göz kapısı yargısı repoda commit edilmiş olmalı."""
+    import subprocess
     if not os.path.exists(S2_GOZ_KAPISI):
-        raise S2Hata("AŞAMA B kapalı: ana modelin göz kapısı kararı (goz_kapisi_gecti.json) yok")
+        raise S2Hata("AŞAMA B kapalı: göz kapısı yargısı yok: " + S2_GOZ_KAPISI)
+    try:
+        log = subprocess.run(["git", "-C", SK.SK_REPO, "log", "--oneline", "-1", "--", S2_GOZ_KAPISI],
+                             capture_output=True, text=True, timeout=60).stdout.strip()
+    except Exception as e:  # noqa: BLE001
+        raise S2Hata(f"AŞAMA B kapısı: git okunamadı: {e}")
+    if not log:
+        raise S2Hata("AŞAMA B kapalı: göz kapısı yargısı commit edilmemiş")
+    metin = open(S2_GOZ_KAPISI, encoding="utf-8").read()
+    if "KOŞAR" not in metin:
+        raise S2Hata("AŞAMA B kapalı: göz kapısı yargısında 'KOŞAR' kararı yok")
+
+
+_S2_BELLEK_B: Dict[str, Any] = {}
+
+
+def s2_yukle_b(pazar: str) -> Dict[str, Any]:
+    """V14: EK5 paneli + EK5 göstergeleri (ileri matrisler, kirli pencere, ölçülebilirlik) + aşama A göstergeleri."""
+    if pazar not in _S2_BELLEK_B:
+        P = SK.sk_panel(pazar)
+        SK.sk_gostergeler(P)
+        s2_gostergeler(P)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            P["serit"] = (P["up"] - P["lo"]) / (P["tepe"] - P["C"])
+            P["havB"] = P["lik"] & P["yer"] & (P["pay52"] > SK.SK_PAY_ES) & P["noS2_15"]
+        _S2_BELLEK_B[pazar] = P
+    return _S2_BELLEK_B[pazar]
+
+
+def s2_ana_olaylar(P: Dict[str, Any]) -> Tuple[np.ndarray, np.ndarray]:
+    """Tekil S2, likit(t), ASPN değil; hafta-sembol sıralı."""
+    w, j = np.nonzero(P["EV2"])
+    m = P["lik"][w, j]; w, j = w[m], j[m]
+    if "ASPN" in P["sem"]:
+        a = P["sem"].index("ASPN"); mm = j != a; w, j = w[mm], j[mm]
+    o = np.lexsort((j, w))
+    return w[o], j[o]
+
+
+def s2_olc(P, ev_w, ev_j, maske: np.ndarray, H: str) -> Tuple[pd.DataFrame, List[np.ndarray], Dict[str, int]]:
+    """V14: olaylar -> satırlar (EŞ A / EŞ B düzey adımlarıyla). Ölçülemeyen / kirli / eşsiz / hücre dışı atılır (sayılır)."""
+    m = P["mH1"] if H == "H1" else P["mH2"]
+    mask = maske & m & ~P["kirliwin"]
+    say = {"girdi": int(len(ev_w)), "olculemez": 0, "kirli": 0, "es_yok": 0, "hucre_disi": 0}
+    rows, uyeler = [], []
+    for w, j in zip(ev_w, ev_j):
+        w, j = int(w), int(j)
+        if not m[w, j]:
+            say["olculemez"] += 1; continue
+        if P["kirliwin"][w, j]:
+            say["kirli"] += 1; continue
+        u, lvl = s2_esA(P, w, j, mask)
+        if lvl == 0:
+            say["es_yok"] += 1; continue
+        gg = P["cal"][P["gun"][w + 1, j]]
+        h = SK.sk_hucre(P["pazar"], gg)
+        if h is None:
+            say["hucre_disi"] += 1; continue
+        rec = {"pazar": P["pazar"], "sembol": P["sem"][j], "t": P["grid"][w], "w": w, "j": j, "giris_gunu": gg,
+               "giris": P["E"][w, j], "hucre": h, "derinlik": "derin" if P["derin"][w, j] else "orta",
+               "bw": float(P["bw"][w, j]), "serit": float(P["serit"][w, j]), "oran": float(P["oran"][w, j]),
+               "q": int(P["Q3"][w, j]), "duzey": lvl, "es_n": int(len(u))}
+        if H == "H1":
+            z = P["Z15"][w, j]; pz = P["Z15"][w, u]
+            rec.update(z=z, m2r=(np.sum(pz < z) + 0.5 * np.sum(pz == z)) / len(u) - 0.5,
+                       r=P["R15"][w, j], es_r=float(np.mean(P["R15"][w, u])))
+        else:
+            rec.update(d2x_i=P["D2X"][w, j], es_d2x=float(np.mean(P["D2X"][w, u])),
+                       d05_i=P["D05"][w, j], es_d05=float(np.mean(P["D05"][w, u])),
+                       r=P["R26"][w, j], es_r=float(np.mean(P["R26"][w, u])))
+        rows.append(rec); uyeler.append(u)
+    df = pd.DataFrame(rows)
+    if len(df):
+        df["fark"] = df["r"] - df["es_r"]
+        if H == "H2":
+            df["d2x"] = df["d2x_i"] - df["es_d2x"]; df["d05"] = df["d05_i"] - df["es_d05"]
+    say["olculen"] = int(len(df))
+    return df, uyeler, say
+
+
+def s2_ana_ornek(H: str, es: str = "A"):
+    P_by, parca, uy, say = {}, [], [], {}
+    for pz in ("ABD", "AVR"):
+        P = s2_yukle_b(pz); P_by[pz] = P
+        w, j = s2_ana_olaylar(P)
+        if es == "C":
+            df, u, s = SK.sk_olc(P, w, j, SK.SKHavuz(P, SK.sk_ana_havuz(P, H)), H)
+        else:
+            df, u, s = s2_olc(P, w, j, P["havA"] if es == "A" else P["havB"], H)
+        parca.append(df); uy += u; say[pz] = s
+    df = pd.concat([d for d in parca if len(d)], ignore_index=True)
+    return P_by, df, uy, say
+
+
+def s2_pl2(P_by, df, H, tekrar=SK.SK_TEKRAR, seed=22) -> Dict[str, Any]:
+    """V16: aynı hisse, olaysız rastgele hafta; EŞ A ile; olay başına PL2 ortalaması (gerçek değer OKUNMAZ)."""
+    rng = np.random.default_rng(seed)
+    n = len(df)
+    F = np.full((tekrar, n), np.nan); Fh = np.full((tekrar, n), np.nan)
+    for pz in df["pazar"].unique():
+        P = P_by[pz]
+        m = P["mH1"] if H == "H1" else P["mH2"]
+        mask = P["havA"] & m & ~P["kirliwin"]
+        W, N = P["C"].shape
+        ec = np.vstack([np.zeros((1, N), np.int32), np.cumsum(P["EV2"], 0, dtype=np.int32)])
+        w = np.arange(W)
+        a = np.clip(w - (SK.SK_PL2_UZAK - 1), 0, W); b = np.clip(w + SK.SK_PL2_UZAK, 0, W)
+        yakin = (ec[b] - ec[a]) > 0
+        uyg = P["lik"] & P["kon3"] & P["yer"] & ~P["S2"] & m & ~P["kirliwin"] & ~yakin & (P["Q3"] >= 0)
+        for i in np.nonzero((df["pazar"] == pz).to_numpy())[0]:
+            j = int(df["j"].iat[i])
+            cand = np.nonzero(uyg[:, j])[0]
+            if len(cand) == 0:
+                continue
+            onb: Dict[int, Tuple[np.ndarray, int]] = {}
+            for r, w2 in enumerate(cand[rng.integers(0, len(cand), tekrar)]):
+                w2 = int(w2)
+                if w2 not in onb:
+                    onb[w2] = s2_esA(P, w2, j, mask)
+                u, lvl = onb[w2]
+                if lvl == 0:
+                    continue
+                if H == "H1":
+                    z = P["Z15"][w2, j]; pzv = P["Z15"][w2, u]
+                    F[r, i] = (np.sum(pzv < z) + 0.5 * np.sum(pzv == z)) / len(u) - 0.5
+                    Fh[r, i] = P["R15"][w2, j] - P["R15"][w2, u].mean()
+                else:
+                    F[r, i] = P["D2X"][w2, j] - P["D2X"][w2, u].mean()
+                    Fh[r, i] = P["R26"][w2, j] - P["R26"][w2, u].mean()
+    with np.errstate(invalid="ignore"):
+        pl_olay = np.nanmean(F, axis=0)
+    return {"tekrar": tekrar, "pl2_ort": float(np.nanmean(F)), "pl2_ham_ort": float(np.nanmean(Fh)),
+            "olay_pl2_yok": int(np.sum(~np.isfinite(pl_olay))), "_pl_olay": pl_olay}
 
 
 def s2_plasebo_komut() -> None:
-    """AŞAMA B: EK5 sırasının 5-7. adımları EŞ A ile. Bu sürümde göz kapısı kararı olmadan çalışmaz."""
+    """AŞAMA B 5-7: PL1 + kalibrasyon (EK5 sk_pl1 aynen) ve PL2 (EŞ A). Gerçek istatistik yazılmaz."""
     s2_kapi()
     _s2_asama_b_kapisi()
-    raise S2Hata("AŞAMA B (plasebo) bu sürümde uygulanmadı: göz kapısından sonra ayrı iş olarak yazılır")
+    if not os.path.exists(os.path.join(S2_DIR, "olay_sayim.json")):
+        raise S2Hata("SIRA: önce olay tablosu (aşama A)")
+    R: Dict[str, Any] = {"surum": S2_SURUM}
+    for H in ("H1", "H2"):
+        P_by, df, uy, say = s2_ana_ornek(H, "A")
+        t0 = time.time()
+        R[H] = {"n": int(len(df)), "n_pazar": df["pazar"].value_counts().to_dict(), "sayac": say,
+                "PL1": SK.sk_pl1(P_by, df, uy, H)}
+        s2_log.info("%s PL1 + kalibrasyon %.0f sn", H, time.time() - t0)
+        t0 = time.time()
+        pl2 = s2_pl2(P_by, df, H)
+        pl = pl2.pop("_pl_olay")
+        R[H]["PL2_hazir"] = pl2
+        pd.DataFrame({"pazar": df["pazar"], "sembol": df["sembol"], "t": df["t"], "pl2": pl}).to_csv(
+            os.path.join(S2_DIR, f"pl2_olay_{H}.csv"), index=False)
+        s2_log.info("%s PL2 %.0f sn", H, time.time() - t0)
+    json.dump(SK.sk_json(R), open(os.path.join(S2_DIR, "plasebo.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(json.dumps(SK.sk_json(R), ensure_ascii=False, indent=1))
+
+
+def _s2_gercek_eksi_pl2(df, H, seed=31):
+    pl = pd.read_csv(os.path.join(S2_DIR, f"pl2_olay_{H}.csv"))
+    if len(pl) != len(df) or not (pl["sembol"].to_numpy() == df["sembol"].to_numpy()).all():
+        raise S2Hata("PL2 satırları gerçek satırlarla hizalı değil")
+    deg = "m2r" if H == "H1" else "d2x"
+    dd = df[deg].to_numpy(float) - pl["pl2"].to_numpy(float)
+    ok = np.isfinite(dd)
+    kid = pd.factorize(SK._kume(df["giris_gunu"])[ok])[0]
+    b = SK._boot(dd[ok], kid, seed=seed)
+    return {"gercek_eksi_pl2": float(dd[ok].mean()), "alt": float(np.nanpercentile(b, 2.5)),
+            "ust": float(np.nanpercentile(b, 97.5)), "p": SK._p(b), "n": int(ok.sum())}
+
+
+def _s2_kisa(df, H) -> Dict[str, Any]:
+    """Bilgi satırı: n, birleşik ölçü ve aralık, ham fark."""
+    if len(df) == 0:
+        return {"n": 0}
+    deg = "m2r" if H == "H1" else "d2x"
+    st = SK.sk_ist(df, deg)
+    out = {"n": st["n"], "ort": st["ort"], "alt": st["alt"], "ust": st["ust"], "p": st["p"],
+           "ham_olay": float(df["r"].mean()), "ham_es": float(df["es_r"].mean()), "ham_fark": float(df["fark"].mean()),
+           "ABD_n": st.get("ABD", {}).get("n", 0), "AVR_n": st.get("AVR", {}).get("n", 0)}
+    if H == "H2":
+        d5 = SK.sk_ist(df, "d05")
+        out.update(d05=d5["ort"], d05_alt=d5["alt"], d05_ust=d5["ust"], olay_2x=float(df["d2x_i"].mean()),
+                   es_2x=float(df["es_d2x"].mean()), olay_05=float(df["d05_i"].mean()), es_05=float(df["es_d05"].mean()))
+    return out
+
+
+def _s2_doz(df, H) -> Dict[str, Any]:
+    deg = "m2r" if H == "H1" else "d2x"
+    out = {}
+    for kol in ("bw", "serit"):
+        x = df[kol].to_numpy(float); ok = np.isfinite(x)
+        d = df[ok].reset_index(drop=True); x = x[ok]
+        sinir = np.quantile(x, [1 / 3, 2 / 3])
+        dil = np.digitize(x, sinir)
+        satir = {}
+        for k, ad in enumerate(("alt", "orta", "ust")):
+            s = d[dil == k]
+            satir[ad] = _s2_kisa(s, H) if len(s) else {"n": 0}
+        rho = float(pd.Series(x).corr(d[deg].astype(float), method="spearman"))
+        out[kol] = {"sinirlar": [float(v) for v in sinir], "dilimler": satir, "spearman": rho}
+    return out
 
 
 def s2_kos_komut() -> None:
-    """AŞAMA B: gerçek ölçüm BİR KEZ. Göz kapısı ve plasebo olmadan çalışmaz."""
+    """AŞAMA B 8-9: gerçek ölçüm BİR KEZ (kos_bitti.json)."""
     s2_kapi()
     _s2_asama_b_kapisi()
-    raise S2Hata("AŞAMA B (kos) bu sürümde uygulanmadı: göz kapısından sonra ayrı iş olarak yazılır")
+    pj = os.path.join(S2_DIR, "plasebo.json")
+    if not os.path.exists(pj):
+        raise S2Hata("SIRA: plasebo gerçek ölçümden önce koşulmalı")
+    bj = os.path.join(S2_DIR, "kos_bitti.json")
+    if os.path.exists(bj):
+        raise S2Hata("gerçek ölçüm BİR KEZ: kos_bitti.json var")
+    json.dump({"basladi": time.strftime("%Y-%m-%d %H:%M:%S")}, open(bj, "w"))
+    PL = json.load(open(pj, encoding="utf-8"))
+    SON: Dict[str, Any] = {"surum": S2_SURUM, "on_kayit": "84195b3 (EK6) + 8f7e104 (EK5)", "goz_kapisi": "557f259"}
+    dfs = {}
+    for H in ("H1", "H2"):
+        P_by, df, uy, say = s2_ana_ornek(H, "A")
+        dfs[H] = (df, uy)
+        deg = "m2r" if H == "H1" else "d2x"
+        ist = SK.sk_ist(df, deg)
+        gp2 = _s2_gercek_eksi_pl2(df, H)
+        ham = SK._ham(df)
+        port = SK.sk_portfoy(P_by, df, uy, H)
+        fs = SK._f_sart(df, deg)
+        R = {"sayac": say, "olcu": ist, "PL1": PL[H]["PL1"], "PL2": {**PL[H]["PL2_hazir"], **gp2}, "ham": ham,
+             "portfoy": port, "f": fs, "olay_n_hucre": df.groupby("hucre").size().to_dict(),
+             "es_duzey": df["duzey"].value_counts().sort_index().to_dict(), "es_n_ortanca": float(df["es_n"].median())}
+        if H == "H2":
+            R["D05"] = SK.sk_ist(df, "d05")
+            R["mutlak"] = {"olay_2x": float(df["d2x_i"].mean()), "es_2x": float(df["es_d2x"].mean()),
+                           "olay_05": float(df["d05_i"].mean()), "es_05": float(df["es_d05"].mean())}
+        R["karar"] = SK.sk_karar(H, ist, PL[H]["PL1"], gp2, ham, port, fs, R.get("D05"))
+        n_avr = int((df["pazar"] == "AVR").sum())
+        R["avrupa"] = {"n": n_avr, "not": "AVRUPA ÖLÇÜLEMEDİ (n küçük)" if n_avr < 30 else "ölçüldü"}
+        if n_avr < 30 and R["karar"]["etiket"] == "ADAY":
+            R["karar"]["etiket"] = "ABD-ADAY"
+        R["derinlik"] = {d: _s2_kisa(df[df["derinlik"] == d].reset_index(drop=True), H) for d in ("derin", "orta")}
+        R["doz"] = _s2_doz(df, H)
+        # EŞ B ve EŞ C (bilgi)
+        _, dB, _, sB = s2_ana_ornek(H, "B")
+        _, dC, _, sC = s2_ana_ornek(H, "C")
+        R["es_B"] = {**_s2_kisa(dB, H), "sayac": sB}
+        R["es_C"] = {**_s2_kisa(dC, H), "sayac": sC}
+        SON[H] = R
+        s2_log.info("%s bitti: %s", H, R["karar"])
+    P_by = {pz: _S2_BELLEK_B[pz] for pz in ("ABD", "AVR")}
+    SON["olasilik"] = SK.sk_olasilik(P_by, *dfs["H1"], *dfs["H2"])
+    # satır dosyaları (olay başına; H1 ve H2 birleşik sütunlar)
+    d1, d2 = dfs["H1"][0], dfs["H2"][0]
+    s1 = d1[["pazar", "sembol", "t", "w", "j", "giris", "derinlik", "bw", "serit", "z", "m2r", "r", "es_r", "hucre", "duzey", "es_n"]]
+    s1 = s1.rename(columns={"r": "r15", "es_r": "es_r15"})
+    s2c = d2[["pazar", "w", "j", "d2x_i", "es_d2x", "d05_i", "es_d05", "r", "es_r", "d2x", "d05", "hucre", "duzey", "es_n",
+              "sembol", "t", "giris", "derinlik", "bw", "serit"]].rename(
+        columns={"d2x_i": "d2x_olay", "es_d2x": "d2x_es_payi", "d05_i": "d05_olay", "es_d05": "d05_es_payi",
+                 "r": "r26", "es_r": "es_r26"})
+    h1 = s1.merge(s2c[["pazar", "w", "j", "d2x_olay", "d2x_es_payi", "d05_olay", "d05_es_payi"]], on=["pazar", "w", "j"], how="left")
+    h2 = s2c.merge(s1[["pazar", "w", "j", "z", "m2r", "r15", "es_r15"]], on=["pazar", "w", "j"], how="left")
+    h1.to_csv(os.path.join(S2_DIR, "satir_H1.csv"), index=False)
+    h2.to_csv(os.path.join(S2_DIR, "satir_H2.csv"), index=False)
+    # ASPN kendi geçmişi (örneklem dışı; V20)
+    P = P_by["ABD"]
+    asp = []
+    if "ASPN" in P["sem"]:
+        a = P["sem"].index("ASPN")
+        for w in np.nonzero(P["EV2"][:, a])[0]:
+            r = {"t": str(P["grid"][w].date()), "likit": bool(P["lik"][w, a]), "oran": float(P["oran"][w, a]),
+                 "bw": float(P["bw"][w, a])}
+            for H in ("H1", "H2"):
+                d, u, s = s2_olc(P, np.array([w]), np.array([a]), P["havA"], H)
+                if len(d):
+                    ks = ("z", "m2r", "r", "es_r") if H == "H1" else ("d2x_i", "es_d2x", "d05_i", "es_d05", "r", "es_r")
+                    r[H] = {k: float(d[k].iat[0]) for k in ks}; r[H]["es_n"] = int(d["es_n"].iat[0])
+                else:
+                    r[H] = {"olculmedi": s}
+            mx = P["C"][w + 1:w + 1 + SK.SK_H2, a]
+            r["26h_en_yuksek_kapanis / giris"] = float(np.nanmax(mx) / P["E"][w, a]) if np.isfinite(P["E"][w, a]) and np.isfinite(mx).any() else None
+            asp.append(r)
+    SON["aspn"] = asp
+    # K11: satır dosyasından bağımsız kısa kod (iki hücre)
+    k11 = {}
+    for H, col, dosya in (("H1", "m2r", "satir_H1.csv"), ("H2", "d2x", "satir_H2.csv")):
+        s = pd.read_csv(os.path.join(S2_DIR, dosya))
+        for h in ("ABD 2018-22", "ABD 2023-26"):
+            x = s[s["hucre"] == h]
+            k11[f"{H} {h}"] = {"yeniden": float(x[col].mean()), "rapor": SON[H]["olcu"]["hucreler"].get(h, {}).get("ort")}
+    SON["K11"] = k11
+    json.dump(SK.sk_json(SON), open(S2_SONUC_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump({"bitti": time.strftime("%Y-%m-%d %H:%M:%S")}, open(bj, "w"))
+    print(json.dumps(SK.sk_json({k: SON[k] for k in ("H1", "H2")}), ensure_ascii=False, indent=1)[:30000])
 
 
 def _cakisma_kontrol_s2(_once=_CK_ONCE_S2):
