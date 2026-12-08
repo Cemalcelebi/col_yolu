@@ -485,7 +485,7 @@ def a4_bilinen_komut() -> Dict[str, Any]:
 # ------------------------------------------------------------------ KOMUT: test (X18, X19)
 def _sent_d2() -> Dict[str, Any]:
     """X19: yapay matrislerde EŞ D2 / SIRA_D2 / PL2 / OYN düşüşü / yetersizlik (beklenti tanımdan)."""
-    T, N = 700, 60
+    T, N = 700, 100                                    # OYN başına 20 hisse: eş 19 >= 15 (ilk yazım N=60, eş 11: kurgu hatası)
     rng = np.random.default_rng(7)
     k1 = np.tile((np.arange(N) % 5).astype(np.int8), (T, 1))
     ev = np.ones((T, N), bool); dus = np.ones((T, N), bool); a3r = np.zeros((T, N), bool); val = np.ones((T, N), bool)
@@ -499,14 +499,15 @@ def _sent_d2() -> Dict[str, Any]:
     f = float(R1[300, 0] - es[0])
     srt = float(D.sira(np.array([300]), np.array([0]), R1[300, [0]], dz)[0])
     sonuc["gomulu_005"] = {"fark_d2": f, "beklenen": 0.05, "sira_d2": srt, "beklenen_sira": 0.5, "es_n": int(n[0]),
-                           "beklenen_es_n": 11, "duzey": int(dz[0]),
-                           "tuttu": abs(f - 0.05) < 1e-12 and abs(srt - 0.5) < 1e-12 and n[0] == 11 and dz[0] == 1}
+                           "beklenen_es_n": 19, "duzey": int(dz[0]),
+                           "tuttu": abs(f - 0.05) < 1e-12 and abs(srt - 0.5) < 1e-12 and n[0] == 19 and dz[0] == 1}
     # (2) OYN düşüşü: aynı OYN'de yalnız 5 eş -> tüm havuz (59)
-    dus2 = dus.copy(); dus2[300, (np.arange(N) % 5 == 0) & (np.arange(N) >= 30)] = False   # OYN 0: 6 -> kendi + 5
+    dus2 = dus.copy(); dus2[300, (np.arange(N) % 5 == 0) & (np.arange(N) >= 30)] = False   # OYN 0: 20 -> 6
     D = a4_D2(R1, val, ev, dus2, a3r, k1)
     es, n, dz = D.es(np.array([300]), np.array([0]), R1[300, [0]])
-    sonuc["oyn_dusus"] = {"es_n": int(n[0]), "duzey": int(dz[0]), "beklenen_es_n": N - 1 - 6, "beklenen_duzey": 2,
-                          "tuttu": int(n[0]) == N - 1 - 6 and int(dz[0]) == 2}
+    cik = int((~dus2[300]).sum())                     # OYN 0'da kalan 6 (kendisi + 5 < 15) -> bütün havuz
+    sonuc["oyn_dusus"] = {"es_n": int(n[0]), "duzey": int(dz[0]), "beklenen_es_n": N - 1 - cik, "beklenen_duzey": 2,
+                          "tuttu": int(n[0]) == N - 1 - cik and int(dz[0]) == 2}
     # (3) yetersiz: düşmüş hisse 10
     dus3 = np.zeros((T, N), bool); dus3[300, :10] = True
     D = a4_D2(R1, val, ev, dus3, a3r, k1)
@@ -1014,6 +1015,9 @@ def a4_kos_komut() -> Dict[str, Any]:
         kay["portfoy"] = a4_portfoy(s, Dk)
         kay["doz"] = a4_doz(s)
         kay.update(oz)
+        dk = (s["kv_es_ort_bag"] - s["es_ort"]).abs().to_numpy(float)
+        kay["kova_esi_yeniden"] = {"karsilastirilan": int(np.isfinite(dk).sum()),
+                                   "esit_1e9": int((dk < 1e-9).sum()), "en_buyuk_fark": float(np.nanmax(dk)) if np.isfinite(dk).any() else None}
         # karar şartları (EK12)
         f, f2, sd, fb = kay["fark"], kay["fark_d2"], kay["sira_d2"], kay["fark_b"]
         pl1 = kay["pl1"]
@@ -1086,6 +1090,11 @@ def a4_k11(J: Dict[str, Any], P) -> Dict[str, Any]:
         for k in rng.choice(len(d), size=5, replace=False):
             x = d.iloc[int(k)]
             df = veri[x["sembol"]]
+            df = df[~df.index.duplicated(keep="last")]
+            if x["giris_gunu"] not in df.index or x["cikis_gunu"] not in df.index:
+                R["r"].append({"kod": kod, "sembol": x["sembol"], "r_ham": None, "r_csv": float(x["r60"]),
+                               "esit": False, "not": "gün ham veride yok (ffill)"})
+                continue
             g = df.loc[x["giris_gunu"]]; c = df.loc[x["cikis_gunu"]]
             gi = float(g["Open"]) * float(g["Adj Close"]) / float(g["Close"])
             r = float(c["Adj Close"]) / gi - 1.0
