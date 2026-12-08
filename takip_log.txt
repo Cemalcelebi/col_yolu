@@ -101,3 +101,4 @@
 2026-12-03 18:28 INFO SAT BIOEN @13.75 +0.0% maliyet bar=11
 2026-12-03 18:28 INFO gun 2026-12-03 aday 8 poz 2 kapanan 19 cds_pct 0.84
 2026-12-04 23:31 INFO gun 2026-12-04 aday 8 poz 2 kapanan 19 cds_pct 0.84
+2026-12-08 05:25 INFO gun 2026-12-07 aday 12 poz 2 kapanan 19 cds_pct 0.84
