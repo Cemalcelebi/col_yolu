@@ -44,21 +44,15 @@ D8_PER = {"kesif": (pd.Timestamp("2013-01-01"), pd.Timestamp("2019-12-31")),
 
 
 # ---------------------------------------------------------------- hazırlık
-def d8_hazirla():
-    d = pd.read_pickle(D8_FIYAT)["veri"]
-    sym = sorted(d.keys())
-    cols = {}
-    for c in ["Open", "High", "Low", "Close", "Adj Close", "Volume"]:
-        cols[c] = pd.DataFrame({s: d[s][c] for s in sym})
-    idx = cols["Close"].index
-    idx = idx[idx <= D8_KESIK]
-    M = {c: cols[c].reindex(idx).to_numpy(float) for c in cols}
-    C, AC, O, H, L, V = M["Close"], M["Adj Close"], M["Open"], M["High"], M["Low"], M["Volume"]
+def d8_ozellik(C, AC, O, H, L, V, nval0=None):
+    """T kapanışına kadarki veriden ölçüler (nedensel; kesme testi bunu sınar)."""
     AO = O * (AC / C)
     valid = (V > 0) & (H > L) & np.isfinite(AC) & np.isfinite(O)
     DV = np.where(valid, C * V, np.nan)
     DV20 = pd.DataFrame(DV).rolling(20, min_periods=15).median().to_numpy()
     nval = np.cumsum(valid, axis=0)
+    if nval0 is not None:
+        nval = nval + nval0
     ACv = np.where(valid, AC, np.nan)
     ACf = pd.DataFrame(ACv).ffill().to_numpy()
     ret = ACf[1:] / ACf[:-1] - 1
@@ -88,6 +82,21 @@ def d8_hazirla():
     mx250 = pd.DataFrame(ACv).rolling(250, min_periods=120).max().to_numpy()
     DUS = np.full(ACf.shape, False)
     DUS[1:] = ACf[:-1] <= 0.60 * mx250[:-1]
+    return dict(AO=AO, valid=valid, DV20=DV20, ACf=ACf, U1=U1, qO=qO, qM=qM, qL=qL, TG=TG, HK=HK, UY=UY, DUS=DUS)
+
+
+def d8_hazirla():
+    d = pd.read_pickle(D8_FIYAT)["veri"]
+    sym = sorted(d.keys())
+    cols = {}
+    for c in ["Open", "High", "Low", "Close", "Adj Close", "Volume"]:
+        cols[c] = pd.DataFrame({s: d[s][c] for s in sym})
+    idx = cols["Close"].index
+    idx = idx[idx <= D8_KESIK]
+    M = {c: cols[c].reindex(idx).to_numpy(float) for c in cols}
+    C, AC, O, H, L, V = M["Close"], M["Adj Close"], M["Open"], M["High"], M["Low"], M["Volume"]
+    F = d8_ozellik(C, AC, O, H, L, V)
+    AO, valid, DV20, ACf, U1, qO, qM, qL, TG, HK, UY, DUS = (F[k] for k in ["AO", "valid", "DV20", "ACf", "U1", "qO", "qM", "qL", "TG", "HK", "UY", "DUS"])
     # r60: giriş i+1 açılış, çıkış i+60 kapanış (giriş dahil 60. işlem günü)
     n = len(idx)
     R = np.full(ACf.shape, np.nan)
@@ -119,7 +128,6 @@ def d8_yukle():
 # ---------------------------------------------------------------- olay
 def d8_tepki(kabul, idx):
     """kabul (NY naive) -> T: 16:00'dan önce ve işlem günüyse o gün; değilse sonraki işlem günü."""
-    gun = kabul.normalize()
     once = (kabul.dt.hour < 16).to_numpy()
     gun = kabul.dt.normalize()
     pos = np.searchsorted(idx, gun.values.astype("datetime64[ns]"), side="left")
@@ -460,6 +468,139 @@ def d8_olc():
     json.dump(sonuc, open(D8_OUT + "/olc.json", "w"), ensure_ascii=False, indent=1, default=str)
 
 
+# ---------------------------------------------------------------- ham fiyat matrisi (kesme / elle)
+def d8_ham_mat():
+    d = pd.read_pickle(D8_FIYAT)["veri"]
+    sym = sorted(d.keys())
+    cols = {c: pd.DataFrame({s: d[s][c] for s in sym}) for c in ["Open", "High", "Low", "Close", "Adj Close", "Volume"]}
+    idx = cols["Close"].index
+    idx = idx[idx <= D8_KESIK]
+    return d, sym, idx, {c: cols[c].reindex(idx).to_numpy(float) for c in cols}
+
+
+def d8_kesme(n_olay=300, seed=8):
+    """T'den sonraki satırlar silinince (yalnız T'ye kadarki veri) tanım, TG, HK, ÜY, DÜŞMÜŞ, U1 ve kovalar aynı mı."""
+    M = d8_yukle()
+    O = pd.read_pickle(D8_OUT + "/olay.pkl")
+    d, sym, idx, H = d8_ham_mat()
+    s = pd.read_parquet(D8_SEC)
+    rng = np.random.default_rng(seed)
+    hav = pd.concat([O["tek"][k].assign(tanim=k) for k in ("N1", "A3", "A5")])
+    hav = hav[hav["ti"] >= 520]
+    sec = hav.iloc[rng.choice(len(hav), n_olay, replace=False)]
+    valid_full = M["valid"]
+    fark = {"TG": 0, "HK": 0, "UY": 0, "DUS": 0, "U1": 0, "qO": 0, "qM": 0, "qL": 0, "T": 0, "tanim": 0}
+    detay = []
+    for r in sec.itertuples():
+        ti, si = r.ti, r.si
+        a = ti - 519
+        sl = {c: H[c][a:ti + 1] for c in H}  # T'den sonrası YOK
+        nval0 = valid_full[:a].sum(axis=0)
+        F = d8_ozellik(sl["Close"], sl["Adj Close"], sl["Open"], sl["High"], sl["Low"], sl["Volume"], nval0=nval0)
+        def es(x, y):
+            return (np.isnan(x) and np.isnan(y)) or (x == y) or (np.isfinite(x) and np.isfinite(y) and abs(x - y) < 1e-9)
+        row = {"tanim": r.tanim, "sembol": r.sembol, "T": str(idx[ti].date())}
+        for k in ("TG", "HK", "qO", "qM", "qL", "DV20"):
+            x, y = float(F[k][-1, si]), float(M[k][ti, si])
+            if k != "DV20" and not es(x, y):
+                fark[k] += 1
+        for k in ("UY", "DUS", "U1"):
+            if bool(F[k][-1, si]) != bool(M[k][ti, si]):
+                fark[k] += 1
+        # kovalar bütün kesitte aynı mı (olayın eşleri dahil)
+        for k in ("qO", "qM", "qL"):
+            x, y = F[k][-1], M[k][ti]
+            row["kesit_" + k + "_fark"] = int(np.sum(~((x == y) | (np.isnan(x) & np.isnan(y)))))
+        # tepki günü: takvim T'de kesik
+        sub = s[(s["accession"] == r.accession) & (s["form"] == "8-K")]
+        tk = d8_tepki(sub["kabul_ny"].dt.tz_localize(None), idx.values[:ti + 1])
+        if not (len(tk) and tk[0] == ti):
+            fark["T"] += 1
+        tg, hk, uy = F["TG"][-1, si], F["HK"][-1, si], bool(F["UY"][-1, si])
+        it = str(sub["items"].iloc[0]).split(",")
+        ok = {"N1": "3.02" in it, "A3": ("2.02" in it) and tg >= 0.10,
+              "A5": ("2.02" in it) and tg >= 0.05 and hk >= 2 and uy}[r.tanim]
+        if not ok:
+            fark["tanim"] += 1
+        detay.append(row)
+    kesit = {k: int(sum(x["kesit_" + k + "_fark"] for x in detay)) for k in ("qO", "qM", "qL")}
+    out = {"olay": n_olay, "fark": fark, "kesit_kova_fark_toplam": kesit,
+           "tanim_dagilim": sec["tanim"].value_counts().to_dict()}
+    # sızıntılı kopya: T+1 satırı eklenirse TG / kova değişmeli mi? (denetimin gücü) -> T+5'e kadar veri ile HK / TG sabit kalır mı
+    json.dump(out, open(D8_OUT + "/kesme.json", "w"), ensure_ascii=False, indent=1)
+    log.info("kesme %s", out)
+
+
+def d8_elle(n=25, seed=25):
+    """25 olay: ham SEC JSON (accession, acceptanceDateTime UTC, form, items) + ham fiyat (TG, giriş)."""
+    M = d8_yukle()
+    O = pd.read_pickle(D8_OUT + "/olay.pkl")
+    d = pd.read_pickle(D8_FIYAT)["veri"]
+    idx = pd.DatetimeIndex(M["idx"])
+    rng = np.random.default_rng(seed)
+    parca = []
+    for k, m in (("N1", 9), ("A3", 8), ("A5", 8)):
+        e = O["tek"][k]
+        e = e[M["U1"][e["ti"].to_numpy(), e["si"].to_numpy()]]
+        parca.append(e.iloc[rng.choice(len(e), m, replace=False)].assign(tanim=k))
+    sec = pd.concat(parca)
+    s = pd.read_parquet(D8_SEC)
+    sonuc = []
+    for r in sec.itertuples():
+        cik = int(s.loc[s["accession"] == r.accession, "cik"].iloc[0])
+        bul = None
+        import glob
+        for f in sorted(glob.glob(D8_IA + f"/veri/sec_ham/CIK{cik:010d}*.json.gz")):
+            j = json.load(gzip.open(f))
+            rec = j.get("filings", {}).get("recent", j)
+            acc = rec.get("accessionNumber", [])
+            if r.accession in acc:
+                i = acc.index(r.accession)
+                bul = {k2: rec[k2][i] for k2 in ("form", "filingDate", "acceptanceDateTime", "items")}
+                break
+        row = {"tanim": r.tanim, "sembol": r.sembol, "accession": r.accession, "ham": bul}
+        if bul is None:
+            row["sonuc"] = "HAM BULUNAMADI"; sonuc.append(row); continue
+        utc = pd.Timestamp(bul["acceptanceDateTime"])
+        if utc.tzinfo is None:
+            utc = utc.tz_localize("UTC")
+        ny = utc.tz_convert("America/New_York").tz_localize(None)
+        x = d[r.sembol]
+        x = x[x.index <= D8_KESIK]
+        gunler = x.index  # sembolün kendi işlem günleri
+        cal = idx
+        gun = ny.normalize()
+        if ny.hour < 16 and gun in cal:
+            T = gun
+        else:
+            T = cal[cal > gun][0]
+        # TG: AC(T)/AC(önceki geçerli bar) - 1 - o gün U1 ortancası (ortanca matristen; tek kesitsel girdi)
+        val = (x["Volume"] > 0) & (x["High"] > x["Low"])
+        xv = x[val]
+        once = xv[xv.index < T]
+        tg_ham = x.loc[T, "Adj Close"] / once["Adj Close"].iloc[-1] - 1
+        ti = idx.get_loc(T)
+        med = tg_ham - M["TG"][ti, r.si]  # ortanca (matris) = ham getiri - TG
+        tgi = M["TG"][ti, r.si]
+        gir = cal[cal > T][0]
+        ao = x.loc[gir, "Open"] * x.loc[gir, "Adj Close"] / x.loc[gir, "Close"]
+        items = (bul.get("items") or "").split(",")
+        hk = x.loc[T, "Volume"] / x["Volume"].where(val).loc[:T].iloc[:-1].tail(60).median() if r.tanim == "A5" else None
+        uy = bool(x.loc[T, "Close"] >= (x.loc[T, "High"] + x.loc[T, "Low"]) / 2)
+        kosul = {"N1": "3.02" in items, "A3": "2.02" in items and tgi >= 0.10,
+                 "A5": "2.02" in items and tgi >= 0.05 and (hk or 0) >= 2 and uy}[r.tanim]
+        row.update({"kabul_ny": str(ny), "T_ham": str(T.date()), "T_kod": str(idx[r.ti].date()),
+                    "T_ayni": bool(T == idx[r.ti]), "form_8K": bul["form"] == "8-K",
+                    "tg_ham_getiri": round(float(tg_ham), 5), "U1_ortanca": round(float(med), 5), "TG": round(float(tgi), 5),
+                    "TG_kod": round(float(r.TG), 5), "HK_ham": None if hk is None else round(float(hk), 3), "UY": uy,
+                    "giris_gunu": str(gir.date()), "giris_AO": round(float(ao), 4),
+                    "giris_sembolde_islem": bool(gir in gunler), "kosul_tutuyor": bool(kosul)})
+        row["sonuc"] = "TUTTU" if (row["T_ayni"] and row["form_8K"] and kosul) else "TUTMADI"
+        sonuc.append(row)
+    json.dump(sonuc, open(D8_OUT + "/elle.json", "w"), ensure_ascii=False, indent=1, default=str)
+    log.info("elle: %d / %d tuttu", sum(x["sonuc"] == "TUTTU" for x in sonuc), len(sonuc))
+
+
 if __name__ == "__main__":
     k = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"hazirla": d8_hazirla, "olay": d8_olay, "olc": d8_olc}.get(k, lambda: print(__doc__))()
+    {"hazirla": d8_hazirla, "olay": d8_olay, "olc": d8_olc, "kesme": d8_kesme, "elle": d8_elle}.get(k, lambda: print(__doc__))()
