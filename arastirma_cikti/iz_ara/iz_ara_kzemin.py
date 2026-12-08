@@ -669,22 +669,23 @@ def kz_kos_komut():
         raise RuntimeError('önce `plasebo` (gerçek sonuçtan önce)')
     PL = json.load(open(PLy))
     B = kz_b_hazir()
-    O = B['O'].copy()
     T4, H = B['T4'], B['H']
+    O0 = B['O']
+    O = O0[O0['ti'] < len(H['gun']) - 1].copy().reset_index(drop=True)   # giriş günü veri içinde (t+1 <= 2026-11-30)
+    giris_yok = int(len(O0) - len(O))
     o = kz_olc(B, O['ti'].to_numpy(), O['ii'].to_numpy(), bilgi=True)
     for k, v in o.items():
         O[k] = v
     O['yer'] = B['yer'][O['ti'], O['ii']]
     O['btc_ust'] = B['rej'][O['ti']]
     O['giris'] = B['F15']['giris'][O['ti'], O['ii']]
-    O['hucre'] = T4.t4_hucre(H['gun'][O['ti'] + 1])
     O['uzun'] = pd.cut(O['n_t'], [9, 19, 39, 10 ** 6], labels=['10-19', '20-39', '40+']).astype(str)
     O['dip'] = np.where(O['yer'] <= 0.5, 'DIP', 'DIP_DEGIL')
     sat = O[['coin', 't', 'grup', 'HO', 'yer', 'n_t', 'giris', 'm2', 'm2r', 'r15', 'es_r15', 'd2', 'd2_es', 'd05', 'd05_es', 'hucre', 'es_n']].rename(
         columns={'n_t': 'bolge_uzunluk', 'm2': 'z', 'd2': 'iki_kat_olay', 'd2_es': 'iki_kat_es', 'd05': 'yari_olay', 'd05_es': 'yari_es'})
     sat.to_csv(os.path.join(kz_DIR, 'satir.csv'), index=False)
     atilan = int(O['m2r'].isna().sum())
-    R = {'olay': len(O), 'm2r_atilan': atilan, 'm2r_atilan_grup': O[O['m2r'].isna()]['grup'].value_counts().to_dict(),
+    R = {'olay': len(O), 'giris_gunu_veri_disi': giris_yok, 'm2r_atilan': atilan, 'm2r_atilan_grup': O[O['m2r'].isna()]['grup'].value_counts().to_dict(),
          'es_genis': int(O['genis'].sum()), 'pl1': PL, 'grup': {}}
     pl1_kus = PL['m2r']['kusurlu']
 

@@ -35,3 +35,11 @@
 | K12 | ifade | EVET | sayı ve yorum ayrı; etiket EK4 tablosundan; 'kesin' yok; eski çizgi ölçüsü ve 20 mum bilgi satırıdır |
 | K13 | süreç | EVET | yeni dosyalar yalnız arastirma_cikti/iz_ara/ (iz_ara_kutu45.py, bu dosya, rapor, json) ve IA_SCR/kutu45/; FON_IZI / defter / cetvel / .claude değişmez; commit yok; çakışma kapısı (önek k45_); ağ yok |
 | K14 | boyut (gerçek para) | UYGULANMAZ | öneri / gerçek para işi değil; araştırma ölçümü |
+
+## Ek uygulama ayrıntıları (8 Aralık 2026; EK7 EK olay listesi kararı ve göz kapısı bilgi kolundan sonra, aşama B ölçümünden ÖNCE)
+
+- U13 Olay listesi: v1.40 listesi (ABD 277, AVR 106; IZ_ARA_EK7_EK_OLAY_LISTESI_2026-12-08.md). Bilinen cevap kapısı ek kararla geçmiş sayılır (levha / aşama B kontrolü `_kapi_gecti`).
+- U14 EŞ B (bilgi; IZ_ARA_KUTU45_GOZ_2026-12-08.md): U8 şartlarına ek olarak son 20 gün getirisi (kapanış(giriş-1) / kapanış(giriş-21) - 1) beşte biri olayınkiyle aynı (sınırlar o gün o pazarın likit, s60'ı ve getirisi tanımlı hisselerinden); en az 10, yoksa ± 2 gün; B'de eşi bulunmayan olay yalnız B satırından düşer. M2r 15 mum, ham 15 mum fark ve eski çizgi ölçüsü (önce +%8 / önce -%8) EŞ B ile de.
+- U15 Dış eşik kolu (bilgi): yüzdelik cetveli yalnız bitiş günü <= 2019-12-30 olan K44 L20 pencerelerinden (giriş <= 2019-12-31); INTEM hedefinin yüzdeliği bu cetvele göre; bütün pencereler bu cetvelle yüzdeliğe çevrilip aynı bant kuralı (0,125; < 30 ise 0,20); giriş ve fi_k27_tekil 60 aynen; yalnız girişi >= 2020-01-01 olaylar. Eş şartındaki 'son 20 barda eşleşme yok' için ana liste ve bu kolun ham eşleşmelerinin birleşimi. M2r (EŞ A) ve eski çizgi ölçüsü.
+- U16 Duyarlılık (bilgi): yalnız aynı gün eşi bulunan olaylar (EŞ A gün genişletmesi kullanılmamış) birleşik M2r ve ham fark.
+- U17 Eski çizgi ölçüsü bilgi satırı: olay ve eşlerde fi_k45_ilk_hedef(0,08; 20 gün) 'arti' ve 'eksi' payları, olay / eş.

@@ -325,9 +325,11 @@ def k45_panel(V: Dict[str, pd.DataFrame], ham: pd.DataFrame, pz: str, kesik: Opt
             yakin = (k2 - k1 > 0) & (i >= 1)
         else:
             yakin = np.zeros(n, bool)
+        ret20 = np.full(n, np.nan); ret20[21:] = c[20:-1] / c[:-21] - 1          # EŞ B: giriş-1 kapanışında biten son 20 günün getirisi
         parca.append(pd.DataFrame({"pz": pz, "sembol": s, "tarih": tar, "j": i, "s60": s60, "dv20": dv20, "lr15": lr15, "lr20": lr20,
-                                   "yakin": yakin, "olc": (i + k45_UFUK_B - 1 < n) & (i >= k45_S60 + 1)}))
+                                   "ret20": ret20, "yakin": yakin, "olc": (i + k45_UFUK_B - 1 < n) & (i >= k45_S60 + 1)}))
     PS = pd.concat(parca, ignore_index=True)
+    PS["tarih"] = pd.to_datetime(PS.tarih).astype("datetime64[ns]"); PS["tk"] = PS.tarih.to_numpy().astype(np.int64)
     PS["likit"] = PS.dv20 >= k45_LIK
     PS["z15"] = PS.lr15 / (PS.s60 * np.sqrt(k45_UFUK)); PS["z20"] = PS.lr20 / (PS.s60 * np.sqrt(k45_UFUK_B))
     PS["r15"] = np.expm1(PS.lr15); PS["r20"] = np.expm1(PS.lr20)
@@ -336,7 +338,13 @@ def k45_panel(V: Dict[str, pd.DataFrame], ham: pd.DataFrame, pz: str, kesik: Opt
     B = L.groupby("tarih").s60.quantile([0.2, 0.4, 0.6, 0.8]).unstack()
     Bm = B.reindex(PS.tarih).to_numpy(); sv = PS.s60.to_numpy()[:, None]
     PS["q"] = np.where(np.isfinite(PS.s60.to_numpy()) & np.isfinite(Bm[:, 0]), (sv > Bm).sum(1), -1)
+    # EŞ B (göz kapısı bilgi kolu): son 20 gün getirisi beşte biri, aynı evren sınırlarıyla
+    L2 = PS[PS.likit & np.isfinite(PS.s60) & np.isfinite(PS.ret20)]
+    B2 = L2.groupby("tarih").ret20.quantile([0.2, 0.4, 0.6, 0.8]).unstack()
+    Bm2 = B2.reindex(PS.tarih).to_numpy(); rv = PS.ret20.to_numpy()[:, None]
+    PS["q20"] = np.where(np.isfinite(PS.ret20.to_numpy()) & np.isfinite(Bm2[:, 0]), (rv > Bm2).sum(1), -1)
     PS["uygun"] = PS.likit & np.isfinite(PS.s60) & (PS.q >= 0) & ~PS.yakin & PS.olc & np.isfinite(PS.z15)
+    PS["uygunB"] = PS.uygun & (PS.q20 >= 0)
     return PS, VG
 
 
@@ -344,34 +352,33 @@ def _gun_takvim(PS: pd.DataFrame) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(np.sort(PS.tarih.unique()))
 
 
-def k45_esler(PS: pd.DataFrame, E: pd.DataFrame) -> Tuple[pd.DataFrame, List[np.ndarray]]:
-    """Her olay için eş satır kimlikleri (U8). E: sembol, giris. Döner: olay satırları (PS'den) + eş dizileri."""
-    takvim = _gun_takvim(PS)
-    U = PS[PS.uygun]
-    grp = {k: v.index.to_numpy() for k, v in U.groupby(["tarih", "q"])}
-    anahtar = {(s, t): i for i, (s, t) in enumerate(zip(PS.sembol.to_numpy(), PS.tarih.to_numpy()))}
-    sat, es, durum = [], [], []
+def k45_esler(PS: pd.DataFrame, E: pd.DataFrame, tur: str = "A") -> Tuple[pd.DataFrame, List[np.ndarray]]:
+    """Her olay için eş satır kimlikleri (U8). tur A = aynı s60 beşte biri (karar); B = ek olarak aynı son-20-gün getiri beşte biri
+    (göz kapısı bilgi kolu). E: sembol, giris. Döner: olay satırları (PS'den) + eş dizileri."""
+    takvim = np.sort(PS.tk.unique())
+    kov = ["tk", "q"] if tur == "A" else ["tk", "q", "q20"]
+    U = PS[PS.uygun if tur == "A" else PS.uygunB]
+    grp = {tuple(int(x) for x in k): v.index.to_numpy() for k, v in U.groupby(kov)}
+    anahtar = {(s, int(t)): i for i, (s, t) in enumerate(zip(PS.sembol.to_numpy(), PS.tk.to_numpy()))}
+    sem = PS.sembol.to_numpy(); sat, es, durum = [], [], []
     for r in E.itertuples():
-        i = anahtar.get((r.sembol, np.datetime64(pd.Timestamp(r.giris), "ns")))
+        i = anahtar.get((r.sembol, int(pd.Timestamp(r.giris).value)))
         if i is None:
             sat.append(-1); es.append(np.array([], int)); durum.append("gun_yok"); continue
         row = PS.iloc[i]
-        if not (row.olc and np.isfinite(row.s60) and row.q >= 0 and np.isfinite(row.z15)):
+        ok = bool(row.olc and np.isfinite(row.s60) and row.q >= 0 and np.isfinite(row.z15)) and (tur == "A" or row.q20 >= 0)
+        if not ok:
             sat.append(i); es.append(np.array([], int)); durum.append("olculemez"); continue
-        g = pd.Timestamp(row.tarih); k = int(takvim.get_loc(g))
-        m = grp.get((np.datetime64(g, "ns"), row.q), np.array([], int))
-        m = m[PS.sembol.to_numpy()[m] != r.sembol]
-        dz = "gun"
+        k = int(np.searchsorted(takvim, row.tk)); ek_k = (int(row.q),) if tur == "A" else (int(row.q), int(row.q20))
+        m = grp.get((int(row.tk),) + ek_k, np.array([], int)); m = m[sem[m] != r.sembol]; dz = "gun"
         if len(m) < k45_MIN_ES:
-            ek = [grp.get((np.datetime64(takvim[kk], "ns"), row.q), np.array([], int)) for kk in (k - 2, k - 1, k + 1, k + 2)
-                  if 0 <= kk < len(takvim)]
+            ek = [grp.get((int(takvim[kk]),) + ek_k, np.array([], int)) for kk in (k - 2, k - 1, k + 1, k + 2) if 0 <= kk < len(takvim)]
             m = np.concatenate([m] + ek) if ek else m
-            m = m[PS.sembol.to_numpy()[m] != r.sembol]; dz = "gun+-2"
+            m = m[sem[m] != r.sembol]; dz = "gun+-2"
         if len(m) < k45_MIN_ES:
             sat.append(i); es.append(np.array([], int)); durum.append("es_az"); continue
         sat.append(i); es.append(np.unique(m)); durum.append(dz)
-    O = pd.DataFrame({"sat": sat, "durum": durum})
-    return O, es
+    return pd.DataFrame({"sat": sat, "durum": durum}), es
 
 
 def _m2r(x: float, y: np.ndarray) -> float:
@@ -411,18 +418,21 @@ def _alt_uc(x: np.ndarray, ay: np.ndarray, seed: int) -> float:
 def k45_zincir(Vs: Dict[str, Dict[str, pd.DataFrame]], T: pd.DataFrame, H: pd.DataFrame,
                kesik: Optional[pd.Timestamp] = k45_KESIK) -> Dict[str, Any]:
     """Olay tablosu (T: pazar, sembol, gun, giris, hucre) + ham eşleşmeler (H) -> panel, eşler. Getiri OKUNMAZ."""
-    out = {"PS": {}, "VG": {}, "O": [], "es": [], "say": {}}
+    out = {"PS": {}, "VG": {}, "O": [], "es": [], "esB": [], "say": {}}
     T = T[T.hucre.fillna("").astype(str) != ""].reset_index(drop=True)
     for pz in k45_PAZAR:
         Tp = T[T.pazar == pz].reset_index(drop=True)
         PS, VG = k45_panel(Vs[pz], H[H.pazar == pz], pz, kesik)
         O, es = k45_esler(PS, Tp)
-        O = pd.concat([Tp.reset_index(drop=True), O], axis=1)
+        OB, esB = k45_esler(PS, Tp, "B")
+        O = pd.concat([Tp.reset_index(drop=True), O, OB[["durum"]].rename(columns={"durum": "durumB"})], axis=1)
         out["PS"][pz] = PS; out["VG"][pz] = VG
         ok = O.durum.isin(["gun", "gun+-2"]).to_numpy()
         out["say"][pz] = {"olay": int(len(O)), **{k: int(v) for k, v in O.durum.value_counts().items()},
                           "likit_olmayan_olay": int(sum((not bool(PS.likit.iat[s])) for s in O.sat[ok]))}
+        out["say"][pz]["esB"] = {k: int(v) for k, v in O.durumB[ok].value_counts().items()}
         out["O"].append(O[ok].reset_index(drop=True)); out["es"] += [e for e, k in zip(es, ok) if k]
+        out.setdefault("esB", []); out["esB"] += [e for e, k in zip(esB, ok) if k]
     out["O"] = pd.concat(out["O"], ignore_index=True)
     out["O"]["sat"] = out["O"]["sat"].astype(np.int64)
     return out
@@ -490,26 +500,43 @@ def _portfoy(giris: np.ndarray, cikis: np.ndarray, r: np.ndarray, oncelik: np.nd
 
 
 def k45_olc(Z: Dict[str, Any]) -> pd.DataFrame:
-    """GERÇEK ölçüm (yalnız kos içinde çağrılır)."""
-    F = _F(); O = Z["O"].copy(); cols = {k: [] for k in ("z15", "m2r", "m2r20", "r15", "es_r15", "r20", "es_r20", "cizgi", "es_cizgi",
-                                                       "es_n", "cikis", "u15", "a15", "es_u15", "es_a15", "r60", "es_r60", "u60", "d60",
-                                                       "es_u60", "es_d60", "u250", "d250", "es_u250", "es_d250")}
+    """GERÇEK ölçüm (yalnız kos içinde çağrılır). EŞ A karar; EŞ B bilgi; eski çizgi ölçüsü (önce +%8 / önce -%8; 20 gün, en yüksek /
+    en düşük; FON_IZI fi_k45_ilk_hedef) olay ve aynı eşlerle."""
+    F = _F(); O = Z["O"].copy(); onb: Dict[Tuple[str, int], Tuple[float, float]] = {}
+    def cz(pz: str, m: int) -> Tuple[float, float]:
+        if (pz, m) not in onb:
+            PS = Z["PS"][pz]; s_ = F.fi_k45_ilk_hedef(Z["VG"][pz][PS.sembol.iat[m]], int(PS.j.iat[m]), 0.08, 20)[0]
+            onb[(pz, m)] = (float(s_ == "arti"), float(s_ == "eksi"))
+        return onb[(pz, m)]
+    def ort(v) -> float:
+        v = np.asarray(v, float); return float(np.nanmean(v)) if np.isfinite(v).any() else np.nan
+    adlar = ("z15", "m2r", "m2r20", "r15", "es_r15", "r20", "es_r20", "es_n", "cikis", "cizgi", "cizgi_eksi", "es_cizgi", "es_cizgi_eksi",
+             "m2rB", "es_r15B", "es_nB", "es_cizgiB", "es_cizgi_eksiB", "u15", "a15", "es_u15", "es_a15", "r60", "es_r60", "u60", "d60",
+             "es_u60", "es_d60", "u250", "d250", "es_u250", "es_d250")
+    cols: Dict[str, list] = {k: [] for k in adlar}
     for k, r in enumerate(O.itertuples()):
-        PS = Z["PS"][r.pazar]; VG = Z["VG"][r.pazar]; e = Z["es"][k]; i = int(r.sat)
-        z = PS.z15.iat[i]; ze = PS.z15.to_numpy()[e]
-        cols["z15"].append(z); cols["m2r"].append(_m2r(z, ze)); cols["m2r20"].append(_m2r(PS.z20.iat[i], PS.z20.to_numpy()[e]))
-        cols["r15"].append(PS.r15.iat[i]); cols["es_r15"].append(float(np.nanmean(PS.r15.to_numpy()[e])))
-        cols["r20"].append(PS.r20.iat[i]); cols["es_r20"].append(float(np.nanmean(PS.r20.to_numpy()[e]))); cols["es_n"].append(len(e))
+        pz = r.pazar; PS = Z["PS"][pz]; VG = Z["VG"][pz]; e = Z["es"][k]; eB = Z["esB"][k]; i = int(r.sat)
+        z15 = PS.z15.to_numpy(); r15 = PS.r15.to_numpy(); z = z15[i]
+        cols["z15"].append(z); cols["m2r"].append(_m2r(z, z15[e])); cols["m2r20"].append(_m2r(PS.z20.iat[i], PS.z20.to_numpy()[e]))
+        cols["r15"].append(r15[i]); cols["es_r15"].append(ort(r15[e])); cols["es_n"].append(len(e))
+        cols["r20"].append(PS.r20.iat[i]); cols["es_r20"].append(ort(PS.r20.to_numpy()[e]))
         d = VG[r.sembol]; ii = int(PS.j.iat[i]); cols["cikis"].append(d.index[ii + k45_UFUK - 1])
-        cols["cizgi"].append(float(F.fi_k45_ilk_hedef(d, ii, 0.08, 20)[0] == "arti"))
-        cols["es_cizgi"].append(float(np.mean([F.fi_k45_ilk_hedef(VG[PS.sembol.iat[m]], int(PS.j.iat[m]), 0.08, 20)[0] == "arti" for m in e])))
-        ol = [_olasilik(d, ii)] + []; oe = [_olasilik(VG[PS.sembol.iat[m]], int(PS.j.iat[m])) for m in e]
+        c0 = cz(pz, i); cols["cizgi"].append(c0[0]); cols["cizgi_eksi"].append(c0[1])
+        ce = [cz(pz, m) for m in e]; cols["es_cizgi"].append(ort([x[0] for x in ce])); cols["es_cizgi_eksi"].append(ort([x[1] for x in ce]))
+        if len(eB):
+            cols["m2rB"].append(_m2r(z, z15[eB])); cols["es_r15B"].append(ort(r15[eB])); cols["es_nB"].append(len(eB))
+            cb = [cz(pz, m) for m in eB]; cols["es_cizgiB"].append(ort([x[0] for x in cb])); cols["es_cizgi_eksiB"].append(ort([x[1] for x in cb]))
+        else:
+            for ad in ("m2rB", "es_r15B", "es_cizgiB", "es_cizgi_eksiB"):
+                cols[ad].append(np.nan)
+            cols["es_nB"].append(0)
+        ol = _olasilik(d, ii); oe = [_olasilik(VG[PS.sembol.iat[m]], int(PS.j.iat[m])) for m in e]
         for ad in ("u15", "a15", "r60", "u60", "d60", "u250", "d250"):
-            cols[ad].append(ol[0][ad]); v = np.array([x[ad] for x in oe], float)
-            cols[f"es_{ad}"].append(float(np.nanmean(v)) if np.isfinite(v).any() else np.nan)
+            cols[ad].append(ol[ad]); cols[f"es_{ad}"].append(ort([x[ad] for x in oe]))
     for k, v in cols.items():
         O[k] = v
     O["fark"] = O.r15 - O.es_r15; O["fark20"] = O.r20 - O.es_r20; O["cizgi_fark"] = O.cizgi - O.es_cizgi
+    O["farkB"] = O.r15 - O.es_r15B; O["cizgi_farkB"] = O.cizgi - O.es_cizgiB
     return O
 
 
@@ -557,7 +584,12 @@ def k45_karar(O: pd.DataFrame, pl1: Dict[str, Any], pl2: Dict[str, Any], port: D
                                    "ham20": {"olay_ort": float(O.r20.mean()), "olay_medyan": float(O.r20.median()), "es_ort": float(O.es_r20.mean()),
                                              "fark": _boot(O.fark20.to_numpy(), ay, seed + 12)},
                                    "eski_cizgi_once_arti8": {"olay": float(O.cizgi.mean()), "es": float(O.es_cizgi.mean()),
-                                                             "fark": _boot(O.cizgi_fark.to_numpy(), ay, seed + 13)}}}
+                                                             "fark": _boot(O.cizgi_fark.to_numpy(), ay, seed + 13)},
+                                   "eski_cizgi_once_eksi8": {"olay": float(O.cizgi_eksi.mean()), "es": float(O.es_cizgi_eksi.mean()),
+                                                             "fark": _boot((O.cizgi_eksi - O.es_cizgi_eksi).to_numpy(), ay, seed + 15)},
+                                   "es_B": _es_b_ozet(O, ay, seed + 20),
+                                   "ayni_gun_esi": _boot(O.m2r.to_numpy()[(O.durum == "gun").to_numpy()], ay[(O.durum == "gun").to_numpy()], seed + 30)
+                                   | {"ham_fark": _boot(O.fark.to_numpy()[(O.durum == "gun").to_numpy()], ay[(O.durum == "gun").to_numpy()], seed + 31)}}}
     H, ters = {}, []
     for h in sorted((O.pazar + " " + O.hucre).unique()):
         mm = ((O.pazar + " " + O.hucre) == h).to_numpy(); H[h] = _boot(O.m2r.to_numpy()[mm], ay[mm], seed + 5)
@@ -599,6 +631,46 @@ def k45_karar(O: pd.DataFrame, pl1: Dict[str, Any], pl2: Dict[str, Any], port: D
     return R
 
 
+def _es_b_ozet(O: pd.DataFrame, ay: np.ndarray, seed: int) -> Dict[str, Any]:
+    m = np.isfinite(O.m2rB.to_numpy())
+    return {"n": int(m.sum()), "m2r": _boot(O.m2rB.to_numpy()[m], ay[m], seed), "ham_fark": _boot(O.farkB.to_numpy()[m], ay[m], seed + 1),
+            "olay_r15_ort": float(O.r15[m].mean()), "es_r15_ort": float(O.es_r15B[m].mean()),
+            "cizgi_arti8": {"olay": float(O.cizgi[m].mean()), "es": float(O.es_cizgiB[m].mean()),
+                            "fark": _boot(O.cizgi_farkB.to_numpy()[m], ay[m], seed + 2)},
+            "cizgi_eksi8": {"olay": float(O.cizgi_eksi[m].mean()), "es": float(O.es_cizgi_eksiB[m].mean())},
+            "hucreler": {h: _boot(O.m2rB.to_numpy()[m & ((O.pazar + " " + O.hucre) == h).to_numpy()],
+                                  ay[m & ((O.pazar + " " + O.hucre) == h).to_numpy()], seed + 3) for h in sorted((O.pazar + " " + O.hucre).unique())}}
+
+
+k45_DIS_KESIK = pd.Timestamp("2019-12-30")   # bilgi kolu: cetvel yalnız bitişi <= bu gün olan pencerelerden (giriş <= 2019-12-31)
+k45_DIS_BAS = pd.Timestamp("2020-01-01")
+
+
+def k45_dis_esik_olay() -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
+    """EK7 EK bilgi kolu: benzerlik eşiği (yüzdelik cetveli) yalnız 2019 sonuna kadarki pencerelerden; eşleşmeler bütün pencerelerde
+    aranır; giriş, tekil 60 (FON_IZI adımları aynen); yalnız girişi 2020-01-01 ve sonrası olaylar tutulur."""
+    F = _F(); K = F.FI_K44; hedef = k45_hedef(_ham("BIST")); T, H, say = [], [], {}
+    for pz in k45_PAZAR:
+        V = _ham(pz); P = F.fi_k44_havuz(V, k45_L, K); C = P[P.tarih <= k45_DIS_KESIK]
+        hy = F.fi_k44_yuzdelik(C, hedef.to_frame().T, K).iloc[0]; Y = F.fi_k44_yuzdelik(C, P, K)
+        def esle(band):
+            m = np.ones(len(P), bool)
+            for k in K["olcu"]:
+                m &= (Y[k].to_numpy() >= hy[k] - band) & (Y[k].to_numpy() <= hy[k] + band)
+            return P[m]
+        band = K["band"]; E = esle(band)
+        if len(E) < K["n_min"]:
+            band = K["band_genis"]; E = esle(band)
+        E = E.rename(columns={"tarih": "gun"})[["sembol", "gun"]]; H.append(E.assign(pazar=pz))
+        gun = pd.DatetimeIndex(sorted(set().union(*[d.index for d in V.values()]))); j = gun.searchsorted(pd.DatetimeIndex(E.gun), side="right")
+        ok = j < len(gun); E = E[ok].assign(giris=gun[j[ok]]); E = E[[g in V[s].index for s, g in zip(E.sembol, E.giris)]]
+        E = E.sort_values(["giris", "sembol"]).assign(_b=True).reset_index(drop=True); E = F.fi_k27_tekil(E, "_b", V, K["ayri"])
+        E = E[E.giris >= k45_DIS_BAS][["sembol", "gun", "giris"]].assign(pazar=pz)
+        E["hucre"] = [_hucre_adi(g) for g in E.giris]; T.append(E)
+        say[pz] = {"cetvel_pencere": int(len(C)), "havuz": int(len(P)), "band": band, "olay_2020p": int(len(E))}
+    return pd.concat(T, ignore_index=True), pd.concat(H, ignore_index=True), say
+
+
 def _gercek_veri() -> Tuple[Dict[str, Dict[str, pd.DataFrame]], pd.DataFrame, pd.DataFrame]:
     D = json.load(open(os.path.join(k45_SCR, "olay_durum.json"), encoding="utf-8"))
     if not _kapi_gecti(D):
@@ -625,7 +697,24 @@ def k45_kos() -> Dict[str, Any]:
     Vs, T, H = _gercek_veri(); Z = k45_zincir(Vs, T, H)
     pl2 = {"pl2_olay": np.load(os.path.join(k45_SCR, "pl2_olay.npy")), "ort": P["pl2_ort"], "gunsuz_olay": P["pl2_gunsuz"]}
     O = k45_olc(Z); port = k45_portfoy(O, Z); R = k45_karar(O, P["pl1"], pl2, port); R["say"] = Z["say"]
-    O.drop(columns=["sat"]).to_csv(os.path.join(k45_SCR, "satir.csv"), index=False)
+    sut = ["pazar", "sembol", "giris", "hucre", "durum", "durumB", "z15", "m2r", "r15", "es_r15", "m2rB", "es_r15B", "cizgi", "cizgi_eksi",
+           "es_cizgi", "es_cizgi_eksi", "es_cizgiB", "es_n", "es_nB", "m2r20", "r20", "es_r20"]
+    O[sut + [c for c in O.columns if c not in sut and c != "sat"]].to_csv(os.path.join(k45_SCR, "satir.csv"), index=False)
+    # bilgi kolu: dış eşik (2019 sonu cetveli), 2020+ olaylar
+    Td, Hd, sd = k45_dis_esik_olay()
+    Hu = pd.concat([H, Hd], ignore_index=True).drop_duplicates()
+    Zd = k45_zincir(Vs, Td, Hu); Od = k45_olc(Zd); ayd = _ay(Od.giris)
+    ortak = len(set(zip(Od.pazar, Od.sembol, Od.giris)) & set(zip(O.pazar, O.sembol, O.giris)))
+    R["bilgi"]["dis_esik_2020p"] = {"say": sd, "zincir": Zd["say"], "n": int(len(Od)), "ana_liste_ile_ortak": int(ortak),
+                                    "m2r": _boot(Od.m2r.to_numpy(), ayd, k45_TOHUM + 40), "ham_fark": _boot(Od.fark.to_numpy(), ayd, k45_TOHUM + 41),
+                                    "cizgi_arti8": {"olay": float(Od.cizgi.mean()), "es": float(Od.es_cizgi.mean())},
+                                    "cizgi_eksi8": {"olay": float(Od.cizgi_eksi.mean()), "es": float(Od.es_cizgi_eksi.mean())},
+                                    "pazar": {pz: _boot(Od.m2r.to_numpy()[(Od.pazar == pz).to_numpy()], ayd[(Od.pazar == pz).to_numpy()], k45_TOHUM + 42)
+                                              for pz in k45_PAZAR}}
+    Od.drop(columns=["sat"]).to_csv(os.path.join(k45_SCR, "satir_dis_esik.csv"), index=False)
+    # K11: bağımsız kısa kodla yeniden üretim (satir.csv'den birleşik M2r ortalaması ve bir hücre)
+    S = pd.read_csv(os.path.join(k45_SCR, "satir.csv"))
+    R["yeniden_uretim"] = {"m2r_ort": float(S.m2r.mean()), "ABD_2016-22_m2r_ort": float(S[(S.pazar == "ABD") & (S.hucre == "2016-22")].m2r.mean())}
     _jyaz(R, k45_SONUC)
     return R
 
@@ -669,12 +758,16 @@ def k45_test() -> Dict[str, Any]:
         if not len(Z3["O"]):
             fark += 1; continue
         a, b = int(O.sat.iat[k]), int(Z3["O"].sat.iat[0]); P3 = Z3["PS"]["ABD"]
-        for kol in ("q", "s60", "dv20", "yakin"):
+        for kol in ("q", "q20", "ret20", "s60", "dv20", "yakin"):
             x0, x3 = PS0[kol].iat[a], P3[kol].iat[b]
             fark += int(not (x0 == x3 or (pd.isna(x0) and pd.isna(x3)) or (isinstance(x0, float) and abs(x0 - x3) < 1e-12)))
-        fark += len(set(PS0.sembol.to_numpy()[Z["es"][k]]) ^ set(P3.sembol.to_numpy()[Z3["es"][0]])); kontrol += 1
-    R = {"etkisiz_m2r": float(m0), "gomulu_m2r": float(m1), "kesme_olay": int(kontrol), "kesme_fark": int(fark), "n": int(len(O)),
-         "gecti": bool(abs(m0) < 0.06 and m1 > m0 + 0.10 and fark == 0)}
+        fark += len(set(PS0.sembol.to_numpy()[Z["es"][k]]) ^ set(P3.sembol.to_numpy()[Z3["es"][0]]))
+        fark += len(set(PS0.sembol.to_numpy()[Z["esB"][k]]) ^ set(P3.sembol.to_numpy()[Z3["esB"][0]])); kontrol += 1
+    mB0 = np.nanmean([_m2r(Z["PS"]["ABD"].z15.iat[s_], Z["PS"]["ABD"].z15.to_numpy()[e]) for s_, e in zip(O.sat, Z["esB"]) if len(e)])
+    mB1 = np.nanmean([_m2r(Z2["PS"]["ABD"].z15.iat[s_], Z2["PS"]["ABD"].z15.to_numpy()[e]) for s_, e in zip(Z2["O"].sat, Z2["esB"]) if len(e)])
+    R = {"etkisiz_m2rB": float(mB0), "gomulu_m2rB": float(mB1), "esB_bulunan": int(sum(len(e) > 0 for e in Z["esB"])),
+         "etkisiz_m2r": float(m0), "gomulu_m2r": float(m1), "kesme_olay": int(kontrol), "kesme_fark": int(fark), "n": int(len(O)),
+         "gecti": bool(abs(m0) < 0.06 and m1 > m0 + 0.10 and fark == 0 and abs(mB0) < 0.08 and mB1 > mB0 + 0.10)}
     return R
 
 
