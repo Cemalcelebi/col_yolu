@@ -1,0 +1,41 @@
+# IZ_ARA T2 (SEC bildirim olayları) — KONTROL LİSTESİ ve uygulama notları
+
+Ön kayıt: `arastirma_cikti/iz_ara/IZ_ARA_IS_TANIMI_2026-12-07.md` (commit c68af18), bölüm 0, 1, 3 (T2), 4. Bu dosya olay tablosu kurulmadan ve hiçbir getiri okunmadan önce yazıldı (7 Aralık 2026). Tanım / eşik / yön iş tanımındakidir; iş tanımının açık bıraktığı uygulama ayrıntıları aşağıda ölçümden ÖNCE sabitlenir (sonuca göre değişmez). Ölçüm ortak cetvelle (`iz_ara_cetvel.py` sürüm 1.1, değiştirilmeden) ve ortak veriyle (`IA_SCR/veri/sec_bildirim.parquet`) yapılır.
+
+## Uygulama ayrıntıları (iş tanımında açık kalanlar; ölçümden önce sabit)
+
+- V1 Evren: panelin 3.749 sembolü. Evren eşiği bütün T2 hipotezlerinde DV20 >= 200 bin $ (`C.IA_ESIK_KUCUK`; olay, eş, PL1, PL2, olasılık tablosu aynı eşik). Bilgi kolu B: DV20 >= 5 M$.
+- V2 Karar günü t = `sec_bildirim.parquet` içindeki `karar_gunu` (T0b: kabul saati New York 16:00'dan önce ve işlem günüyse o gün, değilse sonraki işlem günü). `karar_gunu` boş (2012 bildirimi ya da 2026-08-31 sonrası) olan satır olay olmaz; yalnız geriye bakışta kullanılır. Giriş t+1 açılışı (cetvel).
+- V3 Tür kümeleri (form adı tam eşleşme; 2024 sonrası "SCHEDULE" adları birlikte):
+  - S1: {SC 13D, SCHEDULE 13D} (/A hariç). S2: {NT 10-K, NT 10-Q}. S3: form 8-K ve items içinde "3.01" (virgülle ayrılmış madde listesinde tam madde). S4: form 8-K ve items içinde "4.02". S5: {424B5}. S6: {SC TO-I} (/A hariç). S7 (bilgi): {SC 13G, SCHEDULE 13G} (/A hariç).
+  - 8-K/A satırları S3 / S4'e girmez (iş tanımı "8-K" diyor).
+- V4 "İlk" kuralı: aynı sembolde, aynı tür kümesindeki önceki bildirime (sıra: kabul_ny, sonra accession) göre filingDate farkı > 180 takvim günü (S1'de > 365) ya da önceki bildirim yok. Aynı gün ikinci bildirim "ilk" değildir. Geriye bakış 2012-01-01'den beri olan bütün satırları kullanır (karar_gunu boş olanlar dahil). Bir sembolün SEC geçmişi veri başlangıcından (2012-01-01) ya da kendi ilk bildiriminden kısa ise ilk olaylar yanlış "ilk" olabilir: SINIR.
+- V5 Başvuran ayıklaması (iş tanımı): "ilk 13D / ilk 13G" burada İLK BAŞVURU = değişiklik (/A) olmayan asıl başvuru formu diye okunur (S1'in adı "13D İLK BAŞVURU"). Gerekçe (olay tablosu kurulmadan, yalnız tanım okunarak): V4'teki 180 / 365 günlük "ilk" kuralı sembol başına uygulandığı için bir sembolde yılda en çok 3 "ilk" 13G olabilir; "yılda 20'den çok ilk 13G" o okumada hiç tutamaz (boş kural). S1 = örneklem döneminde (karar_gunu dolu, yani 2013-01-02 .. 2026-08-31) 5'ten çok asıl 13D başvurusu (SC 13D / SCHEDULE 13D satırı) olan sembolün bütün S1 olayları çıkarılır. S7 = herhangi bir takvim yılında (karar_gunu yılı) 20'den çok asıl 13G başvurusu (SC 13G / SCHEDULE 13G satırı) olan sembolün bütün S7 olayları çıkarılır. Öteki okumayla ("ilk" kuralından geçen olay sayısı) çıkarılacak sembol sayısı da bilgi olarak yazılır. Çıkarılan sembol ve olay sayıları yazılır. Bu ayıklama örneklemin tamamını kullanır (ön kayıtlı kural; geleceğe bakma niteliğinde bir seçim): SINIR olarak yazılır, ayrıca yalnız geçmiş bilgiyle (olay gününe kadarki sayımla) ayıklanınca kaç olayın değiştiği bilgi olarak sayılır.
+- V6 Tekilleştirme (K4): "ilk" kuralı aynı türde en az 180 takvim günü aralık bırakır (60 işlem gününden uzun); yine de cetvel tutarlılığı için aynı sembolde tutulan son olaydan 60 işlem gününden yakın olay atılır (beklenen 0). Aynı accession iki panel sembolünde (başvuran + konu) görünebilir: her sembolde ayrı olaydır; sayısı yazılır.
+- V7 Eş havuzu dışlaması (haric): o türün BÜTÜN bildirimleri ("ilk" olsun olmasın; karar_gunu dolu olanlar, ayıklama öncesi), [t-59, t] (cetvel varsayılanı). Gerekçe: eş "o tür bildirimi son 60 günde yaşamamış" hisse olmalı. PL1, PL2 (uzaklık şirketin bu bildirimlerinden ölçülür) ve olasılık tablosu aynı hariç listesini alır.
+- V8 Yön ve anlamlı etki: S1, S6 yukarı; S2, S3, S4, S5 kaçınma; S7 bilgi (istatistik yukarı yönle yazılır, karar yok). Ufuk 60 işlem günü; anlamlı etki 5 puan (`ia_oneri_karar(anlamli=0.05, min_n=100)`); sıçrama modu cetvel varsayılanı ("yukari").
+- V9 Doz (PL3, bilgi): yalnız S5 = olay günü dahil son 365 takvim günündeki 424B5 sayısı (filingDate'e göre, [fd-365, fd]). Öteki hipotezlerde doz iş tanımında yok: UYGULANMAZ.
+- V10 Plasebo: PL1 200 tekrar (tohum 11), PL2 200 tekrar, uzaklık 120 işlem günü (tohum 22), ay kümeli 2.000 bootstrap. `plasebo` komutu satır tablosunu kurar (getiri içerir ama ekrana / rapora yazılmaz), PL1 ve PL2'nin yalnız plasebo alanlarını yazar; "gerçek - PL2" alanı ayrı dosyada saklanır ve ilk kez `kos` adımında okunur.
+- V11 Olasılık tablosu: `ia_olasilik` (ufuk 250, tekil olaylar, aynı eşik, aynı hariç listesi).
+- V12 Sentetik test (`test`): (a) bilinen cevaplı yapay bildirim tablosunda olay kurucunun doğru olay / "ilk" / başvuran ayıklaması / madde eşleşmesi / doz üretmesi; (b) gelecek değişmezliği: gerçek bildirim tablosu üç günde kesilince (sonraki satırlar silinir) kesime kadarki olaylar birebir aynı (başvuran ayıklama listesi tam veriden sabit tutulur; V5); (c) gömülü etki: her hipotezin evren-içi olay sayısı kadar OLAYSIZ rastgele olayda (cetvel `ia_rastgele_olaylar`, eşik 200 bin $) +10 puan (kaçınmada -10) beklenen yönde anlamlı yakalanır; (d) olaydan sonraki fiyat değişince olay tablosu değişmez (olay kurucu fiyat okumaz; panel ileri barları bozulunca aynı). Gerçek olayların getirisi testte okunmaz.
+- V13 K10: her hipotezden rastgele 3 olay ham SEC önbelleğinden (`IA_SCR/veri/sec_ham/*.gz`) bağımsız ayrıştırmayla doğrulanır (form, filingDate, kabul saati, items).
+- V14 K11 (`dogrula`): olay satır dosyasından bağımsız kodla 3 hücrenin ortalama farkı, ham fiyat dosyasından rastgele 5 olayın r'si ve 2 olayın eş ortalaması yeniden hesaplanır.
+
+## KONTROL LİSTESİ (IZ_KARNE.IK_KONTROL; her satır EVET / UYGULANMAZ + kanıt; HAYIR ya da boş = kos çalışmaz)
+
+| Kod | Madde | Yanıt | Kanıt (dosya / fonksiyon / sayı) |
+|---|---|---|---|
+| K1 | kontrol grubu | EVET | eşler cetvelden: aynı t, aynı OYN x MOM x LİK kovası (DV20 >= 200 bin $ evreni), aynı giriş / çıkış günü, son 60 günde o tür bildirimi yok (V7); PL1 (aynı gün rastgele olaysız hisse) ve PL2 (aynı şirket, bildirimsiz gün; şirket türü seçimi) 200 tekrar (V10) |
+| K2 | geleceğe bakma | EVET | t = kabul saatinden (NY 16:00 kuralı) karar günü; olay kurucu yalnız t ve öncesindeki bildirimleri kullanır; `test` (b) kesme testi; kovalar cetvelde (kesme testi 17,5 M karar fark 0). İSTİSNA yazılı: S1 / S7 başvuran ayıklaması örneklemin tamamını kullanır (iş tanımı kuralı; V5'te bilgi sayımı) |
+| K3 | geçerli bar | EVET | cetvel: geçerli bar Volume > 0 ve High > Low; giriş barı geçersizse olay atılır ve `sayim['giris_gecersiz']` raporlanır |
+| K4 | tekilleştirme | EVET | V4 "ilk" kuralı (180 / 365 takvim günü) + V6 60 işlem günü; ham / ilk / tekil sayılar raporda; medyan, en büyük 10 payı her zaman yanında |
+| K5 | giriş fiyatı | EVET | giriş = t+1 açılışı (AO = Open x AC / Close), cetvel `ia_satirlar`; t kapanışı değil; t kabul saatine göre |
+| K6 | veri birimi | EVET | tek kip: düzeltilmiş AC / AO; x3 sıçrama penceresi cetvelde atılır ve sayısı yazılır; SEC verisinde birim yok |
+| K7 | hayatta kalma | EVET | yalnız bugün yaşayan 3.749 ABD hissesi: kaçınma hipotezlerinde (S2-S5) etki küçülür, olasılık tablosunda yarıya inme payı düşük; raporda SINIR |
+| K8 | örneklem ve dönem | EVET | üç hücre 2013-17, 2018-22, 2023-26 ayrı; n < 100 ÖLÇÜLEMEDİ; ters hücre kuralı; ay kümeli bootstrap; BH ana modelde |
+| K9 | ön kayıt | EVET | iş tanımı c68af18 ölçümden önce commit; bu dosya olay tablosu ve getiri okunmadan yazıldı; eşikler iş tanımından sabit |
+| K10 | ayrıştırma | EVET | sec_bildirim.parquet sağlaması T0b'de (NT 10-K 6 / 6, rastgele 6 satır); T2'de her hipotezden 3 olay ham SEC önbelleğiyle bağımsız ayrıştırmayla karşılaştırılır (V13); 8-K madde eşleşmesi tam madde (alt dize değil) |
+| K11 | yeniden üretim | EVET | `dogrula` komutu (V14) |
+| K12 | ifade | EVET | rapor sayı ve yorumu ayrı cümlede; ADAY / TUTMADI / ÖLÇÜLEMEDİ / TERS yalnız iş tanımı kuralıyla ve öneri olarak; 'kesin' dili yok |
+| K13 | süreç | EVET | yeni dosyalar yalnız arastirma_cikti/iz_ara/ ve IA_SCR/t2/; defter dosyalarına ve cetvele dokunulmaz; commit yok; ağ kullanılmaz; çakışma kapısı (önek t2_) |
+| K14 | boyut (gerçek para) | UYGULANMAZ | öneri / gerçek para işi değil; araştırma ölçümü |

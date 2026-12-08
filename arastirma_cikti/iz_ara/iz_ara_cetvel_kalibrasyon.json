@@ -1,0 +1,227 @@
+{
+ "surum": "iz_ara_cetvel 1.1",
+ "kalibrasyon": {
+  "100": {
+   "gecerli_tekrar": 400,
+   "olculen_n_ortanca": 100.0,
+   "fark_ort_ortalama": -0.08517892048554618,
+   "yanlis_aday_yukari": 0.0025,
+   "yanlis_aday_kacinma": 0.035,
+   "yanlis_aralik_yukari": 0.0125,
+   "yanlis_aralik_kacinma": 0.0575,
+   "ters_hucre_yukari": 0.1125,
+   "yakala": {
+    "0.03": {
+     "aday": 0.175,
+     "aralik": 0.29
+    },
+    "0.05": {
+     "aday": 0.54,
+     "aralik": 0.6375
+    },
+    "0.1": {
+     "aday": 0.9975,
+     "aralik": 0.9975
+    }
+   },
+   "sure_sn": 82.0
+  },
+  "300": {
+   "gecerli_tekrar": 400,
+   "olculen_n_ortanca": 300.0,
+   "fark_ort_ortalama": 0.11580498822338957,
+   "yanlis_aday_yukari": 0.0075,
+   "yanlis_aday_kacinma": 0.0425,
+   "yanlis_aralik_yukari": 0.0125,
+   "yanlis_aralik_kacinma": 0.0425,
+   "ters_hucre_yukari": 0.1425,
+   "yakala": {
+    "0.03": {
+     "aday": 0.6225,
+     "aralik": 0.665
+    },
+    "0.05": {
+     "aday": 0.9775,
+     "aralik": 0.9775
+    },
+    "0.1": {
+     "aday": 1.0,
+     "aralik": 1.0
+    }
+   },
+   "sure_sn": 141.6
+  },
+  "1000": {
+   "gecerli_tekrar": 400,
+   "olculen_n_ortanca": 1000.0,
+   "fark_ort_ortalama": 0.041697022897309276,
+   "yanlis_aday_yukari": 0.01,
+   "yanlis_aday_kacinma": 0.0325,
+   "yanlis_aralik_yukari": 0.02,
+   "yanlis_aralik_kacinma": 0.0325,
+   "ters_hucre_yukari": 0.18,
+   "yakala": {
+    "0.03": {
+     "aday": 0.99,
+     "aralik": 0.99
+    },
+    "0.05": {
+     "aday": 1.0,
+     "aralik": 1.0
+    },
+    "0.1": {
+     "aday": 1.0,
+     "aralik": 1.0
+    }
+   },
+   "sure_sn": 233.0
+  }
+ },
+ "pl1_kalibrasyon": {
+  "300": {
+   "kume": 20,
+   "pay_ort": 0.01975,
+   "pay_max": 0.035,
+   "yanlilik_ort": -0.02692809188979418,
+   "yanlilik_abs_max": 0.2824357407476441,
+   "temiz_pay": 1.0,
+   "pl1_sure_sn_ort": 0.10534526109695434
+  },
+  "1000": {
+   "kume": 20,
+   "pay_ort": 0.018750000000000006,
+   "pay_max": 0.035,
+   "yanlilik_ort": -0.005904826942958564,
+   "yanlilik_abs_max": 0.17983448980947997,
+   "temiz_pay": 1.0,
+   "pl1_sure_sn_ort": 0.14653249979019164
+  }
+ },
+ "kesme": {
+  "2016-06-30": {
+   "satir": 881,
+   "sembol": 2306,
+   "hucre_karar": 2031586,
+   "fark": {
+    "ev": 0,
+    "k1": 0,
+    "k2": 0,
+    "k3": 0,
+    "dv20": 0,
+    "oyn60": 0,
+    "mom60": 0
+   },
+   "olay": 30,
+   "olay_es_aday_fark": 0
+  },
+  "2020-03-16": {
+   "satir": 1813,
+   "sembol": 2729,
+   "hucre_karar": 4947677,
+   "fark": {
+    "ev": 0,
+    "k1": 0,
+    "k2": 0,
+    "k3": 0,
+    "dv20": 0,
+    "oyn60": 0,
+    "mom60": 0
+   },
+   "olay": 30,
+   "olay_es_aday_fark": 0
+  },
+  "2024-11-29": {
+   "satir": 2999,
+   "sembol": 3498,
+   "hucre_karar": 10490502,
+   "fark": {
+    "ev": 0,
+    "k1": 0,
+    "k2": 0,
+    "k3": 0,
+    "dv20": 0,
+    "oyn60": 0,
+    "mom60": 0
+   },
+   "olay": 30,
+   "olay_es_aday_fark": 0
+  }
+ },
+ "kalibrasyon_v1_0_duzeltme_oncesi": {
+  "100": {
+   "gecerli_tekrar": 400,
+   "olculen_n_ortanca": 100.0,
+   "fark_ort_ortalama": 0.7656473756376839,
+   "yanlis_aday_yukari": 0.0025,
+   "yanlis_aday_kacinma": 0.04,
+   "yanlis_aralik_yukari": 0.01,
+   "yanlis_aralik_kacinma": 0.065,
+   "ters_hucre_yukari": 0.1225,
+   "yakala": {
+    "0.03": {
+     "aday": 0.145,
+     "aralik": 0.2475
+    },
+    "0.05": {
+     "aday": 0.4775,
+     "aralik": 0.5775
+    },
+    "0.1": {
+     "aday": 0.955,
+     "aralik": 0.96
+    }
+   },
+   "sure_sn": 82.1
+  },
+  "300": {
+   "gecerli_tekrar": 400,
+   "olculen_n_ortanca": 300.0,
+   "fark_ort_ortalama": 0.2022573904397902,
+   "yanlis_aday_yukari": 0.0025,
+   "yanlis_aday_kacinma": 0.0625,
+   "yanlis_aralik_yukari": 0.0075,
+   "yanlis_aralik_kacinma": 0.065,
+   "ters_hucre_yukari": 0.17,
+   "yakala": {
+    "0.03": {
+     "aday": 0.505,
+     "aralik": 0.5375
+    },
+    "0.05": {
+     "aday": 0.89,
+     "aralik": 0.8925
+    },
+    "0.1": {
+     "aday": 0.995,
+     "aralik": 0.995
+    }
+   },
+   "sure_sn": 155.5
+  },
+  "1000": {
+   "gecerli_tekrar": 400,
+   "olculen_n_ortanca": 1000.0,
+   "fark_ort_ortalama": 0.09685710446764308,
+   "yanlis_aday_yukari": 0.005,
+   "yanlis_aday_kacinma": 0.0525,
+   "yanlis_aralik_yukari": 0.01,
+   "yanlis_aralik_kacinma": 0.0575,
+   "ters_hucre_yukari": 0.22,
+   "yakala": {
+    "0.03": {
+     "aday": 0.8925,
+     "aralik": 0.9
+    },
+    "0.05": {
+     "aday": 0.9875,
+     "aralik": 0.9875
+    },
+    "0.1": {
+     "aday": 1.0,
+     "aralik": 1.0
+    }
+   },
+   "sure_sn": 246.4
+  }
+ }
+}
