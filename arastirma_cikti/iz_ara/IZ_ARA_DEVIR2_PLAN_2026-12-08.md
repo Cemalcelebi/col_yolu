@@ -11,12 +11,14 @@ Cemal (8 Aralık 2026): "iz bulmadan çalışmayı sonlandırma dedim" ve "derin
 | Kol | Soru | Veri | Ön kayıt |
 |---|---|---|---|
 | K1 | Sert düşüş sonrası DİPTE haftalık sıkışma + üst-orta bant arası konum, dipteki benzerlerinden iyi mi (ASPN tezi, düzeltilmiş tanım) | ABD + Avrupa haftalık | IZ_ARA_EK6 |
-| K2 | Düşmüş hissede bilanço günü güçlü tepki ('sıkı dosya' olay bileşiği) sonrası 60 gün | ABD; SEC 8-K madde 2.02 | envanterden sonra yazılır (EK7) |
-| K3 | Pay sayısı DURUMU: son bir yılda payı azalan (geri alım) / çok artan (seyrelme) şirket, aynı kovadaki ötekilere göre | ABD; SEC mali tablo özütleri | envanterden sonra yazılır (EK8) |
-| K4 | Şirket duyurusu türleri (8-K madde numaraları): 2013-2019'da KEŞİF, 2020 - Ağustos 2026'da aynı eşikle DOĞRULAMA | ABD; SEC bildirimleri | envanterden sonra yazılır (EK9) |
+| K2 | Kayıttaki tek getiri ölçülü eski aday (Ç300 / Ç124: INTEM tipi kısa kutu çıkışı; eski 'önce +%8' çizgi ölçüsüyle +12,2 puan) YENİ cetvelle (oynaklık birimli 15 mum sırası, plasebo, kullanılabilirlik) ayakta kalıyor mu | ABD + Avrupa | IZ_ARA_EK7 |
+| K3 | Şirket duyurusu türleri (8-K madde numaraları; hiç ölçülmedi): 12 olay tanımı x 2 evren; 2013-2019 KEŞİF, 2020 - Mayıs 2026 aynı tanımla DOĞRULAMA; 'düşmüş hissede bilanço günü güçlü tepki' büyük örneklemle bu kolun içinde | ABD; SEC bildirimleri | IZ_ARA_EK8 |
+| K4 | Yeni 52 hafta zirvesi KIRILIMI olayı (hiç olay olarak ölçülmedi), zirveye yakın ama kırmamış ikizlerine göre; hacimli kırılım ayrı | ABD + Avrupa günlük | IZ_ARA_EK9 |
 | K5 | Kriptoda zemin bölgesi + HACİM şartı (Cemal, 7 Aralık: 'kriptoda çok var ama çoğu ölü bölge; hacim olmazsa olmaz') | kripto günlük mum arşivi | göz kapısıyla; K1 - K4'ten sonra (EK10) |
 
-Envanter (önceki ölçümlerle çakışma) K2 - K4 ön kayıtlarından önce tamamlanır; daha önce aynı tanımla ölçülmüş soru yeniden açılmaz, eksik biçimi ölçülür.
+ENVANTER SONUCU (8 Aralık; alt model defter ve raporlardan okudu): bilanço günü tepkisi (K28, K57, K59), pay sayısı / seyrelme / geri alım (K31, K59, K60), içeriden alım (K30, UC_IZ) ABD'de daha önce ölçüldü ve tutmadı; bu yüzden ayrı kol AÇILMADI. Hiç ölçülmemiş bulunanlar: 8-K madde 1.01, 5.02, 4.01, 3.02, 7.01, 8.01 olayları; yeni 52 hafta zirvesi kırılımı olayı; 'güçlü tepki + tepeden düşmüş' birleşiminin büyük örneklemli biçimi (eski ölçüm n 16 / 58). Çürütülmemiş tek getiri ölçülü yükseliş adayı Ç300'dür; yeni cetvelle hiç sınanmadı.
+
+Daha önce aynı tanımla ölçülmüş soru yeniden açılmaz; eksik biçimi ölçülür.
 
 ## Devir 3 (Devir 2'nin sonucuna bağlı; önceden yazılı)
 - Devir 2'de (a) ve (b) şartını geçen en az iki ölçü çıkarsa: aynı olayda birleşik tanım (kasa kuralı) ayrı ön kayıtla; tek ölçü geçerse o ölçü 'birleşik iz bileşeni adayı' olarak ileri test defterine girer.
