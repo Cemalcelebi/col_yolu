@@ -1,0 +1,22 @@
+# HAFTALIK SIKIŞMA: ÖLÇÜLEN BÖLGELERİN GÖSTERİM DOSYASI (rastgele 100) — İŞ TANIMI (8 Aralık 2026)
+
+Dayanak: Cemal, 7 Aralık 2026: "her şeyi görmeliyim: bir, bölge doğru mu; iki, bölgeden sonrası ne oldu; en azından rastgele 100 tanesi". Bu dosya ÖLÇÜM DEĞİLDİR; ölçüm bitti (IZ_ARA_EK5_HAFTALIK_SIKISMA_ON_KAYIT_2026-12-08.md; sonuç iz_ara_sikisma_sonuc.json). Burada yalnız ölçülmüş olaylardan rastgele 100'ü çizilir. Ortak kurallar IZ_ARA_IS_TANIMI_2026-12-07.md'deki gibidir (K1-K14, yasaklar, dil); defter dosyalarına, .claude altına, ön kayıtlara ve mevcut kodlara dokunulmaz; commit / push / dosya gönderme yapılmaz.
+
+## Girdi
+- Ölçülen nüfus: IA_SCR/sikisma/satir_H1.csv (15.935 S olayı; sütunlar pazar, sembol, t = olay haftasının Cuma tarihi, giris_gunu, r = 15 haftalık ham getiri, es_r = eşlerin ortalaması, hucre). Başka nüfus kullanılmaz; olay eklenmez / çıkarılmaz.
+- Haftalık mumlar ön kayıttaki tanımla ham panellerden yeniden kurulur (ya da IA_SCR/sikisma/hafta_*.npz okunur; hangisi kullanıldıysa yazılır) ve Bollinger(20; 2; ana kütle sapması) ön kayıttaki gibi hesaplanır. Her seçilen olayda tanım yeniden sınanır (sıkışma payı <= 0,10; son üç kapanış orta ile üst bant arasında); tutmayan olay varsa DUR ve raporla.
+- Cemal'in örneği ASPN (Yahoo; IA_SCR/sikisma/aspn.csv; olay haftası 2026-04-10) ayrıca çizilir; 100'e dahil değildir.
+
+## Örnek
+Tohum 20261208; pazar x hücre paylarına orantılı 100 olay (en büyük kalan yöntemi; her hücreden en az 1); hücre içinde rastgele. Dosyadaki sıra da RASTGELEDİR (aynı tohumla karıştırılır); hiçbir ölçüye göre sıralanmaz, hiçbir olay elenmez (yalnız çizilemeyen bozuk veri atılır, yerine aynı hücreden sıradaki rastgele olay gelir ve sayısı yazılır). Anahtar: arastirma_cikti/iz_ara/iz_ara_sikisma_r100_anahtar.json (numara, pazar, sembol, t, hücre, bant genişliği, sıkışma payı, r, es_r).
+
+## PDF (dikey sayfa; telefonda okunur; DOĞRUSAL fiyat ekseni; gri Bollinger bandı + orta çizgi; yeşil / kırmızı haftalık mum; y sınırı mumlardan ve banttan)
+- Kapak: ne olduğu (ölçülmüş 15.935 olaydan rastgele 100; eleme yok); tanım düz dille (haftalık bant genişliği hissenin son 52 haftasının en dar %10'unda + son üç hafta kapanış orta ile üst bant arasında); nasıl işaretlenir; ÖLÇÜT (işaretlerden önce yazılı): "1. bölümde ✓ en az 80 / 100 ise tanım, Cemal'in gösterdiği sıkışmayı buluyor sayılır; 1. bölüm 2. bölüme bakılmadan işaretlendiyse kör etiket, değilse çalışma etiketi"; ölçümün sonucu tek cümle (bu olaylardan sonra 15 haftada ortalama +%2,1, benzer hisselerde +%2,1; 26 haftada ikiye katlayan %1,8, benzerlerde %1,9); "2. bölüm gösterimdir, ölçüm değildir"; "Ana model <N> bölgeye düzen denetimi için baktı; eleme yapmadı" (N komut parametresi; varsayılan 12).
+- Örnek sayfası: ASPN (adıyla): sol = 2026-04-10'da kesik (son 60 hafta), sağ = sonrası dahil.
+- 1. BÖLÜM "BÖLGE DOĞRU MU" (sayfada 3 bölge, alt alta): her biri son 60 hafta, olay haftasında KESİK (sonrası yok), AD YOK, TARİH YOK (x ekseni hafta sayısı: -59 .. 0), son üç hafta açık renkle vurgulu, başlıkta numara + "bant genişliği %X; son 52 haftanın en dar %Y'si", yanında boş ✓ / ✗ kutusu.
+- 2. BÖLÜM "SONRASI" (sayfada 3 satır; aynı numara): sol = 1. bölümdeki kesik grafik; sağ = aynı grafik + sonraki 26 hafta (veri bittiyse bittiği yere kadar), giriş fiyatı yatay çizgi, giriş x 2 ve giriş x 0,5 kesikli çizgi (eksen içindeyse), 15. hafta dikey çizgi; başlıkta ad, olay haftası, "15 hafta: olay %..; benzer hisseler %..".
+- Son sayfa: 100 olayın tablosu (numara, pazar, ad, hafta, 15 hafta olay / benzer) ve örneğin özeti: 100 olayın 15 hafta getirisi ortalaması / ortancası, benzerlerin ortalaması; nüfusun aynı sayıları (örnek nüfusa benziyor mu).
+- PDF metninde e-posta, kullanıcı adı, proje sahibi adı yok. Dosya: IA_SCR/sikisma/goster/SIKISMA_RASTGELE100_2026-12-08.pdf (repoya girmez); ilk 6 sayfanın 110 dpi PNG'leri IA_SCR/sikisma/goster/levha_NN.png (ana modelin düzen denetimi için).
+
+## Kod ve test
+arastirma_cikti/iz_ara/iz_ara_sikisma_goster.py (tek dosya; komutlar: test / r100 / pdf [--bakilan N]). `test`: tohum aynıyken örnek aynı; hücre payları orantılı; 1. bölüm verisinde olay haftasından sonraki hiçbir mum yok (mekanik sınama); 1. bölüm sayfalarının metninde sembol ve yıl geçmiyor; seçilen 100 olayın hepsinde tanım tutuyor. Rapor: arastirma_cikti/iz_ara/IZ_ARA_SIKISMA_GOSTER_RAPOR.md (ne üretildi, sayfa sayısı, dosya boyutu, test sonucu, atılan / yerine konan olay, HATA).
