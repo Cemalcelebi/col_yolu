@@ -3525,6 +3525,28 @@ IK_KONTROL_YANIT = ("EVET", "UYGULANMAZ")   # HAYIR ya da boş = kapı kapalı
 # komutla yeniden ölçülür. Karar üç etiket alır: İZ DEĞİL (güç yeterli, tutmadı) / ÖLÇÜLEMEDİ (n ya da güç yetersiz; yeniden açılır) /
 # İZ. Her 'iz değil' ya da 'emare / aday' iddiası buraya bir satır olur; sonraki test tarihi ve koşulu önceden yazılır; sonuç geldiğinde
 # satır silinmez, 'sonuc' alanına yazılır (tutuyor / tutmuyor / yine ölçülemedi). Üç art arda ileri testte aynı yön = kesin.
+def _ik_y(tarih, konu, neden, gereken, kayit=""):
+    """YAPILMAYANLAR satırı (Cemal, 8 Ara 2026: 'ne yaptık ne yapmadık nerede ize yaklaştık, bunlar kayıtlı olmalı').
+    Açılmayan, yarım kalan, veri / izin bekleyen konu. Yapılınca satır silinmez; neden alanına 'YAPILDI: bkz. Ç...' notu eklenir."""
+    return {"tarih": tarih, "konu": konu, "neden": neden, "gereken": gereken, "kayit": kayit}
+
+
+IK_YAPILMADI: List[Dict[str, str]] = [
+    _ik_y('2026-12-08', 'Kaçınma işaretinin (ters bölünme / geç bildirim) batan şirketler dahil evrende ölçümü', "Batan şirket fiyatları yalnız Tiingo'da; ücretsiz katman en çok 400 sembol; ücretli veri Cemal'in onayı olmadan açılmaz. İşaret yalnız yaşayan 3.749 hissede ölçüldü (etki küçük ölçülür).", "Cemal'in veri kararı (Tiingo yükseltmesi ya da başka kaynak)", 'Ç366'),
+    _ik_y('2026-12-08', 'Devralma farkı (birleşme arbitrajı): ilan sonrası teklif fiyatına yakınsama', 'Derli ve bedava devralma ilan / teklif fiyatı listesi yok; elde yalnız küçük mum taramasında teyit edilmiş adlar var (kucuk_mum_devralma.csv).', "İlan tarihi + teklif fiyatı + sonuç içeren veri kaynağı (Cemal'in kararı)", 'Ç361'),
+    _ik_y('2026-12-08', 'BIST halka arz dağıtımı (dağıtım tablosu, tavan serisi sonrası)', "Halka arz dağıtım tabloları KAP'ta ayrıştırılmadı; BIST karar hücresi değil (28 Ekim kuralı), öncelik ABD + Avrupa'ya verildi.", 'KAP halka arz dağıtım tablolarının ayrıştırılması; ön kayıt', 'Ç361'),
+    _ik_y('2026-12-08', "Avrupa'da olay ölçüleri (şirket eylemi, bildirim, içeriden alım, bilanço günü)", 'Avrupa için bedava olay verisi yok; bu yüzden olay sonuçları en fazla ABD-ADAY olabiliyor.', "Avrupa olay verisi kaynağı (ücretli olabilir: Cemal'in kararı)", 'Ç361 - Ç364'),
+    _ik_y('2026-12-08', 'Opsiyon verisi (açık pozisyon, örtük oynaklık, alım / satım opsiyonu oranı)', 'Geçmiş opsiyon verisi ücretli; hiç açılmadı.', 'Ücretli veri onayı', 'Ç361'),
+    _ik_y('2026-12-08', 'Kriptoda geçmişe dönük kategori üyeliği ve canlı borsa verisi (derinlik, fonlama ayrıntısı)', "Kategori üyeliği yalnız bugünün listesinden alınabildi (geçmiş üyelik yok); borsa API'si bu ortamdan kapalı, yalnız günlük mum arşivi kullanıldı.", "Geçmiş üyelik kaynağı; borsa API erişimi (Cemal'in kararı)", 'Ç365, Ç368'),
+    _ik_y('2026-12-08', "Kriptoda zemin / küçük mum bölgesi + HACİM şartı (Cemal, 7 Aralık: 'kriptoda bu bölgeler çok ama çoğu ölü; hacim olmazsa olmaz')", 'Kriptoda yalnız rüzgâr / momentum / dönüş soruları ölçüldü; bölge kodu kriptoya hiç uygulanmadı.', 'Ön kayıt (hacim zorunlu kapı); bölge kodunun kripto verisine uyarlanması', "CLAUDE.md 7 Aralık 'ABD'DE DAR KUTU ... KRİPTODA HACİM ŞART'"),
+    _ik_y('2026-12-08', "ABD'de 'kod + göz' kör seti (zemin bölgesi) ve 'olgun bölge + göz' nüfusunda sonrası ölçümü", "Kod tek başına ABD'de geçersiz çıktı (Ç359); sıradaki yol Cemal'in kararına bırakıldı; sonrası yalnız kodun tek başına bulduğu bölgelerde ölçüldü (Ç358, Ç360).", "Cemal'in kararı; kör set + ayrı ön kayıt", 'Ç358 - Ç360'),
+    _ik_y('2026-12-08', 'Çöl deseni saklı sınavı', "Etiket kaynağı tartışmalı bulundu; Cemal'in tarihli bölgeleri (en az 20) birikmeden sınav açılmaz. Elde 2 tarihli bölge var (BINBN, TEHOL).", "Cemal'in tarihli bölgeleri (CEMAL_BOLGELER.json)", 'Ç325 - Ç328'),
+    _ik_y('2026-12-08', "Kutu içi 'düzen / öbek dizilimi' kuralı", "Ölçülebilir tanımı yok; Cemal'e soruldu, tanım onun sözüyle yazılmadan kural olmaz.", "Cemal'in tanımı", 'Ç345'),
+    _ik_y('2026-12-08', 'BUYUK_COL kör testinin çözümü (Eylül)', "Cemal'in etiketleri henüz çözülmedi; anahtar dosyaları Drive'da yerinde duruyor.", "Cemal'in etiketleri", "CLAUDE.md 'Drive düzeni'"),
+    _ik_y('2026-12-08', 'Çin pazarı', 'Cemal: BIST gibi güven olmaz; sonra bakılır. Hiç açılmadı.', "Cemal'in kararı; veri", "CLAUDE.md 28 Ekim 'KARAR HÜCRELERİ DEĞİŞTİ'"),
+]
+
+
 def _ik_i(kod, iddia, karar, guc, esik, kesik, sonraki, sonuc=""):
     return {"kod": kod, "iddia": iddia, "karar": karar, "guc": guc, "esik": esik, "kesik": kesik, "sonraki": sonraki, "sonuc": sonuc}
 
@@ -4323,6 +4345,18 @@ def ik_indeks_metni(ay: IKAyar) -> str:
     satir += ["### Görev günlüğü (Cemal'in verdiği işler)", "", "| Tarih | İstek | Yapılan | Sonuç | Durum |", "|---|---|---|---|---|"]
     satir += [f"| {g['tarih']} | {g['istek']} | {g['yapilan']} | {g['sonuc']} | **{g['durum']}** |" for g in IK_GOREV]
     satir += ["", "**Açık kalanlar:**", ""] + [f"- {a}" for a in IK_ACIK] + [""]
+    yakin_i = [i for i in IK_ILERI if i["karar"] in ("İZ", "ADAY", "EMARE")]
+    assert all(y["konu"] and y["neden"] and y["gereken"] for y in IK_YAPILMADI), "IK_YAPILMADI: boş alan"
+    satir += ["### Nerede ize yaklaştık, ne yapılmadı (Cemal 8 Ara 2026)", "",
+              "Kaynak: IK_ILERI (kararı İZ / ADAY / EMARE olan satırlar) ve IK_YAPILMADI. Ne yapıldığı: aşağıdaki çalışma kayıtları (Ç) ve "
+              "yukarıdaki görev günlüğü. EMARE / ADAY iz değildir: ileri testle (yeni veride aynı kural, aynı eşik) kesinleşir.", "",
+              "**İze en yakın sonuçlar:**", "",
+              "| Kayıt | İddia | Karar | Sonraki test | Son sonuç |", "|---|---|---|---|---|"]
+    satir += [f"| {i['kod']} | {i['iddia']} | **{i['karar']}** | {i['sonraki']} | {i['sonuc'] or '—'} |" for i in yakin_i]
+    satir += ["", "**Yapılmayanlar (açılmayan / yarım kalan konular ve nedeni):**", "",
+              "| Tarih | Konu | Neden yapılmadı | Yapılması için gereken | Kayıt |", "|---|---|---|---|---|"]
+    satir += [f"| {y['tarih']} | {y['konu']} | {y['neden']} | {y['gereken']} | {y['kayit'] or '—'} |" for y in IK_YAPILMADI]
+    satir.append("")
     satir += ["### Hata defteri (bütün yanlış hesaplar, düzeltmeler, sapmalar; Cemal 14 Kas 2026)", "",
               "Kaynak: IK_HATA. Her bulunan hata buraya bir satır olarak girer (yeni oturumda da). Kural: hata bulunur -> IK_HATA satırı "
               "-> ilgili Ç kaydına DÜZELTME notu -> karara etkisi açıkça yazılır. Hiçbir hata silinmez; düzeltilen hatanın satırı kalır.", ""]
