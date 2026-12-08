@@ -438,11 +438,342 @@ def kz_levha_komut():
     return yollar
 
 
-# =============================================================== 5) AŞAMA B (bu aşamada çalıştırılmaz)
+# =============================================================== 5) AŞAMA B (göz kapısı geçtikten sonra; KONTROL B1 - B8)
+kz_GOZ = os.path.join(kz_KOK, 'IZ_ARA_KZEMIN_GOZ_2026-12-08.md')
+kz_ES_MIN = 8
+kz_MERDIVEN = {0: [[0], [0, 1], [0, 1, 2]], 1: [[1], [0, 1, 2]], 2: [[2], [1, 2], [0, 1, 2]]}
+
+
+def kz_b_kapi():
+    kz_kapi()
+    _kz_test_gecti()
+    if not os.path.exists(kz_GOZ) or 'KOŞAR' not in open(kz_GOZ, encoding='utf-8').read():
+        raise RuntimeError('AŞAMA B: göz kapısı yargısı yok ya da geçmedi')
+
+
+def kz_b_hazir():
+    import iz_ara_t4 as T4
+    D = kz_panel(); P = D['P']
+    H = T4.t4_hazir(P)
+    T, N = H['C'].shape
+    S = pd.read_pickle(os.path.join(kz_DIR, 'durum.pkl'))
+    havuz = H['U'] & ~S['acik_gecerli']
+    F15 = T4.t4_ileri(H, 15)
+    hv15 = havuz & np.isfinite(F15['m2']) & np.isfinite(H['ter'])
+    # 90 gün (B4)
+    Cdf = pd.DataFrame(H['C'])
+    fmax = Cdf[::-1].rolling(90, min_periods=1).max()[::-1].shift(-1).values
+    fmin = Cdf[::-1].rolling(90, min_periods=1).min()[::-1].shift(-1).values
+    g90 = F15['giris']
+    ok90 = np.zeros((T, N), bool); ok90[:T - 90] = True
+    ok90 &= np.isfinite(g90)
+    d2 = (fmax >= 2 * g90).astype(float); d05 = (fmin <= 0.5 * g90).astype(float)
+    hv90 = havuz & ok90 & np.isfinite(H['ter'])
+    # 15 gün içinde önce +%20 / önce -%20 (B8)
+    Hh, Ll = P['h'].values, P['l'].values
+    # BTC rejimi
+    btc = P['c']['BTC']
+    rej = (btc > btc.rolling(200, min_periods=200).mean()).values & btc.rolling(200, min_periods=200).mean().notna().values
+    # YER
+    yer = (Cdf / Cdf.rolling(180, min_periods=1).max()).values
+    O = pd.read_csv(os.path.join(kz_DIR, 'olay_tam.csv'), parse_dates=['t', 's'])
+    gi = {g: k for k, g in enumerate(H['gun'])}
+    ci = {c: k for k, c in enumerate(H['coin'])}
+    O['ti'] = [gi[g] for g in O['t']]
+    O['ii'] = [ci[c] for c in O['coin']]
+    return dict(T4=T4, P=P, H=H, havuz=havuz, F15=F15, hv15=hv15, hv90=hv90, ok90=ok90, d2=d2, d05=d05, Hh=Hh, Ll=Ll, rej=rej, yer=yer, O=O)
+
+
+def kz_es(B, hv, t, g, haric):
+    for kume in kz_MERDIVEN[int(g)]:
+        sel = hv[t] & np.isin(B['H']['ter'][t], kume)
+        if haric is not None:
+            sel[haric] = False
+        if sel.sum() >= kz_ES_MIN:
+            return np.flatnonzero(sel), len(kume) > 1
+    return None, False
+
+
+def _kz_sira(x, v):
+    v = np.sort(v)
+    lt = np.searchsorted(v, x, 'left'); le = np.searchsorted(v, x, 'right')
+    return (lt + 0.5 * (le - lt)) / len(v) - 0.5
+
+
+def kz_olc(B, t_, i_, carp=1.0, d2_ek=None, rng=None, bilgi=False):
+    """Olay başına M2r (15 gün), ham r15 farkı, D2X / D05 (90 gün). carp: çıkış çarpanı (kalibrasyon). d2_ek: ikiye katlama ekleme olasılığı."""
+    H, F = B['H'], B['F15']
+    n = len(t_)
+    out = {k: np.full(n, np.nan) for k in ('m2', 'm2r', 'r15', 'es_r15', 'es_n', 'abs_r', 'abs_es', 'd2', 'd2_es', 'd05', 'd05_es',
+                                          'up20', 'dn20', 'up20_es', 'dn20_es')}
+    out['genis'] = np.zeros(n, bool)
+    lc = np.log(carp) / (H['vol'] * np.sqrt(15)) if carp != 1.0 else 0.0
+    for k, (t, i) in enumerate(zip(t_, i_)):
+        g = H['ter'][t, i]
+        m2 = F['m2'][t, i]
+        if not np.isfinite(g) or not np.isfinite(m2):
+            continue
+        if carp != 1.0:
+            m2 = m2 + lc[t, i]
+        es, gen = kz_es(B, B['hv15'], t, g, i)
+        if es is not None:
+            ev = F['m2'][t, es]
+            out['m2'][k] = m2
+            out['m2r'][k] = _kz_sira(m2, ev)
+            out['r15'][k] = (1 + F['r'][t, i]) * carp - 1
+            out['es_r15'][k] = F['r'][t, es].mean()
+            out['es_n'][k] = len(es)
+            out['genis'][k] = gen
+            if bilgi:
+                out['abs_r'][k] = _kz_sira(abs(m2), np.abs(ev))
+                out['abs_es'][k] = np.abs(ev).mean()
+                gir = F['giris'][t, i]
+                hi = B['Hh'][t + 1:t + 16]; lo = B['Ll'][t + 1:t + 16]
+
+                def ilk(col, gv):
+                    u = hi[:, col] >= 1.2 * gv; d = lo[:, col] <= 0.8 * gv
+                    fu = np.argmax(u) if u.any() else 99; fd = np.argmax(d) if d.any() else 99
+                    return float(fu < fd), float(fd < fu)
+                a, b = ilk(i, gir)
+                out['up20'][k], out['dn20'][k] = a, b
+                ee = [ilk(j, F['giris'][t, j]) for j in es]
+                out['up20_es'][k] = np.mean([x[0] for x in ee]); out['dn20_es'][k] = np.mean([x[1] for x in ee])
+        if B['ok90'][t, i]:
+            es9, _ = kz_es(B, B['hv90'], t, g, i)
+            if es9 is not None:
+                d2 = B['d2'][t, i]
+                if d2_ek and d2 == 0 and rng.random() < d2_ek:
+                    d2 = 1.0
+                out['d2'][k] = d2; out['d2_es'][k] = B['d2'][t, es9].mean()
+                out['d05'][k] = B['d05'][t, i]; out['d05_es'][k] = B['d05'][t, es9].mean()
+    return out
+
+
+def kz_ay(B, t_):
+    return pd.DatetimeIndex(B['H']['gun'][np.asarray(t_) + 1]).to_period('M').astype(str).values
+
+
+def kz_ozet1(B, v, t_, tohum=0):
+    """Birleşik ay kümeli ortalama + hücreler + ters hücre."""
+    T4 = B['T4']
+    v = np.asarray(v, float)
+    gg = B['H']['gun'][np.asarray(t_) + 1]
+    kume = kz_ay(B, t_)
+    b = T4.t4_boot(v, kume, tohum=tohum)
+    hc = T4.t4_hucre(gg)
+    huc, ters = {}, []
+    for h in ('2019-21', '2022-23', '2024-26'):
+        m = hc == h
+        x = T4.t4_boot(v[m], kume[m], tohum=tohum + 1)
+        huc[h] = {k: x[k] for k in ('n', 'ort', 'alt', 'ust')}
+        if x['n'] >= 30 and x['ust'] < 0:
+            ters.append(h)
+    return {k: b[k] for k in ('n', 'ort', 'alt', 'ust', 'p')} | {'medyan': float(np.nanmedian(v)) if np.isfinite(v).any() else None,
+                                                                'hucre': huc, 'ters_hucre': ters}
+
+
+def kz_fark2(B, va, ta, vb, tb, tohum=0):
+    """İki grubun ortalama farkı; ay kümeli (aylar ortak çekilir)."""
+    va, vb = np.asarray(va, float), np.asarray(vb, float)
+    ka, kb = kz_ay(B, ta), kz_ay(B, tb)
+    ma, mb = np.isfinite(va), np.isfinite(vb)
+    ka, va, kb, vb = ka[ma], va[ma], kb[mb], vb[mb]
+    u = np.unique(np.r_[ka, kb])
+    ia, ib = np.searchsorted(u, ka), np.searchsorted(u, kb)
+    Sa, Na = np.bincount(ia, va, len(u)), np.bincount(ia, None, len(u)).astype(float)
+    Sb, Nb = np.bincount(ib, vb, len(u)), np.bincount(ib, None, len(u)).astype(float)
+    rng = np.random.default_rng(tohum)
+    idx = rng.integers(0, len(u), (2000, len(u)))
+    W = np.zeros((2000, len(u))); np.add.at(W, (np.repeat(np.arange(2000), len(u)), idx.ravel()), 1)
+    with np.errstate(invalid='ignore', divide='ignore'):
+        bo = (W @ Sa) / (W @ Na) - (W @ Sb) / (W @ Nb)
+    return {'fark': float(va.mean() - vb.mean()), 'alt': float(np.nanquantile(bo, .025)), 'ust': float(np.nanquantile(bo, .975)),
+            'n_a': int(len(va)), 'n_b': int(len(vb))}
+
+
+def kz_rastgele(B, t_, rng, hv):
+    ii = np.full(len(t_), -1)
+    for k, t in enumerate(t_):
+        c = np.flatnonzero(hv[t])
+        if len(c):
+            ii[k] = rng.choice(c)
+    m = ii >= 0
+    return np.asarray(t_)[m], ii[m]
+
+
+def kz_plasebo_komut():
+    kz_b_kapi()
+    B = kz_b_hazir()
+    O = B['O']
+    C = O[O['grup'] == 'CANLI']
+    t_ = C['ti'].to_numpy()
+    rng = np.random.default_rng(20261209)
+    pl = {'m2r': [], 'd2x': []}
+    for r in range(200):
+        tt, ii = kz_rastgele(B, t_, rng, B['hv15'])
+        o = kz_olc(B, tt, ii)
+        b = B['T4'].t4_boot(o['m2r'], kz_ay(B, tt), B=500, tohum=r)
+        pl['m2r'].append((b['ort'], b['alt'], b['ust']))
+        dx = o['d2'] - o['d2_es']
+        b2 = B['T4'].t4_boot(dx, kz_ay(B, tt), B=500, tohum=r)
+        pl['d2x'].append((b2['ort'], b2['alt'], b2['ust']))
+        if r % 50 == 0:
+            kz_log.info('PL1 %d', r)
+    R = {}
+    for k, esik in (('m2r', 0.005), ('d2x', 0.005)):
+        a = np.array(pl[k], float)
+        pay = float((a[:, 1] > 0).mean()); yan = float(np.nanmean(a[:, 0]))
+        R[k] = {'tekrar': len(a), 'alt_uc_pozitif_pay': pay, 'ust_uc_negatif_pay': float((a[:, 2] < 0).mean()), 'yanlilik': yan,
+                'kusurlu': bool(pay > 0.10 or abs(yan) > esik)}
+    # kalibrasyon (B6)
+    kal = {'yok': [], 'x1.05': [], 'x1.10': [], 'd2_yok': [], 'd2_+5': []}
+    rng2 = np.random.default_rng(20261210)
+    for r in range(500):
+        tt, ii = kz_rastgele(B, t_, rng2, B['hv15'])
+        for ad, carp in (('yok', 1.0), ('x1.05', 1.05), ('x1.10', 1.10)):
+            o = kz_olc(B, tt, ii, carp=carp)
+            s = kz_ozet1(B, o['m2r'], tt, tohum=r)
+            kal[ad].append(bool(s['alt'] > 0 and not s['ters_hucre']))
+        o = kz_olc(B, tt, ii)
+        taban = np.nanmean(o['d2'])
+        s = kz_ozet1(B, o['d2'] - o['d2_es'], tt, tohum=r)
+        kal['d2_yok'].append(bool(s['alt'] > 0 and not s['ters_hucre']))
+        o2 = kz_olc(B, tt, ii, d2_ek=0.05 / max(1e-9, 1 - taban), rng=rng2)
+        s = kz_ozet1(B, o2['d2'] - o2['d2_es'], tt, tohum=r)
+        kal['d2_+5'].append(bool(s['alt'] > 0 and not s['ters_hucre']))
+        if r % 100 == 0:
+            kz_log.info('kalibrasyon %d', r)
+    R['kalibrasyon'] = {k: float(np.mean(v)) for k, v in kal.items()} | {'tekrar': 500, 'n_olay': int(len(t_))}
+    json.dump(R, open(os.path.join(kz_DIR, 'plasebo.json'), 'w'), indent=1, default=kz_json)
+    print(json.dumps(R, indent=1))
+    return R
+
+
+def kz_portfoy(gir, cik, r, sira_key, maliyet=0.003, yuva=10):
+    o = np.lexsort((sira_key, gir))
+    bos = np.full(yuva, -1); w = np.ones(yuva)
+    for k in o:
+        j = np.flatnonzero(bos < gir[k])
+        if not len(j):
+            continue
+        j = j[0]
+        w[j] *= (1 + r[k]) * (1 - maliyet)
+        bos[j] = cik[k]
+    return float(w.mean())
+
+
+def kz_kos_komut():
+    kz_b_kapi()
+    PLy = os.path.join(kz_DIR, 'plasebo.json')
+    if not os.path.exists(PLy):
+        raise RuntimeError('önce `plasebo` (gerçek sonuçtan önce)')
+    PL = json.load(open(PLy))
+    B = kz_b_hazir()
+    O = B['O'].copy()
+    T4, H = B['T4'], B['H']
+    o = kz_olc(B, O['ti'].to_numpy(), O['ii'].to_numpy(), bilgi=True)
+    for k, v in o.items():
+        O[k] = v
+    O['yer'] = B['yer'][O['ti'], O['ii']]
+    O['btc_ust'] = B['rej'][O['ti']]
+    O['giris'] = B['F15']['giris'][O['ti'], O['ii']]
+    O['hucre'] = T4.t4_hucre(H['gun'][O['ti'] + 1])
+    O['uzun'] = pd.cut(O['n_t'], [9, 19, 39, 10 ** 6], labels=['10-19', '20-39', '40+']).astype(str)
+    O['dip'] = np.where(O['yer'] <= 0.5, 'DIP', 'DIP_DEGIL')
+    sat = O[['coin', 't', 'grup', 'HO', 'yer', 'n_t', 'giris', 'm2', 'm2r', 'r15', 'es_r15', 'd2', 'd2_es', 'd05', 'd05_es', 'hucre', 'es_n']].rename(
+        columns={'n_t': 'bolge_uzunluk', 'm2': 'z', 'd2': 'iki_kat_olay', 'd2_es': 'iki_kat_es', 'd05': 'yari_olay', 'd05_es': 'yari_es'})
+    sat.to_csv(os.path.join(kz_DIR, 'satir.csv'), index=False)
+    atilan = int(O['m2r'].isna().sum())
+    R = {'olay': len(O), 'm2r_atilan': atilan, 'm2r_atilan_grup': O[O['m2r'].isna()]['grup'].value_counts().to_dict(),
+         'es_genis': int(O['genis'].sum()), 'pl1': PL, 'grup': {}}
+    pl1_kus = PL['m2r']['kusurlu']
+
+    def grup_ozet(X, tohum):
+        t_ = X['ti'].to_numpy()
+        z1 = kz_ozet1(B, X['m2r'].to_numpy(), t_, tohum)
+        v = X['m2r'].dropna().sort_values()
+        z1['ilk10_haric_ort'] = float(v.iloc[:-10].mean()) if len(v) > 10 else None
+        z1['ham_fark'] = kz_ozet1(B, (X['r15'] - X['es_r15']).to_numpy(), t_, tohum + 7)
+        d2x = kz_ozet1(B, (X['d2'] - X['d2_es']).to_numpy(), t_, tohum + 2)
+        d05 = kz_ozet1(B, (X['d05'] - X['d05_es']).to_numpy(), t_, tohum + 3)
+        m = X['m2r'].notna()
+        return {'Z1': z1, 'Z3_D2X': d2x, 'Z3_D05': d05,
+                'mutlak': {'r15_ort_olay': float(X.loc[m, 'r15'].mean()), 'r15_ort_es': float(X.loc[m, 'es_r15'].mean()),
+                           'r15_med_olay': float(X.loc[m, 'r15'].median()), 'r15_med_es': float(X.loc[m, 'es_r15'].median()),
+                           'r15_arti_pay': float((X.loc[m, 'r15'] > 0).mean()),
+                           'd2_olay': float(X['d2'].mean()), 'd2_es': float(X['d2_es'].mean()),
+                           'd05_olay': float(X['d05'].mean()), 'd05_es': float(X['d05_es'].mean()), 'n90': int(X['d2'].notna().sum()),
+                           'up20_olay': float(X['up20'].mean()), 'up20_es': float(X['up20_es'].mean()),
+                           'dn20_olay': float(X['dn20'].mean()), 'dn20_es': float(X['dn20_es'].mean())},
+                'yonsuz': {'abs_sira': kz_ozet1(B, X['abs_r'].to_numpy(), t_, tohum + 4),
+                           'abs_m2_olay': float(X['m2'].abs().mean()), 'abs_m2_es': float(X['abs_es'].mean())}}
+    for gr, X in (('CANLI', O[O['grup'] == 'CANLI']), ('OLU', O[O['grup'] == 'OLU']), ('ARA', O[O['grup'] == 'ARA']), ('HEPSI', O)):
+        R['grup'][gr] = grup_ozet(X, 11)
+    Cn, Ol = O[O['grup'] == 'CANLI'], O[O['grup'] == 'OLU']
+    R['Z2'] = kz_fark2(B, Cn['m2r'], Cn['ti'], Ol['m2r'], Ol['ti'], 21)
+    R['Z2_hucre'] = {h: kz_fark2(B, Cn[Cn['hucre'] == h]['m2r'], Cn[Cn['hucre'] == h]['ti'], Ol[Ol['hucre'] == h]['m2r'], Ol[Ol['hucre'] == h]['ti'], 22)
+                     for h in ('2019-21', '2022-23', '2024-26')}
+    # YER alt kümeleri (bilgi; göz kapısı yargısında ölçümden önce eklendi)
+    R['yer'] = {}
+    for y in ('DIP', 'DIP_DEGIL'):
+        Cy, Oy = Cn[Cn['dip'] == y], Ol[Ol['dip'] == y]
+        R['yer'][y] = {'n_canli': len(Cy), 'n_olu': len(Oy), 'n_hepsi': int((O['dip'] == y).sum()),
+                       'Z1': {k: v for k, v in kz_ozet1(B, Cy['m2r'].to_numpy(), Cy['ti'].to_numpy(), 31).items() if k != 'hucre'},
+                       'Z2': kz_fark2(B, Cy['m2r'], Cy['ti'], Oy['m2r'], Oy['ti'], 32),
+                       'Z3_D2X': {k: v for k, v in kz_ozet1(B, (Cy['d2'] - Cy['d2_es']).to_numpy(), Cy['ti'].to_numpy(), 33).items() if k != 'hucre'},
+                       'Z3_D05': {k: v for k, v in kz_ozet1(B, (Cy['d05'] - Cy['d05_es']).to_numpy(), Cy['ti'].to_numpy(), 34).items() if k != 'hucre'},
+                       'hepsi_Z1': {k: v for k, v in kz_ozet1(B, O[O['dip'] == y]['m2r'].to_numpy(), O[O['dip'] == y]['ti'].to_numpy(), 35).items() if k != 'hucre'}}
+    R['btc'] = {('BTC_UST' if u else 'BTC_ALT'): {k: v for k, v in kz_ozet1(B, Cn[Cn['btc_ust'] == u]['m2r'].to_numpy(), Cn[Cn['btc_ust'] == u]['ti'].to_numpy(), 41).items() if k != 'hucre'}
+                for u in (True, False)}
+    R['uzunluk'] = {u: {k: v for k, v in kz_ozet1(B, Cn[Cn['uzun'] == u]['m2r'].to_numpy(), Cn[Cn['uzun'] == u]['ti'].to_numpy(), 42).items() if k != 'hucre'}
+                    for u in ('10-19', '20-39', '40+')}
+    # 90 gün olasılık tablosu (t4_olasilik, aynı havuz maskesi)
+    R['olasilik90'] = {gr: T4.t4_olasilik(H, B['havuz'], X['ti'].to_numpy(), X['ii'].to_numpy(), h=90, tohum=5)
+                       for gr, X in (('CANLI', Cn), ('OLU', Ol), ('HEPSI', O))}
+    # kullanılabilirlik (B7)
+    X = Cn[Cn['m2r'].notna()]
+    gir = X['ti'].to_numpy() + 1; cik = X['ti'].to_numpy() + 15
+    r = X['r15'].to_numpy()
+    rng = np.random.default_rng(20261211)
+    gercek = kz_portfoy(gir, cik, r, np.arange(len(X)))
+    karis = [kz_portfoy(gir, cik, r, rng.permutation(len(X))) for _ in range(200)]
+    rast = []
+    for _ in range(200):
+        rr = np.empty(len(X))
+        for k, t in enumerate(X['ti'].to_numpy()):
+            c = np.flatnonzero(B['hv15'][t])
+            rr[k] = B['F15']['r'][t, rng.choice(c)]
+        rast.append(kz_portfoy(gir, cik, rr, np.arange(len(X))))
+    R['kullanilabilirlik'] = {'r15_ortanca': float(np.median(r)), 'portfoy_gercek': gercek, 'portfoy_karisik_5_95': [float(np.quantile(karis, .05)), float(np.quantile(karis, .95))],
+                              'rastgele_yuzdelik': float((np.array(rast) < gercek).mean()), 'rastgele_ortanca': float(np.median(rast)),
+                              'rastgele_90': float(np.quantile(rast, .90))}
+    # karar (B7)
+    z = R['grup']['CANLI']['Z1']
+    if z['n'] < 100:
+        k = 'ÖLÇÜLEMEDİ (n < 100)'
+    elif pl1_kus:
+        k = 'ÖLÇÜLEMEDİ (CETVEL KUSURLU)'
+    elif z['ust'] < 0:
+        k = 'TERS'
+    elif z['alt'] > 0:
+        if z['ters_hucre'] or not (z['ilk10_haric_ort'] or 0) > 0:
+            k = 'ÖLÇÜLEMEDİ (ek koşul kaldı)'
+        else:
+            u = R['kullanilabilirlik']
+            k = 'ADAY' if (u['r15_ortanca'] > 0 and u['rastgele_yuzdelik'] >= 0.90) else 'SIRA ETKİSİ VAR, KULLANILABİLİR DEĞİL'
+    else:
+        k = 'TUTMADI' if z['ust'] < 0.10 else 'ÖLÇÜLEMEDİ (aralık geniş)'
+    R['oneri_karar_Z1'] = k
+    json.dump(R, open(os.path.join(kz_DIR, 'kos_tam.json'), 'w'), indent=1, default=kz_json)
+    json.dump(R, open(os.path.join(kz_KOK, 'iz_ara_kzemin_sonuc.json'), 'w'), indent=1, default=kz_json)
+    print(json.dumps({'Z1': {k: z[k] for k in ('n', 'ort', 'alt', 'ust', 'medyan', 'ters_hucre', 'ilk10_haric_ort')}, 'karar': k}, default=kz_json))
+    return R
+
+
 def kz_asama_b(*_a, **_k):
-    raise RuntimeError('AŞAMA B: ana modelin göz kapısı kararı (EVET + KISMEN >= 12 / 24) yazılmadan plasebo / kos çalışmaz')
+    raise RuntimeError('bilinmeyen komut')
 
 
 if __name__ == '__main__':
     kom = sys.argv[1] if len(sys.argv) > 1 else ''
-    {'test': kz_test_komut, 'olay': kz_olay_komut, 'levha': kz_levha_komut, 'plasebo': kz_asama_b, 'kos': kz_asama_b}[kom]()
+    {'test': kz_test_komut, 'olay': kz_olay_komut, 'levha': kz_levha_komut, 'plasebo': kz_plasebo_komut, 'kos': kz_kos_komut}[kom]()
