@@ -33,6 +33,8 @@ import gzip
 import time
 import heapq
 import pickle
+import hashlib
+import itertools
 import logging
 import argparse
 from typing import Any, Dict, List, Optional, Tuple
@@ -68,6 +70,13 @@ t7_HARIC_GERI = 249                # "son 250 gün" = t-249 .. t
 t7_SIC_ALT, t7_SIC_UST = 6000, 6799
 t7_PL2_UZAK = 250
 t7_TEKRAR = 200
+# veri hatası düzeltmeleri (U18 - U20; getiri okunmadan, olay tablosu denetiminde bulunan hatalar için)
+t7_BOL_IYILESME = float(np.log(3.0))  # U18: kesik sonrası bölünme fiyata işlenmemiş sayılması için en az iyileşme
+t7_BOL_ONEMLI = (0.5, 2.0)           # U18: yalnız çarpımı bu aralığın dışında olan kesik sonrası bölünmeler
+t7_PAY_ONCEKI = 3                    # U19: karşılaştırılan önceki bildirim sayısı (ortanca)
+t7_PAY_YUKARI = 10.0                 # U19: önceki ortancanın 10 katından büyük PAY karşılaştırma satırı olmaz
+t7_PAY_DUSUS = 0.10                  # U19: PAY bir önceki bildirimin (bölünmeye göre düzeltilmiş) %10'undan azsa kuşkulu
+t7_PF_KUSKU = 3.0                    # U20 (bilgi kolu B5): son 10-K public float / PD > 3 ise PD kuşkulu
 
 t7_NAKIT_K = ["CashAndCashEquivalentsAtCarryingValue",
               "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
@@ -323,9 +332,10 @@ def t7_carpan(tarih: pd.DatetimeIndex, bolunme: pd.DataFrame, sem: List[str]) ->
 def t7_kapanis(P: Dict[str, Any], bolunme: pd.DataFrame, yenile: bool = False) -> np.ndarray:
     """Düzeltilmemiş kapanış matrisi Cu = Close x çarpan (önbellek IA_SCR/t7/kapanis.npz)."""
     os.makedirs(t7_SCR, exist_ok=True)
-    yol = os.path.join(t7_SCR, "kapanis.npz")
-    st = os.stat(C.IA_FIYAT); sb = os.stat(os.path.join(t7_VERI, "bolunme.parquet"))
-    imza = f"{st.st_size}_{int(st.st_mtime)}_{sb.st_size}_{int(sb.st_mtime)}_{len(P['tarih'])}_{len(P['sem'])}"
+    bh = _bolunme_ozet(bolunme)
+    yol = os.path.join(t7_SCR, f"kapanis_{bh[:10]}.npz")
+    st = os.stat(C.IA_FIYAT)
+    imza = f"{st.st_size}_{int(st.st_mtime)}_{bh}_{len(P['tarih'])}_{len(P['sem'])}"
     if not yenile and os.path.exists(yol):
         z = np.load(yol, allow_pickle=False)
         if str(z["imza"]) == imza:
@@ -342,6 +352,147 @@ def t7_kapanis(P: Dict[str, Any], bolunme: pd.DataFrame, yenile: bool = False) -
     Cu = Cl * t7_carpan(tarih, bolunme, sem)
     np.savez(yol, Cu=Cu, imza=np.array(imza))
     return Cu
+
+
+def _bolunme_ozet(bl: pd.DataFrame) -> str:
+    x = bl[["sembol", "tarih", "oran"]].sort_values(["sembol", "tarih"]).reset_index(drop=True)
+    return hashlib.sha1(pd.util.hash_pandas_object(x, index=False).to_numpy().tobytes()).hexdigest()
+
+
+def t7_bolunme_cik(sirket: pd.DataFrame, bl: pd.DataFrame) -> Dict[int, Tuple[np.ndarray, np.ndarray]]:
+    """CIK -> (bölünme günleri, oranlar); panel sembolü sirket.parquet'ten."""
+    s2c = {s: int(c) for c, s in zip(sirket["cik"], sirket["sembol"])}
+    out: Dict[int, Tuple[np.ndarray, np.ndarray]] = {}
+    for s, g in bl.groupby("sembol"):
+        c = s2c.get(s)
+        if c is not None:
+            g = g.sort_values("tarih")
+            out[c] = (g["tarih"].to_numpy("datetime64[ns]"), g["oran"].to_numpy(float))
+    return out
+
+
+def _pay_gune(pay: float, pay_end: Any, d: Any, x: Optional[Tuple[np.ndarray, np.ndarray]]) -> float:
+    """PAY'ı (pay_end günündeki adet) d günündeki adede çevirir: aradaki bölünmeler (ham bölünme tablosu; şirket
+    eylemi olarak) geri alınır. Public float günü (d) ile 10-K kapağının PAY günü arasında bölünme varsa PD = Cu(d) x PAY
+    yanlış birimde olurdu (PF / PD sağlamalarında; olay tanımında kullanılmaz)."""
+    if x is None or pd.isna(pay_end):
+        return float(pay)
+    a = np.datetime64(pd.Timestamp(d), "ns"); b = np.datetime64(pd.Timestamp(pay_end), "ns")
+    if b > a:
+        m = (x[0] > a) & (x[0] <= b)
+        return float(pay) / float(np.prod(x[1][m])) if m.any() else float(pay)
+    m = (x[0] > b) & (x[0] <= a)
+    return float(pay) * float(np.prod(x[1][m])) if m.any() else float(pay)
+
+
+def t7_pay_sicrama(B: pd.DataFrame, bc: Dict[int, Tuple[np.ndarray, np.ndarray]]) -> Tuple[pd.DataFrame, Dict[str, int]]:
+    """U19 (veri hatası: dei yazım / birim hatası, ör. 15 pay): aynı CIK'in kabul sırasına göre önceki (en çok 3)
+    bildiriminin PAY'ına göre, iki PAY tarihi arasındaki bölünmelerle düzeltilmiş oranların ortancası
+    q = ortanca((PAY_i / PAY_k) / bölünme çarpanı); karşılaştırma satırlarına, kendi öncekilerinin ortancasının 10
+    katından büyük (yukarı sıçrayan) satırlar girmez (yukarı yönlü yazım hatası, ör. 1e16 pay ya da art arda bin kat;
+    sonraki doğru satır kuşkulu sayılmasın). q < 0,10 ise PAY kuşkulu ('pay_kuskulu'; birincil olay kurulumunda PAY yok sayılır). Yalnız geçmiş bilgi (önceki
+    bildirim + aradaki bölünme) kullanılır; sonraki bildirime bakılmaz. Satırlar silinmez, sütun eklenir."""
+    B = B.sort_values(["cik", "kkey", "accn"], kind="stable").reset_index(drop=True)
+    cik = B["cik"].to_numpy(np.int64); pay = B["pay"].to_numpy(float)
+    pe = B["pay_end"].to_numpy("datetime64[ns]")
+    q = np.full(len(B), np.nan)
+    kars: List[int] = []                       # karşılaştırma satırları (yukarı sıçrayanlar hariç)
+    for i in range(len(B)):
+        if i == 0 or cik[i] != cik[i - 1]:
+            kars = []
+        qs = []
+        for k in kars[-t7_PAY_ONCEKI:]:
+            if not (pay[k] > 0):
+                continue
+            f = 1.0
+            x = bc.get(int(cik[i]))
+            if x is not None and not (np.isnat(pe[i]) or np.isnat(pe[k])):
+                lo, hi = (pe[k], pe[i]) if pe[i] >= pe[k] else (pe[i], pe[k])
+                m = (x[0] > lo) & (x[0] <= hi)
+                if m.any():
+                    f = float(np.prod(x[1][m]))
+                    if pe[i] < pe[k]:
+                        f = 1.0 / f
+            qs.append((pay[i] / pay[k]) / f)
+        if qs:
+            q[i] = float(np.median(qs))
+        if not (q[i] > t7_PAY_YUKARI):         # NaN (ilk satır) dahil
+            kars.append(i)
+    B["pay_oran_onceki"] = q
+    B["pay_kuskulu"] = np.nan_to_num(q, nan=1.0) < t7_PAY_DUSUS
+    B = B.sort_values(["cik", "kg", "end", "kkey"], na_position="last").reset_index(drop=True)
+    return B, {"pay_kuskulu": int(B["pay_kuskulu"].sum()),
+               "pay_kuskulu_kg_var": int((B["pay_kuskulu"] & B["kg"].notna()).sum())}
+
+
+def _bol_karar(rr: np.ndarray, o: np.ndarray) -> Tuple[Tuple[int, ...], float, float, bool]:
+    """U18 karar çekirdeği: rr = PF / PD (varsayılan: bütün bölünmeler fiyata işlenmiş), o = kesik sonrası oranlar.
+    'S kümesi fiyata işlenmemiş' varsayımında PD, S oranlarının çarpımına bölünür -> r_S = rr x prod(o[S])."""
+    sc0 = float(np.median(np.abs(np.log(rr))))
+    en: Tuple[Tuple[int, ...], float] = ((), sc0)
+    for k in range(1, len(o) + 1):
+        for S in itertools.combinations(range(len(o)), k):
+            sc = float(np.median(np.abs(np.log(rr * np.prod(o[list(S)])))))
+            if sc < en[1]:
+                en = (S, sc)
+    degis = bool(en[0] and en[1] < sc0 - t7_BOL_IYILESME and en[1] < t7_BOL_IYILESME)
+    return en[0], sc0, en[1], degis
+
+
+def t7_bolunme_duzelt(P: Dict[str, Any], B: pd.DataFrame, Cu0: np.ndarray, V: Dict[str, Any]
+                      ) -> Tuple[pd.DataFrame, List[Dict[str, Any]]]:
+    """U18 (veri hatası: VERI_RAPOR HATA 1'in 'Yahoo Close kesik sonrası bütün bölünmelerle düzeltilmiş' varsayımı her
+    sembolde tutmuyor): kesik (2026-08-31) sonrası bölünmesi olan ve çarpımı önemli (< 0,5 ya da > 2) her sembolde,
+    kesik öncesi bütün 10-K'larının dei EntityPublicFloat'ı ile aynı 10-K'nın PAY'ı ve public float günündeki
+    düzeltilmemiş kapanıştan PD karşılaştırılır (r = PF / PD). Varsayılan (HATA 1: hepsi fiyata işlenmiş) yerine,
+    'şu kesik sonrası bölünmeler fiyata İŞLENMEMİŞ' varsayımı ancak ortanca |ln r| en az ln 3 iyileşir ve ln 3'ün altına
+    inerse seçilir; o satırlar bölünme tablosundan çıkarılır. Getiri kullanılmaz; PF yoksa varsayılan kalır."""
+    bl = V["bolunme"]; sk = V["sirket"]
+    bc_ = t7_bolunme_cik(sk, bl)
+    kes = pd.Timestamp(C.IA_KESIK)
+    s2c = {s: int(c) for c, s in zip(sk["cik"], sk["sembol"])}
+    takv = P["tarih"]
+    rap: List[Dict[str, Any]] = []
+    dus: List[Any] = []
+    for s, g in bl[bl["tarih"] > kes].groupby("sembol"):
+        o = g["oran"].to_numpy(float)
+        top = float(np.prod(o))
+        sat: Dict[str, Any] = {"sembol": s, "kesik_sonrasi": [[str(pd.Timestamp(d).date()), float(x)]
+                                                             for d, x in zip(g["tarih"], o)], "carpim": top}
+        cik = s2c.get(s); j = P["j"].get(s)
+        if t7_BOL_ONEMLI[0] <= top <= t7_BOL_ONEMLI[1] or cik is None or j is None:
+            sat["karar"] = "varsayilan (onemsiz ya da panel disi)"; rap.append(sat); continue
+        try:
+            js = _ham_json(cik)
+        except Exception as e:
+            sat["karar"] = f"varsayilan (companyfacts yok: {e})"; rap.append(sat); continue
+        pf = {x["accn"]: x for x in _ham_olgu(js, "dei", "EntityPublicFloat", "USD") if x.get("form") == "10-K"}
+        rr = []
+        for b in B[(B["cik"] == cik) & (B["form"] == "10-K")].itertuples(index=False):
+            x = pf.get(b.accn)
+            if not x or not (float(x["val"]) > 0):
+                continue
+            d = pd.Timestamp(x["end"])
+            ii = int(np.searchsorted(takv, d, side="right") - 1)
+            if ii < 0 or d < takv[0] or d > kes or not (np.isfinite(Cu0[ii, j]) and Cu0[ii, j] > 0):
+                continue
+            rr.append(float(x["val"]) / (float(Cu0[ii, j]) * _pay_gune(b.pay, b.pay_end, d, bc_.get(cik))))
+        sat["n_pf"] = len(rr)
+        if not rr:
+            sat["karar"] = "varsayilan (public float yok)"; rap.append(sat); continue
+        rr_ = np.array(rr)
+        S_, sc0, sc_en, degis = _bol_karar(rr_, o)
+        en = (S_, sc_en)
+        sat.update({"r_ortanca_varsayilan": float(np.median(rr_)), "skor_varsayilan": sc0,
+                    "en_iyi_islenmemis": [int(i) for i in en[0]], "skor_en_iyi": en[1]})
+        if degis:
+            sat["karar"] = "islenmemis: tablodan cikarildi"
+            sat["r_ortanca_duzeltilmis"] = float(np.median(rr_ * np.prod(o[list(en[0])])))
+            dus.extend(list(g.index[list(en[0])]))
+        else:
+            sat["karar"] = "varsayilan"
+        rap.append(sat)
+    return bl.drop(index=dus).reset_index(drop=True), rap
 
 
 # ------------------------------------------------------------------ OLAY KURUCU (getiri okumaz)
@@ -436,15 +587,28 @@ def t7_hazirla(yenile: bool = False) -> Dict[str, Any]:
     P = C.ia_panel_yukle()
     K = C.ia_kova(P, t7_ESIK)
     V = t7_veri_oku()
-    Cu = t7_kapanis(P, V["bolunme"])
+    Cu0 = t7_kapanis(P, V["bolunme"])
     takv = P["tarih"].to_numpy("datetime64[ns]")
     ab, s_ab = t7_accn_bilgi(V["cf"], V["acc"], takv)
     F, s_f = t7_ilk_bildirim(V["cf"], ab)
-    B, s_b = t7_bildirim_kur(F, V["cf"], ab, takv)
+    B_tum, s_b = t7_bildirim_kur(F, V["cf"], ab, takv)
+    bc = t7_bolunme_cik(V["sirket"], V["bolunme"])
+    B_tum, s_ps = t7_pay_sicrama(B_tum, bc)                       # U19
+    s_b.update(s_ps)
+    B = B_tum[~B_tum["pay_kuskulu"]].reset_index(drop=True)
+    s_b["bildirim_birincil"] = int(len(B))
+    bl_duz, bol_rap = t7_bolunme_duzelt(P, B, Cu0, V)              # U18
+    V["bolunme_ham"] = V["bolunme"]
+    if len(bl_duz) != len(V["bolunme"]):
+        V["bolunme"] = bl_duz
+        Cu = t7_kapanis(P, bl_duz)
+    else:
+        Cu = Cu0
     sk = V["sirket"]
     cik_j = {int(c): P["j"][s] for c, s in zip(sk["cik"], sk["sembol"]) if s in P["j"]}
     sic = {int(c): s for c, s in zip(sk["cik"], sk["sic"])}
-    Z = {"P": P, "K": K, "V": V, "Cu": Cu, "ab": ab, "F": F, "B": B, "cik_j": cik_j, "sic": sic,
+    Z = {"P": P, "K": K, "V": V, "Cu": Cu, "Cu0": Cu0, "ab": ab, "F": F, "B": B, "B_tum": B_tum, "bc": bc,
+         "bolunme_duzeltme": bol_rap, "cik_j": cik_j, "sic": sic,
          "say": {"accn": s_ab, "ilk": s_f, "bildirim": s_b}}
     _T7_BELLEK["Z"] = Z
     return Z
@@ -586,7 +750,7 @@ def t7_pd_saglama(Z: Dict[str, Any], veri: Dict[str, pd.DataFrame], semboller=("
                 pf_v = float(pfr[0]["val"]); pf_d = pd.Timestamp(pfr[0]["end"])
                 ii = int(np.searchsorted(takv, pf_d, side="right") - 1)
                 if 0 <= ii < len(takv):
-                    pd_pf = float(Cu[ii, j]) * float(b["pay"])
+                    pd_pf = float(Cu[ii, j]) * _pay_gune(b["pay"], b["pay_end"], pf_d, Z["bc"].get(int(b["cik"])))
             kay["satirlar"].append({
                 "accn": b["accn"], "end": str(pd.Timestamp(b["end"]).date()), "kg": str(d.date()),
                 "pay": float(b["pay"]), "pay_kaynak": b["pay_kaynak"], "pay_ham_json": pay_h,
@@ -625,7 +789,7 @@ def t7_pf_genis(Z: Dict[str, Any], n_cik: int = 400, seed: int = 7) -> Dict[str,
             ii = int(np.searchsorted(takv, d, side="right") - 1)
             if ii < 0 or d < takv[0] or not np.isfinite(Cu[ii, j]):
                 continue
-            pdv = float(Cu[ii, j]) * float(b.pay)
+            pdv = float(Cu[ii, j]) * _pay_gune(b.pay, b.pay_end, d, Z["bc"].get(int(cik)))
             if pdv > 0:
                 sat.append({"cik": int(cik), "sembol": P["sem"][j], "accn": b.accn, "pf": float(x["val"]), "pd": pdv,
                             "oran": float(x["val"]) / pdv})
@@ -703,19 +867,15 @@ def t7_olay() -> Dict[str, Any]:
     Z = t7_hazirla()
     P, K, B = Z["P"], Z["K"], Z["B"]
     O, A_, say = t7_olay_kur(B, Z["sic"], Z["cik_j"], P["sem"], Z["Cu"], P["gec"], K["ev"], P["ngec"], P["tarih"])
+    O = _olay_ek(O, P, Z["V"]["bolunme"])
+    O = t7_pf_kontrol(O, Z)                                         # U20 (bilgi kolu B5)
+    # B6 bilgi: U18 / U19 düzeltmeleri OLMADAN (ham tanım uygulaması; bilinen veri hatalarıyla)
+    O_ham, _, say_ham = t7_olay_kur(Z["B_tum"], Z["sic"], Z["cik_j"], P["sem"], Z["Cu0"], P["gec"], K["ev"],
+                                    P["ngec"], P["tarih"])
+    O_ham = _olay_ek(O_ham, P, Z["V"]["bolunme_ham"])
+    k1 = set(zip(O["sembol"], O["t"])); k0 = set(zip(O_ham["sembol"], O_ham["t"]))
     T = len(P["tarih"])
-    son = int(np.searchsorted(P["tarih"].to_numpy("datetime64[ns]"), np.datetime64(C.IA_KESIK), side="right") - 1)
-    r = O["satir"].to_numpy(np.int64); j = O["sembol"].map(P["j"]).to_numpy(np.int64)
-    ok_k = r + t7_H <= son
-    gg = ok_k & P["gec"][np.minimum(r + 1, T - 1), j]
-    giris = P["tarih"][np.minimum(r + 1, T - 1)]
-    O = O.assign(hucre=_hucre_ad(pd.Series(giris)), olculebilir=gg, kesik_asmaz=ok_k)
-    # B2 bilgi: PAY tarihinden sonra t'ye kadar bölünme
-    bl = Z["V"]["bolunme"]
-    blg = {s: g["tarih"].to_numpy("datetime64[ns]") for s, g in bl.groupby("sembol")}
-    O["pay_sonrasi_bolunme"] = [bool(((blg.get(s, np.array([], "datetime64[ns]")) > np.datetime64(pe, "ns")) &
-                                      (blg.get(s, np.array([], "datetime64[ns]")) <= np.datetime64(t, "ns"))).any())
-                                for s, pe, t in zip(O["sembol"], O["pay_end"], O["t"])]
+    ok_k = O["kesik_asmaz"].to_numpy(bool); gg = O["olculebilir"].to_numpy(bool)
     hs = {}
     for ad in ("2013-17", "2018-22", "2023-26"):
         m = O["hucre"] == ad
@@ -735,9 +895,31 @@ def t7_olay() -> Dict[str, Any]:
         "pay_sonrasi_bolunme_olculebilir": int((O["pay_sonrasi_bolunme"] & O["olculebilir"]).sum()),
         "gun_no_ortanca": float(O["gun_no"].median()) if len(O) else None,
         "gun_no_0_pay": float((O["gun_no"] == 0).mean()) if len(O) else None,
+        "veri_duzeltme": {
+            "U18_bolunme_islenmemis": [r for r in Z["bolunme_duzeltme"] if str(r.get("karar", "")).startswith("islenmemis")],
+            "U18_inceleme_sayisi": len(Z["bolunme_duzeltme"]),
+            "U18_varsayilan_kalan": [{k: r.get(k) for k in ("sembol", "carpim", "n_pf", "r_ortanca_varsayilan",
+                                                             "skor_varsayilan", "skor_en_iyi", "karar")}
+                                     for r in Z["bolunme_duzeltme"]
+                                     if not str(r.get("karar", "")).startswith("islenmemis")],
+            "U19_pay_kuskulu_bildirim": int(Z["B_tum"]["pay_kuskulu"].sum()),
+            "U19_ornek": Z["B_tum"].loc[Z["B_tum"]["pay_kuskulu"] & Z["B_tum"]["kg"].notna(),
+                                        ["cik", "accn", "end", "kg", "pay", "pay_oran_onceki"]]
+            .sort_values("pay_oran_onceki").head(25).astype(str).to_dict("records"),
+            "B6_ham_olay_say": say_ham, "B6_ham_olay": int(len(O_ham)),
+            "B6_ham_olculebilir": int(O_ham["olculebilir"].sum()),
+            "yalniz_hamda": sorted([f"{a} {pd.Timestamp(b).date()}" for a, b in k0 - k1]),
+            "yalniz_duzeltilmiste": sorted([f"{a} {pd.Timestamp(b).date()}" for a, b in k1 - k0]),
+        },
+        "U20_pf": {"pf_var": int(O["pf_pd"].notna().sum()), "pf_kusku": int(O["pf_kusku"].sum()),
+                   "pf_kusku_olculebilir": int((O["pf_kusku"] & O["olculebilir"]).sum()),
+                   "pf_pd_ortanca": float(O["pf_pd"].median()) if O["pf_pd"].notna().any() else None,
+                   "kuskulu": O.loc[O["pf_kusku"], ["sembol", "t", "oran", "pf_pd"]].astype(str).to_dict("records")},
+        "oran_ilk15": O.sort_values("oran", ascending=False).head(15)[
+            ["sembol", "t", "oran", "pd", "pay", "kapanis_ham", "pf_pd", "olculebilir"]].astype(str).to_dict("records"),
     }
     os.makedirs(t7_SCR, exist_ok=True)
-    pickle.dump({"O": O, "A": A_, "B": B}, open(_durum_yol(), "wb"))
+    pickle.dump({"O": O, "A": A_, "B": B, "O_ham": O_ham}, open(_durum_yol(), "wb"))
     O.to_csv(os.path.join(t7_SCR, "olay_tablo_V1.csv"), index=False)
     # sağlamalar
     _log.info("sağlamalar (K10, PD, frames, panel dışı)")
@@ -761,6 +943,57 @@ def t7_olay() -> Dict[str, Any]:
     _json_yaz(ozet, os.path.join(t7_SCR, "olay_ozet.json"))
     _log.info("olay: tekil %d, ölçülebilir %d (%.0f sn)", len(O), int(O["olculebilir"].sum()), time.time() - t0)
     return ozet
+
+
+def _olay_ek(O: pd.DataFrame, P: Dict[str, Any], bl: pd.DataFrame) -> pd.DataFrame:
+    """hücre (giriş günü yılı), ölçülebilirlik (t + 250 <= kesik ve giriş barı geçerli), B2 bilgisi."""
+    T = len(P["tarih"])
+    son = int(np.searchsorted(P["tarih"].to_numpy("datetime64[ns]"), np.datetime64(C.IA_KESIK), side="right") - 1)
+    r = O["satir"].to_numpy(np.int64); j = O["sembol"].map(P["j"]).to_numpy(np.int64)
+    ok_k = r + t7_H <= son
+    gg = ok_k & P["gec"][np.minimum(r + 1, T - 1), j]
+    giris = P["tarih"][np.minimum(r + 1, T - 1)]
+    O = O.assign(hucre=_hucre_ad(pd.Series(giris)), olculebilir=gg, kesik_asmaz=ok_k)
+    blg = {s: g["tarih"].to_numpy("datetime64[ns]") for s, g in bl.groupby("sembol")}
+    bos = np.array([], "datetime64[ns]")
+    O["pay_sonrasi_bolunme"] = [bool(((blg.get(s, bos) > np.datetime64(pe, "ns")) &
+                                      (blg.get(s, bos) <= np.datetime64(t, "ns"))).any())
+                                for s, pe, t in zip(O["sembol"], O["pay_end"], O["t"])]
+    return O
+
+
+def t7_pf_kontrol(O: pd.DataFrame, Z: Dict[str, Any]) -> pd.DataFrame:
+    """U20 (bilgi kolu B5; olay tanımını değiştirmez): olayın CIK'inin karar günü <= t olan EN SON 10-K'sının dei
+    EntityPublicFloat'ı / (public float günündeki düzeltilmiş-olmayan kapanış x aynı 10-K'nın PAY'ı). > 3 ise PD birimi
+    kuşkulu (PD fazla küçük). Yalnız t ve öncesinde bilinen 10-K kullanılır."""
+    P, B, Cu = Z["P"], Z["B"], Z["Cu"]
+    takv = P["tarih"]
+    pfv = np.full(len(O), np.nan)
+    jsn: Dict[int, Dict[str, Any]] = {}
+    for i, r in enumerate(O.itertuples(index=False)):
+        cik = int(r.cik); j = P["j"][r.sembol]
+        if cik not in jsn:
+            try:
+                js = _ham_json(cik)
+                jsn[cik] = {x["accn"]: x for x in _ham_olgu(js, "dei", "EntityPublicFloat", "USD")
+                            if x.get("form") == "10-K"}
+            except Exception:
+                jsn[cik] = {}
+        bk = B[(B["cik"] == cik) & (B["form"] == "10-K") & (B["kg"] <= r.t)].sort_values("kg")
+        for b in bk.iloc[::-1].itertuples(index=False):
+            x = jsn[cik].get(b.accn)
+            if not x or not (float(x["val"]) > 0):
+                continue
+            d = pd.Timestamp(x["end"])
+            ii = int(np.searchsorted(takv, d, side="right") - 1)
+            if ii < 0 or d < takv[0] or not (np.isfinite(Cu[ii, j]) and Cu[ii, j] > 0):
+                continue
+            pfv[i] = float(x["val"]) / (float(Cu[ii, j]) * _pay_gune(b.pay, b.pay_end, d, Z["bc"].get(cik)))
+            break
+    O = O.copy()
+    O["pf_pd"] = pfv
+    O["pf_kusku"] = np.nan_to_num(pfv, nan=0.0) > t7_PF_KUSKU
+    return O
 
 
 # ------------------------------------------------------------------ KOMUT: test (sentetik + kesme + gömülü etki)
@@ -893,6 +1126,55 @@ def t7_carpan_test() -> Dict[str, Any]:
     return {"gecti": bool(ok), "x": Fm[:, 0].tolist(), "y": Fm[:, 1].tolist()}
 
 
+def t7_pay_sicrama_test() -> Dict[str, Any]:
+    """U19 yapay: CIK 1: 100 M, 101 M, 15 (yazım hatası -> kuşkulu), 103 M (önceki 15'e göre büyük -> kuşkusuz),
+    1:20 ters bölünme sonrası 5,2 M (bölünmeyle düzeltilmiş oran ~1 -> kuşkusuz), 0,4 M (gerçek 1/13 düşüş -> kuşkulu).
+    CIK 2: tek satır (önceki yok -> kuşkusuz). CIK 3: 50 M, 51 M, 5e16 (yukarı yazım hatası; kuşkusuz), 52 M
+    (karşılaştırma satırları c1, c2 -> ~1 -> kuşkusuz). CIK 4: 40 M, 4e10, 4e10 (art arda iki bin kat yukarı hata),
+    41 M (karşılaştırma yalnız 40 M -> kuşkusuz). Sıra kabul anahtarına göre (satırlar karışık verilir)."""
+    d = pd.to_datetime
+    B = pd.DataFrame({
+        "cik": [1, 1, 1, 1, 1, 1, 2, 3, 3, 3, 3, 4, 4, 4, 4],
+        "accn": ["a3", "a1", "a2", "a4", "a5", "a6", "b1", "c1", "c2", "c3", "c4", "e1", "e2", "e3", "e4"],
+        "kkey": [3, 1, 2, 4, 5, 6, 1, 1, 2, 3, 4, 1, 2, 3, 4],
+        "kg": d(["2020-07-01", "2020-01-02", "2020-04-01", "2020-10-01", "2021-01-04", "2021-04-01", "2020-01-02",
+                 "2020-01-02", "2020-04-01", "2020-07-01", "2020-10-01",
+                 "2020-01-02", "2020-04-01", "2020-07-01", "2020-10-01"]),
+        "end": d(["2020-06-30", "2019-12-31", "2020-03-31", "2020-09-30", "2020-12-31", "2021-03-31", "2019-12-31",
+                  "2019-12-31", "2020-03-31", "2020-06-30", "2020-09-30",
+                  "2019-12-31", "2020-03-31", "2020-06-30", "2020-09-30"]),
+        "pay": [15.0, 100e6, 101e6, 103e6, 5.2e6, 0.4e6, 7.0, 50e6, 51e6, 5e16, 52e6, 40e6, 4e10, 4e10, 41e6],
+        "pay_end": d(["2020-06-30", "2019-12-31", "2020-03-31", "2020-09-30", "2020-12-31", "2021-03-31",
+                      "2019-12-31", "2019-12-31", "2020-03-31", "2020-06-30", "2020-09-30",
+                      "2019-12-31", "2020-03-31", "2020-06-30", "2020-09-30"])})
+    bc = {1: (np.array(["2020-11-15"], dtype="datetime64[ns]"), np.array([0.05]))}
+    Bs, say = t7_pay_sicrama(B, bc)
+    gor = dict(zip(Bs["accn"], Bs["pay_kuskulu"]))
+    bek = {"a1": False, "a2": False, "a3": True, "a4": False, "a5": False, "a6": True, "b1": False,
+           "c1": False, "c2": False, "c3": False, "c4": False, "e1": False, "e2": False, "e3": False, "e4": False}
+    q5 = float(Bs.loc[Bs["accn"] == "a5", "pay_oran_onceki"].iloc[0])
+    # a5'in öncekileri a4 (103 M), a3 (15), a2 (101 M); bölünme 2020-11-15 hepsiyle a5 arasında -> ortanca
+    q5_bek = float(np.median([(5.2e6 / 103e6) / 0.05, (5.2e6 / 15.0) / 0.05, (5.2e6 / 101e6) / 0.05]))
+    ok = gor == bek and abs(q5 - q5_bek) < 1e-9 and say["pay_kuskulu"] == 2
+    return {"gecti": bool(ok), "gorulen": {k: bool(v) for k, v in gor.items()}, "beklenen": bek, "q_a5": q5}
+
+
+def t7_bol_karar_test() -> Dict[str, Any]:
+    """U18 yapay: (1) fiyata işlenmemiş 1:30 -> PF / PD ~ 30 -> değiş; (2) işlenmiş -> r ~ 0,8 -> varsayılan;
+    (3) iki bölünmeden yalnız biri işlenmemiş (1:10) -> yalnız o; (4) gürültülü ama iyileşme < ln 3 -> varsayılan."""
+    rng = np.random.default_rng(1)
+    g = lambda m, n=6: m * np.exp(rng.normal(0, 0.2, n))
+    a = _bol_karar(g(0.8 * 30), np.array([1 / 30]))
+    b = _bol_karar(g(0.8), np.array([1 / 30]))
+    c = _bol_karar(g(0.8 * 10), np.array([0.25, 0.1]))
+    d_ = _bol_karar(g(0.8 * 2.5), np.array([0.4]))
+    ok = a[3] and a[0] == (0,) and not b[3] and c[3] and c[0] == (1,) and not d_[3]
+    return {"gecti": bool(ok), "durumlar": {"islenmemis": [list(a[0]), a[1], a[2], a[3]],
+                                            "islenmis": [list(b[0]), b[1], b[2], b[3]],
+                                            "biri_islenmemis": [list(c[0]), c[1], c[2], c[3]],
+                                            "zayif": [list(d_[0]), d_[1], d_[2], d_[3]]}}
+
+
 def t7_test_yapay() -> Dict[str, Any]:
     """(a) bilinen cevaplı yapay sınamalar (veri gerektirmez)."""
     R: Dict[str, Any] = {}
@@ -922,7 +1204,10 @@ def t7_test_yapay() -> Dict[str, Any]:
     ok2 &= len(oP) == 1 and abs(float(oP["oran"].iloc[0]) - 1.0) < 1e-12
     R["a2_olay"] = {"gecti": bool(ok2), "gorulen": gor2, "beklenen": Y["bek"], "sayim": so}
     R["a3_carpan"] = t7_carpan_test()
-    R["gecti"] = bool(R["a1_bildirim"]["gecti"] and R["a2_olay"]["gecti"] and R["a3_carpan"]["gecti"])
+    R["a4_pay_sicrama"] = t7_pay_sicrama_test()
+    R["a5_bolunme_karar"] = t7_bol_karar_test()
+    R["gecti"] = bool(R["a1_bildirim"]["gecti"] and R["a2_olay"]["gecti"] and R["a3_carpan"]["gecti"]
+                      and R["a4_pay_sicrama"]["gecti"] and R["a5_bolunme_karar"]["gecti"])
     return R
 
 
@@ -946,6 +1231,8 @@ def t7_kesme(Z: Dict[str, Any], kesimler=("2016-06-30", "2020-03-16", "2024-11-2
         ab_k, _ = t7_accn_bilgi(cf_k, V["acc"], takv)
         F_k, _ = t7_ilk_bildirim(cf_k, ab_k)
         B_k, _ = t7_bildirim_kur(F_k, cf_k, ab_k, takv)
+        B_k, _ = t7_pay_sicrama(B_k, Z["bc"])
+        B_k = B_k[~B_k["pay_kuskulu"]].reset_index(drop=True)
         Cu_k = Z["Cu"].copy(); Cu_k[c:] = rng.uniform(0.01, 100, size=Cu_k[c:].shape)
         g_k = P["gec"].copy(); g_k[c:] = rng.random(g_k[c:].shape) < 0.5
         e_k = K["ev"].copy(); e_k[c:] = rng.random(e_k[c:].shape) < 0.5
@@ -1047,7 +1334,9 @@ def t7_kalibrasyon(tekrar: int = t7_TEKRAR, seed: int = 7250) -> Dict[str, Any]:
     uygun_gun = {a: g[(g >= C.IA_MIN_GECERLI + 60) & (g + t7_H <= son)].to_numpy() for a, g in gun_ay.groupby(level=0)}
     rng = np.random.default_rng(seed)
     etkiler = (0.05, 0.10, 0.20)
-    R: Dict[str, Any] = {"tekrar": tekrar, "h": t7_H, "esik": t7_ESIK, "kaynak": "T7 (T5 dosyası yoktu)", "nler": {}}
+    R: Dict[str, Any] = {"tekrar": tekrar, "h": t7_H, "esik": t7_ESIK, "nler": {},
+                         "kaynak": "T7 (U21: T5 dosyası eşik 500 bin $ ve N1 aylarıyla; bu sınama eşik 200 bin $ ve V1 "
+                                   "ölçülebilir olay aylarıyla, ek ve ihtiyatlı)"}
     for n in (100, 300):
         kay = {"yanlis_aday_yukari": 0, "yanlis_aday_kacinma": 0, "yanlis_aralik_yukari": 0, "gecerli": 0,
                "yakala": {str(e): {"aday": 0, "aralik": 0} for e in etkiler}, "n_olculen": []}
@@ -1159,7 +1448,9 @@ def t7_pl2(s: pd.DataFrame, P, K, haric: pd.DataFrame, h: int = t7_H, tekrar: in
 # ------------------------------------------------------------------ KOMUT: plasebo (gerçek sonuçtan önce)
 def _olaylar_ve_haric(tab) -> Tuple[pd.DataFrame, pd.DataFrame]:
     O = tab["O"]
-    ol = O[["sembol", "t", "cik", "accn", "oran", "nn", "pd", "pay_kaynak", "pay_sonrasi_bolunme", "gun_no"]].copy()
+    sut = ["sembol", "t", "cik", "accn", "oran", "nn", "pd", "pay_kaynak", "pay_sonrasi_bolunme", "gun_no"]
+    sut += [c for c in ("pf_pd", "pf_kusku") if c in O.columns]
+    ol = O[sut].copy()
     return ol, O[["sembol", "t"]].copy()
 
 
@@ -1262,6 +1553,10 @@ def t7_kos(zorla: bool = False) -> Dict[str, Any]:
     kal = t7_kalibrasyon_oku()
     if kal is None:
         raise T7Hata("ufuk 250 kalibrasyonu yok (T5 dosyası ya da `kalibrasyon` komutu)")
+    kal7 = None
+    if os.path.exists(t7_KAL_T7):
+        kal7 = {"kaynak": "T7", "yol": os.path.relpath(t7_KAL_T7, t7_REPO),
+                "veri": json.load(open(t7_KAL_T7, encoding="utf-8"))}
     open(isaret, "w").write(time.strftime("%Y-%m-%d %H:%M:%S"))
     Z = t7_hazirla(); P, K = Z["P"], Z["K"]
     tab = _tablo_oku()
@@ -1277,13 +1572,20 @@ def t7_kos(zorla: bool = False) -> Dict[str, Any]:
     pl1 = PLJ["pl1"]; pl2 = dict(PLJ["pl2"]); pl2.update(GZ)
     mek = C.ia_oneri_karar(ist, pl1, pl2, anlamli=t7_ANLAMLI, min_n=100)
     kal_y = _kal_yanlis(kal["veri"])
-    kal_kusur = any(v is not None and v > 0.05 for v in kal_y.values())
+    kal7_y = _kal_yanlis(kal7["veri"]) if kal7 else {}
+    # U21: T5 dosyası (iş tanımı) VE varsa T7'nin kendi sınaması; biri > %5 ise kusurlu (ihtiyatlı)
+    kal_kusur = any(v is not None and v > 0.05 for v in list(kal_y.values()) + list(kal7_y.values()))
+    pl1_kusur = not bool(pl1.get("temiz", False))
     if kal_kusur:
-        oneri = "ÖLÇÜLEMEDİ (CETVEL KUSURLU)"
+        oneri = "ÖLÇÜLEMEDİ (CETVEL KUSURLU: kalibrasyon)"
+    elif pl1_kusur:
+        oneri = "ÖLÇÜLEMEDİ (CETVEL KUSURLU: PL1)"   # iş tanımı SIRA (5): gerçek sonuç yazılır, karar verilmez
     elif mek["karar"] == "ADAY":
         oneri = "EMARE"            # ön kayıtlı karar tavanı: ADAY yazılmaz
     else:
         oneri = mek["karar"]
+    # BİLGİ (karar değil): PL1 şartı dışarıda bırakılsaydı mekanik karar ne olurdu
+    mek_bilgi = C.ia_oneri_karar(ist, dict(pl1, temiz=True), pl2, anlamli=t7_ANLAMLI, min_n=100)
     doz = C.ia_doz(s, "oran")
     ot = C.ia_olasilik(ol[["sembol", "t"]], esik=t7_ESIK, ufuk=250, haric=haric, haric_geri=t7_HARIC_GERI, P=P)
     port = t7_portfoy(s, P, K, haric)
@@ -1302,6 +1604,11 @@ def t7_kos(zorla: bool = False) -> Dict[str, Any]:
     iB = C.ia_karar_istatistigi(sB, yon="yukari") if len(sB) >= 10 else {"n": int(len(sB))}
     m_b4 = s["pay_kaynak"] == "ayni_accn"
     i_b4 = C.ia_karar_istatistigi(s[m_b4], yon="yukari") if m_b4.sum() >= 10 else {"n": int(m_b4.sum())}
+    m_b5 = ~s["pf_kusku"].astype(bool)
+    i_b5 = C.ia_karar_istatistigi(s[m_b5], yon="yukari") if m_b5.sum() >= 10 else {"n": int(m_b5.sum())}
+    ol_h, haric_h = _olaylar_ve_haric({"O": tab["O_ham"]})
+    s_h = C.ia_satirlar(ol_h, h=t7_H, esik=t7_ESIK, haric=haric_h, haric_geri=t7_HARIC_GERI, P=P)
+    i_b6 = C.ia_karar_istatistigi(s_h, yon="yukari") if len(s_h) >= 10 else {"n": int(len(s_h))}
     kayit = {
         "kod": "V1", "ad": "NET NAKİT > PİYASA DEĞERİ", "yon": "yukari", "ufuk": t7_H, "esik_dv20": t7_ESIK,
         "n": ist["n"], "olay_tekil": OZ["olay_tekil"], "olculebilir": OZ["olculebilir"],
@@ -1316,11 +1623,19 @@ def t7_kos(zorla: bool = False) -> Dict[str, Any]:
                                                     "yanlilik_ayni_sirket", "olay_pl2_yok", "aday_gun_ortanca")},
         "doz_rho": doz.get("rho"), "doz": doz, "mutlak": mutlak, "olasilik": ot,
         "portfoy": port, "kullanilabilir_sartlari": kullan,
-        "kalibrasyon": {"kaynak": kal["kaynak"], "yol": kal["yol"], "yanlis_aday_yukari": kal_y, "kusur": kal_kusur},
+        "kalibrasyon": {"kaynak": kal["kaynak"], "yol": kal["yol"], "yanlis_aday_yukari": kal_y,
+                        "t7_kendi": ({"yol": kal7["yol"], "yanlis_aday_yukari": kal7_y,
+                                      "yakala": {n: v.get("yakala") for n, v in kal7["veri"].get("nler", {}).items()}}
+                                     if kal7 else None),
+                        "t5_yakala": {n: v.get("yakala") for n, v in kal["veri"].get("nler", {}).items()},
+                        "kusur": kal_kusur},
         "mekanik_karar": mek["karar"], "mekanik_neden": mek["neden"],
+        "bilgi_pl1_disarida_mekanik_karar": {"karar": mek_bilgi["karar"], "neden": mek_bilgi["neden"],
+                                             "not": "BİLGİ; karar değildir (PL1 iş tanımı şartı)"},
         "oneri_karar": oneri, "karar_tavani": "EMARE (ön kayıt; ADAY yazılmaz)",
         "bilgi": {"B1_h60": _ist_ozet(i60), "B2_pay_sonrasi_bolunme_haric": _ist_ozet(i_b2),
                   "B3_evren_5M": _ist_ozet(iB), "B4_pay_ayni_accn": _ist_ozet(i_b4),
+                  "B5_pf_kuskulu_haric": _ist_ozet(i_b5), "B6_duzeltmesiz_ham": _ist_ozet(i_b6),
                   "B1_mutlak": {"olay_r_ort": float(s60["r"].mean()), "olay_r_ortanca": float(s60["r"].median()),
                                 "es_r_ort": float(s60["es_ort"].mean())} if len(s60) else None},
     }
@@ -1331,6 +1646,9 @@ def t7_kos(zorla: bool = False) -> Dict[str, Any]:
                                                   "giris_gecersiz", "sembol", "yil_olculebilir",
                                                   "oran_dagilim_olculebilir", "pay_kaynak", "borc_yol",
                                                   "pay_sonrasi_bolunme_olculebilir", "gun_no_ortanca", "gun_no_0_pay")},
+             "veri_duzeltme": {k: v for k, v in (OZ.get("veri_duzeltme") or {}).items()
+                               if k not in ("U19_ornek", "U18_varsayilan_kalan")},
+             "U20_pf": {k: v for k, v in (OZ.get("U20_pf") or {}).items() if k != "kuskulu"},
              "panel_disi": OZ.get("panel_disi"), "frames_saglama": {k: v for k, v in (OZ.get("frames_saglama") or {})
                                                                     .items() if k != "satirlar"}}
     _json_yaz(sonuc, t7_SONUC)
