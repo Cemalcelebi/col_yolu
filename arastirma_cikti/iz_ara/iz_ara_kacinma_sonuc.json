@@ -1133,5 +1133,517 @@
    }
   ],
   "gecti": true
+ },
+ "ileri_test": {
+  "panel_gun": 3503,
+  "son_gun": "2026-12-04",
+  "takvim_son": "2026-12-04",
+  "E2": {
+   "aday_olay": 96,
+   "n": 48,
+   "sirket": 48,
+   "fark_ort": -0.231539048588537,
+   "fark_medyan": -0.2506289467588763,
+   "ci_alt": -0.28983540250044415,
+   "ci_ust": -0.15138298463164684,
+   "p": 0.0079960019990005,
+   "sira_ort": -0.17763540352336613,
+   "mutlak": {
+    "olay_r": -0.41214973399665084,
+    "es_r": -0.18061068540811376,
+    "olay_arti_pay": 0.125
+   },
+   "sayim": {
+    "sembol_yok": 0,
+    "t_takvimde_degil_kaydirildi": 0,
+    "t_takvim_disi": 0,
+    "eslesmedi": 0,
+    "kesik_asan": 0,
+    "pencere_hatali": 0,
+    "evren_disi": 46,
+    "giris_gecersiz": 0,
+    "r_yok": 0,
+    "sicrama_atilan": 2,
+    "es_yetersiz": 0,
+    "kova_lik_dustu": 0,
+    "kova_mom_dustu": 0,
+    "olculen": 48,
+    "girdi": 96
+   },
+   "yon_tuttu": true
+  },
+  "S2": {
+   "aday_olay": 56,
+   "n": 19,
+   "sirket": 19,
+   "fark_ort": -0.09599355541013722,
+   "fark_medyan": -0.129643275675847,
+   "ci_alt": -0.221852917083437,
+   "ci_ust": 0.6162909611348591,
+   "p": 0.5937031484257871,
+   "sira_ort": -0.09676615442572827,
+   "mutlak": {
+    "olay_r": -0.28867521806652485,
+    "es_r": -0.1926816626563876,
+    "olay_arti_pay": 0.2631578947368421
+   },
+   "sayim": {
+    "sembol_yok": 0,
+    "t_takvimde_degil_kaydirildi": 0,
+    "t_takvim_disi": 0,
+    "eslesmedi": 0,
+    "kesik_asan": 0,
+    "pencere_hatali": 0,
+    "evren_disi": 37,
+    "giris_gecersiz": 0,
+    "r_yok": 0,
+    "sicrama_atilan": 0,
+    "es_yetersiz": 0,
+    "kova_lik_dustu": 0,
+    "kova_mom_dustu": 0,
+    "olculen": 19,
+    "girdi": 56
+   },
+   "yon_tuttu": true
+  },
+  "durum_sayim": {
+   "sic_atilan": 25,
+   "k1_yok": 0,
+   "k2_yok": 0,
+   "lik_dustu": 13,
+   "mom_dustu": 0,
+   "uygun": 11566,
+   "olculmeyen_f_yok": 0,
+   "satir": 11566
+  },
+  "durum_karar_gunleri": [
+   "2026-06-01",
+   "2026-07-01",
+   "2026-08-03",
+   "2026-09-01"
+  ],
+  "durum_D1": {
+   "ad": "TB",
+   "n": 711,
+   "sirket": 262,
+   "F1": {
+    "ort": -0.18574131130264693,
+    "medyan": -0.19989928899898468,
+    "ay_alt": -0.2221993253887621,
+    "ay_ust": -0.149977397354928,
+    "sirket_alt": -0.2302064918315896,
+    "sirket_ust": -0.14135865161472974,
+    "yon_tuttu": true
+   },
+   "F2": {
+    "ort": -0.19005683959351446,
+    "medyan": -0.20302300416638927,
+    "ay_alt": -0.22695314957282822,
+    "ay_ust": -0.14954146717104225,
+    "sirket_alt": -0.23513135287523035,
+    "sirket_ust": -0.1463801558357616,
+    "yon_tuttu": true
+   },
+   "mutlak": {
+    "isaretli_r": -0.3007336793645377,
+    "k1_r": -0.11499236806189077,
+    "k2_r": -0.11067683977102322,
+    "isaretli_r_medyan": -0.312423878843171,
+    "isaretli_arti_pay": 0.20253164556962025
+   },
+   "ay_ay": {
+    "2026-06": {
+     "n": 182,
+     "F1": -0.17182357426616898,
+     "F2": -0.1779381105706857
+    },
+    "2026-07": {
+     "n": 181,
+     "F1": -0.13646770350073462,
+     "F2": -0.1313037611921534
+    },
+    "2026-08": {
+     "n": 161,
+     "F1": -0.19554114743459894,
+     "F2": -0.2110512457209596
+    },
+    "2026-09": {
+     "n": 187,
+     "F1": -0.2385422606905658,
+     "F2": -0.24064409353085403
+    }
+   }
+  },
+  "durum_D2": {
+   "ad": "GB",
+   "n": 582,
+   "sirket": 201,
+   "F1": {
+    "ort": -0.17205228372398018,
+    "medyan": -0.174159063812447,
+    "ay_alt": -0.18829856445196683,
+    "ay_ust": -0.15688549008755415,
+    "sirket_alt": -0.21757563412058992,
+    "sirket_ust": -0.12431362635437754,
+    "yon_tuttu": true
+   },
+   "F2": {
+    "ort": -0.18238041319641735,
+    "medyan": -0.16144263651920948,
+    "ay_alt": -0.21138428224466102,
+    "ay_ust": -0.16654728500576504,
+    "sirket_alt": -0.22854210210274342,
+    "sirket_ust": -0.13503911841749833,
+    "yon_tuttu": true
+   },
+   "mutlak": {
+    "isaretli_r": -0.2760749210056566,
+    "k1_r": -0.10402263728167646,
+    "k2_r": -0.09369450780923928,
+    "isaretli_r_medyan": -0.26883376903629336,
+    "isaretli_arti_pay": 0.21649484536082475
+   },
+   "ay_ay": {
+    "2026-06": {
+     "n": 148,
+     "F1": -0.16419139917064937,
+     "F2": -0.17284571651605357
+    },
+    "2026-07": {
+     "n": 153,
+     "F1": -0.14981833620325288,
+     "F2": -0.16451641820070473
+    },
+    "2026-08": {
+     "n": 138,
+     "F1": -0.1900164394560657,
+     "F2": -0.22589790854726471
+    },
+    "2026-09": {
+     "n": 143,
+     "F1": -0.18664075500745186,
+     "F2": -0.16936581169027
+    }
+   }
+  },
+  "durum_D3": {
+   "ad": "KS",
+   "n": 1079,
+   "sirket": 370,
+   "F1": {
+    "ort": -0.15687093244938172,
+    "medyan": -0.16105080090548862,
+    "ay_alt": -0.18397245210377117,
+    "ay_ust": -0.12891983930363124,
+    "sirket_alt": -0.19032626380850584,
+    "sirket_ust": -0.1229987158022494,
+    "yon_tuttu": true
+   },
+   "F2": {
+    "ort": -0.16300290043176152,
+    "medyan": -0.15634663259089598,
+    "ay_alt": -0.19111304223404,
+    "ay_ust": -0.13450217206710074,
+    "sirket_alt": -0.1976497447814196,
+    "sirket_ust": -0.12841136763472372,
+    "yon_tuttu": true
+   },
+   "mutlak": {
+    "isaretli_r": -0.2614383050564999,
+    "k1_r": -0.10456737260711818,
+    "k2_r": -0.09843540462473835,
+    "isaretli_r_medyan": -0.2612612772254951,
+    "isaretli_arti_pay": 0.22150139017608897
+   },
+   "ay_ay": {
+    "2026-06": {
+     "n": 273,
+     "F1": -0.14690203792683243,
+     "F2": -0.155392803032996
+    },
+    "2026-07": {
+     "n": 281,
+     "F1": -0.11673599892001704,
+     "F2": -0.11787739204623414
+    },
+    "2026-08": {
+     "n": 252,
+     "F1": -0.169677686301198,
+     "F2": -0.19011601951785703
+    },
+    "2026-09": {
+     "n": 273,
+     "F1": -0.19632925682941724,
+     "F2": -0.19203337089513195
+    }
+   }
+  },
+  "indirme": {
+   "sembol": 3749,
+   "inen": 3747,
+   "hata": 0,
+   "hata_ornek": []
+  },
+  "birlestirme": {
+   "sembol": 3749,
+   "uyumsuz": 4,
+   "uyumsuz_ornek": {
+    "AHT": "yeni veri yok",
+    "MITI": "yeni veri yok",
+    "ORIB": "ortak gün 2",
+    "TGL": "ortak gün 0"
+   },
+   "olcek_1_disinda": 0
+  },
+  "eylem_ortusme": {
+   "eski_bolunme": 123,
+   "yeni_bolunme": 123,
+   "yalniz_eski": 0,
+   "yalniz_yeni": 0,
+   "sonradan_bolunme_eylul_15e_kadar": 13,
+   "sonradan_bolunme_aralik_4e_kadar_bilgi": 93
+  },
+  "not": "2026-08-31 sonrası ABD verisi kullanıldı (fon krizi bir BIST olayıdır)."
+ },
+ "cemal_adlari": {
+  "tarih": "2026-12-04",
+  "tb_pencere_bas": "2024-12-06",
+  "gb_pencere_bas": "2025-12-08",
+  "adlar": [
+   {
+    "ad": "DGXX",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": true,
+    "RS_son": "2026-05-11",
+    "RS_sayi": 1,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "QMLS",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "LMB",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "DCTH",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "EMPD",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": true,
+    "TB2": false,
+    "TB_son": "2025-06-12",
+    "TB_oranlar": [
+     "2025-06-12 0.125"
+    ],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": true,
+    "RS_son": "2026-03-24",
+    "RS_sayi": 1,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "COLL",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "ASPN",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "ALGT",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "ECHO",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "PLOW",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   },
+   {
+    "ad": "JANX",
+    "panelde": true,
+    "yahoo_bolunme_kaynak": "yfinance splits (2026-12-08)",
+    "TB": false,
+    "TB2": false,
+    "TB_son": null,
+    "TB_oranlar": [],
+    "GB": false,
+    "GB_son": null,
+    "GB_sayi": 0,
+    "GZ": false,
+    "GZ_son": null,
+    "GZ_sayi": 0,
+    "RS": false,
+    "RS_son": null,
+    "RS_sayi": 0,
+    "KU": false,
+    "KU_son": null,
+    "KU_sayi": 0
+   }
+  ],
+  "sec_son_kabul": "2026-12-07 15:52:11-05:00"
  }
 }
