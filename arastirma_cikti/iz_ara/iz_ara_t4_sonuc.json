@@ -1,0 +1,985 @@
+{
+ "K1": {
+  "kod": "K1",
+  "ad": "ANLATI RÜZGÂRI",
+  "yon": "yukarı",
+  "ufuk": 15,
+  "n": 3044,
+  "olay_ham": 3076,
+  "olcu_disi": 32,
+  "u13_son_fiyat": 1,
+  "hucre_sayilari": {
+   "2019-21": 884,
+   "2022-23": 754,
+   "2024-26": 1406
+  },
+  "fark_ort": 0.011013302148030034,
+  "fark_medyan": 0.015207373271889368,
+  "ci_alt": -0.0020801614571365084,
+  "ci_ust": 0.0249564024197655,
+  "p": 0.11,
+  "sira_ort": 0.011013302148030034,
+  "ham_fark_ort": 0.01063377238884253,
+  "ham_fark_medyan": -0.028219165203947703,
+  "ilk10_pay": 0.14914469215479573,
+  "ilk10_pay_ham": 0.8782969996351009,
+  "ilk10_haric_isaret": 1.0,
+  "ilk10_haric_ort": 0.009401612306724913,
+  "hucreler": {
+   "2019-21": {
+    "n": 884,
+    "ort": 0.006186511149060499,
+    "alt": -0.017629951355885142,
+    "ust": 0.030544207338386087,
+    "ham_fark": -0.0037336470932692774
+   },
+   "2022-23": {
+    "n": 754,
+    "ort": 0.00903229689461053,
+    "alt": -0.021050821912367523,
+    "ust": 0.04061007688345776,
+    "ham_fark": 0.005356114839603665
+   },
+   "2024-26": {
+    "n": 1406,
+    "ort": 0.015110429604763583,
+    "alt": -0.005059579616374922,
+    "ust": 0.03583522132827302,
+    "ham_fark": 0.022497323323631253
+   }
+  },
+  "ters_hucre": [],
+  "ay_kume": 81,
+  "es_n_medyan": 68.0,
+  "mutlak": {
+   "olay_r": 0.042719571436438064,
+   "es_r": 0.032085799047595544,
+   "olay_arti_pay": 0.4740473061760841,
+   "olay_r_medyan": -0.012706884956878883,
+   "es_arti_pay": null
+  },
+  "doz_rho": 0.008040830012043754,
+  "pl1": {
+   "pay": 0.33,
+   "yanlilik": 0.0070431136998117564,
+   "tekrar": 200,
+   "kusurlu": true
+  },
+  "pl2": {
+   "ort": -0.010260965569396634,
+   "sd": 0.006310729828348167,
+   "gercek_eksi_pl2": 0.021274267717426666,
+   "alt": 0.0029344586894350594,
+   "ust": 0.03963417916201192,
+   "gercek_ustu_pay": 0.0,
+   "tekrar": 200,
+   "n_ort": 2525.01
+  },
+  "olasilik": {
+   "n": 2951,
+   "p100": {
+    "olay": 0.2050152490681125,
+    "es": 0.17968831769673274,
+    "kat": 1.140949237524306,
+    "alt": 1.0512561173766506,
+    "ust": 1.2583067337990665,
+    "n": 2951
+   },
+   "p50": {
+    "olay": 0.2351745171128431,
+    "es": 0.2403951962731205,
+    "kat": 0.9782829306025482,
+    "alt": 0.9177811911784611,
+    "ust": 1.0443023057036784,
+    "n": 2951
+   },
+   "p100_son": {
+    "olay": 0.10674347678752966,
+    "es": 0.09042476120542041,
+    "kat": 1.1804673339975715,
+    "alt": 1.0283256322511904,
+    "ust": 1.3930550064699179,
+    "n": 2951
+   },
+   "p50_son": {
+    "olay": 0.16502880379532361,
+    "es": 0.16673334192103623,
+    "kat": 0.9897768610280728,
+    "alt": 0.8939355068273058,
+    "ust": 1.0767272469888889,
+    "n": 2951
+   }
+  },
+  "olasilik_kisa": {
+   "n": 2951,
+   "p100_olay": 0.2050152490681125,
+   "p100_es": 0.17968831769673274,
+   "kat100": 1.140949237524306,
+   "kat100_alt": 1.0512561173766506,
+   "kat100_ust": 1.2583067337990665,
+   "p50_olay": 0.2351745171128431,
+   "p50_es": 0.2403951962731205,
+   "kat50": 0.9782829306025482,
+   "kat50_alt": 0.9177811911784611,
+   "kat50_ust": 1.0443023057036784
+  },
+  "oneri_karar": "ÖLÇÜLEMEDİ (CETVEL KUSURLU)",
+  "B_evreni_bilgi": {
+   "n": 1627,
+   "ort": 0.002062971395919025,
+   "alt": -0.015671769735994132,
+   "ust": 0.02114735204267037
+  }
+ },
+ "K2": {
+  "kod": "K2",
+  "ad": "RÜZGÂR + HACİM",
+  "yon": "yukarı",
+  "ufuk": 15,
+  "n": 1209,
+  "olay_ham": 1214,
+  "olcu_disi": 5,
+  "u13_son_fiyat": 1,
+  "hucre_sayilari": {
+   "2019-21": 340,
+   "2022-23": 315,
+   "2024-26": 554
+  },
+  "fark_ort": -0.0060254669004943555,
+  "fark_medyan": 0.0,
+  "ci_alt": -0.027923706823945817,
+  "ci_ust": 0.013947582418081148,
+  "p": 0.545,
+  "sira_ort": -0.0060254669004943555,
+  "ham_fark_ort": 0.012206632838833161,
+  "ham_fark_medyan": -0.0376047360340116,
+  "ilk10_pay": -0.6863616322579604,
+  "ilk10_pay_ham": 1.119045379376792,
+  "ilk10_haric_isaret": -1.0,
+  "ilk10_haric_ort": -0.010245862787904627,
+  "hucreler": {
+   "2019-21": {
+    "n": 340,
+    "ort": 0.010935078226442144,
+    "alt": -0.02895246441584769,
+    "ust": 0.04301048329210676,
+    "ham_fark": 0.00942349862830771
+   },
+   "2022-23": {
+    "n": 315,
+    "ort": -0.030726531427866733,
+    "alt": -0.07591696625678125,
+    "ust": 0.004354328321691196,
+    "ham_fark": -0.013811569134556721
+   },
+   "2024-26": {
+    "n": 554,
+    "ort": -0.0023896366063357044,
+    "alt": -0.03602253139594927,
+    "ust": 0.03172682394659662,
+    "ham_fark": 0.028708436544963963
+   }
+  },
+  "ters_hucre": [],
+  "ay_kume": 79,
+  "es_n_medyan": 70.0,
+  "mutlak": {
+   "olay_r": 0.06401196352162337,
+   "es_r": 0.05180533068279022,
+   "olay_arti_pay": 0.49793217535153017,
+   "olay_r_medyan": -0.0006915629322267192,
+   "es_arti_pay": null
+  },
+  "doz_rho": -0.06055783342034802,
+  "pl1": {
+   "pay": 0.0,
+   "yanlilik": -0.013393476078086821,
+   "tekrar": 200,
+   "kusurlu": true
+  },
+  "pl2": {
+   "ort": -0.03782857903911805,
+   "sd": 0.011469276077322729,
+   "gercek_eksi_pl2": 0.0318031121386237,
+   "alt": -0.00016068543999423805,
+   "ust": 0.059891016068630606,
+   "gercek_ustu_pay": 0.0,
+   "tekrar": 200,
+   "n_ort": 860.375
+  },
+  "olasilik": {
+   "n": 1162,
+   "p100": {
+    "olay": 0.23235800344234078,
+    "es": 0.18335294474891609,
+    "kat": 1.2672717297261429,
+    "alt": 1.1353732030167825,
+    "ust": 1.4592469426851953,
+    "n": 1162
+   },
+   "p50": {
+    "olay": 0.2633390705679862,
+    "es": 0.25362473488198006,
+    "kat": 1.0383020042998825,
+    "alt": 0.9488657020189324,
+    "ust": 1.1526145925721223,
+    "n": 1162
+   },
+   "p100_son": {
+    "olay": 0.12134251290877797,
+    "es": 0.09534066115448009,
+    "kat": 1.2727257335898603,
+    "alt": 1.0479940508778087,
+    "ust": 1.5921054450183287,
+    "n": 1162
+   },
+   "p50_son": {
+    "olay": 0.18416523235800344,
+    "es": 0.1782662137709869,
+    "kat": 1.0330910634282884,
+    "alt": 0.898051524208688,
+    "ust": 1.193088319912779,
+    "n": 1162
+   }
+  },
+  "olasilik_kisa": {
+   "n": 1162,
+   "p100_olay": 0.23235800344234078,
+   "p100_es": 0.18335294474891609,
+   "kat100": 1.2672717297261429,
+   "kat100_alt": 1.1353732030167825,
+   "kat100_ust": 1.4592469426851953,
+   "p50_olay": 0.2633390705679862,
+   "p50_es": 0.25362473488198006,
+   "kat50": 1.0383020042998825,
+   "kat50_alt": 0.9488657020189324,
+   "kat50_ust": 1.1526145925721223
+  },
+  "oneri_karar": "ÖLÇÜLEMEDİ (CETVEL KUSURLU)",
+  "B_evreni_bilgi": {
+   "n": 649,
+   "ort": -0.01069950704794709,
+   "alt": -0.037013863950187714,
+   "ust": 0.0155087818952459
+  }
+ },
+ "K3": {
+  "kod": "K3",
+  "ad": "COİN MOMENTUMU",
+  "yon": "yukarı",
+  "ufuk": 7,
+  "n": 15027,
+  "olay_ham": 15111,
+  "olcu_disi": 84,
+  "u13_son_fiyat": 6,
+  "hucre_sayilari": {
+   "2019-21": 2882,
+   "2022-23": 4538,
+   "2024-26": 7607
+  },
+  "fark_ort": -0.037192649697396545,
+  "fark_medyan": -0.06716417910447764,
+  "ci_alt": -0.04591975711564776,
+  "ci_ust": -0.027974668559274374,
+  "p": 0.0005,
+  "sira_ort": -0.037192649697396545,
+  "ham_fark_ort": -0.0031456045254030164,
+  "ham_fark_medyan": -0.02448848477808535,
+  "ilk10_pay": -0.008946241101400135,
+  "ilk10_pay_ham": -0.5625080063949105,
+  "ilk10_haric_isaret": -1.0,
+  "ilk10_haric_ort": -0.037550372711112584,
+  "hucreler": {
+   "2019-21": {
+    "n": 2882,
+    "ort": -0.043064230257581416,
+    "alt": -0.061040758991374316,
+    "ust": -0.023260257495322817,
+    "ham_fark": -0.003160126482357328
+   },
+   "2022-23": {
+    "n": 4538,
+    "ort": -0.04858880021119138,
+    "alt": -0.06066864029241722,
+    "ust": -0.03513311615992088,
+    "ham_fark": -0.005535106794194145
+   },
+   "2024-26": {
+    "n": 7607,
+    "ort": -0.02816969370869484,
+    "alt": -0.04062217717805976,
+    "ust": -0.014169496839043361,
+    "ham_fark": -0.0017146312671255791
+   }
+  },
+  "ters_hucre": [
+   "2019-21",
+   "2022-23",
+   "2024-26"
+  ],
+  "ay_kume": 93,
+  "es_n_medyan": 61.0,
+  "mutlak": {
+   "olay_r": -0.0021111473639852476,
+   "es_r": 0.00103445716141777,
+   "olay_arti_pay": 0.41991082717774675,
+   "olay_r_medyan": -0.024714828897338448,
+   "es_arti_pay": null
+  },
+  "doz_rho": -0.01201912655627098,
+  "pl1": {
+   "pay": 0.0,
+   "yanlilik": -0.007525817508021432,
+   "tekrar": 200,
+   "kusurlu": true
+  },
+  "pl2": null,
+  "olasilik": {
+   "n": 14689,
+   "p100": {
+    "olay": 0.1379944175913949,
+    "es": 0.14113578694679552,
+    "kat": 0.977742219579044,
+    "alt": 0.9138731287881665,
+    "ust": 1.0567332910198097,
+    "n": 14689
+   },
+   "p50": {
+    "olay": 0.27755463271836067,
+    "es": 0.2509984013802153,
+    "kat": 1.1058023923344344,
+    "alt": 1.044318864057127,
+    "ust": 1.181478802060786,
+    "n": 14689
+   },
+   "p100_son": {
+    "olay": 0.06120226019470352,
+    "es": 0.06356468855879674,
+    "kat": 0.9628342650981764,
+    "alt": 0.8682856342477486,
+    "ust": 1.0799494980463786,
+    "n": 14689
+   },
+   "p50_son": {
+    "olay": 0.18667029750153175,
+    "es": 0.16387145618799948,
+    "kat": 1.1391263728527352,
+    "alt": 1.0608777934377753,
+    "ust": 1.236598856818967,
+    "n": 14689
+   }
+  },
+  "olasilik_kisa": {
+   "n": 14689,
+   "p100_olay": 0.1379944175913949,
+   "p100_es": 0.14113578694679552,
+   "kat100": 0.977742219579044,
+   "kat100_alt": 0.9138731287881665,
+   "kat100_ust": 1.0567332910198097,
+   "p50_olay": 0.27755463271836067,
+   "p50_es": 0.2509984013802153,
+   "kat50": 1.1058023923344344,
+   "kat50_alt": 1.044318864057127,
+   "kat50_ust": 1.181478802060786
+  },
+  "oneri_karar": "ÖLÇÜLEMEDİ (CETVEL KUSURLU)"
+ },
+ "K1_tekilsiz_bilgi": {
+  "n": 4077,
+  "ort": 0.010994493625816523,
+  "alt": -0.002888238171499645,
+  "ust": 0.024648292693141484
+ },
+ "K4": {
+  "donem_sayisi": {
+   "ust": 31,
+   "alt": 31
+  },
+  "gun_sayisi": {
+   "ust": 1563,
+   "alt": 1129
+  },
+  "h90_ust": {
+   "gun": 216,
+   "coin_gun": 44072,
+   "coin_p100": 0.0655518242875295,
+   "coin_p50": 0.17165093483390814,
+   "coin_medyan": -0.2222295932658146,
+   "btc_p100": 0.06944444444444445,
+   "btc_p50": 0.0,
+   "btc_medyan": 0.05353681256530396
+  },
+  "h90_alt": {
+   "gun": 156,
+   "coin_gun": 28534,
+   "coin_p100": 0.05498703301324735,
+   "coin_p50": 0.13576785589121748,
+   "coin_medyan": -0.09476879404214966,
+   "btc_p100": 0.00641025641025641,
+   "btc_p50": 0.02564102564102564,
+   "btc_medyan": 0.06294654374608633
+  },
+  "h365_ust": {
+   "gun": 214,
+   "coin_gun": 43808,
+   "coin_p100": 0.10306336742147552,
+   "coin_p50": 0.5288531775018261,
+   "coin_medyan": -0.5402084254384341,
+   "btc_p100": 0.37850467289719625,
+   "btc_p50": 0.07476635514018691,
+   "btc_medyan": 0.5357978347859348
+  },
+  "h365_alt": {
+   "gun": 118,
+   "coin_gun": 22406,
+   "coin_p100": 0.05810943497277515,
+   "coin_p50": 0.4798714630009819,
+   "coin_medyan": -0.4804264953407899,
+   "btc_p100": 0.3050847457627119,
+   "btc_p50": 0.05084745762711865,
+   "btc_medyan": 0.37947055875427727
+  }
+ },
+ "K5": {
+  "BTCUSDT": {
+   "kayit": 7578,
+   "ilk": "2020-01-01 00:00:00",
+   "son": "2026-11-30 16:00:00",
+   "yillik_ort": {
+    "2020": 0.1719261594262295,
+    "2021": 0.30608423,
+    "2022": 0.04164925,
+    "2023": 0.07865711999999998,
+    "2024": 0.11924213920765028,
+    "2025": 0.05126428,
+    "2026": 0.033859618413173656
+   },
+   "tum_donem_yillik": 0.11568517064528898,
+   "negatif_ay_pay": 0.07228915662650602,
+   "ay": 83,
+   "en_kotu_3_ay": {
+    "2020-03": -0.00531884,
+    "2026-04": -0.00177227,
+    "2021-07": -0.0017407999999999998
+   }
+  },
+  "ETHUSDT": {
+   "kayit": 7578,
+   "ilk": "2020-01-01 00:00:00",
+   "son": "2026-11-30 16:00:00",
+   "yillik_ort": {
+    "2020": 0.27414847827868855,
+    "2021": 0.37537255,
+    "2022": 0.00787256,
+    "2023": 0.08259506999999999,
+    "2024": 0.12961408292349727,
+    "2025": 0.04928719,
+    "2026": 0.021876242215568862
+   },
+   "tum_donem_yillik": 0.13582947440617577,
+   "negatif_ay_pay": 0.07228915662650602,
+   "ay": 83,
+   "en_kotu_3_ay": {
+    "2022-09": -0.01557023,
+    "2026-02": -0.0030729200000000003,
+    "2022-11": -0.0023448
+   }
+  }
+ },
+ "kalibrasyon": {
+  "K1": {
+   "n": 3076,
+   "yanlis_alarm": 0.086,
+   "yakalama_006": 1.0,
+   "yakalama_010": 1.0,
+   "gerceklesen_kayma_006": 0.05740335979683046,
+   "gerceklesen_kayma_010": 0.09369345367786445
+  },
+  "K2": {
+   "n": 1214,
+   "yanlis_alarm": 0.072,
+   "yakalama_006": 1.0,
+   "yakalama_010": 1.0,
+   "gerceklesen_kayma_006": 0.05742433295491175,
+   "gerceklesen_kayma_010": 0.09371044119506217
+  }
+ },
+ "plasebo_ozet": {
+  "PL1_K1": {
+   "tekrar": 200,
+   "n_ort": 5601.06,
+   "ort": 0.0070431136998117564,
+   "sd": 0.004196081989712639,
+   "alt_pozitif_pay": 0.33,
+   "kusurlu": true
+  },
+  "PL1_K2": {
+   "tekrar": 200,
+   "n_ort": 1174.045,
+   "ort": -0.013393476078086821,
+   "sd": 0.010806390966371163,
+   "alt_pozitif_pay": 0.0,
+   "kusurlu": true
+  },
+  "PL1_K3": {
+   "tekrar": 200,
+   "n_ort": 15038.485,
+   "ort": -0.007525817508021432,
+   "sd": 0.0019206340414839108,
+   "alt_pozitif_pay": 0.0,
+   "kusurlu": true
+  },
+  "PL2_K1": {
+   "tekrar": 200,
+   "n_ort": 2525.01,
+   "ort": -0.010260965569396634,
+   "sd": 0.006310729828348167,
+   "alt_pozitif_pay": 0.0,
+   "kusurlu": null
+  },
+  "PL2_K2": {
+   "tekrar": 200,
+   "n_ort": 860.375,
+   "ort": -0.03782857903911805,
+   "sd": 0.011469276077322729,
+   "alt_pozitif_pay": 0.0,
+   "kusurlu": null
+  }
+ },
+ "test": {
+  "sentetik_kesme_fark": 0,
+  "sentetik_bozma_fark": 0,
+  "sentetik_null": {
+   "n": 1556,
+   "ort": 0.009616434736353534,
+   "alt": -0.01021059834219726,
+   "ust": 0.03096871265296482
+  },
+  "gomulu_ilk_olay_gunu_ayni": true,
+  "sentetik_gomulu": {
+   "n": 1556,
+   "ort": 0.175663663602339,
+   "alt": 0.15850902506783957,
+   "ust": 0.19413696266651181,
+   "yakalandi": true
+  },
+  "sira_kaba_kuvvet_fark": 0,
+  "gercek_kesme_fark": 0,
+  "gercek_bozma_fark": 0,
+  "elle_zip": [
+   {
+    "dosya": "HOMEUSDT-1d-2026-02.zip",
+    "ilk": {
+     "t": "2026-02-01 00:00:00",
+     "o": "0.02956",
+     "h": "0.03012",
+     "l": "0.02891",
+     "c": "0.02956",
+     "qv": "1027757.49264"
+    }
+   },
+   {
+    "dosya": "BTTUSDT-1d-2020-07.zip",
+    "ilk": {
+     "t": "2020-07-01 00:00:00",
+     "o": "0.0002946",
+     "h": "0.0003272",
+     "l": "0.0002925",
+     "c": "0.0003236",
+     "qv": "1921926.1931522"
+    }
+   },
+   {
+    "dosya": "LTCUPUSDT-1d-2021-05.zip",
+    "ilk": {
+     "t": "2021-05-01 00:00:00",
+     "o": "29.191",
+     "h": "30.735",
+     "l": "28.0",
+     "c": "30.399",
+     "qv": "4267672.59883"
+    }
+   }
+  ]
+ },
+ "olay_ozet": {
+  "K1": {
+   "n": 3076,
+   "giris_gecersiz": 0,
+   "hucre": {
+    "2019-21": 916,
+    "2022-23": 754,
+    "2024-26": 1406
+   },
+   "coin": 390,
+   "tekilsiz_n": 4251
+  },
+  "K2": {
+   "n": 1214,
+   "giris_gecersiz": 0,
+   "hucre": {
+    "2019-21": 345,
+    "2022-23": 315,
+    "2024-26": 554
+   },
+   "coin": 322
+  },
+  "K3": {
+   "n": 15111,
+   "giris_gecersiz": 22,
+   "hucre": {
+    "2019-21": 2944,
+    "2022-23": 4538,
+    "2024-26": 7607
+   },
+   "coin": 560
+  },
+  "ruzgar_baslangici": 414,
+  "baslangic_kategori": {
+   "defi-pulse-index-dpi": 20,
+   "lending-borrowing": 18,
+   "privacy": 17,
+   "privacy-infrastructure": 17,
+   "quantum-resistant": 16,
+   "oracle": 16,
+   "cross-chain-communication": 15,
+   "meme-token": 14,
+   "artificial-intelligence": 14,
+   "privacy-blockchain": 14,
+   "made-in-china": 13,
+   "zero-knowledge-zk": 13,
+   "rwa-protocol": 13,
+   "depin": 13,
+   "automated-market-maker-amm": 13,
+   "proof-of-work-pow": 12,
+   "real-world-assets-rwa": 12,
+   "coinlist-launchpad": 12,
+   "decentralized-perpetuals": 12,
+   "decentralized-derivatives": 12,
+   "yield-farming": 12,
+   "binance-launchpool": 12,
+   "dog-themed-coins": 11,
+   "stablecoin-issuer": 11,
+   "alleged-sec-securities": 9,
+   "infrastructure": 9,
+   "layer-2": 9,
+   "exchange-based-tokens": 8,
+   "base-native": 8,
+   "governance": 8,
+   "proof-of-stake-pos": 5,
+   "made-in-usa": 5,
+   "decentralized-exchange": 5,
+   "centralized-exchange-token-cex": 4,
+   "privacy-coins": 4,
+   "layer-1": 3,
+   "binance-alpha-spotlight": 3,
+   "decentralized-finance-defi": 2
+  },
+  "baslangic_hucre": {
+   "2019-21": 139,
+   "2022-23": 104,
+   "2024-26": 171
+  },
+  "karar_kategori_sayisi": 39
+ },
+ "panel_ozet": {
+  "sembol_usdt": 776,
+  "dislanan": 184,
+  "dislanan_neden": {
+   "tokenlaşmış hisse / ETF (2026 B soneki; sarılı)": 105,
+   "kaldıraçlı": 50,
+   "sabit / sarılı / fiat": 29
+  },
+  "veri_yok": 3,
+  "panel_coin": 589,
+  "gun": 2891,
+  "gecersiz_bar": 4,
+  "abs_ln_gt1_gun": 45,
+  "listeden_cikan": 194
+ },
+ "kategori_ozet": {
+  "karar": [
+   [
+    "smart-contract-platform",
+    198
+   ],
+   [
+    "layer-1",
+    98
+   ],
+   [
+    "proof-of-work-pow",
+    23
+   ],
+   [
+    "proof-of-stake-pos",
+    50
+   ],
+   [
+    "made-in-usa",
+    85
+   ],
+   [
+    "exchange-based-tokens",
+    47
+   ],
+   [
+    "base-native",
+    54
+   ],
+   [
+    "alleged-sec-securities",
+    24
+   ],
+   [
+    "made-in-china",
+    17
+   ],
+   [
+    "centralized-exchange-token-cex",
+    6
+   ],
+   [
+    "real-world-assets-rwa",
+    26
+   ],
+   [
+    "decentralized-finance-defi",
+    155
+   ],
+   [
+    "coinlist-launchpad",
+    26
+   ],
+   [
+    "privacy",
+    27
+   ],
+   [
+    "governance",
+    75
+   ],
+   [
+    "decentralized-exchange",
+    44
+   ],
+   [
+    "quantum-resistant",
+    7
+   ],
+   [
+    "privacy-coins",
+    7
+   ],
+   [
+    "meme-token",
+    38
+   ],
+   [
+    "decentralized-perpetuals",
+    21
+   ],
+   [
+    "infrastructure",
+    53
+   ],
+   [
+    "zero-knowledge-zk",
+    32
+   ],
+   [
+    "decentralized-derivatives",
+    16
+   ],
+   [
+    "artificial-intelligence",
+    60
+   ],
+   [
+    "binance-alpha-spotlight",
+    54
+   ],
+   [
+    "privacy-infrastructure",
+    18
+   ],
+   [
+    "dog-themed-coins",
+    10
+   ],
+   [
+    "rwa-protocol",
+    11
+   ],
+   [
+    "cross-chain-communication",
+    14
+   ],
+   [
+    "yield-farming",
+    31
+   ],
+   [
+    "layer-2",
+    35
+   ],
+   [
+    "oracle",
+    14
+   ],
+   [
+    "depin",
+    31
+   ],
+   [
+    "privacy-blockchain",
+    11
+   ],
+   [
+    "automated-market-maker-amm",
+    20
+   ],
+   [
+    "binance-launchpool",
+    54
+   ],
+   [
+    "stablecoin-issuer",
+    16
+   ],
+   [
+    "defi-pulse-index-dpi",
+    9
+   ],
+   [
+    "lending-borrowing",
+    15
+   ]
+  ],
+  "cikan": [
+   [
+    "world-liberty-financial-portfolio",
+    "Ecosystem / Portfolio adlı"
+   ],
+   [
+    "stablecoins",
+    "evrende 5ten az üye"
+   ],
+   [
+    "usd-stablecoin",
+    "evrende 5ten az üye"
+   ],
+   [
+    "fiat-backed-stablecoin",
+    "evrende 5ten az üye"
+   ],
+   [
+    "genius-act-compliant-stablecoin",
+    "evrende 5ten az üye"
+   ],
+   [
+    "mica-compliant-stablecoin",
+    "evrende 5ten az üye"
+   ],
+   [
+    "tokenized-products",
+    "evrende 5ten az üye"
+   ],
+   [
+    "tokenized-private-credit",
+    "evrende 5ten az üye"
+   ],
+   [
+    "4chan-themed",
+    "evrende 5ten az üye"
+   ],
+   [
+    "chain-abstraction",
+    "evrende 5ten az üye"
+   ],
+   [
+    "tokenized-treasuries",
+    "evrende 5ten az üye"
+   ],
+   [
+    "elon-musk-inspired-coins",
+    "evrende 5ten az üye"
+   ],
+   [
+    "yzi-labs-portfolio",
+    "Ecosystem / Portfolio adlı"
+   ],
+   [
+    "synthetic-dollar",
+    "evrende 5ten az üye"
+   ],
+   [
+    "x402-ecosystem",
+    "Ecosystem / Portfolio adlı"
+   ],
+   [
+    "tokenized-commodities",
+    "evrende 5ten az üye"
+   ],
+   [
+    "tokenized-gold",
+    "evrende 5ten az üye"
+   ],
+   [
+    "data-availability",
+    "evrende 5ten az üye"
+   ],
+   [
+    "bitcoin-fork",
+    "evrende 5ten az üye"
+   ],
+   [
+    "crypto-backed-stablecoin",
+    "evrende 5ten az üye"
+   ],
+   [
+    "directed-acyclic-graph-dag",
+    "evrende 5ten az üye"
+   ]
+  ],
+  "eslesme": {
+   "eslesen": 544,
+   "eslesmeyen": 45,
+   "tek_tek_sorgu": 149,
+   "tek_tek_eksik": 0
+  },
+  "belirsiz": 53
+ },
+ "zaman": "2026-12-08T01:12:15.477307+00:00",
+ "plasebo_ek_bilgi": {
+  "not_": "BİLGİ: olaysız çekimli PL1 (aynı olay günleri ve sayıları); karar kuralını değiştirmez",
+  "ozet": {
+   "K1": {
+    "tekrar": 200,
+    "n_ort": 3044.21,
+    "ort": -0.0006787676010825357,
+    "sd": 0.004626576393932057,
+    "alt_pozitif_pay": 0.01,
+    "temiz": true
+   },
+   "K2": {
+    "tekrar": 200,
+    "n_ort": 1207.395,
+    "ort": -0.00037173202676674057,
+    "sd": 0.008516438627918375,
+    "alt_pozitif_pay": 0.03,
+    "temiz": true
+   },
+   "K3": {
+    "tekrar": 200,
+    "n_ort": 15041.335,
+    "ort": 8.663705636844671e-06,
+    "sd": 0.001976934938554641,
+    "alt_pozitif_pay": 0.02,
+    "temiz": true
+   }
+  },
+  "dosya": "iz_ara_t4_pl_ek.py",
+  "not2": "kos öncesi koşuldu; karar kuralı değişmedi"
+ }
+}
