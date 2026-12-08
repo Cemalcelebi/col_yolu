@@ -91,12 +91,6 @@ def gs_yuzde(x: float, ond: int = 1, isaret: bool = True) -> str:
     return ("+" if v >= 0 else "-") + "%" + s
 
 
-def _fiyat_bicim(v, _pos=None):
-    a = abs(v)
-    ond = 0 if a >= 100 else (1 if a >= 10 else (2 if a >= 1 else 3))
-    return gs_sayi(v, ond)
-
-
 # ------------------------------------------------------------------ VERİ
 _GS_PANEL: Dict[str, Dict[str, Any]] = {}
 
@@ -253,7 +247,9 @@ def gs_ciz(ax, s: Dict[str, np.ndarray], a: int, b: int, t: int, x0: int, vurgu:
     ax.set_ylim(*ylim)
     ax.set_xlim(x[0] - 1, x[-1] + 1)
     ax.set_yscale("linear")
-    ax.yaxis.set_major_formatter(FuncFormatter(_fiyat_bicim))
+    ara = ylim[1] - ylim[0]
+    ond = 0 if ara >= 50 else (1 if ara >= 5 else (2 if ara >= 0.5 else 3))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p, _o=ond: gs_sayi(v, _o)))
     ax.yaxis.set_major_locator(MaxNLocator(6))
     ax.xaxis.set_major_locator(MaxNLocator(8, integer=True))
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _p: str(int(round(v)))))
@@ -328,10 +324,10 @@ def gs_bolum2_sayfa(satirlar: List[pd.Series], P_son: Dict[str, int], sayfa_no: 
         axr.axvline(0, color="#333333", lw=0.6, ls="-")
         t = pd.Timestamp(r["t"])
         bitti = "" if b == w + GS_ILERI else "  (veri burada bitiyor)"
-        fig.text(0.08, y0 + 0.235,
+        fig.text(0.08, y0 + 0.268,
                  f"{int(r['no'])}.  {r['sembol']}  ({pz})   olay haftası {t.day:02d}.{t.month:02d}.{t.year}{bitti}",
                  fontsize=9, weight="bold")
-        fig.text(0.08, y0 + 0.222,
+        fig.text(0.08, y0 + 0.249,
                  f"15 hafta: olay {gs_yuzde(r['r'])}; benzer hisseler {gs_yuzde(r['es_r'])}",
                  fontsize=8.5)
         axl.set_title("kodun gördüğü an (kesik)", fontsize=7.5, loc="left")
