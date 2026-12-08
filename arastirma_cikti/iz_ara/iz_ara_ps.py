@@ -350,6 +350,62 @@ def ps_test() -> Dict[str, Any]:
     return R
 
 
+# ------------------------------------------------------------------ P15 BİLGİ KOLU (yerine koyarak taşıma)
+def ps_tasima_yk(T: pd.DataFrame, Dm: np.ndarray, hic: np.ndarray, rng) -> pd.DataFrame:
+    """kc_tasima'nın aynısı, tek fark: hedef şirketler YERİNE KOYARAK seçilir (P15; bilgi)."""
+    I = T[Dm]
+    sirketler = I["j"].unique()
+    hedef = rng.choice(hic, size=len(sirketler), replace=True)
+    es = dict(zip(sirketler, hedef))
+    yeni = pd.DataFrame({"k": I["k"].to_numpy(), "j": I["j"].map(es).to_numpy()})
+    return yeni.merge(T, on=["k", "j"], how="inner")
+
+
+def ps_pl_sirket_yk(T, Dm, hic, tekrar: int = kc.kc_TEKRAR, seed: int = 12, B: int = kc.kc_B) -> Dict[str, Any]:
+    rng = np.random.default_rng(seed)
+    ort = np.full((tekrar, 2), np.nan); ust = {"F1_ay": [], "F1_sirket": [], "F2_ay": [], "F2_sirket": []}
+    kalan = []
+    n0 = int(Dm.sum())
+    for r in range(tekrar):
+        Y = ps_tasima_yk(T, Dm, hic, rng)
+        kalan.append(len(Y) / max(n0, 1))
+        X = Y[["F1", "F2"]].to_numpy(float)
+        ort[r] = X.mean(0)
+        ba = kc.kc_boot(X, Y["ay"].to_numpy(), B, seed * 1000 + r)
+        bs = kc.kc_boot(X, Y["sembol"].to_numpy(), B, seed * 1000 + r + 500)
+        for cc, f in enumerate(("F1", "F2")):
+            ust[f + "_ay"].append(np.nanpercentile(ba[:, cc], 97.5))
+            ust[f + "_sirket"].append(np.nanpercentile(bs[:, cc], 97.5))
+    R = kc._pl_ozet(ort, {k: np.array(v) for k, v in ust.items()})
+    R.update({"ad": "PL_SIRKET_yerine_koyarak (BİLGİ)", "kalan_satir_payi_ort": float(np.mean(kalan)),
+              "tasima_havuzu": int(len(hic))})
+    return R
+
+
+def ps_kalibrasyon_yk(T, Dm, hic, tekrar: int = kc.kc_TEKRAR, seed: int = 13, B: int = kc.kc_B,
+                      etkiler=(0.0, -0.03, -0.05)) -> Dict[str, Any]:
+    """kc_kalibrasyon'un aynısı, taşıma yerine koyarak (P15; bilgi)."""
+    rng = np.random.default_rng(seed)
+    aday = {e: 0 for e in etkiler}; aralik = {e: 0 for e in etkiler}
+    ort0 = []
+    for r in range(tekrar):
+        Y = ps_tasima_yk(T, Dm, hic, rng)
+        ist = kc.kc_ist(Y, B=B, seed=seed * 1000 + r)
+        ort0.append(ist["F1"]["ort"])
+        for e in etkiler:
+            a_ok = all(ist[f][k + "_ust"] + e < 0 for f in ("F1", "F2") for k in ("ay", "sirket"))
+            ters = any(v.get("n", 0) >= 30 and v["ay_alt"] + e > 0 for f in ("F1", "F2")
+                       for v in ist[f]["hucreler"].values())
+            c_ok = all((ist[f]["ilk10_haric_ort"] or 0) + e < 0 for f in ("F1", "F2"))
+            d_ok = all(ist[f]["medyan"] + e < 0 for f in ("F1", "F2"))
+            aralik[e] += int(a_ok)
+            aday[e] += int(a_ok and not ters and c_ok and d_ok)
+    return {"ad": "kalibrasyon_yerine_koyarak (BİLGİ)", "tekrar": tekrar,
+            "aday_payi": {str(e): aday[e] / tekrar for e in etkiler},
+            "dort_aralik_payi": {str(e): aralik[e] / tekrar for e in etkiler},
+            "bosta_F1_ort_puan": float(np.mean(ort0) * 100)}
+
+
 # ------------------------------------------------------------------ KOMUT: plasebo (gerçek sonuçtan önce)
 def ps_plasebo() -> Dict[str, Any]:
     ps_kapi()
@@ -376,12 +432,22 @@ def ps_plasebo() -> Dict[str, Any]:
         Dm = ps_dmaske(T, dk)
         t1 = time.time()
         p1 = kc.kc_pl1(T, Dm)
-        p2 = kc.kc_pl_sirket(T, Dm, hk)
-        kl = kc.kc_kalibrasyon(T, Dm, hk)
-        R[dk] = {"ad": ps_AD[dk], "n_satir": int(Dm.sum()), "tasima_havuzu": int(len(hk)), "PL1": p1,
-                 "PL_SIRKET": p2, "kalibrasyon": kl, "temiz": bool(p1["temiz"] and p2["temiz"])}
-        _log.info("%s plasebo %.0f sn: PL1 %s / PL-ŞİRKET %s; yanlış ADAY %.3f", dk, time.time() - t1, p1["temiz"],
-                  p2["temiz"], kl["aday_payi"]["0.0"])
+        n_sirket = int(T.loc[Dm, "j"].nunique())
+        try:
+            p2 = kc.kc_pl_sirket(T, Dm, hk)
+            kl = kc.kc_kalibrasyon(T, Dm, hk)
+        except kc.KCHata as e:      # P15: resmi kurgu uygulanamadı
+            p2 = {"ad": "PL_SIRKET", "uygulanamadi": True, "temiz": False,
+                  "neden": f"{e}: işaretli şirket {n_sirket}, hiç işaretsiz şirket {len(hk)} (yerine koymadan)"}
+            kl = {"uygulanamadi": True, "neden": p2["neden"]}
+        p2b = ps_pl_sirket_yk(T, Dm, hk)
+        klb = ps_kalibrasyon_yk(T, Dm, hk)
+        R[dk] = {"ad": ps_AD[dk], "n_satir": int(Dm.sum()), "isaretli_sirket": n_sirket, "tasima_havuzu": int(len(hk)),
+                 "PL1": p1, "PL_SIRKET": p2, "kalibrasyon": kl,
+                 "BILGI_PL_SIRKET_yerine_koyarak": p2b, "BILGI_kalibrasyon_yerine_koyarak": klb,
+                 "temiz": bool(p1["temiz"] and p2["temiz"]), "temiz_bilgi_kolu": bool(p1["temiz"] and p2b["temiz"])}
+        _log.info("%s plasebo %.0f sn: PL1 %s / PL-ŞİRKET %s / bilgi %s; bilgi yanlış ADAY %.3f", dk,
+                  time.time() - t1, p1["temiz"], p2["temiz"], p2b["temiz"], klb["aday_payi"]["0.0"])
     _jyaz(R, os.path.join(ps_SCR, "plasebo.json"))
     return R
 
@@ -418,6 +484,7 @@ def ps_kos() -> Dict[str, Any]:
         istN = kc.kc_ist(TN[ps_dmaske(TN, dk)])
         pl = PL[dk]
         karar = kc.kc_oneri(ist, istB, pl)
+        karar_b = kc.kc_oneri(ist, istB, {"PL1": pl["PL1"], "PL_SIRKET": pl["BILGI_PL_SIRKET_yerine_koyarak"]})
         doz = {}
         for a, m in (("PS_1", D["ps_n"] == 1), ("PS_2arti", D["ps_n"] >= 2),
                      ("gecen_0_60", D["ps_gecen"].between(0, 60)), ("gecen_61_125", D["ps_gecen"].between(61, 125)),
@@ -426,7 +493,12 @@ def ps_kos() -> Dict[str, Any]:
         S["hipotez"].append({"kod": dk, "ad": ps_AD[dk], "yon": "kacinma", **ist, "B_kolu": _kisa(istB),
                              "sicramasiz_kol": _kisa(istN),
                              "plasebo": {"PL1": pl["PL1"], "PL_SIRKET": pl["PL_SIRKET"], "temiz": pl["temiz"]},
-                             "kalibrasyon": pl["kalibrasyon"], "doz": doz, "oneri_karar": karar["karar"],
+                             "kalibrasyon": pl["kalibrasyon"],
+                             "BILGI_plasebo_kalibrasyon_yerine_koyarak": {
+                                 "PL_SIRKET": pl["BILGI_PL_SIRKET_yerine_koyarak"],
+                                 "kalibrasyon": pl["BILGI_kalibrasyon_yerine_koyarak"]},
+                             "BILGI_karar_f_bilgi_kolu_ile": karar_b["karar"], "BILGI_karar_neden": karar_b.get("neden"),
+                             "doz": doz, "oneri_karar": karar["karar"],
                              "oneri_sartlar": karar.get("sartlar"), "oneri_neden": karar.get("neden"),
                              "isaret_sayim": ISJ["isaretli"][dk]})
         D.rename(columns={"F1": "fark1", "F2": "fark2"})[

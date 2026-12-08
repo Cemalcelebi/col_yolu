@@ -601,6 +601,30 @@ def d8_elle(n=25, seed=25):
     log.info("elle: %d / %d tuttu", sum(x["sonuc"] == "TUTTU" for x in sonuc), len(sonuc))
 
 
+def d8_karsilastir():
+    """EN SON adım: ölçüm ajanının json'ları (kesif + sonuc) ile denetçinin sayıları."""
+    olc = json.load(open(D8_OUT + "/olc.json"))
+    K = {v["kod"]: v for v in json.load(open(D8_REPO + "/iz_ara_8k_kesif.json"))["hipotez"]}
+    S = {v["kod"]: v for v in json.load(open(D8_REPO + "/iz_ara_8k_sonuc.json"))["karar"]}
+    kar = {}
+    for h in ["N1_U1", "N1_U2", "A3_U1", "A5_U1"]:
+        for per, src in (("kesif", K), ("dogrulama", S)):
+            m, o = olc[f"{h}_{per}"], src[h]
+            r = {"denetci": {k: m[k] for k in ("n", "ort", "alt", "ust", "medyan")},
+                 "olcum": {"n": o["n"], "ort": round(100 * o["fark_ort"], 3), "alt": round(100 * o["ci_alt"], 3),
+                           "ust": round(100 * o["ci_ust"], 3), "medyan": round(100 * o["fark_medyan"], 3)},
+                 "olcum_etiket": o.get("kesif_etiket") or o.get("etiket")}
+            if "FARK_B" in m:
+                fb = o["fark_b"]
+                r["FARK_B"] = {"denetci": {k: m["FARK_B"][k] for k in ("n", "ort", "alt", "ust")},
+                               "olcum": {"n": fb["olcululen"], "ort": round(100 * fb["fark_b_ort"], 3),
+                                         "alt": round(100 * fb["ci_alt"], 3), "ust": round(100 * fb["ci_ust"], 3)}}
+            kar[f"{h}_{per}"] = r
+    json.dump(kar, open(D8_OUT + "/karsilastir.json", "w"), ensure_ascii=False, indent=1)
+    for k, v in kar.items():
+        log.info("%s %s", k, v)
+
+
 if __name__ == "__main__":
     k = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"hazirla": d8_hazirla, "olay": d8_olay, "olc": d8_olc, "kesme": d8_kesme, "elle": d8_elle}.get(k, lambda: print(__doc__))()
+    {"hazirla": d8_hazirla, "olay": d8_olay, "olc": d8_olc, "kesme": d8_kesme, "elle": d8_elle, "karsilastir": d8_karsilastir}.get(k, lambda: print(__doc__))()
