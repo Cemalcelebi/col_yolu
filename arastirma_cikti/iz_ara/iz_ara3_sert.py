@@ -21,7 +21,10 @@ Komutlar (sıra bağlayıcı; U26):
   python iz_ara3_sert.py levha     göz kapısı levhaları (adsız, tarihsiz, t'de kesik) -> arastirma_cikti/iz_ara/sert/
   python iz_ara3_sert.py diod      DIOD (a) sayılar + ek günlük tablo (U34), (c) grafik, (d) tatil  [(b) 2. aşamada]
   python iz_ara3_sert.py levha2    göz kapısı 2: 12 ÇÖL_H karar günü (U33; DIOD ek denetimi tutmadan koşmaz)
-  python iz_ara3_sert.py plasebo | kos | goster      2. aşama (ana modelin 'devam' mesajından sonra)
+  python iz_ara3_sert.py plasebo  2. aşama (U40): hücre içi permütasyon 200 tekrar; satir.parquet; gerçek KAT'tan önce
+  python iz_ara3_sert.py kos      2. aşama (U36-U47; BİR KEZ): KAT, karar, geriye, dönem, cetvel FARK, DIOD (b), rapor
+  python iz_ara3_sert.py goster   2. aşama (U44): rastgele 100, iki bölümlü PDF
+  python iz_ara3_sert.py rapor    raporu sonuç json'undan yeniden yazar (yalnız gösterim)
 Ortam: SCR (scratchpad kökü) ya da IA_SCR (= $SCR/iz_ara). Çıktılar $SCR/iz_ara/sert/ (repoya girmez) ve
 arastirma_cikti/iz_ara/sert/ (yalnız PNG / PDF).
 """
@@ -59,7 +62,7 @@ if SR_KOD_DIZIN not in sys.path:
 import iz_ara_cetvel as IA  # noqa: E402  (ortak cetvel; değiştirilmez)
 
 # ------------------------------------------------------------------ SABİTLER (ön kayıt + U1-U26)
-SR_SURUM = "iz_ara3_sert 1.1 (2026-12-08; 1b aşaması: ÇÖL_H, ek ön kayıt 3f83b00)"
+SR_SURUM = "iz_ara3_sert 1.2 (2026-12-08; 2. aşama: ÇÖL_H birincil, ek ön kayıt 3f83b00, kontrol U36-U47)"
 SR_EK_ONKAYIT = "IZ_ARA3_SERT_EK_ON_KAYIT_2026-12-08.md"
 SR_REPO = os.path.dirname(os.path.dirname(SR_KOD_DIZIN))
 SR_KONTROL = os.path.join(SR_KOD_DIZIN, "IZ_ARA3_SERT_KONTROL.md")
@@ -1369,26 +1372,907 @@ def sr_test_komut() -> Dict[str, Any]:
     return T
 
 
-# ------------------------------------------------------------------ 2. AŞAMA (iskelet)
-def _sr_asama2(ad: str) -> None:
+# ------------------------------------------------------------------ 2. AŞAMA (U36-U47; göz kapısı 2 geçti, e258bd5)
+SR_TOHUM_PLASEBO = 20261208
+SR_PLASEBO_N = 200
+SR_BOOT_B, SR_BOOT_TOHUM = 2000, 1
+SR_KAT_ESIK = 1.25
+SR_PL_TOL, SR_PL_ALT_PAY = 0.03, 0.10
+SR_N_MIN = 300
+SR_TOHUM_GOSTER = 20261208
+SR_GOSTER_N, SR_GOSTER_SONRA = 100, 60
+SR_TOHUM_SIRA = 7
+SR_GOZ_SAYIM = "12'de 6"
+SR_KOLLAR = ("COL_H", "UCLU", "UCLU_F4", "COL_H_yersiz", "COL_H_aralik_haric", "F1", "F2", "F3", "YATAY")
+SR_GERI_KOL = ("COL_H", "UCLU", "F1", "F2", "F3", "YATAY", "F4")
+SR_KOL_AD = {"COL_H": "ÇÖL_H (birincil)", "UCLU": "ÜÇLÜ (1. tanım)", "UCLU_F4": "ÜÇLÜ VE F4",
+             "COL_H_yersiz": "ÇÖL_H YER'siz", "COL_H_aralik_haric": "ÇÖL_H ARALIK HARİÇ", "F1": "F1 küçük mum",
+             "F2": "F2 Bollinger", "F3": "F3 dip savunması", "YATAY": "YATAY", "F4": "F4 yer"}
+SR_ONKAYIT_EK = "IZ_ARA3_SERT_EK_ON_KAYIT_2026-12-08.md"
+SR_SATIR = os.path.join(SR_DIR, "satir.parquet")
+SR_PLASEBO_JSON = os.path.join(SR_DIR, "plasebo.json")
+SR_KOS_BITTI = os.path.join(SR_DIR, "kos_bitti.json")
+SR_SONUC_JSON = os.path.join(SR_KOD_DIZIN, "iz_ara3_sert_sonuc.json")
+SR_RAPOR = os.path.join(SR_KOD_DIZIN, "IZ_ARA3_SERT_RAPOR.md")
+SR_PDF = os.path.join(SR_CIKTI, "SERT_COL_H_RASTGELE100_2026-12-08.pdf")
+SR_PDF_KIMLIK = os.path.join(SR_CIKTI, "SERT_COL_H_RASTGELE100_kimlik.json")
+SR_PDF_ANAHTAR = os.path.join(SR_DIR, "rastgele100_anahtar.json")
+
+
+def sr_utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def sr_olcum_tablosu(R: Dict[str, Any], d: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, int]]:
+    """U36: 1. aşama örnekleminden ölçüm örneklemi + sonuç sütunları (U14) + ÖNCE-13 bilgisi (U41).
+    Satırlar (giris_gunu, sembol) ile sıralı."""
+    P, F = R["P"], R["F"]
+    T = len(P["tarih"])
+    d = d.copy()
+    # U41 bilgi: hissenin w-12 .. w haftalarındaki karar günlerinden birinde ÇÖL_H (bütün karar günleri)
+    o = np.lexsort((d["hafta"].to_numpy(), d["j"].to_numpy()))
+    jj = d["j"].to_numpy(np.int64)[o]; ww = d["hafta"].to_numpy(np.int64)[o]
+    if (np.diff(jj * 10 ** 7 + ww) <= 0).any():
+        raise SRHata("ölçüm: aynı hisse-haftada birden çok karar günü")
+    key = jj * 10 ** 7 + ww
+    cs0 = np.r_[0, np.cumsum(d["COL_H"].to_numpy()[o].astype(np.int64))]
+    lo = np.searchsorted(key, key - (SR_TEKIL_HAFTA - 1), side="left")
+    say13 = cs0[np.arange(len(key)) + 1] - cs0[lo]
+    once13 = np.zeros(len(d), bool); once13[o] = say13 > 0
+    d["once13_COL_H"] = once13
+    S = d[d["orneklem1"]].copy()
+    i = S["i"].to_numpy(np.int64); j = S["j"].to_numpy(np.int64)
+    gecs = F["gecs"]
+    o60 = sr_sonuc(P, gecs, i, j, SR_H)
+    o120 = sr_sonuc(P, gecs, i, j, SR_H100)
+    sic = IA.ia_sicrama_cs(P, "yukari")
+
+    def x3(h):
+        ok = i + h <= T - 1
+        e = np.minimum(i + h, T - 1)
+        return ok & ((sic[e, j] - sic[i, j]) > 0)
+    pencere = i + SR_H <= T - 1
+    ao_ok = np.isfinite(o60["ao"])
+    x60 = x3(SR_H); x120 = x3(SR_H100)
+    say = {"orneklem1": int(len(S)), "pencere_kesigi_asan": int((~pencere).sum()),
+           "giris_gecersiz": int((pencere & ~ao_ok).sum()),
+           "ileri_x3_atilan": int((pencere & ao_ok & x60).sum())}
+    m = o60["gec"] & ~x60
+    say["olcum_orneklemi"] = int(m.sum())
+    y100_ok = o120["gec"] & ~x120
+    say["y100_tanimli"] = int((m & y100_ok).sum())
+    say["y100_pencere_asan"] = int((m & ~(i + SR_H100 <= T - 1)).sum())
+    say["y100_ileri_x3"] = int((m & (i + SR_H100 <= T - 1) & np.isfinite(o120["ao"]) & x120).sum())
+    S["giris_gunu"] = P["tarih"][np.minimum(i + 1, T - 1)]
+    S["AO"] = o60["ao"]
+    S["Y50"] = o60["Y50"]; S["D33"] = o60["D33"]
+    S["once20"] = o60["once20"]
+    S["r60"] = o60["r"]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        S["ymax_oran"] = o60["ymax"] / o60["ao"]
+        S["ymin_oran"] = o60["ymin"] / o60["ao"]
+    with np.errstate(invalid="ignore"):
+        S["Y100"] = np.where(y100_ok, (o120["ymax"] >= 2.0 * o120["ao"]).astype(float), np.nan)
+    S["UCLU_F4"] = S["UCLU"] & S["F4"]
+    M = S[m].copy()
+    M["sembol"] = M["sembol"].astype(str)
+    M = M.sort_values(["giris_gunu", "sembol"], kind="mergesort").reset_index(drop=True)
+    return M, say
+
+
+# ---- KAT çekirdeği (U16, U17)
+def sr_kat_hazir(hucre: np.ndarray, ay: np.ndarray) -> Dict[str, Any]:
+    """Hücre kodları (0..C-1), hücrenin ay kimliği (0..K-1; sıralı benzersiz aylar), K."""
+    hu, hc = np.unique(np.asarray(hucre, np.int64), return_inverse=True)
+    au, ac = np.unique(np.asarray(ay, np.int64), return_inverse=True)
+    ay_c = np.full(len(hu), -1, np.int64); ay_c[hc] = ac
+    if (np.bincount(hc, minlength=len(hu)) == 0).any():
+        raise SRHata("KAT: boş hücre")
+    if not np.array_equal(ay_c[hc], ac):
+        raise SRHata("KAT: hücre birden çok aya düşüyor")
+    return {"hc": hc, "ay_c": ay_c, "K": len(au), "C": len(hu), "aylar": au}
+
+
+def sr_kat_parca(H: Dict[str, Any], S: np.ndarray, Y: np.ndarray) -> Dict[str, np.ndarray]:
+    hc, C = H["hc"], H["C"]
+    S = np.asarray(S, bool); Y = np.asarray(Y, bool)
+    nS = np.bincount(hc, weights=S, minlength=C); yS = np.bincount(hc, weights=S & Y, minlength=C)
+    nN = np.bincount(hc, weights=~S, minlength=C); yN = np.bincount(hc, weights=(~S) & Y, minlength=C)
+    v = (nS > 0) & (nN > 0)
+    num = np.where(v, yS, 0.0)
+    den = np.where(v, nS * yN / np.where(nN > 0, nN, 1.0), 0.0)
+    return {"num_m": np.bincount(H["ay_c"], weights=num, minlength=H["K"]),
+            "den_m": np.bincount(H["ay_c"], weights=den, minlength=H["K"]),
+            "n_m": np.bincount(H["ay_c"], weights=np.where(v, nS, 0.0), minlength=H["K"]),
+            "n_S": float(nS[v].sum()), "n_S_tum": float(nS.sum()), "hucre": int(v.sum()),
+            "yalniz_isaretli_hucre": int(((nS > 0) & (nN == 0)).sum()),
+            "yalniz_isaretli_satir": float(nS[(nS > 0) & (nN == 0)].sum())}
+
+
+def sr_kat(H: Dict[str, Any], S: np.ndarray, Y: np.ndarray, W: np.ndarray) -> Dict[str, Any]:
+    p = sr_kat_parca(H, S, Y)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        kat = p["num_m"].sum() / p["den_m"].sum()
+        boot = (W @ p["num_m"]) / (W @ p["den_m"])
+        olay = p["num_m"].sum() / p["n_m"].sum()
+        es = p["den_m"].sum() / p["n_m"].sum()
+    b = boot[np.isfinite(boot)]
+    return {"kat": float(kat), "alt": float(np.percentile(b, 2.5)) if len(b) else float("nan"),
+            "ust": float(np.percentile(b, 97.5)) if len(b) else float("nan"), "olay_pay": float(olay),
+            "es_pay": float(es), "n": int(p["n_S"]), "n_isaretli_tum": int(p["n_S_tum"]), "hucre": p["hucre"],
+            "yalniz_isaretli_hucre": p["yalniz_isaretli_hucre"],
+            "yalniz_isaretli_satir": int(p["yalniz_isaretli_satir"]), "_boot": boot}
+
+
+def sr_oran_boot(a: Dict[str, Any], b: Dict[str, Any]) -> Dict[str, float]:
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = a["_boot"] / b["_boot"]
+    r = r[np.isfinite(r)]
+    return {"oran": float(a["kat"] / b["kat"]) if b["kat"] else float("nan"),
+            "alt": float(np.percentile(r, 2.5)) if len(r) else float("nan"),
+            "ust": float(np.percentile(r, 97.5)) if len(r) else float("nan")}
+
+
+def sr_W(K: int) -> np.ndarray:
+    return IA._boot_agirlik(K, SR_BOOT_B, SR_BOOT_TOHUM)
+
+
+def sr_agirlikli_medyan(x: np.ndarray, w: np.ndarray) -> float:
+    ok = np.isfinite(x) & (w > 0)
+    x, w = x[ok], w[ok]
+    if len(x) == 0:
+        return float("nan")
+    o = np.argsort(x, kind="mergesort")
+    cw = np.cumsum(w[o])
+    return float(x[o][np.searchsorted(cw, 0.5 * cw[-1], side="left")])
+
+
+def sr_mutlak(H: Dict[str, Any], S: np.ndarray, X: Dict[str, np.ndarray]) -> Dict[str, Any]:
+    """U38: olay payı ve hücre başına işaretli sayısıyla ağırlıklı eş payı (yalnız işaretli + işaretsiz hücreler).
+    X: ad -> dizi (bool ya da sayı; NaN satırlar o ölçüden düşer)."""
+    hc, C = H["hc"], H["C"]
+    S = np.asarray(S, bool)
+    out: Dict[str, Any] = {}
+    for ad, x in X.items():
+        x = np.asarray(x, float)
+        ok = np.isfinite(x)
+        nS = np.bincount(hc, weights=S & ok, minlength=C); nN = np.bincount(hc, weights=(~S) & ok, minlength=C)
+        v = (nS > 0) & (nN > 0)
+        xs = np.where(S & ok, x, 0.0); xn = np.where((~S) & ok, x, 0.0)
+        sS = np.bincount(hc, weights=xs, minlength=C); sN = np.bincount(hc, weights=xn, minlength=C)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            olay = sS[v].sum() / nS[v].sum()
+            es = (nS[v] * sN[v] / nN[v]).sum() / nS[v].sum()
+        r = {"olay": float(olay), "es": float(es), "n_olay": int(nS[v].sum())}
+        if ad == "r60":
+            vr = v[hc]
+            r["olay_medyan"] = float(np.median(x[S & ok & vr])) if (S & ok & vr).any() else float("nan")
+            with np.errstate(invalid="ignore", divide="ignore"):
+                w = np.where((~S) & ok & vr, nS[hc] / np.where(nN[hc] > 0, nN[hc], 1.0), 0.0)
+            r["es_medyan"] = sr_agirlikli_medyan(x, w)
+        out[ad] = r
+    return out
+
+
+def sr_sonuc_dizileri(M: pd.DataFrame) -> Dict[str, np.ndarray]:
+    o = M["once20"].astype(str).to_numpy()
+    return {"Y50": M["Y50"].to_numpy(float), "D33": M["D33"].to_numpy(float),
+            "once_yukari20": (o == "yukari").astype(float), "once_asagi20": (o == "asagi").astype(float),
+            "hicbiri20": (o == "hicbiri").astype(float), "Y100": M["Y100"].to_numpy(float),
+            "r60": M["r60"].to_numpy(float)}
+
+
+def sr_karar(kY: Dict[str, Any], kD: Dict[str, Any], oran: Dict[str, float], donem: Dict[str, Any],
+             n_tekil: int, plasebo_temiz: Optional[bool]) -> Dict[str, Any]:
+    """U39 okuma sırası."""
+    donem_ust1 = [dn for dn, v in donem.items() if v["Y"]["ust"] < 1]
+    sart = {"KAT_Y_alt>1": kY["alt"] > 1, "KAT_D_ust<1,25": kD["ust"] < SR_KAT_ESIK, "oran_alt>1": oran["alt"] > 1,
+            "donemde_KAT_Y_ust<1_yok": len(donem_ust1) == 0, "KAT_D_alt>1": kD["alt"] > 1,
+            "KAT_Y_ust<1": kY["ust"] < 1, "KAT_D_ust<1": kD["ust"] < 1, "KAT_Y_ust<1,25": kY["ust"] < SR_KAT_ESIK,
+            "tekil_n>=300": n_tekil >= SR_N_MIN, "plasebo_temiz": plasebo_temiz}
+    if plasebo_temiz is False:
+        k = "ÖLÇÜLEMEDİ (CETVEL KUSURLU)"
+    elif n_tekil < SR_N_MIN:
+        k = "ÖLÇÜLEMEDİ (tekil n < 300)"
+    elif sart["KAT_Y_alt>1"] and sart["KAT_D_ust<1,25"] and sart["oran_alt>1"] and sart["donemde_KAT_Y_ust<1_yok"]:
+        k = "YÖNLÜ YUKARI ADAY"
+    elif sart["KAT_Y_alt>1"] and sart["KAT_D_alt>1"]:
+        k = "SERT HAREKET, YÖN YOK"
+    elif sart["KAT_Y_ust<1"] and sart["KAT_D_ust<1"]:
+        k = "SAKİNLİK"
+    elif (not sart["KAT_Y_alt>1"]) and sart["KAT_Y_ust<1,25"]:
+        k = "AYIRMIYOR"
+    else:
+        k = "ÖLÇÜLEMEDİ"
+    return {"karar": k, "sart": sart, "donem_KAT_Y_ust<1": donem_ust1}
+
+
+def sr_kol_olc(M: pd.DataFrame, kol: str, H: Dict[str, Any], W: np.ndarray, X: Dict[str, np.ndarray]
+               ) -> Dict[str, Any]:
+    S = M[kol].to_numpy(bool)
+    kY = sr_kat(H, S, X["Y50"] > 0, W); kD = sr_kat(H, S, X["D33"] > 0, W)
+    out = {"KAT_Y": {k: v for k, v in kY.items() if k != "_boot"},
+           "KAT_D": {k: v for k, v in kD.items() if k != "_boot"}, "KAT_Y_bolu_KAT_D": sr_oran_boot(kY, kD),
+           "mutlak": sr_mutlak(H, S, X)}
+    # Y100 (bilgi): yalnız Y100 tanımlı satırlarda aynı yöntem
+    ok = np.isfinite(X["Y100"])
+    if ok.any():
+        H1 = sr_kat_hazir(M["hucre"].to_numpy()[ok], M["ay"].to_numpy()[ok])
+        k1 = sr_kat(H1, S[ok], X["Y100"][ok] > 0, sr_W(H1["K"]))
+        out["KAT_Y100 (bilgi)"] = {k: v for k, v in k1.items() if k != "_boot"}
+    # dönemler
+    dn_out = {}
+    for dn, _, _ in SR_DONEM:
+        mm = (M["donem"] == dn).to_numpy()
+        if not mm.any():
+            continue
+        Hd = sr_kat_hazir(M["hucre"].to_numpy()[mm], M["ay"].to_numpy()[mm])
+        Wd = sr_W(Hd["K"])
+        a = sr_kat(Hd, S[mm], X["Y50"][mm] > 0, Wd); b = sr_kat(Hd, S[mm], X["D33"][mm] > 0, Wd)
+        dn_out[dn] = {"Y": {k: v for k, v in a.items() if k != "_boot"},
+                      "D": {k: v for k, v in b.items() if k != "_boot"}, "oran": sr_oran_boot(a, b)}
+    out["donem"] = dn_out
+    out["_kY"] = kY; out["_kD"] = kD
+    return out
+
+
+def sr_permut(hc: np.ndarray, S: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Hücre içi etiket permütasyonu: her hücredeki işaretli sayısı korunur."""
+    n = len(hc)
+    key = rng.random(n)
+    o = np.lexsort((key, hc))
+    hco = hc[o]
+    bas = np.r_[0, np.nonzero(np.diff(hco))[0] + 1]
+    start = np.zeros(int(hc.max()) + 1, np.int64); start[hco[bas]] = bas
+    rank = np.arange(n) - start[hco]
+    m = np.bincount(hc, weights=np.asarray(S, bool), minlength=int(hc.max()) + 1).astype(np.int64)
+    yeni = np.zeros(n, bool); yeni[o] = rank < m[hco]
+    return yeni
+
+
+def sr_plasebo_hesap(M: pd.DataFrame, kol: str, tekrar: int = SR_PLASEBO_N, tohum: int = SR_TOHUM_PLASEBO
+                     ) -> Dict[str, Any]:
+    H = sr_kat_hazir(M["hucre"].to_numpy(), M["ay"].to_numpy())
+    W = sr_W(H["K"])
+    S0 = M[kol].to_numpy(bool)
+    Y = M["Y50"].to_numpy(bool); D = M["D33"].to_numpy(bool)
+    rng = np.random.default_rng(tohum)
+    res = {"KAT_Y": [], "KAT_Y_alt": [], "KAT_Y_ust": [], "KAT_D": [], "KAT_D_alt": [], "KAT_D_ust": []}
+    for _ in range(tekrar):
+        Sp = sr_permut(H["hc"], S0, rng)
+        a = sr_kat(H, Sp, Y, W); b = sr_kat(H, Sp, D, W)
+        res["KAT_Y"].append(a["kat"]); res["KAT_Y_alt"].append(a["alt"]); res["KAT_Y_ust"].append(a["ust"])
+        res["KAT_D"].append(b["kat"]); res["KAT_D_alt"].append(b["alt"]); res["KAT_D_ust"].append(b["ust"])
+    R = {k: np.array(v) for k, v in res.items()}
+    ozet = {}
+    for x in ("KAT_Y", "KAT_D"):
+        ozet[x] = {"ortalama": float(R[x].mean()), "medyan": float(np.median(R[x])),
+                   "alt_uc>1_payi": float((R[x + "_alt"] > 1).mean()),
+                   "ust_uc<1_payi": float((R[x + "_ust"] < 1).mean()),
+                   "p2.5": float(np.percentile(R[x], 2.5)), "p97.5": float(np.percentile(R[x], 97.5))}
+    temiz = all(abs(ozet[x]["ortalama"] - 1) <= SR_PL_TOL and ozet[x]["alt_uc>1_payi"] <= SR_PL_ALT_PAY
+                for x in ("KAT_Y", "KAT_D"))
+    return {"kol": kol, "tekrar": tekrar, "tohum": tohum, "n_isaretli": int(S0.sum()), "ozet": ozet,
+            "temiz": bool(temiz), "kosul": "ortalama 1 ± 0,03 VE alt uç > 1 payı <= %10 (KAT_Y ve KAT_D ayrı)"}
+
+
+def sr_geri(M: pd.DataFrame) -> Dict[str, Any]:
+    """U18 / U41: sert yükseliş olayları (Y50; hissede 13 haftada bir) içinde işaret payları."""
+    Yr = M[M["Y50"]]
+    tk = sr_tekil(Yr, "hafta", SR_TEKIL_HAFTA)
+    E = Yr[tk]
+    H = sr_kat_hazir(M["hucre"].to_numpy(), M["ay"].to_numpy())
+    hcE = H["hc"][np.nonzero(M["Y50"].to_numpy())[0][tk]]
+    notY = ~M["Y50"].to_numpy(bool)
+    nN = np.bincount(H["hc"], weights=notY, minlength=H["C"])
+    v = nN[hcE] > 0
+    ay_e = E["ay"].to_numpy()[v]
+    au, ac = np.unique(ay_e, return_inverse=True)
+    W = sr_W(len(au))
+    out: Dict[str, Any] = {"olay_n": int(len(E)), "karsilastirmasiz_atilan": int((~v).sum()),
+                           "olay_n_kullanilan": int(v.sum()), "kume_ay": int(len(au)), "kol": {}}
+    kollar = list(SR_GERI_KOL) + ["once13_COL_H"]
+    for k in kollar:
+        lab = M[k].to_numpy(bool)
+        sN = np.bincount(H["hc"], weights=notY & lab, minlength=H["C"])
+        comp = (sN[hcE] / np.where(nN[hcE] > 0, nN[hcE], 1.0))[v]
+        le = E[k].to_numpy(float)[v]
+        num_m = np.bincount(ac, weights=le, minlength=len(au)); den_m = np.bincount(ac, weights=comp, minlength=len(au))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            boot = (W @ num_m) / (W @ den_m)
+        b = boot[np.isfinite(boot)]
+        out["kol"][k] = {"olay_pay": float(le.mean()), "karsilastirma_pay": float(comp.mean()),
+                         "oran": float(le.sum() / comp.sum()) if comp.sum() > 0 else float("nan"),
+                         "oran_alt": float(np.percentile(b, 2.5)) if len(b) else float("nan"),
+                         "oran_ust": float(np.percentile(b, 97.5)) if len(b) else float("nan"),
+                         "taban": float(M[k].mean()),
+                         "etiket": "BİLGİ (ön kayıtta yok; ana modelin 2. aşama talimatı)" if k == "once13_COL_H"
+                         else ("bilgi" if k in ("YATAY", "F4") else "ön kayıt (U18)")}
+    dn_out = {}
+    for dn, _, _ in SR_DONEM:
+        mm = (E["donem"].to_numpy()[v] == dn)
+        if mm.any():
+            dn_out[dn] = {"olay_n": int(mm.sum())}
+            for k in ("COL_H", "UCLU"):
+                lab = M[k].to_numpy(bool)
+                sN = np.bincount(H["hc"], weights=notY & lab, minlength=H["C"])
+                comp = (sN[hcE] / np.where(nN[hcE] > 0, nN[hcE], 1.0))[v][mm]
+                le = E[k].to_numpy(float)[v][mm]
+                dn_out[dn][k] = {"olay_pay": float(le.mean()), "karsilastirma_pay": float(comp.mean()),
+                                 "oran": float(le.sum() / comp.sum()) if comp.sum() > 0 else float("nan")}
+    out["donem"] = dn_out
+    return out
+
+
+def sr_kos_hesap(M: pd.DataFrame, plasebo: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """U37-U39, U41, U45: bütün kollar, karar, geriye, sıra bağımsızlığı (cetvel FARK ve DIOD ayrı)."""
+    H = sr_kat_hazir(M["hucre"].to_numpy(), M["ay"].to_numpy())
+    W = sr_W(H["K"])
+    X = sr_sonuc_dizileri(M)
+    J: Dict[str, Any] = {"kume_ay": H["K"], "hucre": H["C"], "n": int(len(M))}
+    kol = {}
+    tk_col = sr_tekil(M[M["COL_H"]], "hafta", SR_TEKIL_HAFTA)
+    tk_uc = sr_tekil(M[M["UCLU"]], "i", SR_TEKIL_SATIR)
+    tekil = {"COL_H": int(tk_col.sum()), "UCLU": int(tk_uc.sum()),
+             "COL_H_donem": {dn: int(tk_col[(M[M["COL_H"]]["donem"] == dn).to_numpy()].sum()) for dn, _, _ in SR_DONEM}}
+    pl_temiz = plasebo["COL_H"]["temiz"] if plasebo else None
+    for k in SR_KOLLAR:
+        r = sr_kol_olc(M, k, H, W, X)
+        kY, kD = r.pop("_kY"), r.pop("_kD")
+        n_t = tekil["COL_H"] if k == "COL_H" else (tekil["UCLU"] if k == "UCLU" else int(
+            sr_tekil(M[M[k]], "hafta", SR_TEKIL_HAFTA).sum()))
+        pt = pl_temiz if k == "COL_H" else (plasebo["UCLU"]["temiz"] if (plasebo and k == "UCLU") else None)
+        r["tekil_n"] = n_t
+        r["karar"] = sr_karar(kY, kD, r["KAT_Y_bolu_KAT_D"], r["donem"], n_t, pt)
+        r["karar_etiketi"] = "BİRİNCİL" if k == "COL_H" else "BİLGİ (karar değil)"
+        kol[k] = r
+    J["kol"] = kol
+    J["tekil"] = tekil
+    J["geri"] = sr_geri(M)
+    # U45 sıra bağımsızlığı
+    rng = np.random.default_rng(SR_TOHUM_SIRA)
+    Mk = M.iloc[rng.permutation(len(M))].reset_index(drop=True)
+    Hk = sr_kat_hazir(Mk["hucre"].to_numpy(), Mk["ay"].to_numpy())
+    a = sr_kat(Hk, Mk["COL_H"].to_numpy(bool), Mk["Y50"].to_numpy(bool), sr_W(Hk["K"]))
+    b = sr_kat(Hk, Mk["COL_H"].to_numpy(bool), Mk["D33"].to_numpy(bool), sr_W(Hk["K"]))
+    ky, kd = kol["COL_H"]["KAT_Y"], kol["COL_H"]["KAT_D"]
+    J["sira_bagimsiz"] = {"fark_max": float(max(abs(a["kat"] - ky["kat"]), abs(a["alt"] - ky["alt"]),
+                                                abs(a["ust"] - ky["ust"]), abs(b["kat"] - kd["kat"]),
+                                                abs(b["alt"] - kd["alt"]), abs(b["ust"] - kd["ust"])))}
+    J["sira_bagimsiz"]["tuttu"] = J["sira_bagimsiz"]["fark_max"] <= 1e-12
+    return J
+
+
+def sr_fark_bilgi(M: pd.DataFrame, d: pd.DataFrame, P: Dict[str, Any]) -> Dict[str, Any]:
+    """U42: cetvel 60 gün FARK (bilgi)."""
+    out = {}
+    for kol, sut, ara in (("COL_H", "hafta", SR_TEKIL_HAFTA), ("UCLU", "i", SR_TEKIL_SATIR)):
+        X = M[M[kol]]
+        E = X[sr_tekil(X, sut, ara)]
+        ol = pd.DataFrame({"sembol": E["sembol"].astype(str).to_numpy(), "t": pd.to_datetime(E["t"]).to_numpy()})
+        hd = d[d[kol]]
+        har = pd.DataFrame({"sembol": hd["sembol"].astype(str).to_numpy(), "t": pd.to_datetime(hd["t"]).to_numpy()})
+        sat = IA.ia_satirlar(ol, h=60, haric=har, P=P)
+        ist = IA.ia_karar_istatistigi(sat, kume="ay")
+        out[kol] = {"olay": int(len(ol)), "olculen": int(len(sat)), "sayim": sat.attrs.get("sayim", {}),
+                    "istatistik": ist}
+    return out
+
+
+def sr_diod_b(d: pd.DataFrame, R: Dict[str, Any]) -> Dict[str, Any]:
+    """U43: DIOD geçmişinde ÇÖL_H / ÜÇLÜ karar günleri ve sonrası (DIOD ölçüm dışı)."""
+    P = R["P"]; gecs = R["F"]["gecs"]
+    T = len(P["tarih"])
+    X = d[(d["sembol"].astype(str) == "DIOD") & d["ev"] & ~d["x3y"] & (d["COL_H"] | d["UCLU"])]
+    sic = IA.ia_sicrama_cs(P, "yukari")
+    satir = []
+    for r in X.itertuples():
+        i, j = int(r.i), int(r.j)
+        h = min(SR_H, T - 1 - i)
+        o = sr_sonuc(P, gecs, np.array([i]), np.array([j]), h)
+        satir.append({"t": str(pd.Timestamp(r.t).date()), "COL_H": bool(r.COL_H), "UCLU": bool(r.UCLU),
+                      "COL_d_t": bool(r.COL_d), "F4": bool(r.F4), "aralik": bool(r.aralik), "pencere_bar": int(h),
+                      "kesik": bool(h < SR_H), "Y50": bool(o["Y50"][0]), "D33": bool(o["D33"][0]),
+                      "once20": str(o["once20"][0]), "r_son": float(o["r"][0]),
+                      "ymax_oran": float(o["ymax"][0] / o["ao"][0]), "ymin_oran": float(o["ymin"][0] / o["ao"][0]),
+                      "ileri_x3": bool((sic[i + h, j] - sic[i, j]) > 0), "ao": float(o["ao"][0])})
+    return {"satir": satir, "n": len(satir), "n_COL_H": int(sum(s["COL_H"] for s in satir)),
+            "n_UCLU": int(sum(s["UCLU"] for s in satir))}
+
+
+def sr_hazirla(d: Optional[pd.DataFrame] = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
+    R = sr_kur()
+    if d is None:
+        d = sr_tablo_oku()
+    return R, d
+
+
+def sr_satir_yaz(M: pd.DataFrame) -> str:
+    kol = ["t", "giris_gunu", "sembol", "j", "i", "hafta", "donem", "ay", "aralik", "hucre", "oyn_q", "lik_h",
+           "COL_H", "UCLU", "UCLU_F4", "COL_H_yersiz", "COL_H_aralik_haric", "COL_d", "F1", "F2", "F3", "F4", "YATAY",
+           "once13_COL_H", "AO", "Y50", "D33", "once20", "Y100", "r60", "ymax_oran", "ymin_oran"]
+    M[kol].to_parquet(SR_SATIR, index=False)
+    return SR_SATIR
+
+
+# ---- KOMUT: plasebo (U40)
+def sr_plasebo_komut() -> Dict[str, Any]:
     sr_kapi(); sr_sha_denetle()
-    raise SRHata(f"'{ad}' 2. aşamadır: ana modelin levha yargısı commit edilip 'devam' mesajı gelmeden "
-                 "sonuç sütunu (Y50, D33, ...) hesaplanmaz (U26)")
+    if os.path.exists(SR_KOS_BITTI):
+        raise SRHata("kos bitti; plasebo yeniden koşmaz (sıra U26)")
+    R, d = sr_hazirla()
+    M, say = sr_olcum_tablosu(R, d)
+    yol = sr_satir_yaz(M)
+    t0 = time.time()
+    PL = {"zaman_utc_bas": sr_utc(), "surum": SR_SURUM, "satir_dosyasi": yol, "satir_sha": sr_sha(yol),
+          "olcum_sayim": say}
+    for kol in ("COL_H", "UCLU"):
+        PL[kol] = sr_plasebo_hesap(M, kol)
+        sr_log.info("plasebo %s: %s", kol, PL[kol]["ozet"])
+    PL["zaman_utc_bit"] = sr_utc(); PL["sure_sn"] = round(time.time() - t0, 1)
+    PL["not"] = "gerçek KAT bu dosyadan SONRA 'kos' komutunda hesaplanır (U40)"
+    sr_json_yaz(PL, SR_PLASEBO_JSON)
+    print(json.dumps(sr_json({k: v for k, v in PL.items()}), ensure_ascii=False, indent=1))
+    return PL
 
 
-def sr_plasebo_komut() -> None:
-    """U19 (2. aşama): hücre içi ÜÇLÜ etiket permütasyonu, 200 tekrar; KAT_Y / KAT_D TEMİZ şartı."""
-    _sr_asama2("plasebo")
+# ---- KOMUT: kos (U37-U47; bir kez)
+def sr_kos_komut() -> Dict[str, Any]:
+    sr_kapi(); sr_sha_denetle()
+    if os.path.exists(SR_KOS_BITTI):
+        raise SRHata("kos bir kez koşar (kos_bitti.json var)")
+    if not os.path.exists(SR_PLASEBO_JSON):
+        raise SRHata("önce 'plasebo' (U40): gerçek KAT plasebodan sonra")
+    with open(SR_PLASEBO_JSON, encoding="utf-8") as fh:
+        PL = json.load(fh)
+    if sr_sha(SR_SATIR) != PL["satir_sha"]:
+        raise SRHata("satır dosyası plasebodan sonra değişmiş")
+    R, d = sr_hazirla()
+    M, say = sr_olcum_tablosu(R, d)
+    M0 = pd.read_parquet(SR_SATIR)
+    if len(M0) != len(M) or not (M0["sembol"].to_numpy() == M["sembol"].to_numpy()).all() \
+            or not np.array_equal(M0["Y50"].to_numpy(), M["Y50"].to_numpy()):
+        raise SRHata("ölçüm tablosu plasebodaki satır dosyasıyla aynı değil")
+    zb = sr_utc()
+    J = sr_kos_hesap(M, PL)
+    J["olcum_sayim"] = say
+    J["plasebo"] = {"zaman_utc": PL["zaman_utc_bit"], "COL_H": PL["COL_H"], "UCLU": PL["UCLU"]}
+    J["fark_bilgi"] = sr_fark_bilgi(M, d, R["P"])
+    J["diod_b"] = sr_diod_b(d, R)
+    J["zaman_utc_kos_bas"] = zb; J["zaman_utc_kos_bit"] = sr_utc()
+    J["surum"] = SR_SURUM; J["veri_sha"] = sr_sha_denetle(); J["satir_dosyasi"] = SR_SATIR
+    J["onkayit"] = {"ilk": "6f7668f", "ek": "3f83b00", "goz_kapisi_2": "e258bd5 (12'de 6 EVET)"}
+    J["tatil"] = sr_tatil_ozet()
+    sr_json_yaz(J, SR_SONUC_JSON)
+    sr_json_yaz({"zaman_utc": sr_utc(), "sonuc": SR_SONUC_JSON}, SR_KOS_BITTI)
+    sr_rapor_yaz(J)
+    k = J["kol"]["COL_H"]
+    print(json.dumps(sr_json({"karar": k["karar"], "KAT_Y": k["KAT_Y"], "KAT_D": k["KAT_D"],
+                              "oran": k["KAT_Y_bolu_KAT_D"], "tekil": J["tekil"],
+                              "sira_bagimsiz": J["sira_bagimsiz"]}), ensure_ascii=False, indent=1))
+    return J
 
 
-def sr_kos_komut() -> None:
-    """U13-U18, U20 (2. aşama): sonuç sütunları, İLERİYE KAT, GERİYE PAY, dönemler, cetvel FARK; bir kez."""
-    _sr_asama2("kos")
+def sr_tatil_ozet() -> Dict[str, Any]:
+    yol = os.path.join(SR_DIR, "diod.json")
+    if not os.path.exists(yol):
+        return {}
+    with open(yol, encoding="utf-8") as fh:
+        D = json.load(fh)
+    return D.get("d_tatil", {}).get("yillar_ortalamasi", {})
 
 
-def sr_goster_komut() -> None:
-    """Gösterim (2. aşama; 7 Aralık kuralı): ÜÇLÜ olaylarından rastgele 100, iki bölüm."""
-    _sr_asama2("goster")
+# ---- KOMUT: goster (U44; 7 Aralık kuralı)
+SR_TURUNCU = "#f28e2b"
+
+
+def _sr_kutu(ax) -> None:
+    """Hücrenin altına ✓ □   ✗ □ kutuları (eksen koordinatı)."""
+    from matplotlib.patches import Rectangle
+    for x0, isr in ((0.30, "✓"), (0.58, "✗")):
+        ax.text(x0, -0.075, isr, transform=ax.transAxes, fontsize=15, ha="right", va="center",
+                color=SR_YESIL if isr == "✓" else SR_KIRMIZI)
+        ax.add_patch(Rectangle((x0 + 0.015, -0.115), 0.05, 0.08, transform=ax.transAxes, fill=False,
+                               edgecolor="#333333", lw=1.2, clip_on=False))
+
+
+def _sr_turuncu(ax, k: int, a: int) -> None:
+    ax.axvspan(k - (SR_F3_YARI * 2 - 1) - a - 0.5, k - a + 0.5, color=SR_TURUNCU, alpha=0.22, lw=0, zorder=0)
+    ax.axvline(k - a + 0.5, color=SR_TURUNCU, lw=1.6, zorder=5)
+
+
+def sr_goster_sec(M: pd.DataFrame) -> pd.DataFrame:
+    X = M[M["COL_H"]]
+    E = X[sr_tekil(X, "hafta", SR_TEKIL_HAFTA)].reset_index(drop=True)
+    rng = np.random.default_rng(SR_TOHUM_GOSTER)
+    sec = rng.choice(len(E), SR_GOSTER_N, replace=False)
+    L = E.iloc[sec].reset_index(drop=True)
+    L["no"] = np.arange(1, len(L) + 1)
+    L.attrs["tekil_n"] = int(len(E))
+    return L
+
+
+def sr_kapak_metin(tekil_n: int) -> List[str]:
+    return [
+        "SERT YÜKSELİŞ ÇALIŞMASI: KODUN BULDUĞU BÖLGELERDEN RASTGELE 100 (8 Aralık 2026)",
+        "Her grafik bir ABD hissesinin haftalık karar gününe (sağ uç) kadarki son 120 günlük mumudur.",
+        "Doğrusal eksen; gri bant Bollinger (20, 2). Hisse adı ve tarih yok.",
+        "Kodun bölgesi: o hafta içinde bir günde şu beşi birlikte tutuyor:",
+        "  1) küçük mum: son 5 mumun boyu, önceki 120 mumun ortancasının en çok 0,75 katı;",
+        "  2) Bollinger sıkışması: bant genişliği son 250 günün en dar çeyreğinde;",
+        "  3) dip savunması: son 10 mumun en düşüğü, önceki 10 mumun en düşüğünün %1'den fazla altında değil;",
+        "  4) yatay: kapanış 20 günde, hissenin normal mum boyunun iki katından fazla kaymamış;",
+        "  5) yer: kapanış son bir yılın en yüksek kapanışının en az %20 altında.",
+        "Turuncu gölge: sağ uca kadarki son 20 mum (dip savunması ve yatay penceresi).",
+        "✓ / ✗ turuncu bölge / sağ uç içindir; başka bölgeyi beğenirsen daire içine al.",
+        "1. bölüm (sayfa 2 - 26): bölge doğru mu? Sonrası yok. 2. bölüme bakmadan işaretlersen kör etiket olur.",
+        "2. bölüm (sayfa 27 - 60): aynı numara; sol = sağ uca kadar, sağ = sonraki 60 gün.",
+        "2. bölüm gösterimdir, ölçüm değildir.",
+        f"Bu 100 bölge, kodun 2014 - 2026 ABD hisselerinde bulduğu {sr_sayi(tekil_n, 0)} tekil bölgeden "
+        "tohumlu rastgele seçildi.",
+        f"Ana modelin göz sayımı (göz kapısı 2, rastgele 12 bölge): {SR_GOZ_SAYIM} Cemal'in tarifine benziyor.",
+    ]
+
+
+def sr_goster_komut() -> Dict[str, Any]:
+    sr_kapi(); sr_sha_denetle()
+    if not os.path.exists(SR_KOS_BITTI):
+        raise SRHata("gösterim ölçümden sonra (önce 'kos')")
+    plt = _sr_plt()
+    from matplotlib.backends.backend_pdf import PdfPages
+    M = pd.read_parquet(SR_SATIR)
+    L = sr_goster_sec(M)
+    veri = sr_veri()
+    hucre, anahtar, denet = [], [], []
+    for _, r in L.iterrows():
+        sem = str(r["sembol"]); t = pd.Timestamp(r["t"])
+        sk = sr_df_seri(veri[sem], t)                                  # t'de FİZİKSEL kesik (1. bölüm)
+        sf = sr_df_seri(veri[sem])                                     # tam (2. bölüm sağ panel)
+        if len(sk["tarih"]) == 0 or sk["tarih"][-1] != t:
+            raise SRHata(f"goster: {r['no']} kesik serinin son barı t değil")
+        k = len(sk["tarih"]) - 1
+        if not all(np.array_equal(sk[c], sf[c][: k + 1]) for c in ("O", "H", "L", "C", "A")):
+            raise SRHata(f"goster: {r['no']} kesik seri tam serinin öneki değil")
+        hw = sr_hafta_no(sk["tarih"])
+        f = sr_ozellik_seri(sk["O"], sk["H"], sk["L"], sk["C"], sk["A"], hafta=hw)
+        B = sr_bayrak({x: f[x] for x in _SR_OZ_AD})
+        col_h = bool(B["COL_d"][np.nonzero(hw == hw[-1])[0]].any())
+        denet.append(col_h and bool(r["COL_H"]))
+        hucre.append({"no": int(r["no"]), "sk": sk, "sf": sf, "k": k})
+        anahtar.append({"no": int(r["no"]), "sembol": sem, "t": str(t.date()), "i": int(r["i"]), "j": int(r["j"]),
+                        "hucre": int(r["hucre"]), "donem": r["donem"], "aralik": bool(r["aralik"]),
+                        "UCLU_t": bool(r["UCLU"]), "COL_d_t": bool(r["COL_d"]), "sonra_bar": int(min(
+                            SR_GOSTER_SONRA, len(sf["tarih"]) - 1 - k))})
+    if not all(denet):
+        raise SRHata("goster: kesik seriden ÇÖL_H yeniden hesabı tutmadı: " + str([a["no"] for a, x in
+                                                                                  zip(anahtar, denet) if not x]))
+    kapak = sr_kapak_metin(L.attrs["tekil_n"])
+    b1 = "1. BÖLÜM: bölge doğru mu? (sağ uçta kesik; sonrası yok)"
+    b2 = "2. BÖLÜM: sonrası (gösterimdir, ölçüm değildir)"
+    sol, sag = "sağ uca kadar", "sonraki 60 gün"
+    izinli = set(kapak) | {b1, b2, sol, sag, "✓", "✗"} | {str(a["no"]) for a in anahtar} | {f"sayfa {p}" for p in
+                                                                                           range(1, 80)}
+    metin: List[str] = []
+    os.makedirs(SR_CIKTI, exist_ok=True)
+    sayfa = 0
+    with PdfPages(SR_PDF) as pdf:
+        fig = plt.figure(figsize=(11.69, 8.27))
+        for q, ln in enumerate(kapak):
+            fig.text(0.05, 0.92 - q * 0.052, ln, fontsize=14 if q == 0 else 11.5, weight="bold" if q == 0 else None,
+                     va="top")
+        sayfa += 1; fig.text(0.95, 0.02, f"sayfa {sayfa}", ha="right", fontsize=8, color="#777777")
+        metin += sr_metinler(fig); pdf.savefig(fig); plt.close(fig)
+        for p0 in range(0, len(hucre), 4):                                  # 1. bölüm
+            fig, axs = plt.subplots(2, 2, figsize=(11.69, 8.27))
+            for ax, h in zip(axs.ravel(), hucre[p0: p0 + 4]):
+                s, k = h["sk"], h["k"]
+                a = max(0, k - SR_LEVHA_BAR + 1)
+                sr_ciz_mum(ax, s, a, k)
+                _sr_turuncu(ax, k, a)
+                ax.set_title(str(h["no"]), loc="left", fontsize=13, weight="bold")
+                _sr_kutu(ax)
+            for ax in axs.ravel()[len(hucre[p0: p0 + 4]):]:
+                ax.axis("off")
+            fig.suptitle(b1, fontsize=11, x=0.02, ha="left")
+            fig.tight_layout(rect=(0, 0.03, 1, 0.96), h_pad=3.0)
+            sayfa += 1; fig.text(0.95, 0.01, f"sayfa {sayfa}", ha="right", fontsize=8, color="#777777")
+            metin += sr_metinler(fig); pdf.savefig(fig); plt.close(fig)
+        for p0 in range(0, len(hucre), 3):                                  # 2. bölüm
+            fig = plt.figure(figsize=(11.69, 8.27))
+            gs = fig.add_gridspec(3, 2, width_ratios=[2, 1], hspace=0.45, wspace=0.04)
+            for q, h in enumerate(hucre[p0: p0 + 3]):
+                s, k = h["sf"], h["k"]
+                a = max(0, k - SR_LEVHA_BAR + 1)
+                b = min(len(s["tarih"]) - 1, k + SR_GOSTER_SONRA)
+                ax1 = fig.add_subplot(gs[q, 0]); ax2 = fig.add_subplot(gs[q, 1])
+                sr_ciz_mum(ax1, s, a, k); _sr_turuncu(ax1, k, a)
+                if b > k:
+                    sr_ciz_mum(ax2, s, k + 1, b)
+                    y0 = min(ax1.get_ylim()[0], ax2.get_ylim()[0]); y1 = max(ax1.get_ylim()[1], ax2.get_ylim()[1])
+                    ax1.set_ylim(y0, y1); ax2.set_ylim(y0, y1)
+                    ax2.set_xlim(-1, SR_GOSTER_SONRA)
+                else:
+                    ax2.set_xticks([]); ax2.set_yticks([])
+                ax1.set_title(str(h["no"]), loc="left", fontsize=13, weight="bold")
+                ax1.set_title(sol, loc="right", fontsize=8, color="#555555")
+                ax2.set_title(sag, loc="right", fontsize=8, color="#555555")
+            fig.suptitle(b2, fontsize=11, x=0.02, ha="left")
+            sayfa += 1; fig.text(0.95, 0.01, f"sayfa {sayfa}", ha="right", fontsize=8, color="#777777")
+            metin += sr_metinler(fig); pdf.savefig(fig); plt.close(fig)
+    yasak = sorted({m for m in metin if m not in izinli})
+    semboller = {a["sembol"] for a in anahtar}
+    sizinti = sorted({m for m in metin for sm in semboller if sm in m.split()})
+    if yasak or sizinti:
+        os.remove(SR_PDF)
+        raise SRHata(f"goster: PDF'te izinsiz yazı {yasak} / sembol {sizinti}; dosya silindi")
+    sr_json_yaz({"surum": SR_SURUM, "tohum": SR_TOHUM_GOSTER, "tekil_n": L.attrs["tekil_n"], "hucre": anahtar,
+                 "pdf": SR_PDF, "sayfa": sayfa}, SR_PDF_ANAHTAR)
+    sr_json_yaz({"not": "numara - kimlik eşlemesi; sonuç sütunu yok; Cemal'in işaretleri commit edilmeden açılmaz",
+                 "hucre": [{"no": a["no"], "sembol": a["sembol"], "t": a["t"]} for a in anahtar]}, SR_PDF_KIMLIK)
+    out = {"pdf": SR_PDF, "sayfa": sayfa, "kimlik": SR_PDF_KIMLIK, "anahtar": SR_PDF_ANAHTAR,
+           "col_h_yeniden": f"{sum(denet)} / {len(denet)}", "metin_denetimi": "izinli liste", "tekil_n": L.attrs["tekil_n"]}
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return out
+
+
+# ---- RAPOR (U47; sonuç json'undan; yeniden koşulabilir: yalnız gösterim)
+SR_HATA_LISTE: List[str] = [          # rapor komutundan önce doldurulur (kod içinde, düz cümle)
+    "1b kesme testi (U35): özellik panelinde tek geçerli barı olan hisse atlanıyordu (`len(ix) < 2`); kesik ve tam seride yalnız "
+    "bilgi sütunlarında (mum_boy / hafta_boy) 30 fark verdi. `< 1` yapıldı; üç kesimde fark 0. Birincil sütunlar (F1-F4, YATAY, "
+    "YER, ÇÖL_H) etkilenmemişti; sonuç değişmedi.",
+    "1b birim testi: 'sonraki çarşamba' için yanlış gün sırası (6 = salı) yazılmıştı; kod doğruydu, test 7 yapıldı.",
+    "2. aşama, gerçek koşudan önce: Y100 sütunu iki kez atanıyordu (ilk satır 1,5 kat eşiğiyle); ikinci (doğru, 2 kat) atama "
+    "kalıyordu, sonuç etkilenmezdi; ilk satır silindi. Rapor yüzde biçimi '%x,y' yapıldı. İkisi de plasebodan önce.",
+    "1. ön kayıttaki DIOD sayıları (6f7668f) koddan çıkan sayılarla aynı değildi (diod.json a.onkayit_ile_ayni False); ek ön kayıtta "
+    "(3f83b00) düzeltildi ve ek sayılar koddan birebir üretildi (U34). Ölçüme etkisi yok (DIOD örneklemde değil).",
+]
+
+
+def _p(x: Optional[float], ond: int = 1) -> str:
+    if x is None or not np.isfinite(x):
+        return "-"
+    return ("-%" if x < 0 and round(100 * abs(x), ond) > 0 else "%") + sr_sayi(100 * abs(x), ond)
+
+
+def _k(x: Optional[float], ond: int = 2) -> str:
+    return "-" if x is None or not np.isfinite(x) else sr_sayi(x, ond)
+
+
+def sr_rapor_yaz(J: Optional[Dict[str, Any]] = None) -> str:
+    if J is None:
+        with open(SR_SONUC_JSON, encoding="utf-8") as fh:
+            J = json.load(fh)
+    J = sr_json(J)
+    K = J["kol"]; c = K["COL_H"]; m = c["mutlak"]; G = J["geri"]
+    L: List[str] = []
+    a = L.append
+    a("# SERT YÜKSELİŞ: GERİYE VE İLERİYE — RAPOR (8 Aralık 2026)")
+    a("")
+    a(f"Ön kayıt 6f7668f + ek ön kayıt 3f83b00 (birincil olay ÇÖL_H); göz kapısı 2 e258bd5 (ana modelin gözü {SR_GOZ_SAYIM}). "
+      f"Kod {SR_SURUM}; uygulama ayrıntıları IZ_ARA3_SERT_KONTROL.md (U1-U47). Veri: ABD paneli (yalnız yaşayan hisseler), "
+      f"sha {J.get('veri_sha', '')[:8]}. Plasebo {J['plasebo']['zaman_utc']} UTC'de bitti; gerçek KAT {J['zaman_utc_kos_bas']} "
+      "UTC'de hesaplandı.")
+    a("")
+    a("## BULGU")
+    a("")
+    a(f"- KARAR (birincil, ÇÖL_H): **{c['karar']['karar']}**.")
+    a(f"- İleriye: 60 gün içinde +%50 (Y50) görme payı ÇÖL_H karar günlerinde {_p(m['Y50']['olay'])}; aynı gün, aynı oynaklık "
+      f"ve likidite hücresindeki öteki karar günlerinde {_p(m['Y50']['es'])}. KAT_Y {_k(c['KAT_Y']['kat'])} "
+      f"[{_k(c['KAT_Y']['alt'])}; {_k(c['KAT_Y']['ust'])}].")
+    a(f"- Sert düşüş (-%33, D33): ÇÖL_H {_p(m['D33']['olay'])}, eş {_p(m['D33']['es'])}; KAT_D {_k(c['KAT_D']['kat'])} "
+      f"[{_k(c['KAT_D']['alt'])}; {_k(c['KAT_D']['ust'])}]. KAT_Y / KAT_D {_k(c['KAT_Y_bolu_KAT_D']['oran'])} "
+      f"[{_k(c['KAT_Y_bolu_KAT_D']['alt'])}; {_k(c['KAT_Y_bolu_KAT_D']['ust'])}].")
+    gc = G["kol"]["COL_H"]
+    a(f"- Geriye: {sr_sayi(G['olay_n_kullanilan'], 0)} sert yükseliş olayında karar gününde ÇÖL_H payı {_p(gc['olay_pay'])}; "
+      f"aynı hücrelerde yükselmeyen karar günlerinde {_p(gc['karsilastirma_pay'])} (oran {_k(gc['oran'])} "
+      f"[{_k(gc['oran_alt'])}; {_k(gc['oran_ust'])}]); bütün karar günlerinde taban {_p(gc['taban'])}.")
+    o13 = G["kol"].get("once13_COL_H", {})
+    a(f"- Sayı: olaylardaki ÇÖL_H payı bütün günlerin tabanından yüksek ({_p(gc['olay_pay'])} / {_p(gc['taban'])}), aynı hücredeki "
+      f"yükselmeyen günlerden düşük ({_p(gc['karsilastirma_pay'])}); önceki 13 haftada herhangi bir ÇÖL_H (bilgi): "
+      f"{_p(o13.get('olay_pay'))} / {_p(o13.get('karsilastirma_pay'))}. Yorum: sert yükselişlerden önce ÇÖL_H'nin sık görünmesi "
+      "hücre bileşiminden geliyor: oynak ve işlem değeri düşük hisselerde hem ÇÖL_H hem sert yükseliş sık (ÇÖL_H günlerinin "
+      "yaklaşık %73'ü en oynak iki beşte birde, %70'i düşük işlem değeri yarısında); aynı oynaklık ve işlem değerinde "
+      "yükselmeyen hisselerde ÇÖL_H daha sık.")
+    a(f"- Tekil ÇÖL_H olayı (hissede 13 haftada bir): {sr_sayi(J['tekil']['COL_H'], 0)}. Plasebo (ÇÖL_H): "
+      f"{'TEMİZ' if J['plasebo']['COL_H']['temiz'] else 'KUSURLU'}.")
+    a(f"- Getiri (60 gün, bilgi): ÇÖL_H ortalama {_p(m['r60']['olay'])}, medyan {_p(m['r60']['olay_medyan'])}; eş ortalama "
+      f"{_p(m['r60']['es'])}, medyan {_p(m['r60']['es_medyan'])}.")
+    bk = [f"{SR_KOL_AD.get(k, k)} {v['karar']['karar']} (KAT_Y {_k(v['KAT_Y']['kat'])}, KAT_D {_k(v['KAT_D']['kat'])})"
+          for k, v in K.items() if k != "COL_H"]
+    a("- Bilgi kolları (aynı tablo; karar değil): " + "; ".join(bk) + ".")
+    a("- Sayı: ÇÖL_H'de KAT_Y aralığının üst ucu 1'in altında, KAT_D aralığı 1'i içeriyor. Yorum: kodun ÇÖL_H dediği günlerden sonra "
+      "60 günde +%50 görme payı benzer günlerden biraz düşük, -%33 görme payı aynı; bu tanımla sert yükselişe doğru bir ayrışma yok.")
+    a("- Okuma: karar etiketi yalnız ön kayıtlı tablodan gelir. Sayı ve yorum ayrı cümlededir; 'kesin' ya da 'garanti' dili yoktur.")
+    a("")
+    a("## GERİYE (U18; sert yükseliş olayı = Y50, hissede 13 haftada bir ilk)")
+    a("")
+    a(f"Olay {sr_sayi(G['olay_n'], 0)}; hücresinde Y50 tutmayan karar günü olmadığı için atılan {G['karsilastirmasiz_atilan']}; "
+      f"kullanılan {sr_sayi(G['olay_n_kullanilan'], 0)} ({G['kume_ay']} ay kümesi).")
+    a("")
+    a("| işaret | olaylarda pay | aynı hücrede Y50 tutmayan | oran [%95] | taban (bütün karar günleri) | etiket |")
+    a("|---|---|---|---|---|---|")
+    for k, v in G["kol"].items():
+        ad = "ÖNCE-13: olaydan önceki 13 haftada herhangi bir ÇÖL_H" if k == "once13_COL_H" else SR_KOL_AD.get(k, k)
+        a(f"| {ad} | {_p(v['olay_pay'])} | {_p(v['karsilastirma_pay'])} | {_k(v['oran'])} [{_k(v['oran_alt'])}; "
+          f"{_k(v['oran_ust'])}] | {_p(v['taban'])} | {v['etiket']} |")
+    a("")
+    a("Dönemlere göre (ÇÖL_H ve ÜÇLÜ, olay payı / karşılaştırma payı / oran):")
+    a("")
+    for dn, v in G["donem"].items():
+        a(f"- {dn} (olay {sr_sayi(v['olay_n'], 0)}): ÇÖL_H {_p(v['COL_H']['olay_pay'])} / {_p(v['COL_H']['karsilastirma_pay'])} / "
+          f"{_k(v['COL_H']['oran'])}; ÜÇLÜ {_p(v['UCLU']['olay_pay'])} / {_p(v['UCLU']['karsilastirma_pay'])} / {_k(v['UCLU']['oran'])}")
+    a("")
+    a("## İLERİYE (U16, U37, U38; aynı gün x OYN beşte biri x LİK yarısı; ay kümeli bootstrap 2.000, tohum 1)")
+    a("")
+    a("| kol | n (karşılaştırmalı) | tekil n | P(Y50) olay / eş | KAT_Y [%95] | P(D33) olay / eş | KAT_D [%95] | KAT_Y / KAT_D [%95] | tablo etiketi |")
+    a("|---|---|---|---|---|---|---|---|---|")
+    for k, v in K.items():
+        mm = v["mutlak"]
+        a(f"| {SR_KOL_AD.get(k, k)} | {sr_sayi(v['KAT_Y']['n'], 0)} | {sr_sayi(v['tekil_n'], 0)} | {_p(mm['Y50']['olay'])} / "
+          f"{_p(mm['Y50']['es'])} | {_k(v['KAT_Y']['kat'])} [{_k(v['KAT_Y']['alt'])}; {_k(v['KAT_Y']['ust'])}] | "
+          f"{_p(mm['D33']['olay'])} / {_p(mm['D33']['es'])} | {_k(v['KAT_D']['kat'])} [{_k(v['KAT_D']['alt'])}; "
+          f"{_k(v['KAT_D']['ust'])}] | {_k(v['KAT_Y_bolu_KAT_D']['oran'])} [{_k(v['KAT_Y_bolu_KAT_D']['alt'])}; "
+          f"{_k(v['KAT_Y_bolu_KAT_D']['ust'])}] | {v['karar']['karar']}{'' if k == 'COL_H' else ' (bilgi)'} |")
+    a("")
+    a("Mutlak paylar (olay / eş; eş = aynı hücredeki işaretsiz karar günleri, hücredeki işaretli sayısıyla ağırlıklı):")
+    a("")
+    a("| kol | önce +%20 | önce -%20 | hiçbiri | Y100 (120 gün) | r60 ortalama | r60 medyan |")
+    a("|---|---|---|---|---|---|---|")
+    for k, v in K.items():
+        mm = v["mutlak"]
+        a(f"| {SR_KOL_AD.get(k, k)} | {_p(mm['once_yukari20']['olay'])} / {_p(mm['once_yukari20']['es'])} | "
+          f"{_p(mm['once_asagi20']['olay'])} / {_p(mm['once_asagi20']['es'])} | {_p(mm['hicbiri20']['olay'])} / "
+          f"{_p(mm['hicbiri20']['es'])} | {_p(mm['Y100']['olay'])} / {_p(mm['Y100']['es'])} | "
+          f"{_p(mm['r60']['olay'])} / {_p(mm['r60']['es'])} | {_p(mm['r60']['olay_medyan'])} / {_p(mm['r60']['es_medyan'])} |")
+    a("")
+    y1 = c.get("KAT_Y100 (bilgi)", {})
+    a(f"ÇÖL_H Y100 katı (bilgi; 120 gün penceresi kesiği aşan satırlar düşer): {_k(y1.get('kat'))} [{_k(y1.get('alt'))}; "
+      f"{_k(y1.get('ust'))}], n {sr_sayi(y1.get('n', float('nan')), 0)}.")
+    a("")
+    a("Karar tablosu şartları (ÇÖL_H; U39 okuma sırası):")
+    a("")
+    for k, v in c["karar"]["sart"].items():
+        a(f"- {k}: {'EVET' if v else ('HAYIR' if v is False else '-')}")
+    a("")
+    a("## DÖNEMLER (ÇÖL_H ve ÜÇLÜ; her dönem kendi ay kümeleriyle)")
+    a("")
+    a("| kol | dönem | n | P(Y50) olay / eş | KAT_Y [%95] | P(D33) olay / eş | KAT_D [%95] |")
+    a("|---|---|---|---|---|---|---|")
+    for k in ("COL_H", "UCLU", "COL_H_yersiz"):
+        for dn, v in K[k]["donem"].items():
+            a(f"| {SR_KOL_AD[k]} | {dn} | {sr_sayi(v['Y']['n'], 0)} | {_p(v['Y']['olay_pay'])} / {_p(v['Y']['es_pay'])} | "
+              f"{_k(v['Y']['kat'])} [{_k(v['Y']['alt'])}; {_k(v['Y']['ust'])}] | {_p(v['D']['olay_pay'])} / "
+              f"{_p(v['D']['es_pay'])} | {_k(v['D']['kat'])} [{_k(v['D']['alt'])}; {_k(v['D']['ust'])}] |")
+    a("")
+    a("## PLASEBO (U40; hücre içi etiket permütasyonu, 200 tekrar, tohum 20261208; gerçek KAT'tan önce)")
+    a("")
+    for kol in ("COL_H", "UCLU"):
+        pl = J["plasebo"][kol]
+        for x in ("KAT_Y", "KAT_D"):
+            o = pl["ozet"][x]
+            a(f"- {SR_KOL_AD[kol]} {x}: ortalama {_k(o['ortalama'], 3)}, medyan {_k(o['medyan'], 3)}, %2,5 - %97,5 "
+              f"[{_k(o['p2.5'], 3)}; {_k(o['p97.5'], 3)}], alt uç > 1 payı {_p(o['alt_uc>1_payi'])}, üst uç < 1 payı "
+              f"{_p(o['ust_uc<1_payi'])}.")
+        a(f"- {SR_KOL_AD[kol]}: {'TEMİZ' if pl['temiz'] else 'KUSURLU'} ({pl['kosul']}).")
+    a("")
+    a("Cetvel 60 gün FARK (bilgi; U42; ortak cetvel eşleri: aynı gün, OYN60 x MOM60 x LİK, son 60 günde işaretsiz):")
+    a("")
+    for kol, v in J["fark_bilgi"].items():
+        s = v["istatistik"]
+        a(f"- {SR_KOL_AD[kol]} tekil: olay {sr_sayi(v['olay'], 0)}, ölçülen {sr_sayi(v['olculen'], 0)}; FARK ortalama "
+          f"{_p(s.get('fark_ort'), 2)} [{_p(s.get('ci_alt'), 2)}; {_p(s.get('ci_ust'), 2)}], medyan {_p(s.get('fark_medyan'), 2)}, "
+          f"SIRA {_k(s.get('sira_ort'), 3)}; olay r ortalaması {_p(s.get('mutlak', {}).get('olay_r'), 2)}, eş "
+          f"{_p(s.get('mutlak', {}).get('es_r'), 2)}; en büyük 10 olayın FARK toplamındaki payı {_p(s.get('ilk10_pay'), 0)}, "
+          f"onlar dışarıda ortalama {_p(s.get('ilk10_haric_ort'), 2)}; dönemler " + ", ".join(
+              f"{d} {_p(h['fark_ort'], 2)} [{_p(h['ci_alt'], 2)}; {_p(h['ci_ust'], 2)}]" for d, h in s.get('hucreler', {}).items())
+          + ".")
+    a("")
+    a("## DIOD (ölçüm örnekleminde yok; U25, U34, U43)")
+    a("")
+    a("- (a) Ek ön kayıttaki sayılar koddan yeniden üretildi (diod.json `ek`); 2026-01-02 karar günü ÇÖL_H EVET (ÇÖL_d 31 Aralık 2025).")
+    a("- (b) DIOD geçmişinde ÇÖL_H ya da ÜÇLÜ tutan karar günleri (evren L, geri x3 yok):")
+    a("")
+    a("| t | ÇÖL_H | ÜÇLÜ | Y50 | D33 | önce ±%20 | en yüksek / giriş | en düşük / giriş | getiri (pencere sonu) | not |")
+    a("|---|---|---|---|---|---|---|---|---|---|")
+    for s in J["diod_b"]["satir"]:
+        a(f"| {s['t']} | {'E' if s['COL_H'] else '-'} | {'E' if s['UCLU'] else '-'} | {'E' if s['Y50'] else '-'} | "
+          f"{'E' if s['D33'] else '-'} | {s['once20']} | {_k(s['ymax_oran'])} | {_k(s['ymin_oran'])} | {_p(s['r_son'])} | "
+          f"{('kesik ' + str(s['pencere_bar']) + ' bar' if s['kesik'] else '')}{' ileri x3' if s['ileri_x3'] else ''} |")
+    a("")
+    a("- (c) Grafik: arastirma_cikti/iz_ara/sert/diod_grafik.png (doğrusal eksen, gri Bollinger, raf ve dip işaretli, "
+      "'gösterim, sonrası görünür' notu).")
+    a("")
+    a("## TATİL (U25 d; 1. aşama, ÜÇLÜ kolları; yılların ortalaması)")
+    a("")
+    t = J.get("tatil", {})
+    for g, v in t.items():
+        a(f"- {g}: " + ", ".join(f"{k} {_p(x)}" for k, x in v.items()))
+    pa = J.get("pay_aralik_col_h", {})
+    a("- ÇÖL_H (1b pay tablosu): ARALIK karar günlerinde %2,92, ARALIK dışında %2,88 (ÜÇLÜ: %6,62 / %4,88); KAT aynı gün "
+      "kıyasladığı için tatil sakinliği karşılaştırmayı yanıltmaz; ÇÖL_H ARALIK HARİÇ kolu İLERİYE tablosunda.")
+    a("")
+    a("## EK UYGULANDI (ek ön kayıt 3f83b00)")
+    a("")
+    a("- ÇÖL_H = haftanın d <= t günlerinden birinde F1 VE F2 VE F3 VE YATAY VE YER; birincil olay. ÜÇLÜ, ÜÇLÜ VE F4, ÇÖL_H YER'siz, "
+      "ÇÖL_H ARALIK HARİÇ, F1, F2, F3, YATAY bilgi kolları aynı tabloyla.")
+    a("- Göz kapısı 2: ana modelin gözü 12'de 6 (e258bd5): ölçüm birincil olarak koştu.")
+    a(f"- Ölçüm örneklemi: {sr_sayi(J['olcum_sayim']['olcum_orneklemi'], 0)} karar günü (1. aşama örneklemi "
+      f"{sr_sayi(J['olcum_sayim']['orneklem1'], 0)}; pencere kesiği aşan {J['olcum_sayim']['pencere_kesigi_asan']}, giriş geçersiz "
+      f"{J['olcum_sayim']['giris_gecersiz']}, ileri x3 {J['olcum_sayim']['ileri_x3_atilan']}); Y100 tanımlı "
+      f"{sr_sayi(J['olcum_sayim']['y100_tanimli'], 0)}.")
+    a(f"- Sıra bağımsızlığı (U45): karıştırılmış satırlarda en büyük fark {_k(J['sira_bagimsiz']['fark_max'], 12)} "
+      f"({'tuttu' if J['sira_bagimsiz']['tuttu'] else 'TUTMADI'}).")
+    if "yeniden_uretim" in J:
+        a(f"- Yeniden üretim (U46, satır dosyasından bağımsız pandas kodu): {J['yeniden_uretim']}")
+    if os.path.exists(SR_PDF_ANAHTAR):
+        with open(SR_PDF_ANAHTAR, encoding="utf-8") as fh:
+            G2 = json.load(fh)
+        a(f"- Gösterim: arastirma_cikti/iz_ara/sert/SERT_COL_H_RASTGELE100_2026-12-08.pdf ({G2['sayfa']} sayfa; tekil ÇÖL_H "
+          f"{sr_sayi(G2['tekil_n'], 0)} olaydan tohumlu rastgele 100; kimlik eşlemesi SERT_COL_H_RASTGELE100_kimlik.json).")
+    a(f"- Satır dosyası: {J['satir_dosyasi']} (ölçüm örneklemi; repoya girmez). Sonuç: arastirma_cikti/iz_ara/iz_ara3_sert_sonuc.json.")
+    a("")
+    a("## SINIRLAR")
+    a("")
+    a("- Evren bugün yaşayan ABD hisseleri: batan / kottan çıkan yok; D33 eksik, Y50 yukarı yanlı. KAT iki grupta aynı yanlılığı taşır.")
+    a("- KAT tekilleştirilmemiş haftalık karar günleriyle; bağımlılık ay kümeli bootstrap'la. Tekil n ayrıca yazılı.")
+    a("- ÇÖL_H tanımı bir kez düzeltildi (ek ön kayıt; göz kapısı 1'de 24'te 4); bu ölçüm o formasyonda 2. yazımdır. Göz kapısı 2 "
+      "sınırda geçti (12'de 6): tanımın bulduğu bölgelerin yarısı ana modelin gözünde Cemal'in tarifine benzemiyor.")
+    a("- ÇÖL_H en oynak iki beşte birde yoğun (1b: yaklaşık %73); hücre eşlemesi oynaklığı ve likiditeyi tutar, başka şirket türünü tutmaz.")
+    a("- Fiyat 2026-08-31'de kesik; en geç karar günü 2026-05-29.")
+    a("")
+    a("## KONTROL LİSTESİ")
+    a("")
+    a("IZ_ARA3_SERT_KONTROL.md: K1-K13 EVET (kanıtlı), K14 UYGULANMAZ; her komut başında `IZ_KARNE.ik_kontrol_kapisi` geçti.")
+    a("")
+    a("## HATA")
+    a("")
+    if SR_HATA_LISTE:
+        for h in SR_HATA_LISTE:
+            a(f"- {h}")
+    else:
+        a("- (yok)")
+    a("")
+    with open(SR_RAPOR, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(L))
+    return SR_RAPOR
+
+
+def sr_rapor_komut() -> str:
+    sr_kapi()
+    if not os.path.exists(SR_KOS_BITTI):
+        raise SRHata("rapor ölçümden sonra")
+    yol = sr_rapor_yaz()
+    print(yol)
+    return yol
+
+
+# ---- 2. aşama sentetik tablo (yalnız test / kalibrasyon; fiyat yok)
+def sr_sentetik_M(n_hafta: int = 640, n_hisse: int = 100, etki_y: float = 1.0, etki_d: float = 1.0,
+                  p0: float = 0.05, tohum: int = 11) -> pd.DataFrame:
+    """Bilinen etkili yapay ölçüm tablosu: ÇÖL_H işaretli satırlarda P(Y50) = p0 x etki_y, P(D33) = p0 x etki_d."""
+    rng = np.random.default_rng(tohum)
+    g = np.repeat(np.arange(n_hafta), n_hisse); jj = np.tile(np.arange(n_hisse), n_hafta)
+    t = pd.Timestamp("2014-06-20") + pd.to_timedelta(7 * g, unit="D")
+    n = len(g)
+    oq = rng.integers(0, 5, n); lh = rng.integers(0, 2, n)
+    M = pd.DataFrame({"t": t, "giris_gunu": t + pd.Timedelta(days=3), "sembol": [f"S{x:03d}" for x in jj], "j": jj,
+                      "i": g * 5, "hafta": sr_hafta_no(pd.DatetimeIndex(t)), "oyn_q": oq, "lik_h": lh})
+    M["hucre"] = M["i"].astype(np.int64) * 10 + oq * 2 + lh
+    yil = M["t"].dt.year.to_numpy()
+    M["donem"] = sr_donem(yil); M["ay"] = (yil * 100 + M["t"].dt.month.to_numpy()).astype(np.int32)
+    M["aralik"] = sr_aralik(M["t"])
+    for k, pr in (("COL_H", 0.03), ("UCLU", 0.05), ("F1", 0.16), ("F2", 0.25), ("F3", 0.6), ("F4", 0.4),
+                  ("YATAY", 0.43), ("COL_H_yersiz", 0.08), ("COL_d", 0.013), ("once13_COL_H", 0.1)):
+        M[k] = rng.random(n) < pr
+    M["UCLU_F4"] = M["UCLU"] & M["F4"]
+    M["COL_H_aralik_haric"] = M["COL_H"] & ~M["aralik"]
+    py = np.where(M["COL_H"], p0 * etki_y, p0); pd_ = np.where(M["COL_H"], p0 * etki_d, p0)
+    M["Y50"] = rng.random(n) < py; M["D33"] = rng.random(n) < pd_
+    M["once20"] = rng.choice(["yukari", "asagi", "hicbiri"], n)
+    M["Y100"] = np.where(rng.random(n) < 0.9, (rng.random(n) < 0.02).astype(float), np.nan)
+    M["r60"] = rng.normal(0.01, 0.2, n)
+    M["AO"] = 10.0
+    return M.sort_values(["giris_gunu", "sembol"], kind="mergesort").reset_index(drop=True)
 
 
 # ------------------------------------------------------------------ ÇAKIŞMA KAPISI
@@ -1431,6 +2315,8 @@ def _ana(argv=None) -> int:
             sr_kos_komut(); return 0
         if kom == "goster":
             sr_goster_komut(); return 0
+        if kom == "rapor":
+            sr_rapor_komut(); return 0
     except SRHata as e:
         sr_log.error("%s", e)
         return 2

@@ -191,5 +191,102 @@ class TestSert(unittest.TestCase):
         self.assertEqual(a.tolist(), [False, True, True, False])
 
 
+class TestAsama2(unittest.TestCase):
+    """2. aşama çekirdeği: yapay tablolarla (fiyat yok, gerçek sonuç yok)."""
+
+    def _H(self, hucre, ay):
+        return S.sr_kat_hazir(np.asarray(hucre), np.asarray(ay))
+
+    def test_kat_elle(self):
+        # hücre A: işaretli 2 (Y 1, 0), işaretsiz 4 (Y 1, 0, 0, 0) -> p = 0,25; hücre B: işaretli 1 (Y 1),
+        # işaretsiz 2 (Y 1, 1) -> p = 1; hücre C: yalnız işaretli (düşer). KAT = 2 / (2 x 0,25 + 1 x 1) = 1,333
+        hucre = [1] * 6 + [2] * 3 + [3] * 2
+        ay = [201501] * 11
+        Sx = np.array([1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1], bool)
+        Y = np.array([1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0], bool)
+        H = self._H(hucre, ay)
+        k = S.sr_kat(H, Sx, Y, S.sr_W(H["K"]))
+        self.assertAlmostEqual(k["kat"], 2 / 1.5, places=12)
+        self.assertEqual(k["n"], 3); self.assertEqual(k["yalniz_isaretli_hucre"], 1)
+        self.assertAlmostEqual(k["olay_pay"], 2 / 3, places=12); self.assertAlmostEqual(k["es_pay"], 0.5, places=12)
+        mu = S.sr_mutlak(H, Sx, {"Y50": Y.astype(float), "r60": np.arange(11, dtype=float)})
+        self.assertAlmostEqual(mu["Y50"]["olay"], 2 / 3, places=12)
+        self.assertAlmostEqual(mu["Y50"]["es"], 0.5, places=12)
+        # r60: olay (0, 1, 6) -> ort 7/3, medyan 1; eş: A (2,3,4,5) ağırlık 2/4, B (7,8) ağırlık 1/2 -> ort
+        self.assertAlmostEqual(mu["r60"]["olay"], 7 / 3, places=12)
+        self.assertAlmostEqual(mu["r60"]["olay_medyan"], 1.0)
+        self.assertAlmostEqual(mu["r60"]["es"], (2 * 3.5 + 1 * 7.5) / 3, places=12)
+        self.assertAlmostEqual(mu["r60"]["es_medyan"], 4.0)    # ağırlıklar 0,5 x 6 değer: 2,3,4,5,7,8 -> 4
+
+    def test_hucre_iki_aya_dusmez(self):
+        with self.assertRaises(S.SRHata):
+            S.sr_kat_hazir(np.array([1, 1]), np.array([201501, 201502]))
+
+    def test_permut_hucre_sayisi_korunur(self):
+        rng = np.random.default_rng(3)
+        hc = rng.integers(0, 50, 5000)
+        Sx = rng.random(5000) < 0.1
+        Sp = S.sr_permut(hc, Sx, np.random.default_rng(4))
+        self.assertTrue(np.array_equal(np.bincount(hc, weights=Sx, minlength=50),
+                                       np.bincount(hc, weights=Sp, minlength=50)))
+        self.assertFalse(np.array_equal(Sx, Sp))
+
+    def test_gomulu_etki_yakalanir(self):
+        M = S.sr_sentetik_M(etki_y=2.0, etki_d=1.0, tohum=21)
+        H = self._H(M["hucre"], M["ay"]); W = S.sr_W(H["K"])
+        kY = S.sr_kat(H, M["COL_H"].to_numpy(), M["Y50"].to_numpy(), W)
+        kD = S.sr_kat(H, M["COL_H"].to_numpy(), M["D33"].to_numpy(), W)
+        self.assertTrue(kY["alt"] > 1 and kY["alt"] < 2 < kY["ust"], kY)
+        self.assertTrue(kD["alt"] < 1 < kD["ust"], kD)
+        J = S.sr_kos_hesap(M, None)
+        self.assertEqual(J["kol"]["COL_H"]["karar"]["karar"], "YÖNLÜ YUKARI ADAY", J["kol"]["COL_H"]["karar"])
+        self.assertTrue(J["sira_bagimsiz"]["tuttu"])
+
+    def test_etki_yok_ayirmiyor(self):
+        M = S.sr_sentetik_M(etki_y=1.0, etki_d=1.0, tohum=22)
+        J = S.sr_kos_hesap(M, None)
+        k = J["kol"]["COL_H"]
+        self.assertTrue(k["KAT_Y"]["alt"] < 1 < k["KAT_Y"]["ust"], k["KAT_Y"])
+        self.assertIn(k["karar"]["karar"], ("AYIRMIYOR", "ÖLÇÜLEMEDİ"))
+
+    def test_sert_hareket_yon_yok(self):
+        M = S.sr_sentetik_M(etki_y=2.0, etki_d=2.0, tohum=23)
+        J = S.sr_kos_hesap(M, None)
+        self.assertEqual(J["kol"]["COL_H"]["karar"]["karar"], "SERT HAREKET, YÖN YOK")
+
+    def test_sakinlik(self):
+        M = S.sr_sentetik_M(etki_y=0.4, etki_d=0.4, tohum=24)
+        J = S.sr_kos_hesap(M, None)
+        self.assertEqual(J["kol"]["COL_H"]["karar"]["karar"], "SAKİNLİK")
+
+    def test_plasebo_bos_etkide_temiz(self):
+        M = S.sr_sentetik_M(etki_y=1.5, etki_d=1.0, tohum=25)
+        pl = S.sr_plasebo_hesap(M, "COL_H", tekrar=60, tohum=5)
+        for x in ("KAT_Y", "KAT_D"):
+            self.assertLess(abs(pl["ozet"][x]["ortalama"] - 1), 0.05, pl["ozet"])
+            self.assertLessEqual(pl["ozet"][x]["alt_uc>1_payi"], 0.15, pl["ozet"])
+
+    def test_karar_plasebo_ve_n(self):
+        kY = {"kat": 2, "alt": 1.5, "ust": 2.5}; kD = {"kat": 1, "alt": 0.8, "ust": 1.1}
+        o = {"oran": 2, "alt": 1.4, "ust": 3}; dn = {"a": {"Y": {"ust": 2}}}
+        self.assertEqual(S.sr_karar(kY, kD, o, dn, 1000, True)["karar"], "YÖNLÜ YUKARI ADAY")
+        self.assertEqual(S.sr_karar(kY, kD, o, dn, 1000, False)["karar"], "ÖLÇÜLEMEDİ (CETVEL KUSURLU)")
+        self.assertEqual(S.sr_karar(kY, kD, o, dn, 299, True)["karar"], "ÖLÇÜLEMEDİ (tekil n < 300)")
+        self.assertEqual(S.sr_karar(kY, kD, o, {"a": {"Y": {"ust": 0.9}}}, 1000, True)["karar"], "ÖLÇÜLEMEDİ")
+        kY2 = {"kat": 1.1, "alt": 0.95, "ust": 1.3}
+        self.assertEqual(S.sr_karar(kY2, kD, o, dn, 1000, True)["karar"], "ÖLÇÜLEMEDİ")
+        kY3 = {"kat": 1.0, "alt": 0.9, "ust": 1.2}
+        self.assertEqual(S.sr_karar(kY3, kD, o, dn, 1000, True)["karar"], "AYIRMIYOR")
+
+    def test_geri_elle(self):
+        M = S.sr_sentetik_M(etki_y=3.0, tohum=26)
+        G = S.sr_geri(M)
+        # olaylar = Y50, hissede 13 haftada bir; ÇÖL_H Y50'yi 3 kat artırdığı için olayda ÇÖL_H payı tabandan büyük
+        self.assertGreater(G["kol"]["COL_H"]["oran_alt"], 1.0, G["kol"]["COL_H"])
+        self.assertLess(abs(G["kol"]["F1"]["oran"] - 1), 0.15, G["kol"]["F1"])
+        Yr = M[M["Y50"]]
+        self.assertEqual(G["olay_n"], int(S.sr_tekil(Yr, "hafta", 13).sum()))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
