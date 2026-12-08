@@ -1,0 +1,380 @@
+{
+ "kod": "S1",
+ "ad": "RÜZGÂR + HACİM, SAĞ KUYRUK (90 gün ikiye katlama payı farkı)",
+ "denetim_tarihi": "2026-12-08",
+ "bagimsizlik": "ajanin kodu (iz_ara_t4c.py, iz_ara_t4.py) ve raporu okunmadi/cagrilmadi; panel ham zipten, uyelik CoinGecko hamindan; ajan olay dosyasindan hesaptan once yalniz sembol ve t; sonuc json EN SON",
+ "olay_listesi": {
+  "denetci_olculen": 1073,
+  "ajan_olculen": 1053,
+  "denetci_tekil": 1120,
+  "ajan_tekil": 1061,
+  "ortak": 1031,
+  "yalniz_denetci": 89,
+  "yalniz_ajan": 22,
+  "ruzgar_baslangici_denetci": 413,
+  "ruzgar_baslangici_ajan": 411,
+  "karar_kategori": 39
+ },
+ "dogrula25": {
+  "giris_gunu_t1": 25,
+  "giris_esit": 25,
+  "giris_bar_gecerli": 25,
+  "hacim_ok": 25,
+  "denetci_ham_k2": 25,
+  "denetci_tekil": 25
+ },
+ "satir_karsilastirma_ortak": {
+  "ortak": 1031,
+  "r_ayni_pay": 1.0,
+  "ikiye_ayni_pay": 1.0,
+  "es_ikiye_mutlak_fark_ort": 0.0034312762037374744,
+  "es_n_ayni_pay": 0.49660523763336567
+ },
+ "sentetik_test": {
+  "kesme_olay_ayni": true,
+  "kesme_tercil_baslangic_ayni": true,
+  "olay_once": 684,
+  "olay_once_bozuk": 684,
+  "gomulu5_yakalama": 1.0,
+  "etkisiz_yanlis_alarm": 0.0,
+  "tekrar": 20
+ },
+ "S1": {
+  "yeniden_uretildi": "evet",
+  "D2X": {
+   "denetci": [
+    0.045,
+    0.0214,
+    0.0715
+   ],
+   "ajan": [
+    0.0473,
+    0.0229,
+    0.0721
+   ]
+  },
+  "D05": {
+   "denetci": [
+    0.005,
+    -0.0206,
+    0.0319
+   ],
+   "ajan": [
+    0.0079,
+    -0.0177,
+    0.0353
+   ]
+  },
+  "D2X_son": {
+   "denetci": [
+    0.022,
+    0.0028,
+    0.0442
+   ],
+   "ajan": [
+    0.0222,
+    0.0037,
+    0.0423
+   ]
+  },
+  "D05_son": {
+   "denetci": [
+    0.0096,
+    -0.0121,
+    0.0315
+   ],
+   "ajan": [
+    0.0107,
+    -0.0111,
+    0.0334
+   ]
+  },
+  "ham90_fark": {
+   "denetci": [
+    0.0187,
+    -0.0787,
+    0.118
+   ],
+   "ajan": [
+    0.0243,
+    -0.0834,
+    0.1199
+   ]
+  },
+  "mutlak": {
+   "denetci": {
+    "ik_olay": 0.21994408201304752,
+    "ik_es": 0.17493562337765262,
+    "yr_olay": 0.2590866728797763,
+    "yr_es": 0.25408691123201266,
+    "iks_olay": 0.11369990680335508,
+    "iks_es": 0.0916545849275326,
+    "yrs_olay": 0.18546132339235788,
+    "yrs_es": 0.17584302777360367,
+    "r_olay_ort": 0.2469258415232322,
+    "r_olay_med": -0.18993984384999363,
+    "r_es_ort": 0.2281976484697285,
+    "r_fark": 0.018728193053503678,
+    "erken_bitis": 5
+   },
+   "ajan": {
+    "olay_p2x": 0.21652421652421652,
+    "es_p2x": 0.16924215345512453,
+    "olay_p05": 0.26400759734093066,
+    "es_p05": 0.25614650540919837,
+    "r_olay_ort": 0.1959842537217991,
+    "r_olay_med": -0.19187567318048926,
+    "r_es_ort": 0.1716448910899701
+   }
+  },
+  "hucreler_denetci": {
+   "2019-21": {
+    "n": 287,
+    "d2x": [
+     0.0501,
+     -0.0198,
+     0.1016
+    ]
+   },
+   "2022-23": {
+    "n": 293,
+    "d2x": [
+     0.0429,
+     0.0007,
+     0.101
+    ]
+   },
+   "2024-26": {
+    "n": 493,
+    "d2x": [
+     0.0433,
+     0.0033,
+     0.0799
+    ]
+   }
+  },
+  "hucreler_ajan": {
+   "2019-21": {
+    "n": 274,
+    "d2x": [
+     0.0574,
+     -0.0002,
+     0.1041
+    ]
+   },
+   "2022-23": {
+    "n": 290,
+    "d2x": [
+     0.0457,
+     0.0024,
+     0.0985
+    ]
+   },
+   "2024-26": {
+    "n": 489,
+    "d2x": [
+     0.0426,
+     0.0038,
+     0.0766
+    ]
+   }
+  },
+  "pl1": {
+   "denetci": {
+    "tekrar": 50,
+    "pay_alt_sifir_ustu": 0.04,
+    "yanlilik": -0.002612844388424428,
+    "dagilim_5_95": [
+     -0.01671187540548265,
+     0.013086394969396772
+    ]
+   },
+   "ajan": {
+    "pay": 0.04,
+    "yanlilik": 0.0006790615079215334,
+    "tekrar": 200,
+    "kusurlu": false
+   }
+  },
+  "pl2": {
+   "denetci": {
+    "ort": 0.0014141391255968474,
+    "gercek_eksi_pl2": 0.043594319509798064,
+    "alt": 0.010212300200647093,
+    "ust": 0.07796666485885775,
+    "gercek_pl2_ustu_pay": 1.0
+   },
+   "ajan": {
+    "ort": 0.00467461328549276,
+    "gercek_eksi_pl2": 0.04260744978359927,
+    "alt": 0.009495502192938668,
+    "ust": 0.07621222298461433
+   }
+  },
+  "pl3_bilgi": {
+   "denetci": {
+    "n": 5443,
+    "ort": 0.005495160923561611,
+    "alt": -0.001250969635144688,
+    "ust": 0.012135488225212427,
+    "p": 0.132,
+    "ay": 91
+   },
+   "ajan": {
+    "n": 5456,
+    "ort": 0.00573568271666195,
+    "alt": -0.0011280636316256835,
+    "ust": 0.01246139879787081,
+    "p": 0.101
+   }
+  },
+  "sizinti_bulgusu": "yok (kesme testi: 2024-06-01 sonrasi fiyat/hacim bozulunca onceki olay, tercil ve ruzgar baslangici ayni; 25/25 giris t+1 acilisi ham zip; sinyal t kapanisina kadarki veri). SINIR: kategori uyeligi bugunku (7 Aralik 2026) CoinGecko uyeligi.",
+  "curutme": {
+   "en_kalabalik_baslangic_haric": {
+    "baslangic": "2024-11-24 layer-1",
+    "cikan": 34,
+    "n": 1039,
+    "ort": 0.04517452156105194,
+    "alt": 0.020784867892649564,
+    "ust": 0.07200676047540537,
+    "p": 0.0,
+    "ay": 78
+   },
+   "en_kalabalik_ay_haric": {
+    "haric_ay": "2024-11",
+    "n": 966,
+    "ort": 0.04495337797600692,
+    "alt": 0.014799332293545454,
+    "ust": 0.07347653696907934,
+    "p": 0.003,
+    "ay": 77
+   },
+   "B_hacim_5M": {
+    "n": 533,
+    "ort": 0.02778955915657234,
+    "alt": -0.002385530131579972,
+    "ust": 0.059352551639947564,
+    "p": 0.071,
+    "ay": 58
+   },
+   "2019-21_haric": {
+    "n": 786,
+    "ort": 0.043161666856826555,
+    "alt": 0.015487407383087667,
+    "ust": 0.07435804152511352,
+    "p": 0.003,
+    "ay": 52
+   },
+   "2022-23_haric": {
+    "n": 780,
+    "ort": 0.04578823895391161,
+    "alt": 0.01349878603065631,
+    "ust": 0.07638424823527867,
+    "p": 0.006,
+    "ay": 56
+   },
+   "2024-26_haric": {
+    "n": 580,
+    "ort": 0.0464625098242082,
+    "alt": 0.0066329672890222575,
+    "ust": 0.08477479092498381,
+    "p": 0.025,
+    "ay": 48
+   },
+   "listeden_cikan_eksi100": {
+    "d2x": {
+     "n": 1073,
+     "ort": 0.04500845863539491,
+     "alt": 0.021376257242472035,
+     "ust": 0.07153540843986153,
+     "p": 0.0,
+     "ay": 78
+    },
+    "d05": {
+     "n": 1073,
+     "ort": 0.00019793853673674298,
+     "alt": -0.024978148121545852,
+     "ust": 0.025422326976787122,
+     "p": 0.993,
+     "ay": 78
+    },
+    "rf": {
+     "n": 1073,
+     "ort": 0.02756666883352199,
+     "alt": -0.06765644673643506,
+     "ust": 0.12581998039633138,
+     "p": 0.541,
+     "ay": 78
+    },
+    "erken_olay": 5
+   },
+   "en_buyuk_10_haric": {
+    "n": 1063,
+    "ort": 0.036119309770585695,
+    "alt": 0.012378133838952043,
+    "ust": 0.061934205458547005,
+    "p": 0.003,
+    "ay": 78
+   }
+  },
+  "kosullar_denetci": {
+   "a": true,
+   "b": false,
+   "c": true,
+   "d": true,
+   "e": true,
+   "f": true,
+   "g": false
+  },
+  "kosullar_ajan": {
+   "a": true,
+   "b": false,
+   "c": true,
+   "d": true,
+   "e": true,
+   "f": true,
+   "g": false
+  },
+  "denetci_karar": "ADAY DEGIL (b ve g saglanmiyor; TUTMADI tanimina da girmiyor: D2X araligi sifiri kesmiyor)",
+  "ajan_karar": "ADAY DEĞİL (kalan şart: b, g)"
+ },
+ "slot": {
+  "yeniden_uretildi": "hukum evet (g saglanmiyor); sayi hayir (bilesik sonuc sira bagimli)",
+  "denetci": {
+   "bilesik": 0.5240876376870649,
+   "alinan": 222,
+   "rastgele_p90": 3.449127862822844,
+   "rastgele_medyan": 0.6392406542484806,
+   "rastgele_ust_pay": 0.46,
+   "stop25_bilesik": 1.1505523307750491,
+   "kosul_g_portfoy": false
+  },
+  "ajan": {
+   "sonuc": 0.1890645309538581,
+   "islem": 220,
+   "rastgele_p50": -0.27506984928419287,
+   "rastgele_p90": 2.3721488964326354,
+   "rastgele_ustu_pay": 0.325,
+   "p90_ustu": false,
+   "stop25_sonuc": 0.8777266707397182
+  },
+  "not": "denetci degerleri carpan (1 = basabas); ajaninki getiri (0 = basabas)",
+  "duyarlilik": {
+   "tam": 0.5240876376870652,
+   "ortak_olaylar": {
+    "n": 1031,
+    "bilesik": 0.5715833601245462
+   },
+   "ayni_gun_sirasi_rastgele": {
+    "p10": 0.21145935566575438,
+    "p50": 0.4192298987494146,
+    "p90": 1.1002750655518476
+   },
+   "olaylarin_yuzde5_dusurulmesi": {
+    "p10": 0.2954445006385968,
+    "p50": 0.4841107668555734,
+    "p90": 0.780797234421258
+   }
+  }
+ }
+}
