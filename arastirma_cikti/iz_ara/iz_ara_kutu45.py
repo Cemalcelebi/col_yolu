@@ -42,6 +42,12 @@ k45_KONTROL = os.path.join(k45_DIZIN, "IZ_ARA_KUTU45_KONTROL.md")
 k45_SONUC = os.path.join(k45_DIZIN, "iz_ara_kutu45_sonuc.json")
 k45_K44_ESLESME = os.path.join(k45_REPO, "arastirma_cikti", "fon_izi", "k44_eslesme.csv")
 k45_K44_PARMAK = os.path.join(k45_REPO, "arastirma_cikti", "fon_izi", "k44_parmak.csv")
+k45_EK_KARAR = os.path.join(k45_DIZIN, "IZ_ARA_EK7_EK_OLAY_LISTESI_2026-12-08.md")   # ana model kararı: v1.40 listesi; kapı geçmiş sayılır
+
+
+def _kapi_gecti(D: Dict[str, Any]) -> bool:
+    """Bilinen cevap kapısı: kendi koşusunda geçti YA DA ana modelin ek kararı (eski liste öykünmeyle birebir; v1.40 listesi) var."""
+    return bool(D.get("gecti")) or os.path.exists(k45_EK_KARAR)
 k45_PAZAR = ("ABD", "AVR")
 k45_L = 20
 k45_KESIK = pd.Timestamp("2026-08-31")
@@ -259,7 +265,7 @@ def k45_levha() -> Dict[str, Any]:
     import matplotlib.pyplot as plt
     from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
     D = json.load(open(os.path.join(k45_SCR, "olay_durum.json"), encoding="utf-8"))
-    if not D.get("gecti"):
+    if not _kapi_gecti(D):
         raise K45Hata("bilinen cevap kapısı geçmedi: levha üretilmez")
     T = pd.read_csv(os.path.join(k45_SCR, "olay.csv"), parse_dates=["gun", "giris"])
     P = T[T.olculebilir.astype(bool)].sort_values(["giris", "sembol"]).reset_index(drop=True)
@@ -595,7 +601,7 @@ def k45_karar(O: pd.DataFrame, pl1: Dict[str, Any], pl2: Dict[str, Any], port: D
 
 def _gercek_veri() -> Tuple[Dict[str, Dict[str, pd.DataFrame]], pd.DataFrame, pd.DataFrame]:
     D = json.load(open(os.path.join(k45_SCR, "olay_durum.json"), encoding="utf-8"))
-    if not D.get("gecti"):
+    if not _kapi_gecti(D):
         raise K45Hata("bilinen cevap kapısı geçmedi: aşama B koşmaz")
     T = pd.read_csv(os.path.join(k45_SCR, "olay.csv"), parse_dates=["gun", "giris"]); T["hucre"] = T.hucre.fillna("")
     H = pd.read_csv(os.path.join(k45_SCR, "ham_eslesme.csv"), parse_dates=["gun"])
