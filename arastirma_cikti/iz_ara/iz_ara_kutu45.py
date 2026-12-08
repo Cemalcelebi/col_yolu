@@ -650,13 +650,14 @@ def k45_test() -> Dict[str, Any]:
         d = V2[r.sembol]; i = d.index.get_loc(r.giris); d.iloc[i + 14:, d.columns.get_indexer(["Open", "High", "Low", "Close"])] *= 1.08
     Z2 = k45_zincir({"ABD": V2, "AVR": _sentetik_panel(5, 500, 9)}, E, H, kesik=None)
     m1 = np.nanmean([_m2r(Z2["PS"]["ABD"].z15.iat[s], Z2["PS"]["ABD"].z15.to_numpy()[e]) for s, e in zip(Z2["O"].sat, Z2["es"])])
-    # (3) kesme: bir olayın giriş gününden SONRAKİ bütün fiyatlar (bütün hisselerde, hisse başına sabit çarpanla) değişince o olayın
+    # (3) kesme: bir olayın giriş gününden (eş genişletmesi için g + 2'den) SONRAKİ bütün fiyatlar (bütün hisselerde, hisse başına sabit çarpanla) değişince o olayın
     #     kovası (q), s60, likiditesi, 'yakın eşleşme' bayrağı ve eş kümesi DEĞİŞMEZ (20 olay)
     PS0 = Z["PS"]["ABD"]; fark = 0; kontrol = 0; ix = np.random.default_rng(12).choice(len(O), min(20, len(O)), replace=False)
     for k in ix:
         g = pd.Timestamp(PS0.tarih.iat[int(O.sat.iat[k])]); V3 = {}
+        g = gun[min(gun.get_loc(g) + 2, len(gun) - 1)]   # eş genişletmesi (U8) g + 2 gününe kadar giriş alabilir: kesme g + 2'den sonra
         for s, d in V.items():
-            d3 = d.copy(); m = (d3.index > g); f = float(np.random.default_rng(abs(hash(s)) % 2 ** 31).uniform(0.5, 1.5))
+            d3 = d.copy(); m = (d3.index > g); f = float(np.random.default_rng(int(s[1:])).uniform(0.5, 1.5))
             d3.loc[m, ["Open", "High", "Low", "Close"]] *= f; V3[s] = d3
         Z3 = k45_zincir({"ABD": V3, "AVR": _sentetik_panel(5, 500, 9)}, O.iloc[[k]][["pazar", "sembol", "gun", "giris", "hucre"]], H, kesik=None)
         if not len(Z3["O"]):
