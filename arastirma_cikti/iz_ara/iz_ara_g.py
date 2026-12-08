@@ -288,7 +288,7 @@ def g_portfoy(o, rng_seed, r_degis=None):
         if len(y) == 0:
             continue
         y = y[0]
-        r = o.r.values[k] if r_degis is None else r_degis(k)
+        r = o.r60.values[k] if r_degis is None else r_degis(k)
         deger[y] *= (1 + r); bos[y] = g + 60
         alinan.append(k)
     return deger.mean() - 1, alinan
