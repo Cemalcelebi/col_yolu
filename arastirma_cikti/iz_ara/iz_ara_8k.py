@@ -288,7 +288,7 @@ def k8_giris_gunu(P, satir: np.ndarray) -> pd.DatetimeIndex:
     T = len(P["tarih"])
     s = np.asarray(satir, np.int64) + 1
     ok = s < T
-    g = np.full(len(s), np.datetime64("NaT"), dtype="datetime64[ns]")
+    g = np.full(len(s), np.datetime64("NaT", "ns"), dtype="datetime64[ns]")
     g[ok] = P["tarih"].to_numpy("datetime64[ns]")[s[ok]]
     return pd.DatetimeIndex(g)
 
