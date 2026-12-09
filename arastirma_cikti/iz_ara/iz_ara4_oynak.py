@@ -569,7 +569,7 @@ def ov_bildirim(H: pd.DataFrame, takvim: pd.DatetimeIndex, S: pd.DataFrame, B: p
     S = S[ok].copy()
     S["satir"] = rr[ok]
     for ad, formlar in OV_BLD_FORM.items():
-        m = S["form"].isin(formlar).to_numpy()
+        m = S["form"].isin(formlar).to_numpy().copy()
         if ad == "b_301":
             m &= _madde_tam(S["items"], "3.01")
         olay[ad] = S.loc[m, ["sembol", "satir"]]
@@ -715,14 +715,15 @@ def ov_ceyrek_aday(F: pd.DataFrame, rutbe: int = 0) -> Dict[int, List[Tuple[int,
                 turet.setdefault(int(en[b]), []).append((rutbe, 1, int(max(bi[a], bi[b])), float(va[b] - va[a])))
     for e, L in turet.items():
         out.setdefault(e, []).extend(L)
-    # yıllık eksi üç çeyrek (o end için aday yoksa)
+    # yıllık eksi üç çeyrek: HER yıllık olgu ve HER bileşen aday bileşimi için aday üretilir (kesme düzeltmesi:
+    # 'o end için aday yoksa' şartı, sonradan bilinen bir adayın erken bilinen türetmeyi silmesine yol açıyordu)
+    import itertools
+    taban = {e: list(L) for e, L in out.items()}
+    sonlar_hepsi = sorted(taban.keys())
     for i in np.nonzero((dur >= 350) & (dur <= 380))[0]:
         e = int(en[i])
-        if e in out:
-            continue
         s = int(st[i])
-        sonlar = sorted(k for k in out.keys() if s < k < e)
-        bul = None
+        sonlar = [k for k in sonlar_hepsi if s < k < e]
         for e3 in sonlar:
             if not (80 <= e - e3 <= 100):
                 continue
@@ -730,13 +731,11 @@ def ov_ceyrek_aday(F: pd.DataFrame, rutbe: int = 0) -> Dict[int, List[Tuple[int,
                 if not (80 <= e3 - e2 <= 100):
                     continue
                 for e1 in sonlar:
-                    if 80 <= e2 - e1 <= 100 and 80 <= e1 - s + 1 <= 100:
-                        bul = (e1, e2, e3)
-        if bul is None:
-            continue
-        qs = [sorted(out[x], key=lambda z: (z[1], z[2]))[0] for x in bul]
-        out.setdefault(e, []).append((rutbe, 1, int(max([bi[i]] + [q[2] for q in qs])),
-                                      float(va[i] - sum(q[3] for q in qs))))
+                    if not (80 <= e2 - e1 <= 100 and 80 <= e1 - s + 1 <= 100):
+                        continue
+                    for q1, q2, q3 in itertools.product(taban[e1], taban[e2], taban[e3]):
+                        out.setdefault(e, []).append((rutbe, 1, int(max(bi[i], q1[2], q2[2], q3[2])),
+                                                      float(va[i] - q1[3] - q2[3] - q3[3])))
     for e in out:
         out[e].sort(key=lambda z: (z[0], z[1], z[2]))
     return out

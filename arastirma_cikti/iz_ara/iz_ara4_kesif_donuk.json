@@ -1,0 +1,61 @@
+{
+ "surum": "iz_ara4_oynak 1.0 (2026-12-09; 1. aşama keşif; ön kayıt 97d7ba7)",
+ "zaman": "2026-12-09T05:32:55Z",
+ "on_kayit": "IZ_ARA4_OYNAK_HAVUZ_ON_KAYIT_2026-12-09.md (97d7ba7)",
+ "kontrol_sha256": "083c8ff0314ff969a28e104d43ee10fed02725b9a7da581a77ff8906f07c5569",
+ "kod_dosya": "arastirma_cikti/iz_ara/iz_ara4_oynak.py",
+ "kod_sha256": "0c005b894b7eabdaf752bd25a3b3981e92e4b3c837a00546314958dfac1c6bfb",
+ "secim_kurali": "geniş (çeyrek / şirket kümeli) %95 aralık 0'ı dışlar VE BH q 0,10 VE 2014-2019 yıllarının >= 5'inde aynı işaret VE |NET| >= 3 puan; ilişkili bayraklardan |NET| büyük olan (U19)",
+ "secilen": [
+  {
+   "bayrak": "t_pd_alt50",
+   "yon": -1,
+   "net": -0.2669959143228352,
+   "ci": [
+    -0.39373519856085165,
+    -0.12561921703540765
+   ],
+   "yil_ayni_isaret": 6,
+   "p": 7.426495294993174e-05
+  },
+  {
+   "bayrak": "b_tb",
+   "yon": -1,
+   "net": -0.17483071714322335,
+   "ci": [
+    -0.2810177852747866,
+    -0.0800527851196983
+   ],
+   "yil_ayni_isaret": 5,
+   "p": 0.0006790140559544966
+  },
+  {
+   "bayrak": "g_tepe",
+   "yon": 1,
+   "net": 0.07605329725670841,
+   "ci": [
+    0.04308767567622419,
+    0.10548848585176694
+   ],
+   "yil_ayni_isaret": 5,
+   "p": 2.1789200137511955e-06
+  }
+ ],
+ "skor_tanimi": "SKOR = seçilen artı yönlü bayraklardan EVET sayısı - seçilen eksi yönlü bayraklardan EVET sayısı; 'veri yok' 0 katkı (U20)",
+ "esik_ust": 1.0,
+ "esik_alt": -1.0,
+ "kesif_pay_ust": 0.13466130817170482,
+ "kesif_pay_alt": 0.05620595258896849,
+ "bayrak_tanimlari": "IZ_ARA4_OYNAK_KONTROL.md U7-U15 (eşikler sabit)",
+ "sinama": {
+  "karar_gunleri": "2021-01 .. 2025-08",
+  "yillar": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "karar_tablosu": "ön kayıt bölüm 4"
+ }
+}
