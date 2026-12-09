@@ -48,6 +48,38 @@ class TestE3(unittest.TestCase):
     def test_sira_bagimsiz(self):
         self.assertTrue(self.R["sira_bagimsiz"]["tuttu"])
 
+    def test_u25_gelir_en_erken_bilgi(self):
+        # Revenues aynı çeyrek için yalnız bir yıl sonraki karşılaştırmalı dosyada; SalesRevenueNet zamanında:
+        # zamanında olan seçilir (öncelik yalnız eşit bilgi gününde)
+        G = {"Revenues": pd.DataFrame({"end": pd.to_datetime(["2015-03-31"]), "val": [9e6],
+                                       "bilgi": pd.to_datetime(["2016-05-02"])}),
+             "SalesRevenueNet": pd.DataFrame({"end": pd.to_datetime(["2015-03-31"]), "val": [8e6],
+                                              "bilgi": pd.to_datetime(["2015-05-04"])})}
+        R = E3.e3_gelir_ceyrek(G)
+        self.assertEqual(R["kavram"].iloc[0], "SalesRevenueNet")
+        G["Revenues"]["bilgi"] = pd.to_datetime(["2015-05-04"])
+        self.assertEqual(E3.e3_gelir_ceyrek(G)["kavram"].iloc[0], "Revenues")
+
+    def test_u25_sonradan_gelen_dogrudan_q4_turetilmisi_ezmez(self):
+        F = pd.DataFrame({
+            "start": pd.to_datetime(["2014-01-01", "2014-04-01", "2014-07-01", "2014-10-01", "2014-01-01"]),
+            "end": pd.to_datetime(["2014-03-31", "2014-06-30", "2014-09-30", "2014-12-31", "2014-12-31"]),
+            "val": [1.0, 2.0, 3.0, 10.0, 100.0], "accn": list("abcde"),
+            "bilgi": pd.to_datetime(["2014-05-01", "2014-08-01", "2014-11-01", "2016-02-01", "2015-02-01"])})
+        Q = E3.e3_ceyrek(F)
+        self.assertEqual(list(Q["kaynak"]), ["dogrudan"] * 3 + ["turetilmis"])
+        self.assertEqual(float(Q["val"].iloc[-1]), 94.0)
+
+    def test_u25_yakin_son_kopyasi(self):
+        F = pd.DataFrame({
+            "start": pd.to_datetime(["2023-12-01", "2023-12-01", "2024-03-01"]),
+            "end": pd.to_datetime(["2024-02-28", "2024-02-29", "2024-05-31"]),
+            "val": [17.0, 17.0, 5.0], "accn": list("xyz"),
+            "bilgi": pd.to_datetime(["2025-04-10", "2024-04-05", "2024-07-09"])})
+        Q = E3.e3_ceyrek(F)
+        self.assertEqual(len(Q), 2)
+        self.assertEqual(Q["accn"].iloc[0], "y")
+
     def test_ceyrek_turetme_dogrudan_varsa_turetmez(self):
         F = pd.DataFrame({
             "start": pd.to_datetime(["2014-01-01", "2014-04-01", "2014-07-01", "2014-10-01", "2014-01-01"]),

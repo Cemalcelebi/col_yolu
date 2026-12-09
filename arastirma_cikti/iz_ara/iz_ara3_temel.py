@@ -298,7 +298,8 @@ def e3_ilk_olgular(O: pd.DataFrame) -> pd.DataFrame:
 def e3_ceyrek(df: pd.DataFrame) -> pd.DataFrame:
     """Tek şirket, tek kavram (ilk açıklanan değerler): çeyreklik akış dizisi (end başına bir değer).
     Doğrudan: süre 80 - 100 gün. 4. çeyrek: yıllık (350 - 380 gün) eksi aynı mali yılın üç çeyreği (hepsi varsa;
-    o yılın sonunda doğrudan çeyrek yoksa); bilgi = girdilerin en geç bilgi günü (10-K)."""
+    o yılın sonunda zamanında (bilgi günü türetilmişinkinden geç olmayan) doğrudan çeyrek yoksa; U25);
+    bilgi = girdilerin en geç bilgi günü (10-K)."""
     kol = ["end", "start", "val", "bilgi", "kaynak", "accn"]
     d = df[df["start"].notna()]
     if len(d) == 0:
@@ -315,10 +316,13 @@ def e3_ceyrek(df: pd.DataFrame) -> pd.DataFrame:
     ek = []
     qe = q["end"].to_numpy("datetime64[ns]")
     gun = np.timedelta64(1, "D")
+    dus: set = set()
     for _, A in a.iterrows():
         Ae = np.datetime64(A["end"], "ns"); As = np.datetime64(A["start"], "ns")
-        if len(qe) and np.min(np.abs((qe - Ae) / gun)) <= e3_DOGRUDAN_Q4_TOL:
-            continue
+        # U25: yıl sonunda (±3 gün) doğrudan çeyrek varsa ve bilgi günü türetilmişinkinden geç DEĞİLSE doğrudan olan
+        # kullanılır; doğrudan çeyrek yalnız SONRADAN (ör. ertesi yılın karşılaştırmalı dosyasında) geldiyse zamanında
+        # olan türetilmiş kullanılır (eski yazım, sonradan gelen doğrudan değeri geçmişe taşıyordu).
+        yakin = np.flatnonzero(np.abs((qe - Ae) / gun) <= e3_DOGRUDAN_Q4_TOL) if len(qe) else np.zeros(0, int)
         sec = q[(q["start"] >= A["start"] - pd.Timedelta(days=e3_Q4_TOL)) & (q["end"] <= A["end"] - pd.Timedelta(days=60))
                 & (q["end"] > A["start"])].sort_values("end")
         if len(sec) != 3:
@@ -331,11 +335,34 @@ def e3_ceyrek(df: pd.DataFrame) -> pd.DataFrame:
             continue
         b = [A["bilgi"]] + list(sec["bilgi"])
         bilgi = pd.NaT if any(pd.isna(x) for x in b) else max(b)
+        if len(yakin):
+            qb = q["_b"].to_numpy("datetime64[ns]")[yakin]
+            tb = np.datetime64(bilgi if pd.notna(bilgi) else pd.Timestamp("2262-01-01"), "ns")
+            if np.min(qb) <= tb:
+                continue
+            dus.update(int(i) for i in yakin)
         ek.append({"end": A["end"], "start": sec["end"].iloc[-1] + pd.Timedelta(days=1),
                    "val": float(A["val"] - sec["val"].sum()), "bilgi": bilgi, "kaynak": "turetilmis",
                    "accn": A["accn"]})
+    if dus:
+        q = q.iloc[[i for i in range(len(q)) if i not in dus]]
     out = pd.concat([q[kol], pd.DataFrame(ek, columns=kol)], ignore_index=True) if ek else q[kol].copy()
-    return out.sort_values("end", kind="mergesort").reset_index(drop=True)
+    out = out.sort_values("end", kind="mergesort").reset_index(drop=True)
+    # U25: çeyrek sonları ±3 gün içinde olan satırlar AYNI çeyrektir (ör. sonradan gelen karşılaştırmalı dosyada
+    # 2024-02-28 / 2024-02-29 yazım farkı); en erken bilgi günlü olan (eşitse önce gelen) tutulur. Aksi halde sonradan
+    # gelen kopya, çeyrek dizisini geçmişe dönük değiştiriyordu.
+    if len(out) > 1:
+        en = out["end"].to_numpy("datetime64[ns]")
+        bb = pd.to_datetime(out["bilgi"]).fillna(pd.Timestamp("2262-01-01")).to_numpy("datetime64[ns]")
+        tut = []; grup = [0]
+        for i in range(1, len(out)):
+            if (en[i] - en[grup[0]]) / gun <= e3_DOGRUDAN_Q4_TOL:
+                grup.append(i)
+            else:
+                tut.append(min(grup, key=lambda z: (bb[z], z))); grup = [i]
+        tut.append(min(grup, key=lambda z: (bb[z], z)))
+        out = out.iloc[tut].reset_index(drop=True)
+    return out
 
 
 def _ardisik(ends: np.ndarray, a: int, b: int) -> bool:
@@ -356,7 +383,11 @@ def e3_gelir_ceyrek(G: Dict[str, pd.DataFrame]) -> pd.DataFrame:
             parca.append(x)
     if not parca:
         return pd.DataFrame(columns=["end", "val", "bilgi", "sira", "kavram"])
-    X = pd.concat(parca, ignore_index=True).sort_values(["end", "sira"], kind="mergesort")
+    X = pd.concat(parca, ignore_index=True)
+    # U25 (kesme testi hatası düzeltmesi): kavram önceliği en erken bilgi gününden SONRA gelir; aksi halde sonradan
+    # (karşılaştırmalı) gelen üst öncelikli kavram olay gününü geleceğe göre değiştiriyordu.
+    X["_b"] = pd.to_datetime(X["bilgi"]).fillna(pd.Timestamp("2262-01-01"))
+    X = X.sort_values(["end", "_b", "sira"], kind="mergesort").drop(columns="_b")
     return X.drop_duplicates("end", keep="first").reset_index(drop=True)
 
 
@@ -537,32 +568,37 @@ def e3_yillik_sirket(Oc: pd.DataFrame, F: pd.DataFrame) -> Tuple[List[Dict[str, 
         else:
             rec["buyume"] = None; rec["t_e3"] = pd.NaT; say["e3_hesaplanamadi"] += 1
         # E2 maddeleri
-        def gelir(EE):
-            for kv in e3_GELIR:
-                x = _yillik(F, kv, EE)
-                if x is not None:
-                    return x
-            return None
+        # U25: aday kavramlar arasında seçim zamana göre: EN ERKEN bilgi günlü aday, eşitse iş tanımı önceliği.
+        def ilk_aday(adaylar):
+            iyi, iyi_b = None, None
+            for x in adaylar:
+                if x is None:
+                    continue
+                b = pd.Timestamp("2262-01-01") if pd.isna(x[1]) else x[1]
+                if iyi is None or b < iyi_b:
+                    iyi, iyi_b = x, b
+            return iyi
 
-        def ltd(EE):
-            for kv in ("LongTermDebt", "LongTermDebtNoncurrent"):
-                x = _anlik(F, kv, EE)
-                if x is not None:
-                    return x
-            return (0.0, None)
+        def gelir(EE):
+            return ilk_aday([_yillik(F, kv, EE) for kv in e3_GELIR])
+
+        def ltd_aday(EE):
+            return ilk_aday([_anlik(F, kv, EE) for kv in ("LongTermDebt", "LongTermDebtNoncurrent")])
 
         def gm(EE):
             r = gelir(EE)
             if r is None or not (r[0] > 0):
                 return None
+            ad = []
             gp = _yillik(F, "GrossProfit", EE)
             if gp is not None:
-                return gp[0] / r[0], [r[1], gp[1]]
+                ad.append((gp[0] / r[0], gp[1]))
             for kv in ("CostOfRevenue", "CostOfGoodsAndServicesSold"):
                 c = _yillik(F, kv, EE)
                 if c is not None:
-                    return (r[0] - c[0]) / r[0], [r[1], c[1]]
-            return None
+                    ad.append(((r[0] - c[0]) / r[0], c[1]))
+            x = ilk_aday(ad)
+            return None if x is None else (x[0], [r[1], x[1]])
 
         NIt, NIp = _yillik(F, "NetIncomeLoss", E), _yillik(F, "NetIncomeLoss", Ep)
         CFt = _yillik(F, "NetCashProvidedByUsedInOperatingActivities", E)
@@ -570,8 +606,19 @@ def e3_yillik_sirket(Oc: pd.DataFrame, F: pd.DataFrame) -> Tuple[List[Dict[str, 
         LCt, LCp = _anlik(F, "LiabilitiesCurrent", E), _anlik(F, "LiabilitiesCurrent", Ep)
         Rt, Rp = gelir(E), gelir(Ep)
         GMt, GMp = gm(E), gm(Ep)
-        Dt, Dp = ltd(E), ltd(Ep)
+        Dt_a, Dp_a = ltd_aday(E), ltd_aday(Ep)
         sht, dt = _pay(_pay_g.get(accn, Oc.iloc[:0]), accn); shp, dp = _pay(_pay_g.get(accp, Oc.iloc[:0]), accp)
+        # U25: LTD 'yoksa 0' kuralı zamana göre: aday ancak bilgi günü öteki bütün girdilerin en geç bilgi gününe
+        # (T0; 10-K karar günü dahil) eşit ya da önceyse kullanılır; değilse 0 (sonradan gelen LTD olayı kaydırmaz).
+        _t0 = [kar] + [x[1] for x in (NIt, NIp, CFt, At, Ap, ACt, ACp, LCt, LCp, Rt, Rp) if x is not None] \
+            + (GMt[1] if GMt else []) + (GMp[1] if GMp else [])
+        T0 = pd.NaT if any(pd.isna(b) for b in _t0) else max(_t0)
+
+        def ltd_sec(x):
+            if x is None or pd.isna(x[1]) or pd.isna(T0) or x[1] > T0:
+                return (0.0, None)
+            return x
+        Dt, Dp = ltd_sec(Dt_a), ltd_sec(Dp_a)
         SE = _anlik(F, "StockholdersEquity", E)
         rec.update({"NI": NIt[0] if NIt else None, "CFO": CFt[0] if CFt else None, "A": At[0] if At else None,
                     "A_onceki": Ap[0] if Ap else None, "pay": sht, "pay_onceki": shp, "pay_durum": dt + "/" + dp,
@@ -682,7 +729,12 @@ def e3_olay_kur(O: pd.DataFrame, S: pd.DataFrame, P: Dict[str, Any], cik_sem: Di
         Y = pd.concat([Y.drop(columns="maddeler"), mad], axis=1)
     say: Dict[str, Any] = {"bilgi_gunu": bsay, "ilk_olgu_satir": int(len(F)), "sirket": int(len(gO)), "yillik": ysay}
 
-    def suz(df: pd.DataFrame, tcol: str, ad: str) -> pd.DataFrame:
+    # U25: tetikleyen dosyanın (E1: q accn; E2 / E3: 10-K accn) filed tarihi panel takviminin ilk gününden önceyse
+    # olay düşer (bilgi günü yedeği onu takvimin ilk gününe yığıyordu: eski bilgi 'yeni olay' sayılıyordu).
+    filed_map = pd.to_datetime(O.groupby("accn")["filed"].min())
+    tak0 = pd.Timestamp(P["tarih"][0])
+
+    def suz(df: pd.DataFrame, tcol: str, ad: str, acol: str) -> pd.DataFrame:
         s = {"ham": int(len(df))}
         if len(df) == 0:
             say[ad] = s
@@ -698,19 +750,26 @@ def e3_olay_kur(O: pd.DataFrame, S: pd.DataFrame, P: Dict[str, Any], cik_sem: Di
         s["sic_yok_kalan"] = int(d["sic"].isna().sum())
         m_t = d["t"].notna()
         s["t_yok"] = int((~m_t).sum()); d = d[m_t]
+        fl = pd.to_datetime(d[acol].map(filed_map))
+        m_f = fl.notna() & (fl >= tak0)
+        s["tetik_dosya_takvim_oncesi"] = int((~m_f).sum()); d = d[m_f]
         d = _satir_sutun(d, P)
         m_tak = d["satir"] >= 0
         s["t_takvim_disi"] = int((~m_tak).sum()); d = d[m_tak]
+        # U25: t'de ya da önce hiç geçerli barı olmayan sembol (halka arz öncesi olay; ölçülemez ve sembolün sonradan
+        # panele girmesi geleceğe ait bilgi) düşer.
+        m_l = P["ngec"][d["satir"].to_numpy(), d["j"].to_numpy()] >= 1 if len(d) else np.zeros(0, bool)
+        s["t_ilk_bar_oncesi"] = int((~m_l).sum()); d = d[m_l]
         d = d.sort_values(["t", "sembol"], kind="mergesort").drop_duplicates(["sembol", "t"], keep="first")
         s["kalan_ham"] = int(len(d))
         say[ad] = s
         return d.reset_index(drop=True)
 
-    E1h = suz(E1, "t_bilgi", "E1"); E1Nh = suz(E1N, "t_bilgi", "E1N")
-    Yt2 = suz(Y[Y["skor"].notna()], "t_e2", "fskor_tum")
+    E1h = suz(E1, "t_bilgi", "E1", "q_accn"); E1Nh = suz(E1N, "t_bilgi", "E1N", "q_accn")
+    Yt2 = suz(Y[Y["skor"].notna()], "t_e2", "fskor_tum", "accn")
     E2h = Yt2[Yt2["skor"].astype(float) >= e3_F_ESIK].reset_index(drop=True)
     E2Dh = Yt2[Yt2["skor"].astype(float) <= e3_F_DUSUK].reset_index(drop=True)
-    Yt3 = suz(Y[Y["buyume"].notna()], "t_e3", "buyume_tum")
+    Yt3 = suz(Y[Y["buyume"].notna()], "t_e3", "buyume_tum", "accn")
     E3h = Yt3[Yt3["buyume"].astype(float) >= e3_E3_ESIK].reset_index(drop=True)
     tab: Dict[str, Any] = {"ham": {"E1": E1h, "E2": E2h, "E3": E3h, "E1N": E1Nh, "E2D": E2Dh}}
     tab["olay"] = {"E1": _tekil(E1h, P, e3_E1_TEKIL), "E2": _tekil(E2h, P, e3_E23_TEKIL),
@@ -1503,7 +1562,7 @@ def e3_kos(zorla: bool = False) -> Dict[str, Any]:
         satir[kod] = s
         cols = ["hipotez", "sembol", "t", "giris_gunu", "cikis_gunu", "hucre", "giris", "r", "es_ort", "es_n", "fark",
                 "sira", "r20", "fark20", "r250", "fark250", "kova_duzey", "oyn_kova", "ay", "sicrama", "cik"]
-        ek = [c for c in ("q_end", "q_val", "q_kaynak", "gelir", "onceki", "sekiz_ceyrek", "t_q_den_gec", "E", "E_onceki", "skor",
+        ek = [c for c in ("q_end", "q_val", "q_kaynak", "gelir", "onceki", "sekiz_ceyrek", "t_q_den_gec", "E", "E_onceki", "karar_10k", "skor",
                           "buyume", "A", "A_onceki", "accn", "q_accn") if c in s.columns]
         s[[c for c in cols if c in s.columns] + ek].rename(columns={"r": "r60", "es_ort": "es_ort60", "fark": "FARK"}).to_csv(
             os.path.join(e3_SCR, f"olay_{kod}.csv"), index=False)
@@ -1574,6 +1633,11 @@ def e3_kos(zorla: bool = False) -> Dict[str, Any]:
             C.ia_csv_yaz(sd, os.path.join(e3_SCR, "olay_E2D_bilgi.csv"))
             bilgi["skor_dagilimi_panel"] = OZ.get("E2_ek", {}).get("skor_dagilimi")
             bilgi["skor_9"] = _alt_ist(s, (s["skor"] == 9).to_numpy(), "yukari")
+            # bilgi kolu (olay tablosu sonrası, getiri okunmadan eklendi): t == 10-K karar günü olanlar (154 / 1.983
+            # olayda girdilerden biri yalnız sonraki yılların karşılaştırmalı dosyasında; olay 6 aydan fazla geç)
+            if "karar_10k" in s.columns:
+                zm = (pd.to_datetime(s["t"]) == pd.to_datetime(s["karar_10k"])).to_numpy()
+                bilgi["zamaninda_t_eq_10k"] = _alt_ist(s, zm, "yukari")
             bilgi["deger_bm_ust_ucte_bir"] = e3_bm_bilgi(tab, s, P)
         if kod == "E3":
             bilgi["buyume_ge_1"] = _alt_ist(s, (s["buyume"] >= e3_E3_BILGI).to_numpy(), "kacinma")
