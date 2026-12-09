@@ -728,7 +728,7 @@ def m7_karar_ist(f: np.ndarray, sec: np.ndarray, gun, B: int, tohum: int) -> Dic
     else:
         ilk10 = np.nan
     return {"secilen": s, "secilmeyen": ns, "ayirma": ay, "ilk10_haric": ilk10,
-            "a": s["n"] >= M7_MIN_N, "b": bool(s["alt"] > 0), "c": bool((s["medyan"] or -1) > 0),
+            "a": s["n"] >= M7_MIN_N, "b": bool(s["alt"] > 0), "c": bool(s["medyan"] is not None and s["medyan"] > 0),
             "d": bool(ay["alt"] > 0), "e": bool(ilk10 > 0)}
 
 
@@ -1081,6 +1081,7 @@ def m7_cmd_plasebo() -> Dict[str, Any]:
     sin = V["sin"]
     gun = V["d"]["giris_gunu"][sin].reset_index(drop=True)
     torch = m7_torch() if "M-C" in MOD else None
+    kid, Kc = m7_kume(gun)
     R: Dict[str, Any] = {"zaman": m7_simdi(), "surum": M7_SURUM, "B": M7_B_PL}
     for mi, ad in enumerate(M7_MODELLER):
         if ad not in MOD:
@@ -1093,7 +1094,7 @@ def m7_cmd_plasebo() -> Dict[str, Any]:
             ys = m7_karistir(V["y"], V["ay"], rng)
             p, esik = m7_yeniden(ad, MOD, V, ys, torch)
             sec = p > esik
-            ay_ = m7_ayirma(ys[sin], sec, *(lambda kc: (kc[0], B7.b7_W(kc[1], M7_B_PL, M7_PL_TOHUM + k)))(m7_kume(gun)))
+            ay_ = m7_ayirma(ys[sin], sec, kid, B7.b7_W(Kc, M7_B_PL, M7_PL_TOHUM + 100 * mi + k))
             say += int(ay_["alt"] > 0); n_sec.append(int(sec.sum()))
             m7_log.info("plasebo %s %d: (d) alt > 0 birikimli %d", ad, k, say)
         pay = say / M7_PL_TEKRAR[ad]
