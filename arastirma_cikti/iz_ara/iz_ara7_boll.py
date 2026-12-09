@@ -1174,7 +1174,7 @@ def b7_p2(P, K, tab: pd.DataFrame, es: Dict[str, np.ndarray], r: np.ndarray, kol
     yil_sayi = (tarih[-1] - tarih[rbas]).days / 365.25
     tablo = []
     for i, y in enumerate(yillar):
-        tablo.append({"yil": y, "kural_ortanca": float(np.median(ky[:, i])), "kural_p5": float(np.percentile(ky[:, i], 5)),
+        tablo.append({"yil": str(y), "kural_ortanca": float(np.median(ky[:, i])), "kural_p5": float(np.percentile(ky[:, i], 5)),
                       "kural_p95": float(np.percentile(ky[:, i], 95)), "kural_maliyetli": float(np.median(kmy[:, i])),
                       "hep_tut_L": float(hep.get(y, np.nan)), "rastgele_p5": float(np.percentile(ry[:, i], 5)),
                       "rastgele_p50": float(np.median(ry[:, i])), "rastgele_p90": float(np.percentile(ry[:, i], 90)),
