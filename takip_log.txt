@@ -102,3 +102,7 @@
 2026-12-03 18:28 INFO gun 2026-12-03 aday 8 poz 2 kapanan 19 cds_pct 0.84
 2026-12-04 23:31 INFO gun 2026-12-04 aday 8 poz 2 kapanan 19 cds_pct 0.84
 2026-12-08 05:25 INFO gun 2026-12-07 aday 12 poz 2 kapanan 19 cds_pct 0.84
+2026-12-09 02:07 INFO AL BIGEN @24.96 poz%12.0 carpan={'cds': 1.5, 'borc': 0.7, 'doji': 1.5, 'fitil': 1.0, 'dar': 1.3, 'kural': 1.0, 'likit': 1.0}
+2026-12-09 02:07 INFO AL KNFRT @8.82 poz%11.7 carpan={'cds': 1.5, 'borc': 1.0, 'doji': 1.0, 'fitil': 1.0, 'dar': 1.3, 'kural': 1.0, 'likit': 1.0}
+2026-12-09 02:07 INFO SAT YKBNK @30.90 -17.9% taban bar=63
+2026-12-09 02:07 INFO gun 2026-12-08 aday 10 poz 3 kapanan 20 cds_pct 0.84
