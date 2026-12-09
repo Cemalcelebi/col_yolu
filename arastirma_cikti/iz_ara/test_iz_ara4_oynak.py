@@ -85,6 +85,13 @@ class TestOynak(unittest.TestCase):
         r = V.ov_sinama_hesap(D, donuk)
         self.assertEqual(r["bayraklar"]["f_etki"]["karar"], "DOĞRULANDI")
         self.assertIn("portfoy", r)
+        self.assertEqual(set(r["portfoy"]), {"UST", "ALT", "HAVUZ"})
+        self.assertIn("skor_deger", r)
+        for v in r["bagimsiz_k11"].values():
+            self.assertLess(v["fark"], 1e-9)
+        D["skor"] = 0.0
+        with self.assertRaises(V.OVHata):
+            V.ov_sinama_hesap(D, donuk)
 
 
 if __name__ == "__main__":

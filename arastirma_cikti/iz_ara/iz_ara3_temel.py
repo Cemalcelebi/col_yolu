@@ -391,11 +391,76 @@ def e3_e1_sirket(F: pd.DataFrame, kavram: str = "OperatingIncomeLoss") -> List[D
 
 
 # ------------------------------------------------------------------ YILLIK (E2 / E3; U8 - U11)
+_NAT_I = np.iinfo(np.int64).min
+_GUN_NS = 86_400_000_000_000
+_BUYUK_B = pd.Timestamp("2262-01-01").value
+
+
+def _np_bol(g: pd.DataFrame) -> Dict[pd.Timestamp, Tuple[np.ndarray, ...]]:
+    """Kavram olgularını end'e göre numpy dizilerine böl (satır sırası korunur): (end, start, val, bilgi) ns / float."""
+    e = g["end"].to_numpy("datetime64[ns]").view(np.int64)
+    st = g["start"].to_numpy("datetime64[ns]").view(np.int64)
+    v = g["val"].to_numpy(float)
+    b = pd.to_datetime(g["bilgi"]).to_numpy("datetime64[ns]").view(np.int64)
+    out: Dict[pd.Timestamp, Tuple[np.ndarray, ...]] = {}
+    sira = np.argsort(e, kind="mergesort")
+    es = e[sira]
+    sinir = np.flatnonzero(np.diff(es)) + 1
+    for parca in np.split(sira, sinir):
+        if len(parca):
+            out[pd.Timestamp(e[parca[0]])] = (e[parca], st[parca], v[parca], b[parca])
+    return out
+
+
+def _ts(x: np.int64) -> Any:
+    return pd.NaT if x == _NAT_I else pd.Timestamp(int(x))
+
+
+def _yillik_np(d: Tuple[np.ndarray, ...]) -> Optional[Tuple[float, Any]]:
+    """_yillik ile aynı mantık (numpy): start dolu, süre 350 - 380 gün; sıra (bilgi; NaT en son), |süre - 365|; kararlı."""
+    e, st, v, b = d
+    ok = st != _NAT_I
+    if not ok.any():
+        return None
+    dur = np.where(ok, (e - st) // _GUN_NS, -1)
+    ok &= (dur >= e3_YIL_GUN[0]) & (dur <= e3_YIL_GUN[1])
+    if not ok.any():
+        return None
+    i = np.flatnonzero(ok)
+    bb = np.where(b[i] == _NAT_I, _BUYUK_B, b[i]); yy = np.abs(dur[i] - 365)
+    k = i[np.lexsort((yy, bb))[0]]
+    return float(v[k]), _ts(b[k])
+
+
+def _anlik_np(d: Tuple[np.ndarray, ...]) -> Optional[Tuple[float, Any]]:
+    """_anlik ile aynı mantık (numpy): start boş; sıra bilgi (NaT en son); kararlı."""
+    e, st, v, b = d
+    i = np.flatnonzero(st == _NAT_I)
+    if len(i) == 0:
+        return None
+    bb = np.where(b[i] == _NAT_I, _BUYUK_B, b[i])
+    k = i[np.argsort(bb, kind="mergesort")[0]]
+    return float(v[k]), _ts(b[k])
+
+
+def _end_dilim(F: Any, E: pd.Timestamp) -> Optional[pd.DataFrame]:
+    """Kavram olguları: DataFrame ya da {end: DataFrame} (hız için önceden bölünmüş); E sonlu satırlar."""
+    if isinstance(F, dict):
+        return F.get(pd.Timestamp(E))
+    d = F[F["end"] == E]
+    return d if len(d) else None
+
+
 def _yillik(Fd: Dict[str, pd.DataFrame], kavram: str, E: pd.Timestamp) -> Optional[Tuple[float, pd.Timestamp]]:
     F = Fd.get(kavram)
     if F is None:
         return None
-    d = F[(F["end"] == E) & F["start"].notna()]
+    d = _end_dilim(F, E)
+    if d is None:
+        return None
+    if isinstance(d, tuple):
+        return _yillik_np(d)
+    d = d[d["start"].notna()]
     if len(d) == 0:
         return None
     dur = (d["end"] - d["start"]).dt.days
@@ -411,7 +476,12 @@ def _anlik(Fd: Dict[str, pd.DataFrame], kavram: str, E: pd.Timestamp) -> Optiona
     F = Fd.get(kavram)
     if F is None:
         return None
-    d = F[(F["end"] == E) & F["start"].isna()]
+    d = _end_dilim(F, E)
+    if d is None:
+        return None
+    if isinstance(d, tuple):
+        return _anlik_np(d)
+    d = d[d["start"].isna()]
     if len(d) == 0:
         return None
     d = d.assign(_b=d["bilgi"].fillna(pd.Timestamp("2262-01-01"))).sort_values("_b", kind="mergesort")
@@ -444,6 +514,9 @@ def _pay(Oc: pd.DataFrame, accn: str) -> Tuple[Optional[float], str]:
 def e3_yillik_sirket(Oc: pd.DataFrame, F: pd.DataFrame) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
     """Tek şirket: her 10-K (önceki 10-K'sı 350 - 380 gün önce olan) için F-skor maddeleri ve varlık büyümesi."""
     F = {k: g for k, g in F.groupby("kavram")} if isinstance(F, pd.DataFrame) else F
+    # hız: her kavramı end'e göre bir kez böl (sonuç aynı; _end_dilim iki biçimi de kabul eder)
+    F = {k: (_np_bol(g) if isinstance(g, pd.DataFrame) else g) for k, g in F.items()}
+    _pay_g = {a: g for a, g in Oc[Oc["kavram"] == e3_PAY_KAVRAM].groupby("accn", sort=False)}
     say = {"10k": 0, "onceki_yok_ya_da_aralik": 0, "fskor_hesaplanamadi": 0, "fskor": 0, "e3_hesaplanamadi": 0}
     L = e3_10k_listesi(Oc)
     say["10k"] = int(len(L))
@@ -498,7 +571,7 @@ def e3_yillik_sirket(Oc: pd.DataFrame, F: pd.DataFrame) -> Tuple[List[Dict[str, 
         Rt, Rp = gelir(E), gelir(Ep)
         GMt, GMp = gm(E), gm(Ep)
         Dt, Dp = ltd(E), ltd(Ep)
-        sht, dt = _pay(Oc, accn); shp, dp = _pay(Oc, accp)
+        sht, dt = _pay(_pay_g.get(accn, Oc.iloc[:0]), accn); shp, dp = _pay(_pay_g.get(accp, Oc.iloc[:0]), accp)
         SE = _anlik(F, "StockholdersEquity", E)
         rec.update({"NI": NIt[0] if NIt else None, "CFO": CFt[0] if CFt else None, "A": At[0] if At else None,
                     "A_onceki": Ap[0] if Ap else None, "pay": sht, "pay_onceki": shp, "pay_durum": dt + "/" + dp,
@@ -1430,7 +1503,7 @@ def e3_kos(zorla: bool = False) -> Dict[str, Any]:
         satir[kod] = s
         cols = ["hipotez", "sembol", "t", "giris_gunu", "cikis_gunu", "hucre", "giris", "r", "es_ort", "es_n", "fark",
                 "sira", "r20", "fark20", "r250", "fark250", "kova_duzey", "oyn_kova", "ay", "sicrama", "cik"]
-        ek = [c for c in ("q_end", "q_val", "q_kaynak", "gelir", "onceki", "sekiz_ceyrek", "E", "E_onceki", "skor",
+        ek = [c for c in ("q_end", "q_val", "q_kaynak", "gelir", "onceki", "sekiz_ceyrek", "t_q_den_gec", "E", "E_onceki", "skor",
                           "buyume", "A", "A_onceki", "accn", "q_accn") if c in s.columns]
         s[[c for c in cols if c in s.columns] + ek].rename(columns={"r": "r60", "es_ort": "es_ort60", "fark": "FARK"}).to_csv(
             os.path.join(e3_SCR, f"olay_{kod}.csv"), index=False)
@@ -1488,6 +1561,10 @@ def e3_kos(zorla: bool = False) -> Dict[str, Any]:
             bilgi["sekiz_ceyrek_zarar"] = _alt_ist(s, s["sekiz_ceyrek"].astype(bool).to_numpy(), "yukari")
             bilgi["turetilmis_q4"] = _alt_ist(s, (s["q_kaynak"] == "turetilmis").to_numpy(), "yukari")
             bilgi["dogrudan_ceyrek"] = _alt_ist(s, (s["q_kaynak"] == "dogrudan").to_numpy(), "yukari")
+            # bilgi kolu (olay tablosu sonrası, getiri okunmadan eklendi): karar günü çeyreğin ilk bilgi gününe eşit
+            # olanlar (gelir değeri başka kavramdan sonra gelen 120 olay medyan ~300 gün gecikmeli; HATA bölümü)
+            if "t_q_den_gec" in s.columns:
+                bilgi["zamaninda_t_eq_q_bilgi"] = _alt_ist(s, ~s["t_q_den_gec"].astype(bool).to_numpy(), "yukari")
             sn = e3_satir(e3_olay_listesi("E1N", tab), e3_haric("E1N", tab), P)
             bilgi["E1N_net_kar_tanimi"] = {**_ist_ozet(e3_ist(sn, "yukari")), "mutlak": _mutlak(sn)}
             C.ia_csv_yaz(sn, os.path.join(e3_SCR, "olay_E1N_bilgi.csv"))

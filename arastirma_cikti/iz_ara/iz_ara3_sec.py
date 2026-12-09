@@ -1053,7 +1053,9 @@ def g3_kalibrasyon_kod(kod: str, tekrar: int = g3_TEKRAR) -> Dict[str, Any]:
             if (yon == "yukari" and ist["ci_alt"] > 0) or (yon == "kacinma" and ist["ci_ust"] < 0):
                 kay[f"yanlis_aralik_{yon}"] += 1
         for dlt in g3_KAL_ETKI:
-            s1 = s0.copy(); s1["r"] = s1["r"] + isr * dlt; s1["fark"] = s1["fark"] + isr * dlt
+            # DÜZELTME: gömme cetvelin ek_getiri'siyle (SIRA da yeniden hesaplanır); ilk yazım yalnız r / FARK'a
+            # sabit ekliyordu, SIRA değişmediği için ADAY yakalaması yapay düşük çıkıyordu (G1 ilk koşu 0,52).
+            s1 = g3_satir(ol, haric, P, hh, ek=isr * dlt)
             ist = g3_ist(s1, h["yon"])
             if C.ia_oneri_karar(ist, min_n=0)["karar"] == "ADAY":
                 kay["yakala"][str(dlt)]["aday"] += 1
@@ -1073,7 +1075,7 @@ def g3_kalibrasyon_kod(kod: str, tekrar: int = g3_TEKRAR) -> Dict[str, Any]:
          "yanlis_aralik_yukari": kay["yanlis_aralik_yukari"] / g,
          "yanlis_aralik_kacinma": kay["yanlis_aralik_kacinma"] / g,
          "yakala": {dd: {"aday": v["aday"] / g, "aralik": v["aralik"] / g} for dd, v in kay["yakala"].items()},
-         "gomme": "olay satırı r ve FARK'ına sabit ekleme (eşler değişmez; ek_getiri ile aynı etki)",
+         "gomme": "cetvel ek_getiri (olay r'sine sabit ekleme; eşler değişmez; SIRA yeniden)",
          "sure_sn": round(time.time() - t0, 1), "zaman": time.strftime("%Y-%m-%d %H:%M:%S")}
     R["yanlis_aday_beklenen"] = R[f"yanlis_aday_{bek}"]; R["yanlis_aday_ters"] = R[f"yanlis_aday_{ters}"]
     R["kusurlu"] = bool(R["yanlis_aday_beklenen"] > g3_KAL_ESIK)

@@ -708,11 +708,15 @@ def ov_ceyrek_aday(F: pd.DataFrame, rutbe: int = 0) -> Dict[int, List[Tuple[int,
         gruplar.setdefault(int(st[i]), []).append(i)
     turet: Dict[int, List[Tuple[int, int, int, float]]] = {}
     for s, ii in gruplar.items():
-        ii = sorted(ii, key=lambda q: en[q])
-        for a, b in zip(ii[:-1], ii[1:]):
-            g = en[b] - en[a]
-            if 80 <= g <= 100:
-                turet.setdefault(int(en[b]), []).append((rutbe, 1, int(max(bi[a], bi[b])), float(va[b] - va[a])))
+        ii = sorted(ii, key=lambda q: (en[q], bi[q]))
+        # DÜZELTME S7: ardışık çift değil, aynı start'lı BÜTÜN çiftler (arada sonradan dosyalanan olgu bilinen çifti
+        # bozmasın; kesme testi 2. aşamada yakaladı)
+        for x_, a in enumerate(ii):
+            for b in ii[x_ + 1:]:
+                g = en[b] - en[a]
+                if 80 <= g <= 100:
+                    turet.setdefault(int(en[b]), []).append((rutbe, 1, int(max(bi[a], bi[b])),
+                                                             float(va[b] - va[a])))
     for e, L in turet.items():
         out.setdefault(e, []).extend(L)
     # yıllık eksi üç çeyrek: HER yıllık olgu ve HER bileşen aday bileşimi için aday üretilir (kesme düzeltmesi:
@@ -1408,6 +1412,19 @@ def ov_xbrl_oku(bilgi_son: pd.Timestamp = OV_BILGI_SON, yol: str = OV_XBRL_K1) -
     if not os.path.exists(yol):
         raise OVHata(f"XBRL önbelleği yok ({yol}); önce `xbrl`")
     X = pd.read_parquet(yol)
+    # DÜZELTME S6: nanosaniye sınırı dışındaki bozuk tarihli olgular atılır (sayısı loglanır)
+    alt_s, ust_s = np.datetime64("1678-01-01", "D"), np.datetime64("2262-01-01", "D")
+    bozuk = np.zeros(len(X), bool)
+    for c in ("bilgi", "start", "end"):
+        x = pd.to_datetime(X[c])
+        v = x.notna().to_numpy()
+        xv = x.to_numpy().astype("datetime64[D]")
+        b_ = np.zeros(len(X), bool)
+        b_[v] = (xv[v] < alt_s) | (xv[v] > ust_s)
+        bozuk |= b_
+    if bozuk.any():
+        ov_log.warning("XBRL: %d bozuk tarihli olgu atıldı (%s)", int(bozuk.sum()), os.path.basename(yol))
+        X = X[~bozuk].reset_index(drop=True)
     X["bilgi"] = pd.to_datetime(X["bilgi"]).astype("datetime64[ns]")
     X["start"] = pd.to_datetime(X["start"]).astype("datetime64[ns]")
     X["end"] = pd.to_datetime(X["end"]).astype("datetime64[ns]")
@@ -1700,79 +1717,398 @@ def ov_karar_alt(net: Dict[str, Any], yil_ayni: int) -> str:
     return "TUTMADI" if lo > -OV_SECIM_NET else "ÖLÇÜLEMEDİ"
 
 
+OV_XBRL_K2 = os.path.join(OV_DIR, "xbrl_k2.parquet")
+OV_SATIR_K2 = os.path.join(OV_DIR, "satir_k2.parquet")
+OV_SATIR_K2_TAM = os.path.join(OV_DIR, "satir_k2_tam.parquet")
+OV_SATIR_K2_KIMLIK = os.path.join(OV_DIR, "satir_k2_kimlik.parquet")
+OV_KUR_K2_JSON = os.path.join(OV_DIR, "kur_k2.json")
+OV_KESME_K2 = os.path.join(OV_DIR, "kesme_k2.json")
+OV_PLASEBO_K2 = os.path.join(OV_DIR, "plasebo_k2.json")
+OV_KESIMLER_K2 = ("2021-09-30", "2023-03-31", "2024-11-29")
+OV_PORT_TEKRAR = 1000
+
+
+def ov_sinama_kapisi(kod_degisti: Optional[str]) -> Dict[str, Any]:
+    """2. aşamanın ortak kapısı: dondurulmuş dosya commit'li (U26), kontrol kapısı, kod sha'sı ya da gerekçe (S1)."""
+    mh = ov_donuk_denetle(OV_DONUK)
+    ov_kapi()
+    donuk = json.load(open(OV_DONUK, encoding="utf-8"))
+    sha = ov_sha(os.path.abspath(__file__))
+    if sha != donuk.get("kod_sha256") and not kod_degisti:
+        raise OVHata("kod dondurulmuş dosyadaki sha'dan farklı; gerekçe (--kod_degisti) olmadan 2. aşama koşmaz")
+    if not donuk.get("secilen"):
+        raise OVHata("dondurulmuş dosyada seçilen bayrak yok; sınanacak skor yok")
+    return {"donuk": donuk, "mühür": mh, "kod_sha": sha, "kod_degisti": kod_degisti}
+
+
+def ov_k2_oku(tam: bool = True) -> pd.DataFrame:
+    yol = OV_SATIR_K2_TAM if tam else OV_SATIR_K2
+    if not os.path.exists(yol):
+        raise OVHata(f"2. aşama satır dosyası yok ({yol}); önce `sinama_kur`")
+    H = pd.read_parquet(yol)
+    H["t"] = pd.to_datetime(H["t"]).astype("datetime64[ns]")
+    return H
+
+
+def ov_sinama_kur_komut(kod_degisti: Optional[str] = None) -> Dict[str, Any]:
+    """S1: tam panel (fiyat 2026-08-31 kesik; XBRL / SEC / ÇÖL_H bilgi <= 2025-08-31 ve satırda <= karar günü);
+    karar günleri 2020-01 .. 2025-08; skor dondurulmuş tanımla. Sonuç değeri YAZDIRILMAZ (yalnız sayım)."""
+    G = ov_sinama_kapisi(kod_degisti)
+    donuk = G["donuk"]
+    veri = ov_fiyat_oku(OV_TAM_KESIK)
+    if not os.path.exists(OV_XBRL_K2):
+        P = IA.ia_panel_kur(veri, ad="t4_takvim2", kesik=OV_TAM_KESIK)
+        X2, oz2 = ov_xbrl_kur(OV_SINAMA_SON, P["tarih"])
+        X2.to_parquet(OV_XBRL_K2, index=False)
+        oz2["zaman"] = ov_simdi()
+        ov_json_yaz(oz2, os.path.join(OV_DIR, "xbrl_k2.json"))
+        del P
+        gc.collect()
+    X2 = ov_xbrl_oku(OV_SINAMA_SON, OV_XBRL_K2)
+    S = ov_sec_oku(OV_SINAMA_SON)
+    B = ov_bolunme()
+    H, meta = ov_kur(veri, OV_TAM_KESIK, OV_SINAMA_SON, OV_AMBARGO_BAS, OV_SINAMA_SON, X2, sonuc_son=OV_TAM_KESIK,
+                     ad="k2", S=S, B=B)
+    del veri
+    gc.collect()
+    H["skor"] = ov_skor(H, donuk["secilen"])
+    takvim = meta["P_tarih"]
+    ix = np.searchsorted(takvim.values, H["t"].values.astype("datetime64[ns]"))
+    gir = np.full(len(H), np.datetime64("NaT"), dtype="datetime64[ns]")
+    ok = ix + 1 < len(takvim)
+    gir[ok] = takvim.values[ix[ok] + 1]
+    H["giris_gunu"] = gir
+    H["t"] = pd.to_datetime(H["t"]).astype("datetime64[ns]")
+    H.to_parquet(OV_SATIR_K2_TAM, index=False)
+    sec = [s["bayrak"] for s in donuk["secilen"]]
+    kol = ["sembol", "t", "giris_gunu", "hucre", "sg_dilim", "yil"] + sec + ["skor", "olculur", "r250", "K250", "Z250",
+                                                                               "r60"]
+    H[kol].rename(columns={"t": "karar_gunu"}).to_parquet(OV_SATIR_K2, index=False)
+    Hm = H[H["olculur"].astype(bool)]
+    Hm[["sembol", "t"]].rename(columns={"t": "karar_gunu"}).reset_index(drop=True).to_parquet(OV_SATIR_K2_KIMLIK,
+                                                                                               index=False)
+    say: Dict[str, Any] = {}
+    for ad, m in (("ambargo_2020", H["t"] <= OV_AMBARGO_SON), ("sinama", H["t"] >= OV_SINAMA_BAS)):
+        D = H[m.to_numpy()]
+        gg = D["giris_gecerli"].astype(bool)
+        po = D["pencere_ok"].astype(bool)
+        say[ad] = {"havuz": int(len(D)), "giris_gecersiz": int((~gg).sum()), "pencere_yok": int((gg & ~po).sum()),
+                   "ileri_x3": int((gg & po & D["ileri_x3"].astype(bool)).sum()),
+                   "olculen": int(D["olculur"].astype(bool).sum()), "sirket": int(D["sembol"].nunique()),
+                   "ay": int(D["ay"].nunique())}
+    out = {"zaman": ov_simdi(), "surum": OV_SURUM, "kod_sha": G["kod_sha"], "kod_degisti": kod_degisti,
+           "mühür": G["mühür"], "sayim": say, "yayginlik": ov_yayginlik(H[H["t"] >= OV_SINAMA_BAS]),
+           "havuz_bilgi": meta["bilgi"], "not": "sonuç değeri bu dosyada YOK; sınama tablosu `sinama` ile BİR KEZ"}
+    ov_json_yaz(out, OV_KUR_K2_JSON)
+    ov_log.info("sinama_kur: %s", say)
+    return out
+
+
+def ov_sinama_kesme_komut(kod_degisti: Optional[str] = None, kesimler: Sequence[str] = OV_KESIMLER_K2
+                          ) -> Dict[str, Any]:
+    """S2: tam panelde 3 kesim; bayraklar, havuz sütunları ve skor birebir aynı olmalı (sonuç sütunları hariç)."""
+    G = ov_sinama_kapisi(kod_degisti)
+    H = ov_k2_oku(True)
+    X2 = ov_xbrl_oku(OV_SINAMA_SON, OV_XBRL_K2)
+    S = ov_sec_oku(OV_SINAMA_SON)
+    B = ov_bolunme()
+    out = json.load(open(OV_KESME_K2, encoding="utf-8")) if os.path.exists(OV_KESME_K2) else {}
+    out.setdefault("kesimler", {})
+    for k in kesimler:
+        kt = pd.Timestamp(k)
+        veri = ov_fiyat_oku(kt)
+        Xk = X2[X2["bilgi"] <= kt].reset_index(drop=True)
+        Sk = S[S["karar_gunu"] <= kt].reset_index(drop=True)
+        Hk, _ = ov_kur(veri, kt, kt, OV_AMBARGO_BAS, kt, Xk, sonuc_son=None, ad=f"kesme2_{k}", S=Sk, B=B)
+        Hk["skor"] = ov_skor(Hk, G["donuk"]["secilen"])
+        sinir = kt.year * 100 + kt.month
+        a = H[H["ay"] < sinir]
+        b = Hk[Hk["ay"] < sinir]
+        out["kesimler"][k] = ov_karsilastir(a, b, OV_KARSI_SUTUN + ("skor",))
+        ov_log.info("kesme2 %s: %s", k, out["kesimler"][k])
+        del veri, Hk
+        gc.collect()
+    out["zaman"] = ov_simdi()
+    out["kod_sha"] = G["kod_sha"]
+    out["gecti"] = bool(len(out["kesimler"]) == len(OV_KESIMLER_K2)
+                        and all(v["fark_toplam"] == 0 and v["satir_A"] > 0 for v in out["kesimler"].values()))
+    ov_json_yaz(out, OV_KESME_K2)
+    return out
+
+
+def ov_sinama_D(H: pd.DataFrame, bas: pd.Timestamp, son: pd.Timestamp) -> pd.DataFrame:
+    m = H["olculur"].astype(bool) & (H["t"] >= bas) & (H["t"] <= son)
+    return H[m.to_numpy()].reset_index(drop=True)
+
+
+def ov_sinama_plasebo_komut(kod_degisti: Optional[str] = None) -> Dict[str, Any]:
+    """S3: sınama satırlarında plasebo (a) ve (b), gerçek sınama tablosundan ÖNCE, zaman damgalı."""
+    G = ov_sinama_kapisi(kod_degisti)
+    if os.path.exists(OV_SONUC):
+        raise OVHata("sınama sonucu zaten var; plasebo gerçek tablodan önce olmalı")
+    H = ov_k2_oku(True)
+    Ds = ov_sinama_D(H, OV_SINAMA_BAS, OV_SINAMA_SON)
+    pl = ov_plasebo(Ds)
+    out = {"zaman": ov_simdi(), "surum": OV_SURUM, "kod_sha": G["kod_sha"], "n": int(len(Ds)), "plasebo": pl,
+           "not": "gerçek sınama tablosu bu dosyadan SONRA hesaplanır (sinama)"}
+    ov_json_yaz(out, OV_PLASEBO_K2)
+    ov_log.info("plasebo_k2: temiz=%s (a %s, b %s)", pl["temiz"], pl["temiz_a"], pl["temiz_b"])
+    return out
+
+
+def ov_portfoy(D: pd.DataFrame, gruplar: Dict[str, np.ndarray], tohum: int = OV_TOHUM,
+               tekrar: int = OV_PORT_TEKRAR) -> Dict[str, Any]:
+    """S4: her ay gruptan rastgele 2 satır; portföy getirisi = seçilen satırların r250 ortalaması."""
+    rng = np.random.default_rng(tohum)
+    aylar = D["ay"].to_numpy()
+    r250 = D["r250"].to_numpy(float)
+    ay_u = np.unique(aylar)
+    idx = {ad: [np.nonzero((aylar == a) & m)[0] for a in ay_u] for ad, m in gruplar.items()}
+    port: Dict[str, List[float]] = {ad: [] for ad in gruplar}
+    for _ in range(tekrar):
+        for ad in gruplar:
+            sec_ = [rng.choice(v, size=min(2, len(v)), replace=False) for v in idx[ad] if len(v)]
+            port[ad].append(float(np.mean(r250[np.concatenate(sec_)])) if sec_ else np.nan)
+    return {ad: {"ortanca": float(np.nanmedian(v)), "p05": float(np.nanpercentile(v, 5)),
+                 "p95": float(np.nanpercentile(v, 95)), "pay_eksi": float(np.mean(np.array(v) < 0)),
+                 "ay_dolu": int(sum(1 for x in idx[ad] if len(x)))} for ad, v in port.items()}
+
+
 def ov_sinama_hesap(D: pd.DataFrame, donuk: Dict[str, Any], tohum: int = OV_TOHUM) -> Dict[str, Any]:
-    """Dondurulmuş bayrak ve skorla sınama satırlarında BİR KEZ ölçüm (ön kayıt bölüm 4). D: ölçülen satırlar
-    (sonuçlu), 2021-01 .. 2025-08 (ambargo 2020 ayrı verilirse bilgi)."""
+    """Dondurulmuş bayrak ve skorla sınama satırlarında BİR KEZ ölçüm (ön kayıt bölüm 4)."""
     sec = donuk["secilen"]
     O = OVOlcu(D)
-    out: Dict[str, Any] = {"n": int(len(D)), "sirket": int(D["sembol"].nunique())}
+    out: Dict[str, Any] = {"n": int(len(D)), "sirket": int(D["sembol"].nunique()), "ay": int(D["ay"].nunique()),
+                           "hucre": int(D["hucre"].nunique())}
     bay = {}
     for s in sec:
-        F = D[s["bayrak"]].to_numpy(float)
-        r = O.boot(F)
-        ayni = np.sign(r.get("net", 0)) == s["yon"]
-        bay[s["bayrak"]] = {"net": r.get("net"), "ci": r.get("ci"),
-                            "karar": "DOĞRULANDI" if (ayni and r.get("dislar")) else "TUTMADI"}
+        r = ov_bayrak_satiri(O, D, s["bayrak"], OV_SINAMA_YILLAR)
+        ayni = np.isfinite(r.get("net", np.nan)) and np.sign(r["net"]) == s["yon"]
+        r["kesif_net"] = s["net"]
+        r["karar"] = "DOĞRULANDI" if (ayni and r.get("dislar")) else "TUTMADI"
+        bay[s["bayrak"]] = r
     out["bayraklar"] = bay
     skor = ov_skor(D, sec)
+    if "skor" in D.columns and not np.array_equal(skor, D["skor"].to_numpy(float)):
+        raise OVHata("satır dosyasındaki skor dondurulmuş tanımla yeniden hesaplananla aynı değil")
     ust = skor >= donuk["esik_ust"]
     alt = skor <= donuk["esik_alt"]
+    orta = ~ust & ~alt
     out["pay_ust"], out["pay_alt"] = float(ust.mean()), float(alt.mean())
+    out["skor_dagilim"] = {str(k): int(v) for k, v in pd.Series(skor).value_counts().sort_index().items()}
     for ad, m in (("UST", ust), ("ALT", alt)):
         nb = O.boot(m.astype(float))
         yl = O.yillar(m.astype(float), OV_SINAMA_YILLAR)
         ol = ov_olasilik(D, m)
         sg = 1 if ad == "UST" else -1
         ayni = int(sum(1 for v in yl.values() if np.isfinite(v) and np.sign(v) == sg and v != 0))
-        out[ad] = {"net": nb, "yil": yl, "yil_ayni": ayni, "olasilik": ol}
-        out[ad]["karar"] = (ov_karar_ust(nb, ayni, ol.get("P_K250", 0), ol.get("P_Z250", 0), ol.get("r250_ortanca", 0))
+        pk = O.pay(m.astype(float), O.yK)
+        pz = O.pay(m.astype(float), O.yZ)
+        out[ad] = {"net": nb, "yil": yl, "yil_ayni": ayni, "olasilik": ol,
+                   "hucre_esli": {"P_K_F": pk["F"], "P_K_N": pk["N"], "P_Z_F": pz["F"], "P_Z_N": pz["N"]}}
+        out[ad]["karar"] = (ov_karar_ust(nb, ayni, ol.get("P_K250", 0), ol.get("P_Z250", 0),
+                                         ol.get("r250_ortanca", 0))
                             if ad == "UST" else ov_karar_alt(nb, ayni))
-    out["ORTA"] = {"olasilik": ov_olasilik(D, ~ust & ~alt)}
-    rng = np.random.default_rng(tohum)
-    aylar = D["ay"].to_numpy()
-    r250 = D["r250"].to_numpy(float)
-    port = {"UST": [], "HAVUZ": []}
-    gr_u = {a: np.nonzero((aylar == a) & ust)[0] for a in np.unique(aylar)}
-    gr_h = {a: np.nonzero(aylar == a)[0] for a in np.unique(aylar)}
-    for _ in range(1000):
-        for ad, gr in (("UST", gr_u), ("HAVUZ", gr_h)):
-            sec_ = [rng.choice(v, size=min(2, len(v)), replace=False) for v in gr.values() if len(v)]
-            port[ad].append(float(np.mean(r250[np.concatenate(sec_)])) if sec_ else np.nan)
-    out["portfoy"] = {k: {"ortanca": float(np.nanmedian(v)), "p05": float(np.nanpercentile(v, 5)),
-                          "p95": float(np.nanpercentile(v, 95))} for k, v in port.items()}
+        out[ad]["karar_satiri"] = {
+            "alt_uc_sifirdan_buyuk" if ad == "UST" else "ust_uc_sifirdan_kucuk":
+                bool(nb["ci"][0] > 0) if ad == "UST" else bool(nb["ci"][1] < 0),
+            "yil_4_5": bool(ayni >= 4),
+            "PK_buyuk_PZ_ve_ortanca_arti": bool(ol.get("P_K250", 0) > ol.get("P_Z250", 0)
+                                                and ol.get("r250_ortanca", 0) > 0) if ad == "UST" else None}
+    out["ORTA"] = {"olasilik": ov_olasilik(D, orta)}
+    out["HAVUZ"] = {"olasilik": ov_olasilik(D, np.ones(len(D), bool))}
+    out["skor_deger"] = {str(k): ov_olasilik(D, skor == k) for k in np.unique(skor)}
+    out["portfoy"] = ov_portfoy(D, {"UST": ust, "ALT": alt, "HAVUZ": np.ones(len(D), bool)}, tohum)
+    bilgi = []
+    for b in OV_BAYRAKLAR:
+        if b in D.columns:
+            bilgi.append(ov_bayrak_satiri(O, D, b, OV_SINAMA_YILLAR))
+    bh = ov_bh({r["bayrak"]: r.get("p", float("nan")) for r in bilgi})
+    for r in bilgi:
+        r["bh"] = bh.get(r["bayrak"], False)
+    out["bayrak_bilgi"] = bilgi
+    Dk = D.copy()
+    Dk["UST_b"] = ust.astype(float)
+    Dk["ALT_b"] = alt.astype(float)
+    k11 = {}
+    for b, nb in (("UST_b", out["UST"]["net"]), ("ALT_b", out["ALT"]["net"])):
+        bg_ = ov_bagimsiz_net(Dk, b)
+        k11[b] = {"bagimsiz": bg_["net"], "kod": nb["net"], "fark": float(abs(bg_["net"] - nb["net"]))}
+    out["bagimsiz_k11"] = k11
     return out
 
 
 def ov_sinama_komut(kod_degisti: Optional[str] = None) -> Dict[str, Any]:
-    """2. AŞAMA. Dondurulmuş dosya commit edilmeden ÇALIŞMAZ (U26). 1. aşamada koşulmaz."""
-    mh = ov_donuk_denetle(OV_DONUK)
-    ov_kapi()
-    donuk = json.load(open(OV_DONUK, encoding="utf-8"))
-    sha = ov_sha(os.path.abspath(__file__))
-    if sha != donuk.get("kod_sha256") and not kod_degisti:
-        raise OVHata("kod dondurulmuş dosyadaki sha'dan farklı; gerekçe (--kod_degisti) olmadan sınama koşmaz")
-    if not donuk.get("secilen"):
-        raise OVHata("dondurulmuş dosyada seçilen bayrak yok; sınanacak skor yok")
-    xyol = os.path.join(OV_DIR, "xbrl_k2.parquet")
-    veri = ov_fiyat_oku(OV_TAM_KESIK)
-    if not os.path.exists(xyol):
-        P = IA.ia_panel_kur(veri, ad="t4_takvim2", kesik=OV_TAM_KESIK)
-        X2, oz2 = ov_xbrl_kur(OV_SINAMA_SON, P["tarih"])
-        X2.to_parquet(xyol, index=False)
-        ov_json_yaz(oz2, os.path.join(OV_DIR, "xbrl_k2.json"))
-        del P
-    X2 = ov_xbrl_oku(OV_SINAMA_SON, xyol)
-    H, meta = ov_kur(veri, OV_TAM_KESIK, OV_SINAMA_SON, OV_AMBARGO_BAS, OV_SINAMA_SON, X2,
-                     sonuc_son=OV_TAM_KESIK, ad="k2")
-    H.to_parquet(os.path.join(OV_DIR, "satir_k2.parquet"), index=False)
-    D = H[H["olculur"].astype(bool)].reset_index(drop=True)
-    Ds = D[D["t"] >= OV_SINAMA_BAS].reset_index(drop=True)
-    Da = D[D["t"] <= OV_AMBARGO_SON].reset_index(drop=True)
-    out = {"zaman": ov_simdi(), "surum": OV_SURUM, "kod_sha": sha, "kod_degisti": kod_degisti, "donuk_commit": mh,
-           "sinama": ov_sinama_hesap(Ds, donuk), "ambargo_2020_bilgi": ov_olasilik(Da, np.ones(len(Da), bool)),
-           "taban_sinama": ov_olasilik(Ds, np.ones(len(Ds), bool))}
+    """2. AŞAMA sınama tablosu: BİR KEZ. Plasebo (S3) ve kesme (S2) dosyaları yoksa / kesme fark varsa reddeder."""
+    G = ov_sinama_kapisi(kod_degisti)
+    if os.path.exists(OV_SONUC):
+        raise OVHata("sınama sonucu zaten var (BİR KEZ); yeniden koşulmaz")
+    if not os.path.exists(OV_PLASEBO_K2):
+        raise OVHata("sınama plasebo dosyası yok; önce `sinama_plasebo`")
+    ke = json.load(open(OV_KESME_K2, encoding="utf-8")) if os.path.exists(OV_KESME_K2) else {}
+    if not ke.get("gecti"):
+        raise OVHata("2. aşama kesme testi geçmedi ya da koşulmadı; sınama okunmaz")
+    pj = json.load(open(OV_PLASEBO_K2, encoding="utf-8"))
+    kj = json.load(open(OV_KUR_K2_JSON, encoding="utf-8"))
+    donuk = G["donuk"]
+    H = ov_k2_oku(True)
+    Ds = ov_sinama_D(H, OV_SINAMA_BAS, OV_SINAMA_SON)
+    Da = ov_sinama_D(H, OV_AMBARGO_BAS, OV_AMBARGO_SON)
+    t0 = time.time()
+    out: Dict[str, Any] = {"zaman": ov_simdi(), "surum": OV_SURUM, "kod_sha": G["kod_sha"],
+                           "kod_degisti": kod_degisti, "donuk_commit": G["mühür"], "plasebo_zaman": pj["zaman"],
+                           "plasebo_temiz": pj["plasebo"]["temiz"], "kesme_gecti": ke["gecti"],
+                           "sayim": kj["sayim"]}
+    taban = {"hepsi": ov_olasilik(Ds, np.ones(len(Ds), bool))}
+    for k in (0, 1, 2):
+        taban[f"sg_dilim_{k}"] = ov_olasilik(Ds, (Ds["sg_dilim"] == k).to_numpy())
+    for y in OV_SINAMA_YILLAR:
+        taban[f"yil_{y}"] = ov_olasilik(Ds, (Ds["yil"] == y).to_numpy())
+    out["taban"] = taban
+    out["sinama"] = ov_sinama_hesap(Ds, donuk)
+    if not pj["plasebo"]["temiz"]:
+        for g in ("UST", "ALT"):
+            out["sinama"][g]["karar_ham"] = out["sinama"][g]["karar"]
+            out["sinama"][g]["karar"] = "ÖLÇÜLEMEDİ (CETVEL KUSURLU): sınama plasebosu temiz değil"
+    sa = ov_skor(Da, donuk["secilen"])
+    out["ambargo_2020_bilgi"] = {"HAVUZ": ov_olasilik(Da, np.ones(len(Da), bool)),
+                                 "UST": ov_olasilik(Da, sa >= donuk["esik_ust"]),
+                                 "ORTA": ov_olasilik(Da, (sa < donuk["esik_ust"]) & (sa > donuk["esik_alt"])),
+                                 "ALT": ov_olasilik(Da, sa <= donuk["esik_alt"])}
+    kj_ = json.load(open(OV_KESIF_JSON, encoding="utf-8"))
+    out["kesif_net"] = {r["bayrak"]: r.get("net") for r in kj_.get("tablo", [])}
+    out["sure_sn"] = round(time.time() - t0, 1)
     ov_json_yaz(out, OV_SONUC)
+    ov_sinama_rapor(out, pj, ke, donuk)
     return out
+
+
+def _p(x, ond=1) -> str:
+    return "-" if x is None or not np.isfinite(x) else ov_sayi(100 * x, ond)
+
+
+def ov_sinama_rapor(R: Dict[str, Any], pj: Dict[str, Any], ke: Dict[str, Any], donuk: Dict[str, Any]) -> str:
+    S = R["sinama"]
+    L: List[str] = []
+    L.append("# İZ ARA 4 — OYNAK HAVUZ: SINAMA RAPORU (2. aşama; karar günleri 2021-01 .. 2025-08)\n")
+    L.append("SINIR: yalnız ABD; yalnız bugün yaşayan hisseler (batanlar yok: yarıya inme payı eksik ölçülür, batmayı "
+             "artıran bayrak olduğundan iyi görünür); SIC bugünkü değer; keşifte 51 bayrak sınandı, 3'ü seçildi.\n")
+    L.append(f"Ön kayıt 97d7ba7; mühür (dondurulmuş seçim) {R['donuk_commit']}; kod sha256 {R['kod_sha'][:12]} "
+             f"(mühürdeki {donuk['kod_sha256'][:12]}; değişiklik gerekçesi: {R['kod_degisti']}); sınama plasebosu "
+             f"{R['plasebo_zaman']}; sınama {R['zaman']}.\n")
+    s = R["sayim"]["sinama"]
+    L.append("## HAVUZ\n")
+    L.append(f"Sınama: {S['n']} ölçülen satır, {S['sirket']} şirket, {S['ay']} ay, {S['hucre']} hücre. Sayım: "
+             f"havuz {s['havuz']}, giriş geçersiz {s['giris_gecersiz']}, pencere yok {s['pencere_yok']}, ileri x3 "
+             f"{s['ileri_x3']}, ölçülen {s['olculen']}.\n")
+    L.append("## KARAR (ön kayıt bölüm 4; tek birincil sınama: skor)\n")
+    L.append("| grup | NET (puan) | geniş %95 | küme | yıllar 2021..2025 (NET puan) | aynı işaret | P(K250) | P(Z250) | "
+             "r250 ortanca | KARAR |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    for g in ("UST", "ALT"):
+        v = S[g]
+        nb = v["net"]
+        yl = ", ".join(f"{k}: {_p(x)}" for k, x in v["yil"].items())
+        ol = v["olasilik"]
+        L.append(f"| {g} | {_p(nb['net'])} | [{_p(nb['ci'][0])}; {_p(nb['ci'][1])}] | {nb['genis']} | {yl} | "
+                 f"{v['yil_ayni']} / 5 | {_p(ol['P_K250'])} | {_p(ol['P_Z250'])} | {_p(ol['r250_ortanca'])} | "
+                 f"**{v['karar']}** |")
+    L.append("\nKarar satırı şartları: " + "; ".join(f"{g}: {S[g]['karar_satiri']}" for g in ("UST", "ALT")) + ".\n")
+    L.append("Aynı hücrede eşe göre (hücre ağırlıklı): " + "; ".join(
+        f"{g} P(K) {_p(S[g]['hucre_esli']['P_K_F'])} / eş {_p(S[g]['hucre_esli']['P_K_N'])}, P(Z) "
+        f"{_p(S[g]['hucre_esli']['P_Z_F'])} / eş {_p(S[g]['hucre_esli']['P_Z_N'])}" for g in ("UST", "ALT")) + ".\n")
+    L.append("## SEÇİLEN ÜÇ BAYRAK (ayrı ayrı)\n")
+    L.append("| bayrak | yön | keşif NET | sınama NET | geniş %95 | aynı işaret (5 yıl) | P(K) F / değil | "
+             "P(Z) F / değil | yaygınlık % | KARAR |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    for sd in donuk["secilen"]:
+        r = S["bayraklar"][sd["bayrak"]]
+        ci = r.get("ci", [np.nan, np.nan])
+        L.append(f"| {sd['bayrak']} | {'+' if sd['yon'] > 0 else '-'} | {_p(sd['net'])} | {_p(r.get('net'))} | "
+                 f"[{_p(ci[0])}; {_p(ci[1])}] | {r.get('yil_ayni_isaret', '-')} | {_p(r.get('P_K_F'))} / "
+                 f"{_p(r.get('P_K_N'))} | {_p(r.get('P_Z_F'))} / {_p(r.get('P_Z_N'))} | {_p(r.get('yayginlik'))} | "
+                 f"**{r['karar']}** |")
+    L.append("\n## OLASILIK TABLOSU (sınama; skor grubuna ve skor değerine göre)\n")
+    L.append(f"Skor dağılımı {S['skor_dagilim']}; ÜST payı {_p(S['pay_ust'])}, ALT payı {_p(S['pay_alt'])}.\n")
+    L.append("| grup | n | P(K250) | P(Z250) | +%100 dokunma | -%50 dokunma | r250 ortanca | r250 ortalama | P(K60) | "
+             "P(Z60) | r60 ortanca |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|")
+    satirlar = [(g, S[g]["olasilik"]) for g in ("UST", "ORTA", "ALT", "HAVUZ")]
+    satirlar += [(f"skor {k}", v) for k, v in S["skor_deger"].items()]
+    for g, v in satirlar:
+        if not v.get("n"):
+            L.append(f"| {g} | 0 | - | - | - | - | - | - | - | - | - |")
+            continue
+        L.append(f"| {g} | {v['n']} | {_p(v['P_K250'])} | {_p(v['P_Z250'])} | {_p(v['dok_ust'])} | "
+                 f"{_p(v['dok_alt'])} | {_p(v['r250_ortanca'])} | {_p(v['r250_ortalama'])} | {_p(v['P_K60'])} | "
+                 f"{_p(v['P_Z60'])} | {_p(v['r60_ortanca'])} |")
+    L.append("\n## DÜZ DİLLE (mutlak sayılar; sınama)\n")
+    for g, ad in (("UST", "ÜST grupta"), ("ALT", "ALT grupta"), ("ORTA", "ORTA grupta"), ("HAVUZ", "Havuzda")):
+        v = S[g]["olasilik"]
+        if v.get("n"):
+            L.append(f"- {ad} ({v['n']} satır) 100 hisseden yaklaşık {round(100 * v['P_K250'])}'i bir yılda ikiye "
+                     f"katladı, {round(100 * v['P_Z250'])}'i yarıya indi; bir yıllık getiri ortancası "
+                     f"%{ov_sayi(100 * v['r250_ortanca'], 1)}.")
+    L.append("\n## TABAN PAYLAR (sınama)\n")
+    L.append("| grup | n | P(K250) | P(Z250) | r250 ortanca | +%100 dokunma | -%50 dokunma | P(K60) | P(Z60) |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
+    for k, v in R["taban"].items():
+        if not v.get("n"):
+            continue
+        L.append(f"| {k} | {v['n']} | {_p(v['P_K250'])} | {_p(v['P_Z250'])} | {_p(v['r250_ortanca'])} | "
+                 f"{_p(v['dok_ust'])} | {_p(v['dok_alt'])} | {_p(v['P_K60'])} | {_p(v['P_Z60'])} |")
+    L.append("\n## PORTFÖY (bilgi; her ay gruptan rastgele 2 hisse, 1.000 portföy; getiri = seçilenlerin bir yıllık "
+             "getirisi ortalaması)\n")
+    L.append("| grup | ortanca | %5 | %95 | eksi biten portföy payı | dolu ay |")
+    L.append("|---|---|---|---|---|---|")
+    for g, v in S["portfoy"].items():
+        L.append(f"| {g} | {_p(v['ortanca'])} | {_p(v['p05'])} | {_p(v['p95'])} | {_p(v['pay_eksi'])} | "
+                 f"{v['ay_dolu']} |")
+    L.append("\n## AMBARGO YILI 2020 (bilgi; ne keşifte ne sınamada)\n")
+    L.append("| grup | n | P(K250) | P(Z250) | r250 ortanca |")
+    L.append("|---|---|---|---|---|")
+    for g, v in R["ambargo_2020_bilgi"].items():
+        if v.get("n"):
+            L.append(f"| {g} | {v['n']} | {_p(v['P_K250'])} | {_p(v['P_Z250'])} | {_p(v['r250_ortanca'])} |")
+    L.append("\n## PLASEBO (sınama satırlarında; gerçek tablodan önce)\n")
+    pl = pj["plasebo"]
+    L.append(f"Temiz: {pl['temiz']} (a {pl['temiz_a']}, b {pl['temiz_b']}); zaman {pj['zaman']}.\n")
+    L.append("| yapı / tür | yaygınlık % | ortalama NET puan | dışlama payı % | temiz |")
+    L.append("|---|---|---|---|---|")
+    for k, v in pl["ozet"].items():
+        L.append(f"| {k} | {_p(v['yayginlik'])} | {ov_sayi(v['net_ort_puan'], 2)} | {_p(v['dislar_pay'])} | "
+                 f"{v['temiz']} |")
+    L.append("\n## KESME TESTİ (tam panel, 3 kesim)\n")
+    for k, v in ke["kesimler"].items():
+        L.append(f"- {k}: karşılaştırılan satır {v['satir_A']} / {v['satir_B']}, fark {v['fark_toplam']}")
+    L.append(f"\nGeçti: {ke['gecti']}.\n")
+    L.append("## 51 BAYRAĞIN SINAMA NET'i (BİLGİ; seçim yapılmaz)\n")
+    L.append("| bayrak | keşif NET | sınama NET | geniş %95 | aynı işaret (5 yıl) | BH (bilgi) | keşifle aynı yön |")
+    L.append("|---|---|---|---|---|---|---|")
+    for r in S["bayrak_bilgi"]:
+        kn = R["kesif_net"].get(r["bayrak"])
+        n = r.get("net", np.nan)
+        if not np.isfinite(n):
+            L.append(f"| {r['bayrak']} | - | - | - | - | - | {r.get('not', '-')} |")
+            continue
+        ci = r["ci"]
+        ay = "-" if kn is None or not np.isfinite(kn) else ("EVET" if np.sign(kn) == np.sign(n) else "hayır")
+        L.append(f"| {r['bayrak']} | {_p(kn)} | {_p(n)} | [{_p(ci[0])}; {_p(ci[1])}] | "
+                 f"{r.get('yil_ayni_isaret', '-')} | {'EVET' if r['bh'] else '-'} | {ay} |")
+    L.append("\n## BAĞIMSIZ YENİDEN ÜRETİM (K11)\n")
+    for b, v in S["bagimsiz_k11"].items():
+        L.append(f"- {b}: kod NET {_p(v['kod'], 3)}, bağımsız {_p(v['bagimsiz'], 3)}, fark {v['fark']:.2e}")
+    L.append("\n## KONTROL LİSTESİ\n")
+    L.append("IZ_ARA4_OYNAK_KONTROL.md K1-K14 (kapı geçti; 2. aşama ekleri S1-S5). K2: fiyat 2026-08-31 kesik, XBRL / "
+             "SEC / ÇÖL_H bilgi <= 2025-08-31 ve satırda <= karar günü; kesme 3 / 3 fark 0. K9: seçim ve eşikler "
+             "mühürlü dosyadan; tanım değişmedi. K11: ÜST / ALT NET bağımsız groupby yoluyla yeniden üretildi. "
+             "K7: SINIR yukarıda.\n")
+    L.append("## HATA\n")
+    L.append("- Ajan raporuna bakın (SubagentHandback); bu dosyada bulunan hata yoksa 'yok' yazılır: kod 2. aşama için "
+             "dört komuta bölündü (DÜZELTME S1), tanım / eşik / seçim değişmedi.")
+    with open(OV_RAPOR, "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+    return OV_RAPOR
 
 
 # ------------------------------------------------------------------ TESTLER (U23-U25)
@@ -2199,9 +2535,11 @@ _cakisma_kontrol_ov()
 
 def _ana(argv=None) -> int:
     ap = argparse.ArgumentParser(description="İz ara 4: oynak havuzda kazanan / kaybeden farkı")
-    ap.add_argument("komut", choices=["xbrl", "ozellik", "test", "plasebo", "kesif", "sinama"])
+    ap.add_argument("komut", choices=["xbrl", "ozellik", "test", "plasebo", "kesif", "sinama_kur", "sinama_kesme",
+                                       "sinama_plasebo", "sinama"])
     ap.add_argument("--bolum", default="hepsi", choices=["hepsi", "sentetik", "veri", "kesme", "tam"])
     ap.add_argument("--kod_degisti", default=None)
+    ap.add_argument("--kesim", default=None)
     a = ap.parse_args(argv)
     ov_dosya_log(a.komut)
     try:
@@ -2219,9 +2557,18 @@ def _ana(argv=None) -> int:
         elif a.komut == "kesif":
             r = ov_kesif_komut()
             r = {"secilen": r.get("secilen"), "karar": r.get("karar")}
+        elif a.komut == "sinama_kur":
+            r = ov_sinama_kur_komut(a.kod_degisti)
+            r = {"sayim": r["sayim"]}
+        elif a.komut == "sinama_kesme":
+            r = ov_sinama_kesme_komut(a.kod_degisti, a.kesim.split(",") if a.kesim else OV_KESIMLER_K2)
+            r = {"gecti": r["gecti"], "fark": {k: v["fark_toplam"] for k, v in r["kesimler"].items()}}
+        elif a.komut == "sinama_plasebo":
+            r = ov_sinama_plasebo_komut(a.kod_degisti)
+            r = {"temiz": r["plasebo"]["temiz"], "n": r["n"]}
         else:
             r = ov_sinama_komut(a.kod_degisti)
-            r = {"tamam": True}
+            r = {"tamam": True, "rapor": OV_RAPOR}
         print(json.dumps(ov_json(r), ensure_ascii=False, indent=1))
         return 0
     except OVHata as e:
