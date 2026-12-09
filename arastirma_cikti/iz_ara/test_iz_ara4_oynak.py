@@ -94,5 +94,109 @@ class TestOynak(unittest.TestCase):
             V.ov_sinama_hesap(D, donuk)
 
 
+class TestRT(unittest.TestCase):
+    """EK RT: RUZGAR kendisi hariç; kendi / gelecek fiyatı RUZGAR'ı değiştirmez; TEMEL sınırları; sonradan dosyalanan
+    olgu t'deki çeyreği değiştirmez; karar tablosu kuru koşu (sentetik)."""
+
+    @staticmethod
+    def _panel(seed=1, T=400, gruplar=(11, 0, 0)):
+        rng = np.random.default_rng(seed)
+        sem, sic2 = ["HEDEF"], [10.0]
+        for g, n in zip((10.0, 20.0, 30.0, 40.0), (gruplar[0], 12, 12, 12)):
+            for i in range(n):
+                sem.append(f"G{int(g)}_{i}")
+                sic2.append(g)
+        N = len(sem)
+        egim = np.array([0.0] + [0.002 if s.startswith("G10") else (0.001 if s.startswith("G20") else -0.001)
+                                 for s in sem[1:]])
+        lr = rng.normal(0, 0.01, (T, N)) + egim
+        AC = 10 * np.exp(np.cumsum(lr, axis=0))
+        gec = np.ones((T, N), bool)
+        dv20 = np.full((T, N), 1e6)
+        tarih = pd.bdate_range("2015-01-01", periods=T)
+        return {"sem": sem, "sic2": np.array(sic2), "AC": AC, "gec": gec, "dv20": dv20, "tarih": tarih,
+                "j": {s: k for k, s in enumerate(sem)}}
+
+    def _ruz(self, P, r=300):
+        R120 = V.ov_rt_r120(P["gec"], P["AC"])
+        t = np.array([P["tarih"][r]], dtype="datetime64[ns]")
+        return V.ov_rt_ruzgar_hesap(["HEDEF"], t, P["tarih"], P["j"], R120, P["dv20"], P["sic2"], np.array([10.0]))
+
+    def test_kendisi_haric(self):
+        P = self._panel()
+        ms, ruz = self._ruz(P)
+        R120 = V.ov_rt_r120(P["gec"], P["AC"])
+        el = [P["j"][s] for s in P["sem"] if s.startswith("G10")]
+        self.assertAlmostEqual(ms[0], float(np.median(R120[300, el])))
+        self.assertEqual(ruz[0], 1.0)
+        P2 = dict(P)
+        A2 = P["AC"].copy()
+        A2[180:, 0] *= 50.0                     # hissenin KENDİ getirisi çok büyür
+        P2["AC"] = A2
+        ms2, ruz2 = self._ruz(P2)
+        self.assertEqual((ms[0], ruz[0]), (ms2[0], ruz2[0]))
+        A3 = P["AC"].copy()
+        A3[0] *= 0.01                           # kendi getirisi çok düşer
+        P2["AC"] = A3
+        self.assertEqual(self._ruz(P2)[1][0], ruz[0])
+
+    def test_gelecek_fiyat(self):
+        P = self._panel()
+        ms, ruz = self._ruz(P)
+        A2 = P["AC"].copy()
+        A2[301:, :] *= np.linspace(0.1, 5, A2.shape[1])
+        P2 = dict(P)
+        P2["AC"] = A2
+        ms2, ruz2 = self._ruz(P2)
+        self.assertEqual((ms[0], ruz[0]), (ms2[0], ruz2[0]))
+
+    def test_grup_az(self):
+        P = self._panel(gruplar=(9, 0, 0))        # kendisi hariç 9 üye -> veri yok
+        ms, ruz = self._ruz(P)
+        self.assertTrue(np.isnan(ruz[0]) and np.isnan(ms[0]))
+
+    def test_temel_sinirlar(self):
+        b, f, t = V.ov_rt_temel([110e6, 109e6, 5e6, 120e6, 120e6], [100e6, 100e6, 0.9e6, 100e6, 100e6],
+                                [1.0, 1.0, 1.0, 0.0, np.nan])
+        self.assertEqual(list(b[:2]), [1.0, 0.0])
+        self.assertTrue(np.isnan(b[2]))
+        self.assertEqual(t[0], 1.0)
+        self.assertEqual(t[3], 0.0)
+        self.assertTrue(np.isnan(t[4]))
+
+    def test_sektor(self):
+        s = V.ov_rt_sektor(np.array([3572, 7372, 3674, 1311, 2911, 2834, 8731, 6022, 5000, np.nan]))
+        self.assertEqual(list(s), ["TEKNOLOJI", "TEKNOLOJI", "TEKNOLOJI", "ENERJI_MADEN", "ENERJI_MADEN", "BIYOTEK",
+                                   "BIYOTEK", "FINANS", "OTEKI", None])
+
+    def test_sonradan_olgu(self):
+        g = lambda x: pd.Timestamp(x)
+        F = pd.DataFrame({"start": [g("2020-07-01")] * 3, "end": [g("2020-12-31"), g("2021-03-31"), g("2021-03-21")],
+                          "val": [10.0, 18.0, 17.0], "bilgi": [g("2021-02-10"), g("2021-05-10"), g("2022-05-13")]})
+        t = int((g("2021-06-30") - pd.Timestamp("1970-01-01")).days)
+        with_ = V.ov_ceyrek_degeri(V.ov_ceyrek_aday(F), t, t - 800)
+        without = V.ov_ceyrek_degeri(V.ov_ceyrek_aday(F.iloc[:2]), t, t - 800)
+        self.assertEqual(with_, without)
+
+    def test_karar_kuru(self):
+        D = V.ov_sentetik_D(seed=7, etki=0.10, n_sirket=200, n_ay=40)
+        for c in ("dok_ust", "dok_alt", "K60", "Z60", "r60"):
+            D[c] = 0.0
+        D["RT"] = D["f_etki"]
+        don = {}
+        for dn, m in (("D1", D["yil"] <= 2015), ("D2", D["yil"] > 2015)):
+            Dd = D[m].reset_index(drop=True)
+            don[dn] = {"n": len(Dd), "olcu": V.ov_rt_satir(Dd, "RT")}
+        bir = V.OVOlcu(D).boot(D["RT"].to_numpy(float))
+        k = V.ov_rt_karar(bir, don)
+        self.assertTrue(k["alt_uc_sifirdan_buyuk"])
+        self.assertTrue(k["karar"].startswith("ADAY"))
+        D["RT"] = D["f_bos"]
+        don = {dn: {"n": 1, "olcu": V.ov_rt_satir(D[m].reset_index(drop=True), "RT")}
+               for dn, m in (("D1", D["yil"] <= 2015), ("D2", D["yil"] > 2015))}
+        k2 = V.ov_rt_karar(V.OVOlcu(D).boot(D["RT"].to_numpy(float)), don)
+        self.assertFalse(k2["karar"].startswith("ADAY"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
