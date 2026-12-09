@@ -598,9 +598,29 @@ def m7_lstm_ag(torch, nf: int):
 class M7LSTM:
     """M-C: 3 tohum; aşama 1 (iç eğitim + doğrulama erken durdurma), aşama 2 (eğitim tamamı, e* tur)."""
 
-    def __init__(self, torch):
-        self.torch = torch
+    def __init__(self, torch=None):
         self.ep: Dict[int, int] = {}
+
+    @property
+    def torch(self):
+        return m7_torch()
+
+    def __getstate__(self):
+        d = {k: v for k, v in self.__dict__.items() if k != "agl"}
+        if "agl" in self.__dict__:
+            d["agl_durum"] = [{k: v.detach().clone() for k, v in ag.state_dict().items()} for ag in self.agl]
+            d["nf"] = len(self.st["mu"])
+        return d
+
+    def __setstate__(self, d):
+        dur = d.pop("agl_durum", None)
+        self.__dict__.update(d)
+        if dur is not None:
+            t = m7_torch()
+            self.agl = []
+            for sd in dur:
+                ag = m7_lstm_ag(t, d["nf"]); ag.load_state_dict(sd); ag.eval()
+                self.agl.append(ag)
 
     def _olcek(self, S: np.ndarray, X: np.ndarray, y: np.ndarray):
         self.st = m7_hazirla_AB(X, X)
