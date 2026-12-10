@@ -200,8 +200,11 @@ def makine_hisse(ts: np.ndarray, gec_j: np.ndarray, ao_j: np.ndarray, LA_j: np.n
 class Makine:
     """Liste bağlı makine; (hisse, izinli yıllar / dönemler) anahtarıyla önbellekli."""
 
-    def __init__(self, O: Ortam):
+    def __init__(self, O: Ortam, suzgec: Optional[np.ndarray] = None):
+        """suzgec (EK; T x N bool): verilirse yalnız suzgec[t, j] True olan sinyal günleri girişe aday olur
+        (süzülen sinyal yok sayılır; kilit oluşturmaz). None = ana kurgu (değişmez)."""
         self.O = O
+        self.F = suzgec
         self._bellek: Dict[Tuple, list] = {}
 
     def hisse(self, j: int, donemler: Tuple[Tuple[int, int], ...], rbas: int, rson: int) -> list:
@@ -212,7 +215,8 @@ class Makine:
             izin = np.zeros(O.T, bool)
             for x0, x1 in donemler:
                 izin[x0:x1 + 1] = True
-            self._bellek[a] = makine_hisse(O.ts[j], O.gec[:, j], O.AO[:, j], O.LA[:, j], O.nx[:, j], O.son, rbas, rson,
+            ts = O.ts[j] if self.F is None else O.ts[j][self.F[O.ts[j], j]]
+            self._bellek[a] = makine_hisse(ts, O.gec[:, j], O.AO[:, j], O.LA[:, j], O.nx[:, j], O.son, rbas, rson,
                                            izin, True)
         return self._bellek[a]
 
@@ -924,6 +928,237 @@ def y2026(O: Ortam, Mk: Makine, L20: Dict[int, List[str]], ana: Dict[str, Any]) 
     return out
 
 
+# ------------------------------------------------------------------ EK: TREND SÜZGEÇLERİ (IZ_ARA7_LISTE_BOLL_EK_2026-12-10.md)
+LB_EK_TANIM = os.path.join(_IZ_ARA, "IZ_ARA7_LISTE_BOLL_EK_2026-12-10.md")
+LB_EK_DIR = os.path.join(LB_DIR, "ek")
+LB_EK_SONUC = os.path.join(_BURADA, "liste_boll_ek_sonuc.json")
+LB_EK_T2 = os.path.join(LB_EK_DIR, "listeler_T2.parquet")
+LB_EK_PARA = os.path.join(LB_EK_DIR, "para_dizi_ek.json")
+LB_EK_SMA = 200
+LB_EK_KESME_N = 300
+LB_EK_KESME_TOHUM = 20261211
+
+
+def ek_sma_ustu(ACf: np.ndarray, n: int = LB_EK_SMA) -> np.ndarray:
+    """F1[t, j] = ACf[t, j] > son n satırın (t dahil) ortalaması; pencerede n sonlu değer yoksa False."""
+    T, N = ACf.shape
+    fin = np.isfinite(ACf)
+    cs = np.vstack([np.zeros((1, N)), np.cumsum(np.where(fin, ACf, 0.0), axis=0)])
+    cc = np.vstack([np.zeros((1, N), np.int64), np.cumsum(fin.astype(np.int64), axis=0)])
+    F = np.zeros((T, N), bool)
+    if T < n:
+        return F
+    s = cs[n:] - cs[:-n]; c = cc[n:] - cc[:-n]           # satır t = n-1 .. T-1
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ort = s / np.maximum(c, 1)
+        F[n - 1:] = (c == n) & fin[n - 1:] & (ACf[n - 1:] > ort)
+    return F
+
+
+def ek_piyasa(ACf: np.ndarray, gec: np.ndarray, ev: np.ndarray, n: int = LB_EK_SMA) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Likit evrenin eşit ağırlıklı endeksi: r[t] = ev & geçerli (t ve t-1) hisselerin kapanıştan kapanışa getiri
+    ortalaması; I birikimli (I[0] = 1). İzin[t] = NOT (I[t] < son n satır ortalaması); t < n-1: izin (ortalama yok)."""
+    T = ACf.shape[0]
+    m = np.zeros(T)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = ACf[1:] / ACf[:-1] - 1.0
+    ok = ev[1:] & gec[1:] & gec[:-1] & np.isfinite(r)
+    sy = ok.sum(axis=1)
+    m[1:] = np.where(sy > 0, np.where(ok, r, 0.0).sum(axis=1) / np.maximum(sy, 1), 0.0)
+    I = np.cumprod(1.0 + m)
+    izin = np.ones(T, bool)
+    c = np.concatenate([[0.0], np.cumsum(I)])
+    sma = np.full(T, np.nan)
+    sma[n - 1:] = (c[n:] - c[:-n]) / n
+    izin[n - 1:] = ~(I[n - 1:] < sma[n - 1:])
+    return izin, I, sma
+
+
+def ek_kesme(O: Ortam, F1: np.ndarray, izin3: np.ndarray) -> Dict[str, Any]:
+    """Kesme denetimi: rastgele (hisse, gün) kararlarında veri t'de fiziksel kesilir, karar ayrı yazımla yeniden
+    hesaplanır (T1: pencere ortalaması; T3: endeks nanmean ile baştan). T2 karar günleri de eklenir."""
+    rng = np.random.default_rng(LB_EK_KESME_TOHUM)
+    a = O.ix("2020-12-01"); b = O.son
+    sj, st = np.nonzero(O.sig[a:b + 1].T)
+    sec = rng.choice(len(sj), size=LB_EK_KESME_N, replace=False)
+    kar = [(int(sj[i]), int(st[i]) + a) for i in sec]
+    # T2 karar günleri (her yıl 20 rastgele hisse)
+    for y in LB_YILLAR:
+        k = O.son_gun(y - 1, 12)
+        jj = np.nonzero(np.isfinite(O.ACf[k]))[0]
+        kar += [(int(j), k) for j in rng.choice(jj, size=20, replace=False)]
+    f1 = 0; f3 = 0; tset = sorted(set(t for _, t in kar))
+    t3 = {}
+    for t in tset:
+        A = O.ACf[:t + 1]; G = O.gec[:t + 1]; E = O.ev[:t + 1]        # veri t'de kesik
+        with np.errstate(invalid="ignore", divide="ignore"):
+            r = A[1:] / A[:-1] - 1.0
+        r = np.where(E[1:] & G[1:] & G[:-1] & np.isfinite(r), r, np.nan)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=RuntimeWarning)
+            mm = np.nanmean(r, axis=1)                                     # hiç hisse yoksa NaN -> 0
+        mm = np.nan_to_num(mm, nan=0.0)
+        I = np.concatenate([[1.0], np.cumprod(1.0 + mm)])
+        t3[t] = True if len(I) < LB_EK_SMA else not (I[-1] < I[-LB_EK_SMA:].mean())
+    for j, t in kar:
+        w = O.ACf[:t + 1, j][-LB_EK_SMA:]
+        k1 = bool(t >= LB_EK_SMA - 1 and np.isfinite(w).all() and O.ACf[t, j] > w.mean())
+        f1 += int(k1 != bool(F1[t, j]))
+        f3 += int(t3[t] != bool(izin3[t]))
+    return {"karar": len(kar), "gun": len(tset), "T1_fark": f1, "T3_fark": f3, "gecti": bool(f1 == 0 and f3 == 0)}
+
+
+def ek_t2_liste(O: Ortam, F1: np.ndarray) -> Tuple[Dict[int, List[str]], Dict[int, List[str]], pd.DataFrame]:
+    """T2: P6 yerine P6' = karar günü kapanışı 200 satır ortalamasının üstünde; öteki maddeler / sıra / N aynı."""
+    M = satir_oku()
+    L2, H2, par = {}, {}, []
+    for y in LB_YILLAR:
+        karar = O.son_gun(y - 1, 12)
+        h = havuz_kur(O, M, karar)
+        h["P6_eski"] = h["P6"]
+        h["P6"] = F1[karar, h["j"].to_numpy()].astype(int)
+        h["puan"] = h[["P1", "P2", "P3", "P4", "P5", "P6"]].sum(axis=1).astype(int)
+        h = sirala(h)
+        L = liste_sec(h, LB_N)
+        L2[y] = L["sembol"].tolist()
+        H2[y] = h[h["H2"] & (h["P6"] == 1)]["sembol"].tolist()
+        par.append(L.assign(yil=y)[["yil", "sembol", "j", "puan", "P1", "P2", "P3", "P4", "P5", "P6", "P6_eski", "sira",
+                                    "kirmizi", "buyume", "dv20", "pd", "tepe_oran", "karar_gunu"]])
+    return L2, H2, pd.concat(par, ignore_index=True)
+
+
+def cmd_ek() -> Dict[str, Any]:
+    lb_dosya_log("ek")
+    os.makedirs(LB_EK_DIR, exist_ok=True)
+    import IZ_KARNE
+    kap = IZ_KARNE.ik_kontrol_kapisi(LB_IS_TANIMI)
+    if not kap.get("gecti"):
+        raise LBHata("kontrol kapısı geçmedi")
+    if not os.path.exists(LB_EK_TANIM):
+        raise LBHata("EK tanım dosyası yok")
+    if not os.path.exists(LB_SONUC):
+        raise LBHata("önce ana `kos`")
+    ANA = lb_json_oku(LB_SONUC)
+    t00 = time.time()
+    O = Ortam()
+    LST = pd.read_parquet(LB_LISTELER); HV = pd.read_parquet(LB_HAVUZ)
+    L20 = {y: LST[(LST["kol"] == "N20") & (LST["yil"] == y)].sort_values("sira")["sembol"].tolist() for y in LB_YILLAR}
+    HU = {y: HV[(HV["yil"] == y) & HV["H2"]]["sembol"].tolist() for y in LB_YILLAR}
+    R: Dict[str, Any] = {"zaman": time.strftime("%Y-%m-%d %H:%M:%S"), "surum": LB_SURUM + " + EK", "kontrol_kapisi": kap["gecti"]}
+    # süzgeçler
+    F1 = ek_sma_ustu(O.ACf)
+    izin3, I3, sma3 = ek_piyasa(O.ACf, O.gec, O.ev)
+    F3 = np.repeat(izin3[:, None], O.N, axis=1)
+    # MEKANİK 1: kesme denetimi
+    R["kesme"] = ek_kesme(O, F1, izin3)
+    lb_log.info("kesme: %s", R["kesme"])
+    if not R["kesme"]["gecti"]:
+        raise LBHata(f"kesme denetimi geçmedi: {R['kesme']}")
+    # MEKANİK 2: T2 listesi getirisiz dosyaya
+    L2, HU2, T2df = ek_t2_liste(O, F1)
+    T2df.to_parquet(LB_EK_T2, index=False)
+    R["T2_liste"] = {str(y): L2[y] for y in LB_YILLAR}
+    R["T2_havuz_boyu"] = {str(y): len(HU2[y]) for y in LB_YILLAR}
+    R["T2_ortak_ana"] = {str(y): len(set(L2[y]) & set(L20[y])) for y in LB_YILLAR}
+    lb_log.info("T2 listesi yazıldı (getirisiz): %s", R["T2_ortak_ana"])
+    tohum = [PA.PA_TOHUM_TABAN + k for k in range(LB_NT)]
+    bas = O.yil_sinir(LB_YILLAR[0])[0]; son = O.son
+
+    def kol(Mk: Makine, liste: Dict[int, List[str]], havuz: Dict[int, List[str]], rast_havuz: Dict[int, List[str]],
+            rastgele: bool = True) -> Dict[str, Any]:
+        d, say = Mk.tablo(uyelik_yillik(liste, O), bas, son)
+        pr = para(O, pa_veri(O, d), LB_YILLAR, tohum, bas, son)
+        bk = bekle(O, liste, LB_YILLAR, gun=True)
+        out = {"atilan": say, "islem": islem_olcu(O, d), "suren": ozet(pr["suren"]), "dd": float(np.median(pr["dd"])),
+               "doluluk": float(np.mean(pr["doluluk"])), "yil": {y: ozet(pr["yil"][y]) for y in LB_YILLAR}, "bekle": bk,
+               "_d": d, "_pr": pr}
+        dh, sh = Mk.tablo(uyelik_yillik(havuz, O), bas, son)
+        ph = para(O, pa_veri(O, dh), LB_YILLAR, tohum, bas, son)
+        out["havuz"] = {"atilan": sh, "islem": islem_olcu(O, dh), "suren": ozet(ph["suren"]), "dd": float(np.median(ph["dd"])),
+                        "doluluk": float(np.mean(ph["doluluk"])), "yil": {y: ozet(ph["yil"][y]) for y in LB_YILLAR},
+                        "bekle": bekle(O, havuz, LB_YILLAR), "hisse_yil": {y: len(havuz[y]) for y in LB_YILLAR}, "_s": ph["suren"]}
+        if rastgele:
+            rs = []
+            for k in range(LB_NT):
+                rng = np.random.default_rng(LB_RAST_TOHUM + k)
+                rl = {}
+                for y in LB_YILLAR:
+                    hv = rast_havuz[y]
+                    n = len(liste[y]) if len(liste[y]) else LB_N
+                    rl[y] = list(rng.choice(hv, size=min(n, len(hv)), replace=False)) if len(hv) else []
+                dr, _ = Mk.tablo(uyelik_yillik(rl, O), bas, son)
+                if len(dr):
+                    Vr = pa_veri(O, dr)
+                    rs.append(PA.pa_sim(Vr, PA.pa_sira_rastgele(Vr, PA.PA_TOHUM_TABAN + k), bas, son, "V1")["toplam_son"])
+                else:
+                    rs.append(1000.0)
+            rs = np.array(rs)
+            lo = out["suren"]["ortanca"]
+            out["rastgele_kural"] = dict(ozet(rs), yuzdelik=float((rs < lo).mean() * 100), p90=float(np.percentile(rs, 90)))
+            out["_rs"] = rs
+        lb_log.info("kol bitti (%.0f sn)", time.time() - t00)
+        return out
+
+    M0 = Makine(O)
+    taban = kol(M0, L20, HU, HU, rastgele=False)
+    # MEKANİK 3: süzgeçsiz eşlik (ana sayılar birebir)
+    a_l = ANA["birincil"]["liste"]["suren"]; a_h = ANA["birincil"]["havuz"]["suren"]
+    es = {"liste": [taban["suren"][k] - a_l[k] for k in ("ortanca", "p5", "p95")],
+          "havuz": [taban["havuz"]["suren"][k] - a_h[k] for k in ("ortanca", "p5", "p95")],
+          "liste_bekle": taban["bekle"]["suren"] - ANA["birincil"]["liste"]["bekle"]["suren"],
+          "islem_n": taban["islem"]["n"] - ANA["birincil"]["liste"]["islem"]["n"]}
+    es["gecti"] = bool(max(abs(v) for v in es["liste"] + es["havuz"] + [es["liste_bekle"], es["islem_n"]]) < 1e-6)
+    R["suzgecsiz_eslik"] = es
+    lb_log.info("süzgeçsiz eşlik: %s", es)
+    if not es["gecti"]:
+        raise LBHata(f"süzgeçsiz eşlik tutmadı: {es}")
+    R["bilgi_suzgec"] = {"T1_izinli_sinyal_payi_2021_26": float(F1[O.sig & (np.arange(O.T)[:, None] >= bas)].mean()),
+                         "T3_izinli_gun_payi_2021_26": float(izin3[bas:].mean()),
+                         "T3_endeks_2021_bas_son": [float(I3[bas]), float(I3[son])]}
+    kollar = {"T1": (Makine(O, F1), L20, HU, HU), "T2": (M0, L2, HU2, HU2), "T3": (Makine(O, F3), L20, HU, HU)}
+    para_dizi = {"tohum": tohum, "taban": {"suren": taban["_pr"]["suren"], "havuz": taban["havuz"]["_s"]}}
+    R["taban"] = {k: v for k, v in taban.items() if not k.startswith("_")}
+    R["taban"]["havuz"] = {k: v for k, v in taban["havuz"].items() if not k.startswith("_")}
+    R["kollar"] = {}
+    for ad, (Mk, liste, hv, rh) in kollar.items():
+        z = kol(Mk, liste, hv, rh)
+        s_k = z["_pr"]["suren"]; s_t = taban["_pr"]["suren"]
+        gec_pay = float((s_k > s_t).mean())
+        hv_pay = float((z["havuz"]["_s"] > taban["havuz"]["_s"]).mean())
+        en_kotu = min(LB_YILLAR, key=lambda y: z["yil"][y]["ortanca"])
+        a = gec_pay >= 0.90
+        b_para = z["suren"]["ortanca"] > z["bekle"]["suren"]
+        b_dd = z["dd"] < taban["dd"]
+        b = bool(b_para and b_dd)
+        c = hv_pay >= 0.90
+        if a and b and c:
+            et = "SÜZGEÇ İYİLEŞTİRİYOR (ADAY)"
+        elif a and not c:
+            et = "YALNIZ BU LİSTEDE (KIRILGAN; BİLGİ)"
+        elif (not a) and b_dd:
+            et = "DÜŞÜŞÜ AZALTIYOR, PARAYI ARTIRMIYOR"
+        else:
+            et = "İYİLEŞTİRMİYOR"
+        R["kollar"][ad] = {k: v for k, v in z.items() if not k.startswith("_")}
+        R["kollar"][ad]["havuz"] = {k: v for k, v in z["havuz"].items() if not k.startswith("_")}
+        R["kollar"][ad]["karar"] = {"taban_gecme_payi": gec_pay, "havuz_gecme_payi": hv_pay, "en_kotu_yil": en_kotu,
+                                    "a": bool(a), "b": b, "b_para": bool(b_para), "b_dd": bool(b_dd), "c": bool(c), "etiket": et}
+        para_dizi[ad] = {"suren": s_k, "yil": z["_pr"]["yil"], "havuz": z["havuz"]["_s"], "rastgele": z["_rs"]}
+        d = z["_d"].copy()
+        jj = d["j"].to_numpy()
+        d["giris"] = O.AO[d["g"].to_numpy(), jj]
+        d["cikis"] = np.where(d["acik"], O.ACf[O.son, jj], O.AO[d["x"].to_numpy(), jj])
+        d["getiri"] = d["cikis"] / d["giris"] - 1.0
+        d[["sembol", "j", "t", "g", "u", "x", "giris", "cikis", "getiri", "acik"]].to_parquet(
+            os.path.join(LB_EK_DIR, f"islemler_{ad}.parquet"), index=False)
+        lb_log.info("%s: %s", ad, R["kollar"][ad]["karar"])
+    lb_json_yaz(para_dizi, LB_EK_PARA)
+    R["sure_sn"] = round(time.time() - t00, 1)
+    lb_json_yaz(R, LB_EK_SONUC)
+    return R
+
+
 # ------------------------------------------------------------------ RAPOR (sayı tabloları; yorum ana metinde)
 def _f(x, n=0):
     return "-" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:,.{n}f}".replace(",", " ")
@@ -993,17 +1228,20 @@ _cakisma_kontrol_lb()
 
 def _ana(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Seçilmiş liste + yalnız Bollinger al-sat")
-    ap.add_argument("komut", choices=["test", "hazirla", "liste", "kos"])
+    ap.add_argument("komut", choices=["test", "hazirla", "liste", "kos", "ek"])
     a = ap.parse_args(argv)
     os.makedirs(LB_DIR, exist_ok=True)
     try:
-        f = {"test": cmd_test, "hazirla": cmd_hazirla, "liste": cmd_liste, "kos": cmd_kos}[a.komut]
+        f = {"test": cmd_test, "hazirla": cmd_hazirla, "liste": cmd_liste, "kos": cmd_kos, "ek": cmd_ek}[a.komut]
         R = f()
     except Exception:
         lb_log.exception("komut başarısız: %s", a.komut)
         return 1
     if a.komut == "kos":
         print(json.dumps(PA.pa_json(R["karar"]), ensure_ascii=False))
+    elif a.komut == "ek":
+        print(json.dumps(PA.pa_json({"kesme": R["kesme"], "suzgecsiz_eslik": R["suzgecsiz_eslik"],
+                                     "karar": {k: v["karar"] for k, v in R["kollar"].items()}}), ensure_ascii=False))
     else:
         print(json.dumps(PA.pa_json({k: v for k, v in R.items() if k not in ("bilgi",)}), ensure_ascii=False)[:8000])
     return 0
