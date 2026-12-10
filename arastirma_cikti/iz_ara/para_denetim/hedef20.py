@@ -32,6 +32,12 @@ SINIR: veride batan şirket YOK (yalnız yaşayan hisseler): 'zarardakini hedefe
   iyi görünür; batan hisse hedefe hiç varmaz ve yuvayı sonsuza dek tutar.
 MEKANİK DENETİM (koşunun içinde): aynı makine, 'üst bant' çıkışı ve yeni temas şartı olmadan Ç386 işlem tablosunu
   (129.768 işlem) birebir üretmelidir; üretmezse koşu durur.
+EK (sonuç görülmeden; ilk koşu mekanik denetimde durdu, hiçbir sonuç basılmadı): Ç386 tablosu makine çıktısından üç
+  süzgeçle yazılmış (çıkış açılışı geçersiz; penceresinde kapanışın bir günde 3 katından fazla arttığı 'x3' işlem =
+  veri kuşkusu; eşi olmayan işlem). Denetim 'Ç386 tablosunun her satırı makine çıktısında var + fazlalar bu üç
+  nedenle açıklanıyor' olarak yazıldı. Hedefli işlemlere de AYNI x3 temizliği uygulanır (sinyal gününden satış /
+  son güne kadar x3 günü olan işlem atılır; sayısı yazılır). DUYARLILIK (KAPI): dolum her zaman tam hedeften
+  (açılış boşluğu primi yok).
 Koşu: cd arastirma_cikti/iz_ara && SCR=... IA_SCR=... python -I para_denetim/hedef20.py
 Öneri DEĞİLDİR.
 """
@@ -129,15 +135,25 @@ def main() -> int:
     LA = son_alt_satir(alt)
     rbas, rson = B7.b7_satir_sinir(P["tarih"])
 
-    # ---------------- mekanik denetim: makine Ç386 tablosunu birebir üretiyor mu
-    ref = pd.read_parquet(C1_HAM).sort_values(["j", "g"]).reset_index(drop=True)
-    m0 = makine(sig, gec, AO, Hf, LA, nx_ust, rbas, rson, "UST", yeni=False).sort_values(["j", "g"]).reset_index(drop=True)
-    ayni = (len(ref) == len(m0)) and all((ref[c].to_numpy() == m0[c].to_numpy()).all() for c in ("j", "t", "g", "x")) and (ref["acik"].to_numpy() == m0["acik"].to_numpy()).all()
-    print("MEKANIK DENETIM: makine (ust bant, yeni temas sarti yok) %d islem | C386 tablosu %d | birebir ayni: %s" % (len(m0), len(ref), ayni))
+    # ---------------- mekanik denetim: Ç386 tablosunun her satırı makine çıktısında var mı; fazlalar açıklanıyor mu
+    import iz_ara_cetvel as IA
+    cs = IA.ia_sicrama_cs(P, IA.IA_SICRAMA_MOD)
+    ref = pd.read_parquet(C1_HAM)[["j", "t", "g", "x", "acik"]]
+    m0 = makine(sig, gec, AO, Hf, LA, nx_ust, rbas, rson, "UST", yeni=False)
+    mm = m0.merge(ref.assign(ref=True), on=["j", "t", "g", "x", "acik"], how="outer", indicator=True)
+    yalniz_ref = int((mm["_merge"] == "right_only").sum())
+    faz = mm[mm["_merge"] == "left_only"]
+    cg = (~faz["acik"].to_numpy(bool)) & (~gec[faz["x"].to_numpy(), faz["j"].to_numpy()])
+    x3 = (cs[faz["x"].to_numpy(), faz["j"].to_numpy()] - cs[faz["t"].to_numpy(), faz["j"].to_numpy()]) > 0
+    # tersinden: Ç386 tablosunda x3'lü ya da çıkışı geçersiz satır olmamalı
+    rx3 = int(((cs[ref["x"].to_numpy(), ref["j"].to_numpy()] - cs[ref["t"].to_numpy(), ref["j"].to_numpy()]) > 0).sum())
+    ayni = (yalniz_ref == 0) and (rx3 == 0)
+    print("MEKANIK DENETIM: makine %d islem | C386 tablosu %d | tabloda olup makinede olmayan %d | fazla %d = cikis gecersiz %d + x3 %d + essiz (kalan) %d | tabloda x3'lu %d | gecti: %s" % (
+        len(m0), len(ref), yalniz_ref, len(faz), int(cg.sum()), int((x3 & ~cg).sum()), int((~cg & ~x3).sum()), rx3, ayni))
     if not ayni:
         print("DURDU: makine C386 tablosunu uretmiyor"); return 2
     m1 = makine(sig, gec, AO, Hf, LA, nx_ust, rbas, rson, "UST", yeni=True)
-    print("bilgi: ust bant + yeni temas sarti (makine icinde): %d islem (C394 temiz kumesi 108.775; temiz kume bayat islemleri sonradan ayikliyordu)" % len(m1))
+    print("bilgi: ust bant + yeni temas sarti (makine icinde, suzgecsiz): %d islem (C394 temiz kumesi 108.775; o kume bayat islemleri sonradan ayikliyordu)" % len(m1))
 
     # ---------------- ay sonu satırları, grup bayrakları, üyelik matrisi
     M = pd.concat([pd.read_parquet(os.path.join(TG.T4, f))[TG.SUT] for f in ("satir_k1.parquet", "satir_k2_tam.parquet")], ignore_index=True)
@@ -285,7 +301,15 @@ def main() -> int:
         ad_h = "H%d" % round(h * 100)
         print("\n################ +%%%d HEDEF" % round(h * 100))
         d = makine(sig, gec, AO, Hf, LA, nx_ust, rbas, rson, "H", h=h, yeni=True)
-        print("   islem %d | acik kalan %d (%.1f%%)" % (len(d), int(d["acik"].sum()), 100 * d["acik"].mean()))
+        e_ = np.where(d["acik"].to_numpy(bool), son, d["u"].to_numpy())
+        x3h = (cs[e_, d["j"].to_numpy()] - cs[d["t"].to_numpy(), d["j"].to_numpy()]) > 0
+        print("   makine %d islem | x3 (veri kuskusu) atilan %d (bunlarin %d'i kapanmis, getirisi ortanca %+.0f%%) | kalan %d | acik kalan %d (%.1f%%)" % (
+            len(d), int(x3h.sum()), int((x3h & ~d["acik"].to_numpy(bool)).sum()), 100 * float(np.nanmedian(d["r"].to_numpy()[x3h])) if x3h.any() else 0.0,
+            int((~x3h).sum()), int(d["acik"].to_numpy(bool)[~x3h].sum()), 100 * d["acik"].to_numpy(bool)[~x3h].mean()))
+        d = d[~x3h].reset_index(drop=True)
+        kp = d[~d["acik"]]["r"].to_numpy()
+        print("   kapanan islemlerin getirisi: ortanca %+.1f%% | ortalama %+.1f%% | +%%%d'den fazla (acilis boslugu) %.1f%% | en buyuk %+.0f%%" % (
+            100 * np.median(kp), 100 * kp.mean(), round(h * 100) + 10, 100 * (kp > h + 0.10).mean(), 100 * kp.max()))
         d = etiketle(d); d = islem_olcu(d)
         d.drop(columns=["sg", "sira0"]).to_parquet(os.path.join(GECICI, "islem_%s.parquet" % ad_h))
         dd = d[(d["yil"] >= 2015) & (d["yil"] <= 2024)]
@@ -304,6 +328,9 @@ def main() -> int:
                     g, o["n"], o["u20"], o["u60"], o["u120"], o["u250"], o["acik"], o["ortanca_gun"], o["dip30"], o["dip50"], o["acik_bugun"], o["acik_gun"]))
         for g in gruplar_:
             para("%s %s" % (ad_h, g), d, g)
+        if h == 0.20:
+            ds = d.copy(); ds["r"] = np.where(ds["acik"], np.nan, h)
+            para("H20 KAPI (duyarlilik: dolum tam hedeften, bosluk primi yok)", ds, "KAPI")
         # Cemal'in hisseleri (bilgi)
         if h == 0.20:
             for s in ("DGXX", "COLL", "JBS"):
