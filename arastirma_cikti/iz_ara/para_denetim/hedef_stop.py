@@ -739,7 +739,11 @@ def cmd_sinama() -> int:
         gec_ = st & (uu > sg + 250)
         dog = st & (uu < 0)
         ns = int(st.sum())
-        return dict(n=int(len(z)), stop_pay=float(st.mean()) if len(z) else np.nan, acik_pay=float(z["acik"].mean()) if len(z) else np.nan,
+        ac_ = z["acik"].to_numpy(bool)
+        rd = np.where(ac_, ACf[son, z["j"].to_numpy()] / AO[z["g"].to_numpy(), z["j"].to_numpy()] - 1.0, z["r"].to_numpy(float))
+        return dict(r_ort_dahil=float(np.mean(rd)) if len(z) else np.nan, r_ortanca_dahil=float(np.median(rd)) if len(z) else np.nan,
+                    r_alt20_dahil=float((rd <= -0.20).mean()) if len(z) else np.nan,
+n=int(len(z)), stop_pay=float(st.mean()) if len(z) else np.nan, acik_pay=float(z["acik"].mean()) if len(z) else np.nan,
                     yanlis=float(yan.sum() / ns) if ns else np.nan, gec=float(gec_.sum() / ns) if ns else np.nan, dogru=float(dog.sum() / ns) if ns else np.nan,
                     r_ort=float(kp["r"].mean()) if len(kp) else np.nan, r_ortanca=float(kp["r"].median()) if len(kp) else np.nan,
                     r_alt20=float((kp["r"] <= -0.20).mean()) if len(kp) else np.nan)
@@ -756,20 +760,28 @@ def cmd_sinama() -> int:
         for kn, (y0, y1) in (("2021-24", (2021, 2024)), ("2015-24", (2015, 2024))):
             o["islem_" + kn] = islem_duzey(kol, D[kol], "KAPI", y0, y1)
         out["kollar"][kol] = o
+    bekK = {"2021-24": bekle_dolar("KAPI", YILLAR[6:]), "2015-24": bekle_dolar("KAPI", YILLAR)}
+    ustK = {kn: eski_tg["para"].get("KAPI KURA", {}).get("surekli", {}).get(kn, {}).get("ortanca") for kn in PEN}
+    out["kapi_karsi"] = {"bekle": bekK, "ust_bant": ustK}
+    print("KAPI: AYNI GRUBU BEKLEMEK 21-24 %.0f $ / 15-24 %.0f $ | UST BANTTA SAT 21-24 %s / 15-24 %s" % (bekK["2021-24"], bekK["2015-24"], ustK["2021-24"], ustK["2015-24"]))
     for kol in KOLLAR:
         o = out["kollar"][kol]
         for kn in PEN:
             o["suren_" + kn]["nostop_gecme"] = float((sim[(kol, kn)] > sim[("NOSTOP", kn)]).mean())
+            o["suren_" + kn]["bekle_gecme"] = float((sim[(kol, kn)] > bekK[kn]).mean())
         s1 = o["suren_2021-24"]; s2 = o["suren_2015-24"]; i1 = o["islem_2021-24"]; i2 = o["islem_2015-24"]
-        print("%-7s | 21-24 %5.0f [%5.0f; %5.0f] dd %4.1f%% gec %4.1f%% acik %3.0f eski %3.0f | 15-24 %5.0f [%5.0f; %5.0f] dd %4.1f%% gec %4.1f%% acik %3.0f eski %3.0f" % (
-            kol, s1["ortanca"], s1["p5"], s1["p95"], 100 * s1["dd"], 100 * s1["nostop_gecme"], s1["acik_n"], s1["eski_n"],
-            s2["ortanca"], s2["p5"], s2["p95"], 100 * s2["dd"], 100 * s2["nostop_gecme"], s2["acik_n"], s2["eski_n"]))
+        print("%-7s | 21-24 %5.0f [%5.0f; %5.0f] dd %4.1f%% nostopu gec %5.1f%% bekle gec %5.1f%% acik %3.0f eski %3.0f | 15-24 %5.0f [%5.0f; %5.0f] dd %4.1f%% nostopu gec %5.1f%% bekle gec %5.1f%% acik %3.0f eski %3.0f" % (
+            kol, s1["ortanca"], s1["p5"], s1["p95"], 100 * s1["dd"], 100 * s1["nostop_gecme"], 100 * s1["bekle_gecme"], s1["acik_n"], s1["eski_n"],
+            s2["ortanca"], s2["p5"], s2["p95"], 100 * s2["dd"], 100 * s2["nostop_gecme"], 100 * s2["bekle_gecme"], s2["acik_n"], s2["eski_n"]))
         for kn, i_ in (("21-24", i1), ("15-24", i2)):
             print("        islem %s n %5d | stop %4.1f%% (yanlis %4.1f / gec %4.1f / dogru %4.1f) | r ort %+5.1f%% ortanca %+5.1f%% | <=-20%% %4.1f%% | acik %4.1f%%" % (
                 kn, i_["n"], 100 * i_["stop_pay"], 100 * np.nan_to_num(i_["yanlis"]), 100 * np.nan_to_num(i_["gec"]), 100 * np.nan_to_num(i_["dogru"]),
                 100 * i_["r_ort"], 100 * i_["r_ortanca"], 100 * i_["r_alt20"], 100 * i_["acik_pay"]))
+            print("              acik dahil (panel sonu kapanisi): r ort %+5.1f%% ortanca %+5.1f%% | <=-20%% %4.1f%%" % (
+                100 * i_["r_ort_dahil"], 100 * i_["r_ortanca_dahil"], 100 * i_["r_alt20_dahil"]))
     # seçilen iki kol: beş grup, her yıl baştan, yan yana
     GR5 = ["TUM", "KAPI", "KALITE", "TEMEL", "ISARETLI"]
+    out["kura_dizi"] = {"%s|%s" % (kol, kn): [float(v) for v in sim[(kol, kn)]] for kol in dict.fromkeys(secilen + ["NOSTOP"]) for kn in PEN}
     for kol in list(dict.fromkeys(secilen + ["NOSTOP"])):
         out["secilen"][kol] = {}
         for grup in GR5:
@@ -789,6 +801,11 @@ def cmd_sinama() -> int:
                 kol, grup, s1["ortanca"], s1["p5"], s1["p95"], 100 * s1["dd"], s1["bekle"], s1["ust_bant"],
                 s2["ortanca"], s2["p5"], s2["p95"], 100 * s2["dd"], s2["bekle"], s2["ust_bant"]))
             print("   her yil bastan: " + " ".join("%d:%.0f(bek %.0f)" % (y, gg["yil"][str(y)]["ortanca"], gg["yil"][str(y)]["bekle"]) for y in YILLAR))
+    print("\nHER YIL BASTAN (KAPI; yil sonu ortanca $): yil | " + " | ".join(dict.fromkeys(secilen + ["NOSTOP"])) + " | bekle | ust bant")
+    for y in YILLAR:
+        gk_ = out["secilen"]
+        print("   %d | " % y + " | ".join("%.0f" % gk_[k]["KAPI"]["yil"][str(y)]["ortanca"] for k in dict.fromkeys(secilen + ["NOSTOP"])) +
+              " | %.0f | %s" % (gk_["NOSTOP"]["KAPI"]["yil"][str(y)]["bekle"], gk_["NOSTOP"]["KAPI"]["yil"][str(y)]["ust_bant"]))
     # NOSTOP sağlaması (hedef20 ile)
     h20k = eski_h20["para"].get("H20 KAPI", {})
     print("\nsaglama: NOSTOP KAPI suren 21-24 %.0f (hedef20 %.0f) | 2022 her yil bastan %.0f (hedef20 %.0f)" % (
