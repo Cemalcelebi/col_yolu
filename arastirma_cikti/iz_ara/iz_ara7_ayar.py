@@ -3,17 +3,19 @@
 İZ ARAMA DEVRİ 7 EK — BÖLÜM A: BAŞKA BOLLINGER AYARLARI (genel, hisseye özgü, oynaklığa göre) — 10 Aralık 2026.
 
 Ön kayıt: IZ_ARA7_AYAR_UYUM_IS_TANIMI_2026-12-10.md (05b2d8c; ORTAK + BÖLÜM A) ve ek IZ_ARA7_AYAR_EK_2026-12-10.md
-(28ca20b; A-U5). Uygulama ayrıntıları IZ_ARA7_AYAR_KONTROL.md (A1-A20; kod ve getiriden önce). Önek `a7_`;
+(28ca20b; A-U5), ek 3 (f84ae3c; A-U6), ek 4 (267b421; M15 + A-U7). Uygulama ayrıntıları IZ_ARA7_AYAR_KONTROL.md
+(A1-A26; kod ve getiriden önce). Önek `a7_`;
 çakışma kapısı. iz_ara_cetvel.py ve iz_ara7_boll.py yalnız İÇE AKTARILIR (değişmez).
 
 Kurallar (C1 SIKI; Ç386): U1 16 genel ayar (w 10/20/30/50 x k 1,5/2,0/2,5/3,0) -> A*; U3 hisseye özgü yürüyen ayar;
-U5 oynaklık grubuna göre ayar (A*_g); U6 bir yıllık ayar ('rot balans'; ek 3 f84ae3c). Taban (20; 2,0).
+U5 oynaklık grubuna göre ayar (A*_g); U6 bir yıllık ayar ('rot balans'; ek 3 f84ae3c); U7 saygı (M15 taşma
+derinliği) grubuna göre ayar (A*_s; ek 4 267b421). Taban (20; 2,0).
 
 Komutlar (sıra bağlayıcı; A20):
   python -I iz_ara7_ayar.py veri          panel denetimi (ABD) + Avrupa paneli (getirisiz sayım)
   python -I iz_ara7_ayar.py test          sentetik + (20; 2) = islem_C1 + kesme testi (3 kesim)
-  python -I iz_ara7_ayar.py egit          16 ayar ABD eğitim tablosu + A* ; 5 x 16 U5 + A*_g ; U3 2016-19 ve
-                                          U6 2015-19 bilgi yılları
+  python -I iz_ara7_ayar.py egit          16 ayar ABD eğitim tablosu + A* ; 5 x 16 U5 + A*_g ; 5 x 16 U7 + A*_s ;
+                                          U3 2016-19 ve U6 2015-19 bilgi yılları
   python -I iz_ara7_ayar.py plasebo       işaret çevirme (2.000) + yıllık +2 puan yakalama (yalnız eğitim serileri)
   python -I iz_ara7_ayar.py muhur         iz_ara7_ayar_muhur.json
   python -I iz_ara7_ayar.py kos --muhur <commit>   AŞAMA 2, TEK KEZ (kos_yapildi.txt)
@@ -59,6 +61,7 @@ A7_KONTROL = os.path.join(A7_KOD_DIZIN, "IZ_ARA7_AYAR_KONTROL.md")
 A7_IS_TANIMI = os.path.join(A7_KOD_DIZIN, "IZ_ARA7_AYAR_UYUM_IS_TANIMI_2026-12-10.md")
 A7_EK = os.path.join(A7_KOD_DIZIN, "IZ_ARA7_AYAR_EK_2026-12-10.md")
 A7_EK3 = os.path.join(A7_KOD_DIZIN, "IZ_ARA7_AYAR_EK3_2026-12-10.md")
+A7_EK4 = os.path.join(A7_KOD_DIZIN, "IZ_ARA7_SAYGI_EK4_2026-12-10.md")
 A7_MUHUR = os.path.join(A7_KOD_DIZIN, "iz_ara7_ayar_muhur.json")
 A7_MUHUR_REL = "arastirma_cikti/iz_ara/iz_ara7_ayar_muhur.json"
 A7_SONUC = os.path.join(A7_KOD_DIZIN, "iz_ara7_ayar_sonuc.json")
@@ -76,7 +79,7 @@ A7_ISLEM_C1 = os.path.join(A7_IA_SCR, "t7b", "islem_C1.parquet")
 A7_ES_C1 = os.path.join(A7_IA_SCR, "t7b", "es_C1.npz")
 
 # ------------------------------------------------------------------ SABİTLER (ön kayıt; değişmez)
-A7_SURUM = "iz_ara7_ayar 1.0 (2026-12-10; ön kayıt 05b2d8c + ek 28ca20b + ek 3 f84ae3c)"
+A7_SURUM = "iz_ara7_ayar 1.1 (2026-12-10; ön kayıt 05b2d8c + ek 28ca20b + ek 3 f84ae3c + ek 4 267b421)"
 A7_PENCERE = (10, 20, 30, 50)
 A7_KAT = (1.5, 2.0, 2.5, 3.0)
 A7_IZGARA: Tuple[Tuple[int, float], ...] = tuple((w, k) for w in A7_PENCERE for k in A7_KAT)
@@ -98,6 +101,13 @@ A7_U6_MIN_SAL = 3
 A7_U3_PENCERE = 500
 A7_U3_MIN = 4
 A7_U5_MIN = 500
+A7_U7_MIN = 500
+# M15 taşma derinliği (ek 4; A24): taban (20; 2), son 500 geçerli gün, olay arası en çok 4 temassız gün,
+# bitmiş olay = son temas <= D - 5 geçerli gün, en az 4 olay
+A7_M15_PENCERE = 500
+A7_M15_ARA = 4
+A7_M15_BITTI = 5
+A7_M15_MIN_OLAY = 4
 A7_GRUP = 5
 A7_DV_ESIK = 500_000.0
 A7_MALIYET = 0.002
@@ -397,8 +407,10 @@ def a7_ayar_mat_yil(M: Dict[str, Any], ayar_yil: Dict[int, np.ndarray]) -> np.nd
     return A
 
 
-def a7_grup(M: Dict[str, Any]) -> np.ndarray:
-    """U5 grubu (A15): t satırında, t'nin ayından önceki ayın son satırındaki k1 (yoksa -1)."""
+def a7_grup(M: Dict[str, Any], kaynak: Optional[np.ndarray] = None) -> np.ndarray:
+    """U5 grubu (A15): t satırında, t'nin ayından önceki ayın son satırındaki k1 (yoksa -1).
+    U7 (A25): kaynak = ay sonu satırlarında M15 beşte biri (a7_saygi_kaynak); okunan yalnız ay sonu satırıdır."""
+    kay = M["k1"] if kaynak is None else kaynak
     tarih = M["tarih"]
     T, N = M["gec"].shape
     ay = (tarih.year.to_numpy() * 12 + tarih.month.to_numpy())
@@ -407,7 +419,7 @@ def a7_grup(M: Dict[str, Any]) -> np.ndarray:
     bit = np.r_[bas[1:], T]
     for q in range(1, len(uay)):
         me = bit[q - 1] - 1                      # önceki ayın son satırı
-        G[bas[q]:bit[q]] = M["k1"][me][None, :]
+        G[bas[q]:bit[q]] = kay[me][None, :]
     return G
 
 
@@ -416,6 +428,121 @@ def a7_ayar_mat_grup(G: np.ndarray, esleme: List[int]) -> np.ndarray:
     for g in range(A7_GRUP):
         A[G == g] = esleme[g]
     return A
+
+
+# ------------------------------------------------------------------ SAYGI: M15 TAŞMA DERİNLİĞİ (ek 4; A24 - A26)
+def a7_m15_hisse(lv: np.ndarray, av: np.ndarray, ov: np.ndarray, dler: np.ndarray) -> np.ndarray:
+    """Tek hisse, yalnız GEÇERLİ günleri dizisi (lv = Lf, av = ALT, ov = ORTA; taban (20; 2)). Her d (geçerli gün sırası;
+    karar günü D'ye kadarki son geçerli gün) için M15: pencere [d - 499, d] içindeki alt temas günleri (Lf <= ALT,
+    yarı genişlik > 0) olaylara ayrılır (iki temas arasında en çok 4 temassız gün = aynı olay); yalnız son teması
+    <= d - 5 olan (bitmiş) olaylar; olay derinliği = olay günlerinin en büyük taşması (ALT - Lf) / (ORTA - ALT);
+    M15 = derinliklerin ortancası; en az 4 bitmiş olay yoksa NaN. Yalnız d'ye kadarki değerler okunur."""
+    hw = ov - av
+    with np.errstate(invalid="ignore"):
+        dok = np.isfinite(av) & np.isfinite(lv) & np.isfinite(hw) & (hw > 0) & (lv <= av)
+    p = np.flatnonzero(dok)
+    out = np.full(len(dler), np.nan)
+    if len(p) < A7_M15_MIN_OLAY:
+        return out
+    ts = (av[p] - lv[p]) / hw[p]
+    for q, d in enumerate(dler):
+        d = int(d)
+        a = int(np.searchsorted(p, d - A7_M15_PENCERE + 1, "left"))
+        b = int(np.searchsorted(p, d, "right"))
+        if b - a < A7_M15_MIN_OLAY:
+            continue
+        pp = p[a:b]; tt = ts[a:b]
+        kes = np.flatnonzero(np.diff(pp) > A7_M15_ARA + 1) + 1
+        bas = np.r_[0, kes]
+        son = np.r_[kes - 1, len(pp) - 1]
+        bitti = pp[son] <= d - A7_M15_BITTI
+        if int(bitti.sum()) < A7_M15_MIN_OLAY:
+            continue
+        out[q] = float(np.median(np.maximum.reduceat(tt, bas)[bitti]))
+    return out
+
+
+def a7_ay_sonu(tarih: pd.DatetimeIndex) -> np.ndarray:
+    ay = tarih.year.to_numpy() * 12 + tarih.month.to_numpy()
+    _, bas = np.unique(ay, return_index=True)
+    return np.r_[bas[1:], len(tarih)] - 1
+
+
+def a7_saygi_kaynak(M: Dict[str, Any]) -> Dict[str, Any]:
+    """A25: her ay sonu satırında, o gün L evrenindeki (ev) ve M15'i olan hisseler M15'e göre beşte birlere
+    (0 = S1 en saygılı .. 4 = S5 en derin delen; satır içi, IA._kesit_dilim); diğerleri -1. Döner: S (T x N int8;
+    yalnız ay sonu satırları dolu), X (ay sonu x N; M15), me (ay sonu satırları)."""
+    t0 = time.time()
+    ACf, gec, Lf = M["ACf"], M["gec"], M["Lf"]
+    T, N = gec.shape
+    ALT, UST = B.b7_bant(ACf, gec, w=20, kat=2.0)
+    ORTA = (ALT + UST) / 2.0
+    del UST
+    me = a7_ay_sonu(M["tarih"])
+    cg = np.cumsum(gec, axis=0, dtype=np.int32) - 1
+    X = np.full((len(me), N), np.nan)
+    ev_me = M["ev"][me]
+    for j in range(N):
+        q = np.flatnonzero(ev_me[:, j])
+        if len(q) == 0:
+            continue
+        v = np.flatnonzero(gec[:, j])
+        if len(v) == 0:
+            continue
+        d = cg[me[q], j]
+        ok = d >= 0
+        if not ok.any():
+            continue
+        X[q[ok], j] = a7_m15_hisse(Lf[v, j], ALT[v, j], ORTA[v, j], d[ok])
+    del ALT, ORTA, cg
+    maske = ev_me & np.isfinite(X)
+    Sme = IA._kesit_dilim(np.where(maske, X, 0.0), maske, A7_GRUP)
+    S = np.full((T, N), -1, np.int8)
+    S[me] = Sme
+    a7_log.info("%s M15: %.1f sn; ay sonu başına M15'li L hissesi ortancası %d", M["ad"], time.time() - t0,
+                int(np.median(maske.sum(1))))
+    return {"S": S, "X": X, "me": me, "maske": maske}
+
+
+def a7_m15_ozet(SK: Dict[str, Any], tarih: pd.DatetimeIndex, d0: int, d1: int) -> Dict[str, Any]:
+    """Getirisiz sayım: dönemdeki ay sonlarında M15'li L hissesi sayısı ve M15 beşte bir sınırları (ortanca)."""
+    me = SK["me"]; q = (me >= d0) & (me <= d1)
+    X = SK["X"][q]; m = SK["maske"][q]
+    sinir = []
+    for r in range(len(X)):
+        x = X[r][m[r]]
+        if len(x) >= A7_GRUP:
+            sinir.append(np.percentile(x, [20, 40, 60, 80]))
+    return {"ay_sonu": int(q.sum()), "m15li_L_ortanca": int(np.median(m.sum(1))) if len(m) else 0,
+            "besli_sinir_ortanca": [float(v) for v in np.median(np.array(sinir), 0)] if sinir else None,
+            "m15_ortanca": float(np.nanmedian(np.where(m, X, np.nan))) if m.any() else None}
+
+
+def a7_m15_kalicilik(SK: Dict[str, Any], tarih: pd.DatetimeIndex, yillar: List[int]) -> Dict[str, Any]:
+    """A26 (bilgi): Aralık ay sonu beşte biri, sonraki Aralık ay sonu beşte biriyle; aynı grupta kalma payı
+    (şansla %20) ve M15 değerlerinin sıra korelasyonu; ikisinde de grubu olan hisseler."""
+    from scipy.stats import spearmanr
+    me = SK["me"]
+    dec = {int(tarih[r].year): k for k, r in enumerate(me) if tarih[r].month == 12}
+    out: Dict[str, Any] = {}
+    ayni = tum = 0
+    for y in yillar:
+        if y not in dec or y + 1 not in dec:
+            continue
+        a, b = dec[y], dec[y + 1]
+        Sa = IA._kesit_dilim(np.where(SK["maske"][a], SK["X"][a], 0.0)[None, :], SK["maske"][a][None, :], A7_GRUP)[0]
+        Sb = IA._kesit_dilim(np.where(SK["maske"][b], SK["X"][b], 0.0)[None, :], SK["maske"][b][None, :], A7_GRUP)[0]
+        m = (Sa >= 0) & (Sb >= 0)
+        if m.sum() < 10:
+            continue
+        pay = float(np.mean(Sa[m] == Sb[m]))
+        out[f"{y}->{y + 1}"] = {"hisse": int(m.sum()), "ayni_grup_payi": pay,
+                                "spearman_m15": float(spearmanr(SK["X"][a][m], SK["X"][b][m]).statistic),
+                                "S1_S5_kalma_payi": float(np.mean((Sa[m] == Sb[m]) & np.isin(Sa[m], (0, 4))) /
+                                                                 max(np.mean(np.isin(Sa[m], (0, 4))), 1e-12))}
+        ayni += int((Sa[m] == Sb[m]).sum()); tum += int(m.sum())
+    out["toplam"] = {"hisse_yil": tum, "ayni_grup_payi": (ayni / tum) if tum else None, "sans": 1.0 / A7_GRUP}
+    return out
 
 
 # ------------------------------------------------------------------ YÜRÜYEN SEÇİM (U3: A8; U6: A21)
@@ -987,10 +1114,44 @@ def a7_sentetik() -> Dict[str, Any]:
                                            and G8[m2 + 1, 0] == 0 and (G8[:me + 1, 0] == -1).all()),
                              "ocak_son": int(G8[me, 0]), "subat_ilk": int(G8[me + 1, 0])}
 
+    # (9) M15 elle (ek 4): geçerli gün dizisi; ALT = 10, ORTA = 12 (yarı genişlik 2); temaslar ve taşmalar elle
+    R["9_m15_elle"] = a7_m15_sentetik()
+
     # (4), (7), (8c) rastgele yürüyüş paneli
     R["7_rastgele_yuruyus"] = a7_rastgele_panel()
     R["gecti"] = all(v.get("gecti", False) for v in R.values() if isinstance(v, dict))
     return R
+
+
+def a7_m15_sentetik() -> Dict[str, Any]:
+    """Elle kurulmuş seri: olaylar (gün: taşma) A {10: 0,5; 12: 1,0} (iki gün arası 1 temassız -> tek olay, derinlik 1,0);
+    B {30: 0} (tam dokunuş); C {40: 0,25; 45: 0,75} (arada 4 temassız gün -> tek olay, 0,75); D {60: 0,1} ve E {66: 2,0}
+    (arada 5 temassız gün -> ayrı olaylar); F {98: 3,0} (bitmemiş: d = 100'de son temas 98 > 95).
+    d = 100: bitmiş A, B, C, D, E -> derinlikler 1,0; 0; 0,75; 0,1; 2,0 -> ortanca 0,75. F sayılmaz (sayılsaydı 0,875).
+    d = 63: bitmiş A, B, C (D'nin son teması 60 > 58) -> 3 olay < 4 -> NaN. d = 66: A, B, C, D (60 <= 61) -> 4 olay,
+    ortanca (0, 0,1, 0,75, 1,0) = 0,425 (E 66 > 61 bitmemiş). Pencere: d = 100 ve pencere 500 -> hepsi içeride;
+    d = 540 (gün 41 .. 540): A, B ve C'nin 40. günü pencere dışı; C (45: 0,75), D, E, F -> ortanca (0,75; 0,1; 2,0; 3,0)
+    = 1,375."""
+    n = 600
+    av = np.full(n, 10.0); ov = np.full(n, 12.0); lv = np.full(n, 10.5)
+    taslar = {10: 0.5, 12: 1.0, 30: 0.0, 40: 0.25, 45: 0.75, 60: 0.1, 66: 2.0, 98: 3.0}
+    for d, x in taslar.items():
+        lv[d] = 10.0 - 2.0 * x
+    lv[11] = 10.0 + 1e-9          # temassız (çok yakın ama üstte)
+    dler = np.array([100, 63, 66, 540])
+    m = a7_m15_hisse(lv, av, ov, dler)
+    bek = [0.75, np.nan, 0.425, 1.375]
+    ok = bool(np.isclose(m[0], 0.75) and np.isnan(m[1]) and np.isclose(m[2], 0.425) and np.isclose(m[3], 1.375))
+    # yarı genişlik 0 olan gün temas sayılmaz; NaN ALT temas değil
+    av2 = av.copy(); ov2 = ov.copy(); av2[30] = 12.0; ov2[30] = 12.0
+    m2 = a7_m15_hisse(lv, av2, ov2, np.array([100]))
+    ok2 = bool(np.isclose(m2[0], 0.875))           # B düşünce: 1,0; 0,75; 0,1; 2,0 -> 0,875
+    # gelecek değişince geçmiş M15 değişmez
+    lv3 = lv.copy(); lv3[101:] = 0.0
+    m3 = a7_m15_hisse(lv3, av, ov, np.array([100]))
+    return {"gecti": bool(ok and ok2 and np.isclose(m3[0], 0.75)), "m15": [None if np.isnan(v) else float(v) for v in m],
+            "beklenen": [None if np.isnan(v) else v for v in bek], "yari_genislik_0": float(m2[0]),
+            "gelecek_degisti": float(m3[0])}
 
 
 def a7_rastgele_panel() -> Dict[str, Any]:
@@ -1012,6 +1173,12 @@ def a7_rastgele_panel() -> Dict[str, Any]:
     og = a7_durum(M, ad, a7_ayar_mat_grup(G, [A7_TABAN] * 5))
     f8 = len(set(map(tuple, og[["j", "t", "g", "x"]].to_numpy().tolist()))
              ^ set(map(tuple, taban[["j", "t", "g", "x"]].to_numpy().tolist())))
+    SK = a7_saygi_kaynak(M)
+    G7 = a7_grup(M, SK["S"])
+    sg = a7_durum(M, ad, a7_ayar_mat_grup(G7, [A7_TABAN] * 5))
+    f8 += len(set(map(tuple, sg[["j", "t", "g", "x"]].to_numpy().tolist()))
+              ^ set(map(tuple, taban[["j", "t", "g", "x"]].to_numpy().tolist())))
+    s7_dolu = int((G7 >= 0).sum())
     # (7) hisseye özgü - taban sepet farkı
     ayy, vy = a7_u3_ayarlar(M, izler, 2014, 2017)
     hz = a7_ek(M, a7_durum(M, ad, a7_ayar_mat_yil(M, ayy)))
@@ -1030,7 +1197,7 @@ def a7_rastgele_panel() -> Dict[str, Any]:
     return {"gecti": bool(f4 == 0 and f8 == 0 and b["alt"] <= 0 <= b["ust"] and len(hz) > 100
                           and b6["alt"] <= 0 <= b6["ust"] and len(h6) > 100),
             "u6_islem": int(len(h6)), "u6_sepet_fark_yillik": b6["yillik"], "u6_alt": b6["alt"], "u6_ust": b6["ust"],
-            "karma_taban_fark": f4, "og_taban_fark": f8, "hisseye_ozgu_islem": int(len(hz)),
+            "karma_taban_fark": f4, "og_sg_taban_fark": f8, "u7_gruplu_hucre": s7_dolu, "hisseye_ozgu_islem": int(len(hz)),
             "sepet_fark_yillik": b["yillik"], "alt": b["alt"], "ust": b["ust"], "secilen_dagilim": secilen_dag}
 
 
@@ -1070,6 +1237,10 @@ def a7_kesme(M: Dict[str, Any], izler: Dict[int, Dict[str, Any]]) -> Dict[str, A
     G_f = a7_grup(M)
     esl = [A7_IZGARA.index(e) for e in A7_KESME_ESLEME]
     og_f = a7_durum(M, ad_full, a7_ayar_mat_grup(G_f, esl))
+    SK_f = a7_saygi_kaynak(M)
+    G7_f = a7_grup(M, SK_f["S"])
+    esl7 = esl[::-1]
+    sg_f = a7_durum(M, ad_full, a7_ayar_mat_grup(G7_f, esl7))
     R: Dict[str, Any] = {"gecti": True}
     for kes in A7_KESIMLER:
         t0 = time.time()
@@ -1104,8 +1275,24 @@ def a7_kesme(M: Dict[str, Any], izler: Dict[int, Dict[str, Any]]) -> Dict[str, A
         og_k = a7_durum(Mk, adk, a7_ayar_mat_grup(G_k, esl))
         r["u5_og_islem_fark"] = len(a7_kapali_set(og_f, c) ^ a7_kapali_set(og_k, c))
         r["u5_og_kapanmis"] = len(a7_kapali_set(og_f, c))
+        SK_k = a7_saygi_kaynak(Mk)
+        mq = SK_f["me"] <= c
+        if not np.array_equal(SK_f["me"][mq], SK_k["me"]):
+            r["m15_ay_sonu_uyumsuz"] = True
+            r["m15_fark"] = int(10 ** 9)
+        else:
+            Xf = SK_f["X"][mq]; Xk = SK_k["X"]
+            r["m15_fark"] = int((np.isnan(Xf) != np.isnan(Xk)).sum()
+                                + (np.abs(np.nan_to_num(Xf) - np.nan_to_num(Xk)) > 1e-12).sum())
+            r["m15_dolu"] = int(np.isfinite(Xk).sum())
+        G7_k = a7_grup(Mk, SK_k["S"])
+        r["u7_grup_fark"] = int((G7_k != G7_f[:c + 1]).sum())
+        sg_k = a7_durum(Mk, adk, a7_ayar_mat_grup(G7_k, esl7))
+        r["u7_sg_islem_fark"] = len(a7_kapali_set(sg_f, c) ^ a7_kapali_set(sg_k, c))
+        r["u7_sg_kapanmis"] = len(a7_kapali_set(sg_f, c))
+        del SK_k, G7_k, sg_k
         top = r["iz_fark"] + r["u3_secim_fark"] + r["u3_islem_fark"] + r["u5_grup_fark"] + r["u5_og_islem_fark"] \
-            + r["u6_secim_fark"] + r["u6_islem_fark"]
+            + r["u6_secim_fark"] + r["u6_islem_fark"] + r["m15_fark"] + r["u7_grup_fark"] + r["u7_sg_islem_fark"]
         r["toplam_fark"] = int(top); r["sure_sn"] = round(time.time() - t0, 1)
         R[kes] = r
         R["gecti"] &= top == 0
@@ -1208,6 +1395,73 @@ def a7_u6_blok(M: Dict[str, Any], izler: Dict[int, Dict[str, Any]], ad: Dict[int
     return out
 
 
+def a7_grup_egit(M: Dict[str, Any], izler: Dict[int, Dict[str, Any]], G: np.ndarray, g0: int, g1: int, d0: int,
+                 d1: int, onek: str, min_n: int) -> Dict[str, Any]:
+    """U5 / U7 eğitim seçimi (A15, A25): grup başına 16 ayar tablosu (sinyal günü t'de hissesi o grupta olan GEÇERLİ
+    eğitim işlemleri; 10 yuva, maliyetli, 50 sıra); A*_g = en yüksek portföy toplam ortancası (eşitlikte ESİT SIRASI);
+    grupta işlemi min_n'den az olan ayar aday değil; aday yoksa taban."""
+    from scipy.stats import spearmanr
+    tg: Dict[str, Any] = {}
+    secim = []
+    for g in range(A7_GRUP):
+        satir = {}
+        aday_deger = {}
+        for i, iz in izler.items():
+            td = a7_donem(iz["tab"], g0, g1)
+            td = td[G[td["t"].to_numpy(), td["j"].to_numpy()] == g].reset_index(drop=True)
+            s = a7_tablo_satir(M, td, d0, d1, A7_SIRA_EGT, A7_TOHUM_P2 + 1000 * (g + 1))
+            s["aday"] = bool(s["n"] >= min_n)
+            satir[a7_ad(i)] = s
+            if s["aday"]:
+                aday_deger[i] = s["portfoy_toplam_ortanca"]
+        ag = a7_en_iyi(aday_deger)
+        if ag is None:
+            ag = A7_TABAN
+        secim.append(ag)
+        tg[f"{onek}{g + 1}"] = {"tablo": satir, "A_yildiz_g": a7_ad(ag), "A_yildiz_g_i": ag,
+                                "aday_olmayan": [a7_ad(i) for i in izler if not satir[a7_ad(i)]["aday"]]}
+        a7_log.info("%s%d: A* = %s", onek, g + 1, a7_ad(ag))
+    grupsuz = {}
+    for i, iz in izler.items():
+        td = a7_donem(iz["tab"], g0, g1)
+        grupsuz[a7_ad(i)] = int((G[td["t"].to_numpy(), td["j"].to_numpy()] < 0).sum())
+    wsira = [A7_IZGARA[i][0] for i in secim]; ksira = [A7_IZGARA[i][1] for i in secim]
+    return {"gruplar": tg, "A_yildiz_g": [a7_ad(i) for i in secim], "A_yildiz_g_i": secim,
+            "hepsi_taban": all(i == A7_TABAN for i in secim), "grupsuz_egitim_islem": grupsuz,
+            "spearman_grup_pencere": float(spearmanr(range(5), wsira).statistic) if len(set(wsira)) > 1 else None,
+            "spearman_grup_kat": float(spearmanr(range(5), ksira).statistic) if len(set(ksira)) > 1 else None}
+
+
+def a7_eldiven(M: Dict[str, Any], sg: pd.DataFrame, st_tab: pd.DataFrame, g0: int, g1: int, d0: int, d1: int,
+               sira: int, tohum: int, taban_satir: Dict[str, Any]) -> Dict[str, Any]:
+    """ELDİVEN SORUSU (bilgi; ek 4): SG ile taban arasında r <= -%20 payı ve en büyük portföy düşüşü (ortanca) farkı;
+    aynı sıra sayısı ve tohumla."""
+    s = a7_tablo_satir(M, a7_donem(sg, g0, g1), d0, d1, sira, tohum)
+    t = taban_satir
+    return {"SG": s, "taban": t,
+            "r_le_eksi20_farki_SG_eksi_taban": (s.get("r_le_eksi20_payi", np.nan) - t.get("r_le_eksi20_payi", np.nan))
+            if s.get("n") and t.get("n") else None,
+            "portfoy_mdd_farki_SG_eksi_taban": (s["portfoy_mdd_ortanca"] - t["portfoy_mdd_ortanca"])
+            if s.get("portfoy_mdd_ortanca") is not None and t.get("portfoy_mdd_ortanca") is not None else None}
+
+
+def a7_grup_en_iyi_sira(tablo_g: Dict[str, Any], onek: str, min_n: int) -> Dict[str, Any]:
+    """Bilgi: bir dönemin 5 x 16 tablosunda her grubun en iyi ayarı (aynı seçim kuralı) ve bant katı / pencere
+    grup sırasıyla artıyor mu (sıra korelasyonu)."""
+    from scipy.stats import spearmanr
+    en = []
+    for g in range(A7_GRUP):
+        sat = tablo_g[f"{onek}{g + 1}"]["tablo"]
+        dg = {i: sat[a7_ad(i)]["portfoy_toplam_ortanca"] for i in range(len(A7_IZGARA))
+              if sat[a7_ad(i)].get("n", 0) >= min_n and sat[a7_ad(i)].get("portfoy_toplam_ortanca") is not None}
+        b = a7_en_iyi(dg)
+        en.append(A7_TABAN if b is None else b)
+    ks = [A7_IZGARA[i][1] for i in en]; ws = [A7_IZGARA[i][0] for i in en]
+    return {"en_iyi": [a7_ad(i) for i in en],
+            "spearman_kat": float(spearmanr(range(5), ks).statistic) if len(set(ks)) > 1 else None,
+            "spearman_pencere": float(spearmanr(range(5), ws).statistic) if len(set(ws)) > 1 else None}
+
+
 def a7_cmd_egit() -> Dict[str, Any]:
     a7_kapi()
     a7_dosya_log("egit")
@@ -1238,36 +1492,18 @@ def a7_cmd_egit() -> Dict[str, Any]:
                "A_yildiz_i": astar, "A_yildiz_taban_mi": astar == A7_TABAN,
                "sira": [a7_ad(i) for i in sorted(izler, key=lambda i: (-tablo[a7_ad(i)]["portfoy_toplam_ortanca"],
                                                                          A7_ESIT_SIRA.index(i)))]}
-    # ---- U5
+    # ---- U5 (oynaklık grubu) ve U7 (saygı grubu; ek 4): AYNI yapı (A15, A25)
     G = a7_grup(M)
-    t5: Dict[str, Any] = {}
-    secim5 = []
-    for g in range(A7_GRUP):
-        satir = {}
-        aday_deger = {}
-        for i, iz in izler.items():
-            td = a7_donem(iz["tab"], g0, g1)
-            td = td[G[td["t"].to_numpy(), td["j"].to_numpy()] == g].reset_index(drop=True)
-            s = a7_tablo_satir(M, td, d0, d1, A7_SIRA_EGT, A7_TOHUM_P2 + 1000 * (g + 1))
-            s["aday"] = bool(s["n"] >= A7_U5_MIN)
-            satir[a7_ad(i)] = s
-            if s["aday"]:
-                aday_deger[i] = s["portfoy_toplam_ortanca"]
-        ag = a7_en_iyi(aday_deger)
-        if ag is None:
-            ag = A7_TABAN
-        secim5.append(ag)
-        t5[f"G{g + 1}"] = {"tablo": satir, "A_yildiz_g": a7_ad(ag), "A_yildiz_g_i": ag,
-                           "aday_olmayan": [a7_ad(i) for i in izler if not satir[a7_ad(i)]["aday"]]}
-        a7_log.info("U5 G%d: A*_g = %s", g + 1, a7_ad(ag))
-    grupsuz = {a7_ad(i): int((G[a7_donem(iz["tab"], g0, g1)["t"].to_numpy(),
-                                a7_donem(iz["tab"], g0, g1)["j"].to_numpy()] < 0).sum()) for i, iz in izler.items()}
-    wsira = [A7_IZGARA[i][0] for i in secim5]; ksira = [A7_IZGARA[i][1] for i in secim5]
-    from scipy.stats import spearmanr
-    R["U5"] = {"gruplar": t5, "A_yildiz_g": [a7_ad(i) for i in secim5], "A_yildiz_g_i": secim5,
-               "hepsi_taban": all(i == A7_TABAN for i in secim5), "grupsuz_egitim_islem": grupsuz,
-               "spearman_grup_pencere": float(spearmanr(range(5), wsira).statistic) if len(set(wsira)) > 1 else None,
-               "spearman_grup_kat": float(spearmanr(range(5), ksira).statistic) if len(set(ksira)) > 1 else None}
+    R["U5"] = a7_grup_egit(M, izler, G, g0, g1, d0, d1, "G", A7_U5_MIN)
+    secim5 = R["U5"]["A_yildiz_g_i"]
+    SK = a7_saygi_kaynak(M)
+    G7 = a7_grup(M, SK["S"])
+    U7 = a7_grup_egit(M, izler, G7, g0, g1, d0, d1, "S", A7_U7_MIN)
+    secim7 = U7["A_yildiz_g_i"]
+    R["U7"] = {("A_yildiz_s" if k == "A_yildiz_g" else "A_yildiz_s_i" if k == "A_yildiz_g_i" else k): v
+               for k, v in U7.items()}
+    R["U7"]["m15_ozet_egitim"] = a7_m15_ozet(SK, tv, d0, d1)
+    R["U7"]["m15_kalicilik_egitim"] = a7_m15_kalicilik(SK, tv, list(range(2014, 2019)))
     # ---- sepet farkı serileri (eğitim; plasebo için) + bilgi
     st_tab = izler[A7_TABAN]["tab"]
     sp_t, _ = a7_sepet(M, st_tab, g0, g1, d0, d1)
@@ -1281,6 +1517,13 @@ def a7_cmd_egit() -> Dict[str, Any]:
     R["U5"]["egitim_sepet_fark"] = a7_fark_ist([("ABD", seri["U5"], tv[d0:d1 + 1])]) \
         if not R["U5"]["hepsi_taban"] else None
     R["U5"]["og_egitim_mutlak"] = a7_mutlak(a7_donem(og, g0, g1))
+    sg = a7_ek(M, a7_durum(M, ad, a7_ayar_mat_grup(G7, secim7)))
+    sp_sg, _ = a7_sepet(M, sg, g0, g1, d0, d1)
+    seri["U7"] = sp_sg - sp_t
+    R["U7"]["egitim_sepet_fark"] = a7_fark_ist([("ABD", seri["U7"], tv[d0:d1 + 1])]) \
+        if not R["U7"]["hepsi_taban"] else None
+    R["U7"]["eldiven_egitim"] = a7_eldiven(M, sg, st_tab, g0, g1, d0, d1, A7_SIRA_EGT, A7_TOHUM_P2,
+                                           tablo[a7_ad(A7_TABAN)])
     # ---- U3 bilgi yılları 2016-19 (karar günleri 2015 .. 2018 sonu)
     ayy, vy = a7_u3_ayarlar(M, izler, 2015, 2018)
     hz = a7_ek(M, a7_durum(M, ad, a7_ayar_mat_yil(M, ayy)))
@@ -1322,7 +1565,7 @@ def a7_cmd_egit() -> Dict[str, Any]:
     c0 = a7_satir_ilk(tv, A7_U6_BILGI_BAS)
     R["U6_bilgi"] = a7_u6_blok(M, izler, ad, st_tab, 2014, 2018, c0, g1, c0, g1, b0, sp_h,
                                list(range(2014, 2020)), A7_TOHUM_RAYAR + 20_000, seri)
-    np.savez(A7_SERI_NPZ, U1=seri["U1"], U5=seri["U5"], U3=seri["U3"], U6=seri["U6"],
+    np.savez(A7_SERI_NPZ, U1=seri["U1"], U5=seri["U5"], U3=seri["U3"], U6=seri["U6"], U7=seri["U7"],
              gun_U1=np.array([str(x.date()) for x in tv[d0:d1 + 1]]),
              gun_U3=np.array([str(x.date()) for x in tv[b0:g1 + 1]]),
              gun_U6=np.array([str(x.date()) for x in tv[c0:g1 + 1]]))
@@ -1363,11 +1606,12 @@ def a7_cmd_plasebo() -> Dict[str, Any]:
     g1 = pd.DatetimeIndex(pd.to_datetime(z["gun_U1"])); g3 = pd.DatetimeIndex(pd.to_datetime(z["gun_U3"]))
     for ad, f, gun, sifir in (("U1", z["U1"], g1, E["U1"]["A_yildiz_taban_mi"]), ("U3", z["U3"], g3, False),
                               ("U5", z["U5"], g1, E["U5"]["hepsi_taban"]),
+                              ("U7", z["U7"], g1, E["U7"]["hepsi_taban"]),
                               ("U6", z["U6"], pd.DatetimeIndex(pd.to_datetime(z["gun_U6"])), False)):
         if sifir or not np.any(f != 0):
             R[ad] = {"durum": "UYGULANMAZ (seri sıfır: seçilen ayar taban)"}
             continue
-        R[ad] = a7_isaret_cevir(f, gun, A7_PL_TEKRAR, A7_TOHUM_PL + {"U1": 0, "U3": 10, "U5": 20, "U6": 40}[ad])
+        R[ad] = a7_isaret_cevir(f, gun, A7_PL_TEKRAR, A7_TOHUM_PL + {"U1": 0, "U3": 10, "U5": 20, "U6": 40, "U7": 50}[ad])
         a7_log.info("plasebo %s: %s", ad, R[ad])
     # seri sabit yapıda: sıfır seriyle kalibrasyon da (kuralın kendisi)
     rng = np.random.default_rng(A7_TOHUM_PL + 99)
@@ -1392,17 +1636,20 @@ def a7_cmd_muhur() -> Dict[str, Any]:
                               check=True).stdout.strip()
     except Exception:
         head = None
-    M = {"surum": A7_SURUM, "zaman": a7_simdi(), "on_kayit": "05b2d8c", "ek": "28ca20b", "ek3": "f84ae3c",
+    M = {"surum": A7_SURUM, "zaman": a7_simdi(), "on_kayit": "05b2d8c", "ek": "28ca20b", "ek3": "f84ae3c", "ek4": "267b421",
          "git_head": head,
          "sha256": {"iz_ara7_ayar.py": a7_sha(os.path.abspath(__file__)), "test_iz_ara7_ayar.py": a7_sha(A7_TEST_DOSYA),
                     "IZ_ARA7_AYAR_KONTROL.md": a7_sha(A7_KONTROL), "is_tanimi": a7_sha(A7_IS_TANIMI),
-                    "ek": a7_sha(A7_EK), "ek3": a7_sha(A7_EK3)},
+                    "ek": a7_sha(A7_EK), "ek3": a7_sha(A7_EK3), "ek4": a7_sha(A7_EK4)},
          "sabitler": {"izgara": [list(x) for x in A7_IZGARA], "taban": a7_ad(A7_TABAN), "esit_sira": [a7_ad(i) for i in A7_ESIT_SIRA],
                       "egitim": [str(A7_EGT_BAS.date()), str(A7_EGT_SON.date())],
                       "sinama_abd": [str(A7_SIN_BAS.date()), str(A7_SIN_SON.date())],
                       "sinama_avr_u1_u5": [str(A7_AVR_BAS.date()), str(A7_SIN_SON.date())],
                       "sinama_avr_u3": [str(A7_AVR_U3_BAS.date()), str(A7_SIN_SON.date())],
-                      "u3_pencere": A7_U3_PENCERE, "u3_min": A7_U3_MIN, "u5_min": A7_U5_MIN, "maliyet": A7_MALIYET,
+                      "u3_pencere": A7_U3_PENCERE, "u3_min": A7_U3_MIN, "u5_min": A7_U5_MIN, "u7_min": A7_U7_MIN,
+                      "m15": {"pencere": A7_M15_PENCERE, "olay_ara_temassiz_en_cok": A7_M15_ARA,
+                              "bitmis_son_temas_d_eksi": A7_M15_BITTI, "en_az_olay": A7_M15_MIN_OLAY,
+                              "ayar": "(20; 2,0)"}, "maliyet": A7_MALIYET,
                       "B": A7_B, "tohumlar": [A7_TOHUM_P2, A7_TOHUM_B, A7_TOHUM_RAYAR, A7_TOHUM_KARIS, A7_TOHUM_PL,
                                               A7_TOHUM_RP], "cekim": A7_CEKIM, "sira_sinama": A7_SIRA_SIN,
                       "rastgele_portfoy": A7_RAST_PORT, "tutmadi_ust_yillik": A7_TUTMADI_UST},
@@ -1415,6 +1662,12 @@ def a7_cmd_muhur() -> Dict[str, Any]:
                 "hepsi_taban": E["U5"]["hepsi_taban"],
                 "egitim_tablo": {g: v["tablo"] for g, v in E["U5"]["gruplar"].items()},
                 "aday_olmayan": {g: v["aday_olmayan"] for g, v in E["U5"]["gruplar"].items()}},
+         "U7": {"A_yildiz_s": E["U7"]["A_yildiz_s"], "A_yildiz_s_i": E["U7"]["A_yildiz_s_i"],
+                "hepsi_taban": E["U7"]["hepsi_taban"],
+                "egitim_tablo": {g: v["tablo"] for g, v in E["U7"]["gruplar"].items()},
+                "aday_olmayan": {g: v["aday_olmayan"] for g, v in E["U7"]["gruplar"].items()},
+                "eldiven_egitim": {k: E["U7"][k] for k in ("spearman_grup_kat", "spearman_grup_pencere",
+                                                           "m15_kalicilik_egitim", "m15_ozet_egitim")}},
          "U3": {"secim_kurali": "A8 (500 gün, >= 4 kapanmış işlem, ortalama r en yüksek, eşitlikte ESİT SIRASI)",
                 "bilgi_2016_19": {k: E["U3_bilgi"][k] for k in ("sepet_fark", "rastgele_ayar", "kalicilik")}},
          "U6": {"secim_kurali": "A21 (son 250 gün içinde kapanmış, >= 3 işlem, ln getiri toplamı en yüksek; "
@@ -1427,7 +1680,7 @@ def a7_cmd_muhur() -> Dict[str, Any]:
          "plasebo": PL}
     a7_json_yaz(M, A7_MUHUR)
     return {"muhur": A7_MUHUR, "sha256": a7_sha(A7_MUHUR), "A_yildiz": M["U1"]["A_yildiz"],
-            "A_yildiz_g": M["U5"]["A_yildiz_g"]}
+            "A_yildiz_g": M["U5"]["A_yildiz_g"], "A_yildiz_s": M["U7"]["A_yildiz_s"]}
 
 
 # ------------------------------------------------------------------ KOS (AŞAMA 2; TEK KEZ)
@@ -1496,6 +1749,52 @@ def a7_kullanilabilir(M: Dict[str, Any], tab_d: pd.DataFrame, havuz: np.ndarray,
             "gecti": bool(k_ort > hep_top and k_ort > r90)}
 
 
+def a7_grup_kos(M: Dict[str, Any], izler: Dict[int, Dict[str, Any]], ad: Dict[int, pd.DataFrame], G: np.ndarray,
+                secim: List[int], sepet: Dict[int, np.ndarray], astar: int, g0: int, g1: int, d0: int, d1: int,
+                onek: str, min_n: int, tohum_karis: int
+                ) -> Tuple[Dict[str, Any], Dict[str, Any], pd.DataFrame, np.ndarray]:
+    """AŞAMA 2, U5 / U7 (A15 - A16, A25): 5 x 16 tablo (bilgi), grup kuralı (OG / SG) sepeti, farkı (taban ve A*),
+    karışık atama plasebosu (50 çekim). Döner: (rapor, seri, kural işlem tablosu, ayar matrisi)."""
+    out: Dict[str, Any] = {}
+    seri: Dict[str, Any] = {}
+    tg = {}
+    for g in range(A7_GRUP):
+        sat = {}
+        for i, iz in izler.items():
+            td = a7_donem(iz["tab"], g0, g1)
+            td = td[G[td["t"].to_numpy(), td["j"].to_numpy()] == g].reset_index(drop=True)
+            sat[a7_ad(i)] = a7_tablo_satir(M, td, d0, d1, A7_SIRA_EGT, A7_TOHUM_P2 + 1000 * (g + 1))
+        sira = sorted(izler, key=lambda i: (-(sat[a7_ad(i)]["portfoy_toplam_ortanca"] if sat[a7_ad(i)].get(
+            "portfoy_toplam_ortanca") is not None else -np.inf), A7_ESIT_SIRA.index(i)))
+        tg[f"{onek}{g + 1}"] = {"tablo": sat, "A_yildiz_g_sinama_sirasi": sira.index(secim[g]) + 1}
+    out["tablo"] = tg
+    out["donem_en_iyi"] = a7_grup_en_iyi_sira(tg, onek, min_n)
+    am = a7_ayar_mat_grup(G, secim)
+    kt = a7_ek(M, a7_durum(M, ad, am))
+    sp, _ = a7_sepet(M, kt, g0, g1, d0, d1)
+    seri[""] = sp - sepet[A7_TABAN]
+    seri["_og_astar"] = sp - sepet[astar]
+    out["og_mutlak"] = a7_mutlak(a7_donem(kt, g0, g1))
+    out["og_sepet_yillik"] = float(sp.mean() * A7_YIL_GUN)
+    esleme = tuple(secim)
+    cekimler = []
+    rng = np.random.default_rng(tohum_karis)
+    farkli = len(set(secim)) > 1
+    deneme = 0
+    while farkli and len(cekimler) < A7_CEKIM and deneme < 10_000:
+        deneme += 1
+        pm = tuple(int(secim[q]) for q in rng.permutation(A7_GRUP))
+        if pm == esleme:
+            continue
+        rz = a7_ek(M, a7_durum(M, ad, a7_ayar_mat_grup(G, list(pm))))
+        cekimler.append(float(a7_sepet(M, rz, g0, g1, d0, d1)[0].mean() * A7_YIL_GUN))
+    out["karisik_atama"] = ({"cekim": len(cekimler), "yuzdelik": float(np.mean(np.array(cekimler) < out["og_sepet_yillik"])),
+                             "cekim_ortanca": float(np.median(cekimler))} if cekimler
+                            else {"durum": "UYGULANAMADI (beş ayar aynı; farklı eşleme yok)"})
+    seri["_cekim"] = cekimler
+    return out, seri, kt, am
+
+
 def a7_kos_pazar(M: Dict[str, Any], MU: Dict[str, Any], g0: int, g1: int, g0_u3: int, karar_yil: Tuple[int, int],
                  karar_yil_u6: Tuple[int, int]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Bir pazarın AŞAMA 2 ölçümleri; döner (rapor sözlüğü, birleşik için günlük seriler)."""
@@ -1516,42 +1815,20 @@ def a7_kos_pazar(M: Dict[str, Any], MU: Dict[str, Any], g0: int, g1: int, g0_u3:
     out["U1_sepet_yillik"] = {a7_ad(i): float(v.mean() * A7_YIL_GUN) for i, v in sepet.items()}
     seri["U1"] = sepet[astar] - sepet[A7_TABAN]
     G = a7_grup(M)
-    # U5 tablolar
-    t5 = {}
-    for g in range(A7_GRUP):
-        sat = {}
-        for i, iz in izler.items():
-            td = a7_donem(iz["tab"], g0, g1)
-            td = td[G[td["t"].to_numpy(), td["j"].to_numpy()] == g].reset_index(drop=True)
-            sat[a7_ad(i)] = a7_tablo_satir(M, td, d0, d1, A7_SIRA_EGT, A7_TOHUM_P2 + 1000 * (g + 1))
-        sira = sorted(izler, key=lambda i: (-(sat[a7_ad(i)]["portfoy_toplam_ortanca"] if sat[a7_ad(i)].get(
-            "portfoy_toplam_ortanca") is not None else -np.inf), A7_ESIT_SIRA.index(i)))
-        t5[f"G{g + 1}"] = {"tablo": sat, "A_yildiz_g_sinama_sirasi": sira.index(secim5[g]) + 1}
-    out["U5_tablo"] = t5
-    am5 = a7_ayar_mat_grup(G, secim5)
-    og = a7_ek(M, a7_durum(M, ad, am5))
-    sp_og, _ = a7_sepet(M, og, g0, g1, d0, d1)
-    seri["U5"] = sp_og - sepet[A7_TABAN]
-    seri["U5_og_astar"] = sp_og - sepet[astar]
-    out["U5_og_mutlak"] = a7_mutlak(a7_donem(og, g0, g1))
-    out["U5_og_sepet_yillik"] = float(sp_og.mean() * A7_YIL_GUN)
-    # karışık atama plasebosu (A16)
-    esleme_og = tuple(secim5)
-    cekimler = []
-    rng = np.random.default_rng(A7_TOHUM_KARIS + (0 if M["ad"] == "ABD" else 1000))
-    farkli = len(set(secim5)) > 1
-    deneme = 0
-    while farkli and len(cekimler) < A7_CEKIM and deneme < 10_000:
-        deneme += 1
-        pm = tuple(int(secim5[q]) for q in rng.permutation(A7_GRUP))
-        if pm == esleme_og:
-            continue
-        rz = a7_ek(M, a7_durum(M, ad, a7_ayar_mat_grup(G, list(pm))))
-        cekimler.append(float(a7_sepet(M, rz, g0, g1, d0, d1)[0].mean() * A7_YIL_GUN))
-    out["U5_karisik_atama"] = ({"cekim": len(cekimler), "yuzdelik": float(np.mean(np.array(cekimler) < out["U5_og_sepet_yillik"])),
-                                "cekim_ortanca": float(np.median(cekimler))} if cekimler
-                               else {"durum": "UYGULANAMADI (beş ayar aynı; farklı eşleme yok)"})
-    seri["U5_cekim"] = cekimler
+    secim7 = MU["U7"]["A_yildiz_s_i"]
+    o5, s5, og, am5 = a7_grup_kos(M, izler, ad, G, secim5, sepet, astar, g0, g1, d0, d1, "G", A7_U5_MIN,
+                                  A7_TOHUM_KARIS + (0 if M["ad"] == "ABD" else 1000))
+    out.update({"U5_" + k: v for k, v in o5.items()}); seri.update({"U5" + k: v for k, v in s5.items()})
+    SK = a7_saygi_kaynak(M)
+    G7 = a7_grup(M, SK["S"])
+    o7, s7, sg, am7 = a7_grup_kos(M, izler, ad, G7, secim7, sepet, astar, g0, g1, d0, d1, "S", A7_U7_MIN,
+                                  A7_TOHUM_KARIS + 2000 + (0 if M["ad"] == "ABD" else 1000))
+    out.update({"U7_" + k: v for k, v in o7.items()}); seri.update({"U7" + k: v for k, v in s7.items()})
+    out["U7_eldiven"] = a7_eldiven(M, sg, izler[A7_TABAN]["tab"], g0, g1, d0, d1, A7_SIRA_SIN, A7_TOHUM_P2 + 500,
+                                   out["U1_tablo"][a7_ad(A7_TABAN)])
+    out["U7_m15_ozet"] = a7_m15_ozet(SK, tv, g0, g1)
+    out["U7_m15_kalicilik"] = a7_m15_kalicilik(SK, tv, sorted({int(y) for y in tv[g0:son + 1].year}))
+    del SK
     # U3
     ayy, vy = a7_u3_ayarlar(M, izler, *karar_yil)
     am3 = a7_ayar_mat_yil(M, ayy)
@@ -1581,7 +1858,7 @@ def a7_kos_pazar(M: Dict[str, Any], MU: Dict[str, Any], g0: int, g1: int, g0_u3:
     am6 = a7_ayar_mat_yil(M, seri["U6_ayar"])
     tab6 = seri.pop("U6_tab"); seri.pop("U6_ayar")
     # (c) kullanılabilir: A*, U3, OG (eş havuzu kendi ayarına göre)
-    gerek = sorted(set([astar, A7_TABAN] + list(secim5) + list(range(len(A7_IZGARA)))))
+    gerek = list(range(len(A7_IZGARA)))
     izs = a7_izler(M, sakla=True, ayarlar=gerek)
     rbas_c = g0
     out["U1_c"] = (a7_kullanilabilir(M, a7_donem(izler[astar]["tab"], g0, g1),
@@ -1593,6 +1870,8 @@ def a7_kos_pazar(M: Dict[str, Any], MU: Dict[str, Any], g0: int, g1: int, g0_u3:
                                     A7_TOHUM_RP + 3)
     out["U5_c"] = (a7_kullanilabilir(M, a7_donem(og, g0, g1), a7_havuz_karma(M, izs, am5), d0, d1, rbas_c,
                                      A7_TOHUM_RP + 2) if not MU["U5"]["hepsi_taban"] else None)
+    out["U7_c"] = (a7_kullanilabilir(M, a7_donem(sg, g0, g1), a7_havuz_karma(M, izs, am7), d0, d1, rbas_c,
+                                     A7_TOHUM_RP + 4) if not MU["U7"]["hepsi_taban"] else None)
     del izs
     gc.collect()
     return out, seri
@@ -1644,6 +1923,16 @@ def a7_cmd_kos(commit: Optional[str]) -> Dict[str, Any]:
         K_["U5"] = {"ist": ist5, **a7_karar(ist5, bool(R["ABD"]["U5_c"]["gecti"] and R["AVR"]["U5_c"]["gecti"]))}
         K_["U5"]["og_eksi_astar"] = a7_fark_ist([(pz, seriler[pz]["U5_og_astar"], seriler[pz]["gun"])
                                                 for pz in ("ABD", "AVR")])
+    if MU["U7"]["hepsi_taban"]:
+        K_["U7"] = {"etiket": "eğitimde her saygı grubunda en iyi ayar (20; 2)", "p_tek": 1.0}
+    else:
+        ist7 = a7_fark_ist([(pz, seriler[pz]["U7"], seriler[pz]["gun"]) for pz in ("ABD", "AVR")])
+        K_["U7"] = {"ist": ist7, **a7_karar(ist7, bool(R["ABD"]["U7_c"]["gecti"] and R["AVR"]["U7_c"]["gecti"]))}
+        K_["U7"]["sg_eksi_astar"] = a7_fark_ist([(pz, seriler[pz]["U7_og_astar"], seriler[pz]["gun"])
+                                                for pz in ("ABD", "AVR")])
+        cek7 = [np.mean([a, b]) for a, b in zip(seriler["ABD"]["U7_cekim"], seriler["AVR"]["U7_cekim"])]
+        K_["U7"]["karisik_atama_birlesik_yuzdelik"] = (float(np.mean(np.array(cek7) < np.mean(
+            [R["ABD"]["U7_og_sepet_yillik"], R["AVR"]["U7_og_sepet_yillik"]]))) if cek7 else None)
     ist6 = a7_fark_ist([(pz, seriler[pz]["U6"], seriler[pz]["gun"]) for pz in ("ABD", "AVR")])
     K_["U6"] = {"ist": ist6, **a7_karar(ist6, bool(R["ABD"]["U6_c"]["gecti"] and R["AVR"]["U6_c"]["gecti"]))}
     cek6 = [np.mean([a, b]) for a, b in zip(seriler["ABD"]["U6_cekim"], seriler["AVR"]["U6_cekim"])]

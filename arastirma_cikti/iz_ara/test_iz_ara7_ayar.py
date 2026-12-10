@@ -29,6 +29,20 @@ def test_sentetik():
     assert r["gecti"], kotu
 
 
+def test_m15_elle():
+    r = A.a7_m15_sentetik()
+    assert r["gecti"], r
+
+
+def test_saygi_grubu_onceki_ay():
+    tarih = pd.bdate_range("2015-01-01", periods=70)
+    kay = np.full((70, 1), -1, np.int8)
+    me = A.a7_ay_sonu(tarih)
+    kay[me[0], 0] = 0; kay[me[1], 0] = 4
+    G = A.a7_grup({"tarih": tarih, "gec": np.ones((70, 1), bool), "k1": None}, kay)
+    assert (G[:me[0] + 1, 0] == -1).all() and (G[me[0] + 1:me[1] + 1, 0] == 0).all() and G[me[1] + 1, 0] == 4
+
+
 def test_durum_acik_islem():
     tarih = pd.bdate_range("2015-01-01", periods=20)
     M = {"gec": np.ones((20, 1), bool), "tarih": tarih}

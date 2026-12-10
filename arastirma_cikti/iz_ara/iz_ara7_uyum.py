@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 İZ ARAMA DEVRİ 7 EK — BÖLÜM B (UYUM): Bollinger salınım kuralının (C1 SIKI; (20; 2); stopsuz; Ç386) işlemlerinde
-banda dokunup geri dönmeye en iyi uyan hisseyi ÖNCEDEN bulan ölçü (14 ölçü x 2 yön = 28 aday) ve makine
+banda dokunup geri dönmeye en iyi uyan hisseyi ÖNCEDEN bulan ölçü (16 ölçü x 2 yön = 32 aday; EK 4 267b421) ve makine
 (ağaç Y-B, LSTM Y-C, lojistik Y-A) — 10 Aralık 2026.
 
 Ön kayıt: arastirma_cikti/iz_ara/IZ_ARA7_AYAR_UYUM_IS_TANIMI_2026-12-10.md (05b2d8c; değişmez); uygulama ayrıntıları
@@ -10,8 +10,8 @@ duran çakışma kapısı. iz_ara_cetvel.py, iz_ara7_boll.py, iz_ara7_makine.py 
 
 Komutlar (sıra bağlayıcı; U20):
   python -I iz_ara7_uyum.py veri          ABD birim tablosu + geçmiş havuzu; AVRUPA paneli, C1 işlemleri, eşler (getiri basılmaz)
-  python -I iz_ara7_uyum.py olcu          14 ölçü x her ay sonu + beşte birler + işlemlere bağlama (getirisiz)
-  python -I iz_ara7_uyum.py test          sentetik (14 ölçü, bağlama, model) + (20; 2) eşitliği + Ç387 eşitliği + kesme
+  python -I iz_ara7_uyum.py olcu          16 ölçü x her ay sonu + beşte birler + işlemlere bağlama (getirisiz)
+  python -I iz_ara7_uyum.py test          sentetik (16 ölçü, bağlama, model) + (20; 2) eşitliği + Ç387 eşitliği + kesme
   python -I iz_ara7_uyum.py kesif         28 adayın ABD keşif tablosu + M* seçimi + tür kontrolünün keşif sütunu
   python -I iz_ara7_uyum.py ozellik       48 özellik + LSTM dizisi (ABD + AVRUPA; getirisiz)
   python -I iz_ara7_uyum.py egit          Y-B ızgarası / Y-A / Y-C (ABD eğitim) + doğrulama log kaybı + permütasyon önemi
@@ -117,9 +117,14 @@ U7_M8_MIN = 4
 U7_CIFT_MIN = 100
 U7_EGIM_GERI = 120
 U7_OLCULER = ["gk_pay", "gk_ort", "donus_pay", "oto1", "vr5", "ar1", "sal_say", "sal_dk", "verim", "sicrama",
-              "bosluk", "egim200", "oyn", "piyasa_kor"]
+              "bosluk", "egim200", "oyn", "piyasa_kor", "tasma_derinlik", "tasma_gun"]   # M15, M16: EK 4 (267b421)
+U7_NO = len(U7_OLCULER)
+U7_SAYGI_PENCERE = 500
+U7_SAYGI_ARA = 5
+U7_SAYGI_MIN = 4
 U7_YONLER = ("yuksek", "dusuk")
-U7_OZ = U7_OLCULER + list(M7.M7_OZ)
+U7_OZ_OLCU = ["u_" + a for a in U7_OLCULER]   # özellik tablosunda ölçü sütunları (Ç387'nin 'sal_dk'sı ayrı özellik)
+U7_OZ = U7_OZ_OLCU + list(M7.M7_OZ)
 U7_KESIF_YILLAR = (2014, 2015, 2016, 2017, 2018, 2019)
 U7_SECIM_YIL_MIN = 5
 U7_SECIM_N_MIN = 3000
@@ -447,13 +452,52 @@ def _u7_satir_var(X: np.ndarray) -> np.ndarray:
     return np.where(n >= 2, v, np.nan)
 
 
-def u7_olcu_hisse(gec_j, C_j, O_j, Z_j, R1_j, mret, alt_j, ust_j, px, pr, SMA_j, oyn_j, Ds) -> np.ndarray:
-    """Tek hisse, bütün karar günleri: (nD, 14) ölçü matrisi (sıra U7_OLCULER). Yalnız satır <= D verisi."""
+def u7_saygi_olaylar(alt_c: np.ndarray, tas_c: np.ndarray, kalt_c: np.ndarray) -> Tuple[np.ndarray, ...]:
+    """Geçerli satırlarda (sıkıştırılmış) ALT TEMAS OLAYLARI: iki temas arasında en çok 4 temassız gün -> aynı olay.
+    Dönüş: başlangıç, son temas, en derin taşma, kapanışı ALT altında gün sayısı (olay aralığı başlangıç..son)."""
+    a = np.flatnonzero(alt_c)
+    if len(a) == 0:
+        z = np.zeros(0, np.int64)
+        return z, z, np.zeros(0), np.zeros(0)
+    yeni = np.r_[True, np.diff(a) > U7_SAYGI_ARA]
+    bas = a[yeni]; son = a[np.r_[yeni[1:], True]]
+    derin = np.array([np.nanmax(tas_c[b:e + 1]) for b, e in zip(bas, son)])
+    alt_gun = np.array([float(np.sum(kalt_c[b:e + 1])) for b, e in zip(bas, son)])
+    return bas, son, derin, alt_gun
+
+
+def u7_saygi(gec_j, alt_j, tas_j, kalt_j, Ds) -> np.ndarray:
+    """M15 tasma_derinlik, M16 tasma_gun (EK 4): pencere D'ye kadar son 500 geçerli gün; yalnız D'den önce BİTMİŞ
+    olaylar (son temas <= D - 5 geçerli gün); olay penceredeyse (başlangıcı pencere içinde) sayılır; en az 4 olay."""
+    out = np.full((len(Ds), 2), np.nan)
+    v = np.flatnonzero(gec_j)
+    if len(v) == 0:
+        return out
+    bas, son, derin, alt_gun = u7_saygi_olaylar(alt_j[v], tas_j[v], kalt_j[v])
+    if len(bas) < U7_SAYGI_MIN:
+        return out
+    kd = np.searchsorted(v, np.asarray(Ds, np.int64), "right") - 1
+    for q in range(len(Ds)):
+        k = int(kd[q])
+        if k < 0:
+            continue
+        m = (son <= k - U7_SAYGI_ARA) & (bas >= k - (U7_SAYGI_PENCERE - 1))
+        if m.sum() >= U7_SAYGI_MIN:
+            out[q, 0] = float(np.median(derin[m])); out[q, 1] = float(np.mean(alt_gun[m]))
+    return out
+
+
+def u7_olcu_hisse(gec_j, C_j, O_j, Z_j, R1_j, mret, alt_j, ust_j, px, pr, SMA_j, oyn_j, Ds,
+                  tas_j=None, kalt_j=None) -> np.ndarray:
+    """Tek hisse, bütün karar günleri: (nD, 16) ölçü matrisi (sıra U7_OLCULER). Yalnız satır <= D verisi.
+    tas_j: taşma (ALT - Lf) / (ORTA - ALT); kalt_j: kapanış < ALT (M15, M16; EK 4)."""
     Ds = np.asarray(Ds, np.int64)
     nD = len(Ds)
-    out = np.full((nD, 14), np.nan)
+    out = np.full((nD, U7_NO), np.nan)
     if nD == 0:
         return out
+    if tas_j is not None:
+        out[:, 14:16] = u7_saygi(gec_j, alt_j, tas_j, kalt_j, Ds)
     # M1, M2: D - 500 < x <= D kapanmış işlemler (px artan, kapanmış)
     if len(px):
         hi = np.searchsorted(px, Ds, "right"); lo = np.searchsorted(px, Ds - U7_GECMIS, "right")
@@ -556,6 +600,8 @@ def u7_olcu_hesap(P, K, Hf, Lf, havuz: pd.DataFrame, Ds: np.ndarray) -> Dict[str
     with np.errstate(invalid="ignore", divide="ignore"):
         HW = (UST - ALT) / 2.0
         Z = np.where(HW > 0, (ACf - (UST + ALT) / 2.0) / np.where(HW > 0, HW, 1.0), np.nan)
+        TAS = np.where(HW > 0, (ALT - Lf) / np.where(HW > 0, HW, 1.0), np.nan)   # M15 taşma (yarı genişlik birimi)
+        KALT = gec & (ACf < ALT)                                                # M16 kapanış ALT altında
     del ALT, UST, HW
     SMA = pd.DataFrame(ACf).rolling(200, min_periods=200).mean().to_numpy()
     mret = u7_piyasa_getiri(P, K)
@@ -567,7 +613,9 @@ def u7_olcu_hesap(P, K, Hf, Lf, havuz: pd.DataFrame, Ds: np.ndarray) -> Dict[str
     grp = {int(j): (d["x"].to_numpy(np.int64), d["r"].to_numpy(float))
            for j, d in h.sort_values(["j", "x"], kind="stable").groupby("j")}
     bos = (np.zeros(0, np.int64), np.zeros(0))
-    O = np.full((14, len(Ds), N), np.nan)
+    O = np.full((U7_NO, len(Ds), N), np.nan)
+    TAST = np.ascontiguousarray(TAS.T); del TAS
+    KALTT = np.ascontiguousarray(KALT.T); del KALT
     ACfT = np.ascontiguousarray(ACf.T); AOT = np.ascontiguousarray(AO.T); gT = np.ascontiguousarray(gec.T)
     ZT = np.ascontiguousarray(Z.T); del Z
     R1T = np.ascontiguousarray(R1.T); del R1
@@ -577,7 +625,7 @@ def u7_olcu_hesap(P, K, Hf, Lf, havuz: pd.DataFrame, Ds: np.ndarray) -> Dict[str
     for j in range(N):
         px, pr = grp.get(j, bos)
         O[:, :, j] = u7_olcu_hisse(gT[j], ACfT[j], AOT[j], ZT[j], R1T[j], mret, aT[j], uT[j], px, pr, SMAT[j], oT[j],
-                                   Ds).T
+                                   Ds, TAST[j], KALTT[j]).T
     u7_log.info("ölçüler %d hisse x %d karar günü: %.0f sn", N, len(Ds), time.time() - t0)
     return {ad: O[k] for k, ad in enumerate(U7_OLCULER)}
 
@@ -621,7 +669,11 @@ def u7_ozellik_tablo(P, K, Hf, Lf, d: pd.DataFrame, havuz: pd.DataFrame, oi: pd.
     if not np.array_equal(oi["i"].to_numpy(), d["i"].to_numpy()):
         raise U7Hata("ölçü tablosu birimle hizalı değil")
     D34 = u7_oz34(P, K, Hf, Lf, d, havuz)
-    X = pd.concat([oi[U7_OLCULER].reset_index(drop=True), D34.reset_index(drop=True)], axis=1)
+    Xo = oi[U7_OLCULER].reset_index(drop=True)
+    Xo.columns = U7_OZ_OLCU
+    X = pd.concat([Xo, D34.reset_index(drop=True)], axis=1)
+    if len(X.columns) != len(set(X.columns)) or len(U7_OZ) != 50:
+        raise U7Hata("özellik adları tekil değil / 50 değil")
     return X[U7_OZ]
 
 
@@ -1265,6 +1317,29 @@ def u7_sent_olcu() -> Dict[str, Any]:
     # salınım ölçüleri zikzakta: H = 11,11 < ÜST 12, L = 8,91 > ALT 8 -> temas yok
     kayit("sal_say_zikzak_0", 0, 0.0, v["sal_say"][0], 0.0)
     kayit("donus_pay_zikzak_yok", 0, np.nan, v["donus_pay"][0], kosul=np.isnan(v["donus_pay"][0]))
+    kayit("tasma_zikzak_yok", 0, np.nan, v["tasma_derinlik"][0], kosul=np.isnan(v["tasma_derinlik"][0]))
+    # M15 / M16 bağımsız yazım (pandas bant + düz döngü; EK 4)
+    for k in (2, 3):
+        cs_ = pd.Series(P["ACf"][:, k])
+        orta = cs_.rolling(20).mean().to_numpy(); sd = cs_.rolling(20).std(ddof=0).to_numpy()
+        alt_ = orta - 2 * sd
+        Lk = L[:, k]
+        dok = [i for i in range(T) if np.isfinite(alt_[i]) and Lk[i] <= alt_[i]]
+        olay = []
+        for i in dok:
+            if olay and i - olay[-1][-1] <= 5:
+                olay[-1].append(i)
+            else:
+                olay.append([i])
+        say = [o for o in olay if o[-1] <= (T - 1) - 5 and o[0] >= (T - 1) - 499]
+        if len(say) >= 4:
+            der = [max((alt_[i] - Lk[i]) / (orta[i] - alt_[i]) for i in range(o[0], o[-1] + 1)) for o in say]
+            gun = [sum(1 for i in range(o[0], o[-1] + 1) if P["ACf"][i, k] < alt_[i]) for o in say]
+            kayit("tasma_derinlik_bagimsiz", k, float(np.median(der)), v["tasma_derinlik"][k], 1e-9)
+            kayit("tasma_gun_bagimsiz", k, float(np.mean(gun)), v["tasma_gun"][k], 1e-12)
+        else:
+            kayit("tasma_bagimsiz_olay_yetersiz", k, np.nan, v["tasma_derinlik"][k],
+                  kosul=np.isnan(v["tasma_derinlik"][k]))
     return {"satirlar": sat, "gecti": all(s["gecti"] for s in sat), "degerler": v}
 
 
@@ -1297,12 +1372,41 @@ def u7_sent_olay() -> Dict[str, Any]:
     sat.append({"olcu": "sizinti_yok", "beklenen": 0.0,
                 "bulunan": float(abs(out2[0] - out[0]) + abs(out2[1] - out[1]) + abs(out2[2] - out[2])),
                 "gecti": bool(out2[0] == out[0] and out2[1] == out[1] and out2[2] == out[2])})
-    alt3 = alt.copy(); alt3[D - 20] = True   # D-20'de başlayan olay sayılır (sonraki 20 günde ÜST yok -> 3 / 6)
+    alt3 = alt.copy(); alt3[D - 20] = True   # D-20'de başlayan olay sayılır (1090'da ÜST var -> başarılı; 4 / 6)
     alt3[D - 19 + 0] = False
     out3 = u7_olcu_hisse(gec, C, C, np.zeros(T), np.zeros(T), np.zeros(T), alt3, ust, px, pr,
                          np.full(T, np.nan), np.full(T, np.nan), np.array([D]))[0]
-    sat.append({"olcu": "donus_pay_D-20_sayilir", "beklenen": 3 / 6, "bulunan": float(out3[2]),
-                "gecti": abs(out3[2] - 0.5) < 1e-12})
+    sat.append({"olcu": "donus_pay_D-20_sayilir", "beklenen": 4 / 6, "bulunan": float(out3[2]),
+                "gecti": abs(out3[2] - 4 / 6) < 1e-12})
+    # M15 / M16 (EK 4): elle kurulmuş olaylar; bitmemiş ve pencere dışı olay sayılmaz
+    T2 = 1200; D2 = 1100
+    g2 = np.ones(T2, bool); a2 = np.zeros(T2, bool); tas = np.full(T2, -0.5); kal = np.zeros(T2, bool)
+    def olay(gunler, tasmalar, kalt):
+        for g_, t_ in zip(gunler, tasmalar):
+            a2[g_] = True; tas[g_] = t_
+        for g_ in kalt:
+            kal[g_] = True
+    olay([590], [9.0], [590])                       # pencere dışı (başlangıç < D - 499)
+    olay([700, 702], [0.2, 0.6], [700, 701])        # 0,6 / 2 (701 temassız, olay içinde)
+    olay([708], [0.1], [])                          # 702'den 6 gün sonra: yeni olay; 0,1 / 0
+    olay([800, 801, 802, 803], [0.3, 0.9, 0.3, 0.3], [801, 802, 803])   # 0,9 / 3
+    olay([900], [0.0], [900])                       # tam dokunuş 0,0 / 1
+    olay([1094, 1097], [7.0, 5.0], [1094, 1097])    # 1094 + 1097 aynı olay; son temas 1097 > D - 5: BİTMEMİŞ
+    s1 = u7_saygi(g2, a2, tas, kal, np.array([D2]))[0]
+    sat.append({"olcu": "tasma_derinlik", "beklenen": 0.35, "bulunan": float(s1[0]), "gecti": abs(s1[0] - 0.35) < 1e-12})
+    sat.append({"olcu": "tasma_gun", "beklenen": 1.5, "bulunan": float(s1[1]), "gecti": abs(s1[1] - 1.5) < 1e-12})
+    a2[1094] = a2[1097] = False; kal[1094] = kal[1097] = False
+    olay([1095], [0.5], [])                         # son temas tam D - 5: biter, sayılır
+    s2 = u7_saygi(g2, a2, tas, kal, np.array([D2]))[0]
+    sat.append({"olcu": "tasma_derinlik_sinir_D-5", "beklenen": 0.5, "bulunan": float(s2[0]),
+                "gecti": abs(s2[0] - 0.5) < 1e-12})
+    sat.append({"olcu": "tasma_gun_sinir_D-5", "beklenen": 1.2, "bulunan": float(s2[1]), "gecti": abs(s2[1] - 1.2) < 1e-12})
+    a3 = a2.copy(); a3[1095] = False; a3[1096] = True; tas[1096] = 0.5
+    s3 = u7_saygi(g2, a3, tas, kal, np.array([D2]))[0]   # son temas D - 4: bitmemiş -> 4 olay
+    sat.append({"olcu": "tasma_bitmemis_D-4", "beklenen": 0.35, "bulunan": float(s3[0]), "gecti": abs(s3[0] - 0.35) < 1e-12})
+    a4 = np.zeros(T2, bool); a4[[700, 800, 900]] = True
+    s4 = u7_saygi(g2, a4, tas, kal, np.array([D2]))[0]   # 3 olay < 4 -> eksik
+    sat.append({"olcu": "tasma_en_az_4", "beklenen": np.nan, "bulunan": float(s4[0]), "gecti": bool(np.isnan(s4[0]))})
     return {"satirlar": sat, "gecti": all(s["gecti"] for s in sat)}
 
 
@@ -1342,7 +1446,7 @@ def u7_sent_model() -> Dict[str, Any]:
     t = ((gun - gun.min()).dt.days).to_numpy(np.int64)
     X = rng.normal(size=(n, len(U7_OZ)))
     X[rng.random(X.shape) < 0.05] = np.nan
-    k = U7_OZ.index("verim")
+    k = U7_OZ.index("u_verim")
     egit = ((gun >= U7_KESIF_BAS) & (gun <= U7_KESIF_SON)).to_numpy()
     dog = egit & (gun >= U7_DOG_BAS).to_numpy(); ic = egit & ~dog
     sin = (gun >= U7_SIN_BAS).to_numpy()
@@ -1366,7 +1470,7 @@ def u7_sent_model() -> Dict[str, Any]:
         if ad == "tek_ozellik":
             pi = permutation_importance(m, X[sin], y[sin], scoring="neg_log_loss", n_repeats=2, random_state=1, n_jobs=1)
             o["en_onemli"] = U7_OZ[int(np.argmax(pi.importances_mean))]
-            o["gecti"] = bool(o["en_onemli"] == "verim" and ki["a"] and ki["D"]["alt"] > 0)
+            o["gecti"] = bool(o["en_onemli"] == "u_verim" and ki["a"] and ki["D"]["alt"] > 0)
         else:
             o["gecti"] = bool(abs(ki["D"]["fark"]) < 0.003 and ki["D"]["alt"] < 0 < ki["D"]["ust"] and not ki["a"])
         R[ad] = o
@@ -1415,6 +1519,16 @@ def u7_esit_say(a: np.ndarray, b: np.ndarray) -> int:
     return int((a != b).sum())
 
 
+U7_TAHMIN_TOL = 1e-12   # tahmin karşılaştırması: girdi birebir aynı, matris çarpımının toplama sırası bellek düzenine bağlı
+
+
+def u7_tahmin_fark(a: np.ndarray, b: np.ndarray) -> int:
+    a = np.asarray(a, float); b = np.asarray(b, float)
+    if a.shape != b.shape:
+        return int(max(a.size, b.size))
+    return int((~((np.abs(a - b) <= U7_TAHMIN_TOL) | (np.isnan(a) & np.isnan(b)))).sum())
+
+
 def u7_bellek_temizle(Pk) -> None:
     for a_ in [a_ for a_ in list(IA._IA_BELLEK) if Pk["_kimlik"] in a_]:
         IA._IA_BELLEK.pop(a_, None)
@@ -1422,6 +1536,8 @@ def u7_bellek_temizle(Pk) -> None:
 
 def u7_kesme(P, K, Hf, Lf, d: pd.DataFrame, havuz: pd.DataFrame, Xtam: pd.DataFrame,
              Ds: np.ndarray, Od: Dict[str, np.ndarray], Qd: Dict[str, np.ndarray]) -> Dict[str, Any]:
+    """Not: bellek için tam panel dizilerden sonra bırakılır; her kesimde yeniden yüklenip kesilir (çağıran P'yi
+    bu işlevden sonra kullanmamalı)."""
     tv = P["tarih"].to_numpy("datetime64[ns]")
     R: Dict[str, Any] = {"gecti": True}
     # geçici modeller (U19): Y-B 3 x 200 + Y-A, tam özelliklerle ABD eğitim satırlarında
@@ -1441,12 +1557,20 @@ def u7_kesme(P, K, Hf, Lf, d: pd.DataFrame, havuz: pd.DataFrame, Xtam: pd.DataFr
     hep = np.unique(np.concatenate(list(ornek.values())))
     S_tam = u7_dizi(P, K, Hf, Lf, d.iloc[hep][["j", "t"]], U7_DIZI_UZUN)
     S_tam = {int(i): S_tam[k] for k, i in enumerate(hep)}
+    del P, K, Hf, Lf
+    gc.collect()
     for kes in U7_KESIMLER:
         t0 = time.time()
         u7_bellek_bekle()
         c = int(np.searchsorted(tv, np.datetime64(pd.Timestamp(kes)), side="right") - 1)
-        Pk, Kk, Hk, Lk = u7_kesik_panel(P, Hf, Lf, c)
-        r: Dict[str, Any] = {"kesim_satiri": c, "ev_fark": u7_esit_say(Kk["ev"], K["ev"][:c + 1])}
+        P_, K_, H_, L_ = u7_abd_panel()
+        Pk, Kk, Hk, Lk = u7_kesik_panel(P_, H_, L_, c)
+        ev_fark = u7_esit_say(Kk["ev"], K_["ev"][:c + 1])
+        for a_ in [a_ for a_ in list(IA._IA_BELLEK) if P_["_kimlik"] in a_]:
+            IA._IA_BELLEK.pop(a_, None)
+        del P_, K_, H_, L_
+        gc.collect()
+        r: Dict[str, Any] = {"kesim_satiri": c, "ev_fark": ev_fark}
         hk = u7_kesik_havuz(Pk, Kk, Hk, Lk)
         hk_k = hk[(~hk["acik"]) & (hk["x"] <= c)]
         ht_k = havuz[(~havuz["acik"]) & (havuz["x"] <= c)]
@@ -1478,7 +1602,8 @@ def u7_kesme(P, K, Hf, Lf, d: pd.DataFrame, havuz: pd.DataFrame, Xtam: pd.DataFr
                                                        Xt[k_].to_numpy()[np.searchsorted(ix, so)]) for k_ in U7_OZ))
         Xkn = Xk[U7_OZ].to_numpy(float)
         pBk = u7_p1(mB, Xkn); pAk = u7_p1(mA, Xkn)
-        r["tahmin_fark_YB"] = u7_esit_say(pBk, pB[ix]); r["tahmin_fark_YA"] = u7_esit_say(pAk, pA[ix])
+        r["tahmin_fark_YB"] = u7_tahmin_fark(pBk, pB[ix]); r["tahmin_fark_YA"] = u7_tahmin_fark(pAk, pA[ix])
+        r["tahmin_en_buyuk_mutlak_fark"] = float(max(np.nanmax(np.abs(pBk - pB[ix])), np.nanmax(np.abs(pAk - pA[ix]))))
         pz = np.array(["ABD"] * len(ix))
         sBk, _, _ = u7_secilen(pBk, tt[ix], pz, eB); sBt, _, _ = u7_secilen(pB[ix], tt[ix], pz, eB)
         sAk, _, _ = u7_secilen(pAk, tt[ix], pz, eA); sAt, _, _ = u7_secilen(pA[ix], tt[ix], pz, eA)
@@ -1542,6 +1667,7 @@ def u7_cmd_test() -> Dict[str, Any]:
     Xtam = u7_ozellik_tablo(P, K, Hf, Lf, d, havuz, oi)
     Xtam.assign(i=d["i"].to_numpy()).to_parquet(U7_TEST_OZ, index=False)
     R["kesme"] = u7_kesme(P, K, Hf, Lf, d, havuz, Xtam, Ds, Od, Qd)
+    del P, K, Hf, Lf
     R["sentetik_gecti"] = bool(sent)
     R["gecti"] = bool(sent and R["c1_esitlik"]["gecti"] and R["c387_esitlik"]["gecti"] and R["kesme"]["gecti"])
     R["sure_sn"] = round(time.time() - t0, 1)
@@ -1840,7 +1966,8 @@ def u7_cmd_egit() -> Dict[str, Any]:
             pk = u7_p1(MOD[ad]["model"], Xk[U7_OZ].to_numpy(float)); pt = u7_p1(MOD[ad]["model"], X[ix])
             sk, _, _ = u7_secilen(pk, V["t"][ix], np.array(["ABD"] * len(ix)), MOD[ad]["esik_egitim"])
             st, _, _ = u7_secilen(pt, V["t"][ix], np.array(["ABD"] * len(ix)), MOD[ad]["esik_egitim"])
-            fr[ad] = {"tahmin_fark": u7_esit_say(pk, pt), "secilen_fark": u7_esit_say(sk, st)}
+            fr[ad] = {"tahmin_fark": u7_tahmin_fark(pk, pt), "secilen_fark": u7_esit_say(sk, st),
+                      "tahmin_en_buyuk_mutlak_fark": float(np.nanmax(np.abs(pk - pt)))}
             kes["gecti"] &= fr[ad]["tahmin_fark"] == 0 and fr[ad]["secilen_fark"] == 0
         kes[ks] = fr
     R["kesme_son_modeller"] = kes
