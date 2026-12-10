@@ -2289,19 +2289,19 @@ def _u7_kos_cekirdek(Z, MOD, KS, TAB, PL, KAL, EG, panel_fn, B, torch) -> Dict[s
     R["U2"] = {"M_yildiz": KS, "karar": kU, "tur_kontrolu": tur, "portfoy": cU, "etiket": etU, "p_tek_D": kU["p_tek"],
                "mutlak": {"UC": u7_mutlak(r[uc], su[uc], uy[uc]), "OTEKILER": u7_mutlak(r[~uc], su[~uc], uy[~uc]),
                           "TUMU": u7_mutlak(r, su, uy)}}
-    # ---- U2 BİLGİ: 28 adayın sınama tablosu
+    # ---- U2 BİLGİ: 32 adayın sınama tablosu
     oi_all = pd.concat([S[pz]["oi"] for pz in pazarlar], ignore_index=True)
     TS_ = u7_kesif_tablo(d_all.assign(giris_gunu=d_all["giris_gunu"]), oi_all)
     from scipy.stats import spearmanr
     TAB2 = TAB.set_index("aday").loc[TS_["aday"]]
-    R["U2_bilgi_28_aday_sinama"] = TS_.drop(columns=["besli_esli_ort", "D_yil"]).to_dict("records")
+    R["U2_bilgi_32_aday_sinama"] = TS_.drop(columns=["besli_esli_ort", "D_yil"]).to_dict("records")
     R["U2_bilgi_kesif_sinama_sira_kor"] = float(spearmanr(TAB2["D"].to_numpy(), TS_["D"].to_numpy()).correlation)
     pz_tab = {}
     for pz in pazarlar:
         pm = pazar == pz
         Tp = u7_kesif_tablo(d_all[pm].reset_index(drop=True), oi_all[pm].reset_index(drop=True))
         pz_tab[pz] = Tp[["aday", "n_uc", "uydu_uc", "uydu_otekiler", "esli_uc", "esli_otekiler", "D"]].to_dict("records")
-    R["U2_bilgi_28_aday_pazar"] = pz_tab
+    R["U2_bilgi_32_aday_pazar"] = pz_tab
     # iki kuyruk aynı ay içi oyn60 beşte birleri içinde
     oyn = np.concatenate([S[pz]["oz"]["oyn60"].to_numpy(float) for pz in pazarlar])
     ayk = pd.DatetimeIndex(pd.to_datetime(gun)).to_period("M").astype("int64").to_numpy()
