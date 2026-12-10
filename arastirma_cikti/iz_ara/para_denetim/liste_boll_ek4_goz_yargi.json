@@ -2,30 +2,213 @@
  "tarih": "2026-12-10",
  "soru": "sinyal gununde kesik grafik: dusus sonrasi YATAY dip bolgesi mi, dip savunuluyor mu (ana modelin gozu; kol bilinmeden; anahtar acilmadan once yazildi)",
  "yargi": {
-  "1": ["HAYIR", "dipten sert donus sonrasi, yukselisin ustunde; yatay bolge yok"],
-  "2": ["KISMEN", "dusus sonrasi V dip ve kisa yatay; sag uc asagi sarkiyor"],
-  "3": ["EVET", "dusus sonrasi dipte uzun yatay bant; dip tutuluyor"],
-  "4": ["KISMEN", "dipten donus sonrasi raf; yatay ama dip degil, kisa"],
-  "5": ["HAYIR", "yukselen trend, tepede"],
-  "6": ["KISMEN", "yeni dip ve kisa toparlanma; yatay bolge cok kisa"],
-  "7": ["HAYIR", "dusus suruyor, yeni dipler"],
-  "8": ["HAYIR", "dip sonrasi yukselis ve sag ucta ani dusus; yatay degil"],
-  "9": ["HAYIR", "dipten sonra duzgun yukselen trend"],
-  "10": ["HAYIR", "dipten sert sicrama sonrasi, oynak"],
-  "11": ["HAYIR", "yukselen trend, tepede"],
-  "12": ["HAYIR", "tepe sonrasi asagi kayiyor"],
-  "13": ["HAYIR", "yukselen trend, tepede"],
-  "14": ["EVET", "tepeden dusus sonrasi yatay bant; dipler ayni hizada"],
-  "15": ["KISMEN", "cok duz ama azar azar asagi kayiyor (yeni dipler)"],
-  "16": ["EVET", "sert dusus sonrasi dipte uzun yatay bant; dip tutuluyor"],
-  "17": ["HAYIR", "yukselen trend, tepede"],
-  "18": ["HAYIR", "dusen kanal, alcalan dipler"],
-  "19": ["KISMEN", "yeni dip ve yukselen dipler; kisa"],
-  "20": ["HAYIR", "oynak tepe sonrasi dusus"],
-  "21": ["HAYIR", "genis zikzak, alcalan dipler"],
-  "22": ["KISMEN", "genis zikzak bant; dip ayni hizada ama mumlar buyuk"],
-  "23": ["HAYIR", "dusus sonrasi yeni tepeye yukselis"],
-  "24": ["EVET", "cokus sonrasi dipte uzun yatay bant; sonda hafif sarkma"]
+  "1": [
+   "HAYIR",
+   "dipten sert donus sonrasi, yukselisin ustunde; yatay bolge yok"
+  ],
+  "2": [
+   "KISMEN",
+   "dusus sonrasi V dip ve kisa yatay; sag uc asagi sarkiyor"
+  ],
+  "3": [
+   "EVET",
+   "dusus sonrasi dipte uzun yatay bant; dip tutuluyor"
+  ],
+  "4": [
+   "KISMEN",
+   "dipten donus sonrasi raf; yatay ama dip degil, kisa"
+  ],
+  "5": [
+   "HAYIR",
+   "yukselen trend, tepede"
+  ],
+  "6": [
+   "KISMEN",
+   "yeni dip ve kisa toparlanma; yatay bolge cok kisa"
+  ],
+  "7": [
+   "HAYIR",
+   "dusus suruyor, yeni dipler"
+  ],
+  "8": [
+   "HAYIR",
+   "dip sonrasi yukselis ve sag ucta ani dusus; yatay degil"
+  ],
+  "9": [
+   "HAYIR",
+   "dipten sonra duzgun yukselen trend"
+  ],
+  "10": [
+   "HAYIR",
+   "dipten sert sicrama sonrasi, oynak"
+  ],
+  "11": [
+   "HAYIR",
+   "yukselen trend, tepede"
+  ],
+  "12": [
+   "HAYIR",
+   "tepe sonrasi asagi kayiyor"
+  ],
+  "13": [
+   "HAYIR",
+   "yukselen trend, tepede"
+  ],
+  "14": [
+   "EVET",
+   "tepeden dusus sonrasi yatay bant; dipler ayni hizada"
+  ],
+  "15": [
+   "KISMEN",
+   "cok duz ama azar azar asagi kayiyor (yeni dipler)"
+  ],
+  "16": [
+   "EVET",
+   "sert dusus sonrasi dipte uzun yatay bant; dip tutuluyor"
+  ],
+  "17": [
+   "HAYIR",
+   "yukselen trend, tepede"
+  ],
+  "18": [
+   "HAYIR",
+   "dusen kanal, alcalan dipler"
+  ],
+  "19": [
+   "KISMEN",
+   "yeni dip ve yukselen dipler; kisa"
+  ],
+  "20": [
+   "HAYIR",
+   "oynak tepe sonrasi dusus"
+  ],
+  "21": [
+   "HAYIR",
+   "genis zikzak, alcalan dipler"
+  ],
+  "22": [
+   "KISMEN",
+   "genis zikzak bant; dip ayni hizada ama mumlar buyuk"
+  ],
+  "23": [
+   "HAYIR",
+   "dusus sonrasi yeni tepeye yukselis"
+  ],
+  "24": [
+   "EVET",
+   "cokus sonrasi dipte uzun yatay bant; sonda hafif sarkma"
+  ]
  },
- "sayim": {"EVET": 4, "KISMEN": 6, "HAYIR": 14}
+ "sayim": {
+  "EVET": 4,
+  "KISMEN": 6,
+  "HAYIR": 14
+ },
+ "levha2": {
+  "tarih": "2026-12-10",
+  "not": "duzeltilmis tanim (EK 4b) icin ikinci bakis; kol bilinmeden; anahtar acilmadan once; olcum sonucu okunmadan once",
+  "yargi": {
+   "1": [
+    "HAYIR",
+    "dipten sert sicrama sonrasi dusus; yatay degil"
+   ],
+   "2": [
+    "HAYIR",
+    "yukselen trend, tepede"
+   ],
+   "3": [
+    "HAYIR",
+    "yukselen trend, tepede"
+   ],
+   "4": [
+    "KISMEN",
+    "dipten donus sonrasi raf; yatay, dip tutuluyor ama dip degil"
+   ],
+   "5": [
+    "KISMEN",
+    "uzun yatay bolge var ama sonda asagi kirilmis"
+   ],
+   "6": [
+    "HAYIR",
+    "genis zikzak; yukselis sonrasi dusus"
+   ],
+   "7": [
+    "HAYIR",
+    "dusus suruyor, yeni dipler"
+   ],
+   "8": [
+    "KISMEN",
+    "basamak basamak inis; son basamak yatay"
+   ],
+   "9": [
+    "HAYIR",
+    "tepe sonrasi raf"
+   ],
+   "10": [
+    "HAYIR",
+    "yukselis sonrasi tepede"
+   ],
+   "11": [
+    "KISMEN",
+    "yuvarlak dip sonrasi raf; sonda dusus"
+   ],
+   "12": [
+    "HAYIR",
+    "yukselen trend, tepede"
+   ],
+   "13": [
+    "HAYIR",
+    "basamakli dusus, yeni dipler"
+   ],
+   "14": [
+    "EVET",
+    "sert dusus sonrasi dipte uzun yatay bant; dip tutuluyor"
+   ],
+   "15": [
+    "KISMEN",
+    "ikinci cokus sonrasi cok kisa yatay; mumlar buyuk"
+   ],
+   "16": [
+    "HAYIR",
+    "dusus suruyor, yeni dipler"
+   ],
+   "17": [
+    "KISMEN",
+    "genis zikzak bant; dip ayni hizada ama mumlar buyuk, sag uc dusuyor"
+   ],
+   "18": [
+    "KISMEN",
+    "uzun yatay bolge; sonda asagi kirilmis"
+   ],
+   "19": [
+    "KISMEN",
+    "dipte yatay, sonra daha derin dip ve toparlanma; sag uc donuyor"
+   ],
+   "20": [
+    "EVET",
+    "tepeden dusus sonrasi dar yatay bant; dipler ayni hizada"
+   ],
+   "21": [
+    "KISMEN",
+    "genis zikzak sonrasi yatay; son mumda asagi sivri"
+   ],
+   "22": [
+    "EVET",
+    "uzun dusus sonrasi dipte yatay; sonda hafif sarkma"
+   ],
+   "23": [
+    "HAYIR",
+    "genis oynak zikzak; sicrama sonrasi cokus"
+   ],
+   "24": [
+    "HAYIR",
+    "dipten yukselis sonrasi tepeden dusus"
+   ]
+  },
+  "sayim": {
+   "EVET": 3,
+   "KISMEN": 9,
+   "HAYIR": 12
+  }
+ }
 }
