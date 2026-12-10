@@ -20,6 +20,9 @@ TANIM (sonuç görülmeden yazıldı; ham günlük fiyat tablosu indirme sıras�
   (4) BEKLEMEK: pencere başı açılışından ve Cemal'in maliyetinden (2,01 $) son kapanışa.
   Aynı (2) ve (3), DGXX'in bütün geçmişinde (2025-01-01'den bugüne ayrı satır) de yazılır.
   Maliyet: işlem başına %0,2 ayrı satırda.
+EK (ilk sonuç görüldükten SONRA eklendi; gösterimdir): 'BOŞ PARAYLA BAŞLANGIÇ': makine pencere başında elinde hisse
+  yokmuş gibi yalnız o günden sonraki sinyallere bakar (2026-11-03 ve 2026-10-15). Neden: asıl makine Ekim'de / Temmuz'da
+  girdiği işlemde takılı olduğu için pencerede yeni alım yapamıyor; Cemal'in sorusu 'o iki ayda' fırsat var mıydı.
 Koşu: python -I para_denetim/dgxx_son.py <csv>
 Öneri ya da çıkış çağrısı DEĞİLDİR; DGXX Cemal'in açık pozisyonudur.
 """
@@ -81,13 +84,13 @@ def zikzak(tar, o, h, l, c, i0, esik=0.10):
     return bac
 
 
-def kural(o, h, l, c, alt, ust, hedef=None):
+def kural(o, h, l, c, alt, ust, hedef=None, bas=None):
     """Düzeltilmiş durum makinesi. hedef None -> üst bant çıkışı; sayı -> giriş x (1 + hedef) limit."""
     n = len(c)
     at = np.isfinite(alt) & (l <= alt)
     ut = np.isfinite(ust) & (h >= ust)
     isl = []
-    serbest = W            # bu satırdan itibaren sinyal aranır
+    serbest = W if bas is None else max(W, bas)   # bu satırdan itibaren sinyal aranır
     yeni_alt_sonra = -1    # son işlemin 'kilit' günü: sinyali doğuran ALT TEMAS bu günden SONRA olmalı
     t = max(W, GERI + 1)
     while t < n - 1:
@@ -190,6 +193,13 @@ def main():
     for i in range(i0 - 6, len(tar)):
         print("  %s %6.3f %6.3f %6.3f %6.3f | %6.3f %6.3f | %s%s" % (
             tar[i], o[i], h[i], l[i], c[i], alt[i], ust[i], "ALT " if (np.isfinite(alt[i]) and l[i] <= alt[i]) else "", "ÜST" if (np.isfinite(ust[i]) and h[i] >= ust[i]) else ""))
+    # EK: boş parayla başlangıç
+    for bas_ in (PEN_B, PEN_A):
+        i0 = int(np.searchsorted(tar, bas_))
+        print("\n================ BOŞ PARAYLA BAŞLANGIÇ %s (yalnız bu günden sonraki sinyaller)" % tar[i0])
+        yaz_islem("(2) Bollinger kuralı (üst bantta sat)", kural(o, h, l, c, alt, ust, None, bas=i0), tar, i0)
+        yaz_islem("(3) +%20 hedefte sat", kural(o, h, l, c, alt, ust, 0.20, bas=i0), tar, i0)
+        yaz_islem("(3b) +%10 hedefte sat", kural(o, h, l, c, alt, ust, 0.10, bas=i0), tar, i0)
     # bütün geçmiş
     for bas in ("2025-01-01", tar[0]):
         i0 = int(np.searchsorted(tar, bas))
