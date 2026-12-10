@@ -78,3 +78,14 @@ Hesaplanamayan madde 0 puan sayılır ve 'veri yok' diye işaretlenir (uydurma d
 ## 7. PAZARA ÖZEL
 - BIST: evren sektor_BIST.csv (583 sembol, '.IS'). Bilanço kaynağı sırası: (1) 9 Kasım canlı taramasındaki yol (arastirma_cikti/k57_yeotk_profili/canli_bist_3c26.md yöntem bölümü: KAP XBRL toplayıcı API'si, 3 aylık sütun, TMS 29 karşılaştırma sütunu); (2) erişilemezse yfinance çeyreklik tablolar; (3) repo temel_duz.csv (eski çeyrekler için). Hangi yol kullanıldıysa yazılır; iki yol arasında rastgele 10 şirkette satış karşılaştırılır.
 - ABD: evren, erişilebilen en geniş yol: (A) SEC XBRL frames (CY2026Q3 gelir / net kâr; genel istemci adıyla) + Yahoo fiyat, 20 gün medyan işlem değeri >= 1 milyon $ ve piyasa değeri 100 milyon - 5 milyar $ (9 Kasım taramasının evreni); (B) SEC erişilemezse V_ABD evreni (/tmp/veri/V_ABD.pkl sembolleri; evren_disi_ABD.csv çıkarılır) + izleme adları, bilanço yfinance çeyreklik tablolardan. Yahoo hız sınırı yüzünden hepsi çekilemezse önce S1 + S4'ü geçenler, sonra D8 ya da D7 tutanlar çekilir ve kapsam raporda sayıyla yazılır (K7 / K8). Fon / ETF / SPAC / biyoteknoloji tek seferlik lisans geliri (9 Kasım dersi: D2 mevsimsellik ve tek seferlik geliri ayıklamıyor) ilk 15'te işaretlenir; işaret puanı değiştirmez, DOSYA aşamasına nottur.
+
+## EK (10 Aralık 2026): S5 KAÇINMA KAPISI (yalnız ABD)
+Kaynak kural: CLAUDE.md 'KAÇINMA KAPISI (ABD)' (Cemal, 10 Aralık 2026: 'sen biliyorsun yaz'). Bu EK, bölüm 3'teki şartlara S5'i ekler; bölüm 5'teki bilgi sütunları aynen kalır.
+- S5 (yalnız ABD) Kaçınma kapısı: şu üç işaretten birini taşıyan ad sıralama dışıdır ve 'kapıdan kalanlar' tablosunda işaretiyle yazılır (gizlenmez):
+  - K1: karar gününden önceki 500 işlem gününde ters bölünme (bölünme oranı < 1; Yahoo'nun ayrılma düzeltmeleri ayıklanır; oran dağılımına bakılarak yazılır).
+  - K2: karar gününden önceki 250 işlem gününde SEC'e NT 10-K ya da NT 10-Q bildirimi (bildirim tarihi <= karar günü).
+  - K3: karar günü piyasa değeri < 50 M$ (pay sayısı karar gününde bilinen son değer; düzeltilmiş fiyatla fiyat düzeyi hesaplanmaz).
+- Bilgi sütunu olarak kalanlar (kapı değil): son 250 günde denetçi değişikliği; son yıllık raporda varlık %50+ büyümüş; son 5 günde SEC bildirimsiz büyük hacimli sıçrama; raf satışı (S-3 / 424B5); seyrelme.
+- Test (koşudan önce): bilinen işaretli ad kapıdan kalmalı (EMPD: ters bölünme), temiz ad geçmeli (LMB, DCTH); her bilgi tarihi <= karar günü (kesme testi).
+- Karne: kapıdan kalan adlar tarama çıktısında ayrı dosyaya yazılır (ad, işaret, karar günü, kapanış); bir yıl sonra yarıya inen / ikiye katlayan payı kalan listeyle yan yana okunur (IK_ILERI 'KAÇINMA KAPISI').
+- Kapı öneri değildir, yükselişi göstermez; açık pozisyonlar (DGXX, QMLS, YEOTK) için satış çağrısı değildir: pozisyonda işaret çıkarsa bilgi satırı olarak yazılır.
