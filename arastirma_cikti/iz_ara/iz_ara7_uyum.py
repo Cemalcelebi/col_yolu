@@ -1980,11 +1980,21 @@ def u7_cmd_egit() -> Dict[str, Any]:
     return R
 
 
+class _U7Unpickler(pickle.Unpickler):
+    """Model dosyası `python iz_ara7_uyum.py egit` ile yazıldığında sınıflar '__main__' adıyla saklanır; bu yükleyici
+    U7Loj / U7LSTM'i hangi adla içe aktarılırsa aktarılsın bu modülden çözer."""
+
+    def find_class(self, module, name):
+        if module in ("__main__", "iz_ara7_uyum") and name in ("U7Loj", "U7LSTM"):
+            return globals()[name]
+        return super().find_class(module, name)
+
+
 def u7_modeller() -> Dict[str, Any]:
     if not os.path.exists(U7_MODEL):
         raise U7Hata("önce `egit`")
     with open(U7_MODEL, "rb") as f:
-        return pickle.load(f)
+        return _U7Unpickler(f).load()
 
 
 # ------------------------------------------------------------------ KOMUT: PLASEBO / KALİBRASYON (U17 - U18)
