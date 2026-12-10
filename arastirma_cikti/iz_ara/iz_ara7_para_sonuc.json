@@ -1,0 +1,9057 @@
+{
+ "zaman": "2026-12-10 13:59:52",
+ "surum": "iz_ara7_para 1.0 (2026-12-10; iş tanımı d7da7df)",
+ "tur": "BİLGİ / gösterim; karar etiketi yok",
+ "is_tanimi": "IZ_ARA7_PARA_IS_TANIMI_2026-12-10.md (d7da7df)",
+ "sabitler": {
+  "baslangic": 1000.0,
+  "alim": 100.0,
+  "yuva": 10,
+  "maliyet": 0.002,
+  "tohum_n": 500,
+  "tohum_taban": 20261214
+ },
+ "veri": {
+  "islem_C1": 129768,
+  "islem_C2": 225168,
+  "ust_uste_C1": 0,
+  "ust_uste_C2": 0,
+  "panel_son": "2026-08-31",
+  "B1_bas": "2014-01-02",
+  "B2_bas": "2021-01-04",
+  "yil_sayisi": {
+   "B1": 12.659822,
+   "B2": 5.653662
+  }
+ },
+ "hep_tut": {
+  "kaynak": "iz_ara7_boll.b7_hep_tut_L (L evreni eşit ağırlık, açılıştan açılışa; yıllık)",
+  "yillik_getiri": {
+   "2014": 0.099294,
+   "2015": -0.051078,
+   "2016": 0.247134,
+   "2017": 0.215815,
+   "2018": -0.096678,
+   "2019": 0.304628,
+   "2020": 0.380723,
+   "2021": 0.258806,
+   "2022": -0.223197,
+   "2023": 0.171749,
+   "2024": 0.164354,
+   "2025": 0.083002,
+   "2026": 0.147589
+  }
+ },
+ "test": {
+  "zaman": "2026-12-10 13:59:19",
+  "surum": "iz_ara7_para 1.0 (2026-12-10; iş tanımı d7da7df)",
+  "T1": {
+   "ayrinti": {
+    "V0": {
+     "beklenen": {
+      "nakit": 1238.52,
+      "H": 238.52,
+      "D": 0.0,
+      "N": 10,
+      "toplam": 1238.52
+     },
+     "bulunan": {
+      "nakit": 1238.52,
+      "H": 238.52,
+      "D": 0.0,
+      "N": 10,
+      "toplam": 1238.52
+     },
+     "gecti": true
+    },
+    "V1": {
+     "beklenen": {
+      "nakit": 1138.52,
+      "H": 38.52,
+      "D": 100.0,
+      "N": 11,
+      "toplam": 1238.52
+     },
+     "bulunan": {
+      "nakit": 1138.52,
+      "H": 38.52,
+      "D": 100.0,
+      "N": 11,
+      "toplam": 1238.52
+     },
+     "gecti": true
+    },
+    "V2": {
+     "beklenen": {
+      "nakit": 1238.52,
+      "H": 38.52,
+      "D": 0.0,
+      "N": 12,
+      "toplam": 1238.52
+     },
+     "bulunan": {
+      "nakit": 1238.52,
+      "H": 38.52,
+      "D": 0.0,
+      "N": 12,
+      "toplam": 1238.52
+     },
+     "gecti": true
+    },
+    "yuva_siniri": {
+     "acilan": 10,
+     "beklenen": 10,
+     "gecti": true
+    },
+    "nakit_yetersiz": {
+     "acilan": 10,
+     "beklenen": 10,
+     "nakit_son": 50.0,
+     "gecti": true
+    }
+   },
+   "gecti": true
+  },
+  "ust_uste": 0,
+  "T2": {
+   "en_buyuk_fark": {
+    "V0_t0": 0.0,
+    "V0_t1": 0.0,
+    "V1_t0": 0.0,
+    "V1_t1": 0.0,
+    "V2_t0": 0.0,
+    "V2_t1": 0.0
+   },
+   "gecti": true
+  },
+  "T3": {
+   "ayrinti": [
+    {
+     "kol": "V1",
+     "d_star": "2022-03-14",
+     "n_secilen": 214,
+     "ayni": true,
+     "sonrasi_degisti": true
+    },
+    {
+     "kol": "V1",
+     "d_star": "2023-10-16",
+     "n_secilen": 405,
+     "ayni": true,
+     "sonrasi_degisti": true
+    },
+    {
+     "kol": "V1",
+     "d_star": "2025-05-21",
+     "n_secilen": 655,
+     "ayni": true,
+     "sonrasi_degisti": true
+    },
+    {
+     "kol": "V2",
+     "d_star": "2022-03-14",
+     "n_secilen": 227,
+     "ayni": true,
+     "sonrasi_degisti": true
+    },
+    {
+     "kol": "V2",
+     "d_star": "2023-10-16",
+     "n_secilen": 420,
+     "ayni": true,
+     "sonrasi_degisti": true
+    },
+    {
+     "kol": "V2",
+     "d_star": "2025-05-21",
+     "n_secilen": 708,
+     "ayni": true,
+     "sonrasi_degisti": true
+    }
+   ],
+   "gecti": true
+  },
+  "T4": {
+   "ayrinti": {
+    "V0_maliyet0_en_buyuk_sapma": 0.0,
+    "V0_maliyet02_fark": 0.0,
+    "V0_maliyet02_n_kapali": 1469,
+    "V1_maliyet0_en_buyuk_sapma": 0.0,
+    "V1_maliyet02_fark": 0.0,
+    "V1_maliyet02_n_kapali": 1469,
+    "V2_maliyet0_en_buyuk_sapma": 0.0,
+    "V2_maliyet02_fark": 0.0,
+    "V2_maliyet02_n_kapali": 1469
+   },
+   "gecti": true
+  },
+  "T5": {
+   "tahmin_satir": 225168,
+   "islem_C2_satir": 225168,
+   "tahmin_islem_C2_ile_ayni_boy": true,
+   "C1_sinama_islem": 67890,
+   "eslesen": 47564,
+   "pay": 0.700604,
+   "aciklama": "tahmin.parquet Ç387'nin C2 (YAKIN) işlemlerinin puanıdır (225.168 = islem_C2 satır sayısı); C1 işlemlerinin bir kısmı aynı sembol + sinyal gününü paylaşır.",
+   "gecti": false
+  },
+  "T6": {
+   "durum": "kos'ta hesaplanır (bilgi, kapı değil)"
+  },
+  "gecti": true,
+  "makine_kolu_C1": "DURDU (T5 < %99)",
+  "sure_sn": 1.9
+ },
+ "A": [
+  {
+   "yil": 2014,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1066.434689,
+    "p5": 925.408317,
+    "p95": 1234.851142
+   },
+   "kar_zarar": {
+    "ortanca": 66.434689,
+    "p5": -74.591683,
+    "p95": 234.851142
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 149.0,
+    "p5": 124.95,
+    "p95": 174.05
+   },
+   "acilan_islem": {
+    "ortanca": 159.0,
+    "p5": 134.0,
+    "p95": 184.0
+   },
+   "karli_islem": {
+    "ortanca": 94.0,
+    "p5": 74.0,
+    "p95": 114.0
+   },
+   "karli_pay": {
+    "ortanca": 0.627335,
+    "p5": 0.562433,
+    "p95": 0.682131
+   },
+   "karlarin_toplami": {
+    "ortanca": 394.554312,
+    "p5": 290.79045,
+    "p95": 529.560508
+   },
+   "zararlarin_toplami": {
+    "ortanca": -274.444684,
+    "p5": -359.098281,
+    "p95": -196.348801
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -35.085699,
+    "p5": -50.453902,
+    "p95": -21.833649
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 909.484454,
+    "p5": 808.841313,
+    "p95": 961.451851
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.998016,
+    "p5": 0.94004,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.246,
+   "hep_tut_dolar": 1099.293917
+  },
+  {
+   "yil": 2014,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1097.016918,
+    "p5": 956.313923,
+    "p95": 1285.013894
+   },
+   "kar_zarar": {
+    "ortanca": 97.016918,
+    "p5": -43.686077,
+    "p95": 285.013894
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 151.0,
+    "p5": 128.0,
+    "p95": 180.0
+   },
+   "acilan_islem": {
+    "ortanca": 161.0,
+    "p5": 137.0,
+    "p95": 191.0
+   },
+   "karli_islem": {
+    "ortanca": 100.0,
+    "p5": 79.0,
+    "p95": 123.05
+   },
+   "karli_pay": {
+    "ortanca": 0.657419,
+    "p5": 0.594373,
+    "p95": 0.70675
+   },
+   "karlarin_toplami": {
+    "ortanca": 419.846221,
+    "p5": 317.64303,
+    "p95": 572.978311
+   },
+   "zararlarin_toplami": {
+    "ortanca": -265.413918,
+    "p5": -350.760959,
+    "p95": -196.999754
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -36.172851,
+    "p5": -50.354611,
+    "p95": -22.166244
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 918.261224,
+    "p5": 829.265611,
+    "p95": 967.306659
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.998828,
+    "p5": 0.952262,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.13,
+   "hep_tut_dolar": 1099.293917
+  },
+  {
+   "yil": 2014,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1067.806765,
+    "p5": 925.408317,
+    "p95": 1235.504073
+   },
+   "kar_zarar": {
+    "ortanca": 67.806765,
+    "p5": -74.591683,
+    "p95": 235.504073
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 150.0,
+    "p5": 124.0,
+    "p95": 178.05
+   },
+   "acilan_islem": {
+    "ortanca": 160.0,
+    "p5": 134.0,
+    "p95": 189.05
+   },
+   "karli_islem": {
+    "ortanca": 94.0,
+    "p5": 74.0,
+    "p95": 117.0
+   },
+   "karli_pay": {
+    "ortanca": 0.627335,
+    "p5": 0.562433,
+    "p95": 0.681558
+   },
+   "karlarin_toplami": {
+    "ortanca": 394.263191,
+    "p5": 290.79045,
+    "p95": 535.152999
+   },
+   "zararlarin_toplami": {
+    "ortanca": -276.296239,
+    "p5": -359.098281,
+    "p95": -203.656663
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -35.085699,
+    "p5": -50.453902,
+    "p95": -22.297985
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 909.484454,
+    "p5": 808.841313,
+    "p95": 961.451851
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.996898,
+    "p5": 0.939206,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.248,
+   "hep_tut_dolar": 1099.293917
+  },
+  {
+   "yil": 2014,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1017.706863,
+    "p5": 877.007313,
+    "p95": 1177.1565
+   },
+   "kar_zarar": {
+    "ortanca": 17.706863,
+    "p5": -122.992687,
+    "p95": 177.1565
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 148.0,
+    "p5": 123.0,
+    "p95": 178.0
+   },
+   "acilan_islem": {
+    "ortanca": 158.0,
+    "p5": 132.0,
+    "p95": 188.0
+   },
+   "karli_islem": {
+    "ortanca": 87.0,
+    "p5": 68.0,
+    "p95": 109.0
+   },
+   "karli_pay": {
+    "ortanca": 0.591633,
+    "p5": 0.530528,
+    "p95": 0.647833
+   },
+   "karlarin_toplami": {
+    "ortanca": 363.230522,
+    "p5": 265.161939,
+    "p95": 506.009707
+   },
+   "zararlarin_toplami": {
+    "ortanca": -292.962842,
+    "p5": -367.869157,
+    "p95": -216.54679
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -34.857736,
+    "p5": -50.602838,
+    "p95": -22.060734
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 891.917033,
+    "p5": 785.376463,
+    "p95": 954.108817
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.990476,
+    "p5": 0.923393,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.422,
+   "hep_tut_dolar": 1099.293917
+  },
+  {
+   "yil": 2014,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1063.798559,
+    "p5": 925.408317,
+    "p95": 1245.686144
+   },
+   "kar_zarar": {
+    "ortanca": 63.798559,
+    "p5": -74.591683,
+    "p95": 245.686144
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 154.0,
+    "p5": 126.0,
+    "p95": 187.0
+   },
+   "acilan_islem": {
+    "ortanca": 164.0,
+    "p5": 136.0,
+    "p95": 199.0
+   },
+   "karli_islem": {
+    "ortanca": 96.0,
+    "p5": 74.95,
+    "p95": 122.05
+   },
+   "karli_pay": {
+    "ortanca": 0.627045,
+    "p5": 0.563624,
+    "p95": 0.681854
+   },
+   "karlarin_toplami": {
+    "ortanca": 401.687564,
+    "p5": 290.79045,
+    "p95": 567.205389
+   },
+   "zararlarin_toplami": {
+    "ortanca": -284.775078,
+    "p5": -362.745816,
+    "p95": -214.562324
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -36.435408,
+    "p5": -50.453902,
+    "p95": -22.404591
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 908.104999,
+    "p5": 805.485202,
+    "p95": 960.214867
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 13.0
+   },
+   "doluluk": {
+    "ortanca": 0.986003,
+    "p5": 0.93248,
+    "p95": 0.999603
+   },
+   "zararda_biten_tohum_payi": 0.258,
+   "hep_tut_dolar": 1099.293917
+  },
+  {
+   "yil": 2015,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 922.740119,
+    "p5": 780.723963,
+    "p95": 1061.317748
+   },
+   "kar_zarar": {
+    "ortanca": -77.259881,
+    "p5": -219.276037,
+    "p95": 61.317748
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 122.0,
+    "p5": 102.0,
+    "p95": 142.0
+   },
+   "acilan_islem": {
+    "ortanca": 132.0,
+    "p5": 111.0,
+    "p95": 152.0
+   },
+   "karli_islem": {
+    "ortanca": 73.0,
+    "p5": 58.0,
+    "p95": 89.0
+   },
+   "karli_pay": {
+    "ortanca": 0.6,
+    "p5": 0.538357,
+    "p95": 0.663944
+   },
+   "karlarin_toplami": {
+    "ortanca": 321.243764,
+    "p5": 233.203919,
+    "p95": 413.431368
+   },
+   "zararlarin_toplami": {
+    "ortanca": -281.5472,
+    "p5": -364.943406,
+    "p95": -204.728063
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -40.998741,
+    "p5": -60.408408,
+    "p95": -23.522397
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 875.605725,
+    "p5": 748.946097,
+    "p95": 973.782466
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.994444,
+    "p5": 0.959504,
+    "p95": 0.995635
+   },
+   "zararda_biten_tohum_payi": 0.816,
+   "hep_tut_dolar": 948.922209
+  },
+  {
+   "yil": 2015,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 949.796573,
+    "p5": 800.602749,
+    "p95": 1090.10045
+   },
+   "kar_zarar": {
+    "ortanca": -50.203427,
+    "p5": -199.397251,
+    "p95": 90.10045
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 122.0,
+    "p5": 102.0,
+    "p95": 142.0
+   },
+   "acilan_islem": {
+    "ortanca": 132.0,
+    "p5": 112.0,
+    "p95": 152.0
+   },
+   "karli_islem": {
+    "ortanca": 76.0,
+    "p5": 60.0,
+    "p95": 93.0
+   },
+   "karli_pay": {
+    "ortanca": 0.622047,
+    "p5": 0.558324,
+    "p95": 0.684951
+   },
+   "karlarin_toplami": {
+    "ortanca": 338.119097,
+    "p5": 246.238788,
+    "p95": 437.550561
+   },
+   "zararlarin_toplami": {
+    "ortanca": -276.23626,
+    "p5": -359.900422,
+    "p95": -199.250861
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -41.025641,
+    "p5": -60.329066,
+    "p95": -23.38538
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 894.626897,
+    "p5": 765.770924,
+    "p95": 981.993467
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.994444,
+    "p5": 0.947294,
+    "p95": 0.995635
+   },
+   "zararda_biten_tohum_payi": 0.752,
+   "hep_tut_dolar": 948.922209
+  },
+  {
+   "yil": 2015,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 925.539512,
+    "p5": 780.723963,
+    "p95": 1062.973798
+   },
+   "kar_zarar": {
+    "ortanca": -74.460488,
+    "p5": -219.276037,
+    "p95": 62.973798
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 122.0,
+    "p5": 102.0,
+    "p95": 142.0
+   },
+   "acilan_islem": {
+    "ortanca": 132.0,
+    "p5": 111.0,
+    "p95": 152.0
+   },
+   "karli_islem": {
+    "ortanca": 73.0,
+    "p5": 58.0,
+    "p95": 90.0
+   },
+   "karli_pay": {
+    "ortanca": 0.6,
+    "p5": 0.538357,
+    "p95": 0.6638
+   },
+   "karlarin_toplami": {
+    "ortanca": 321.243764,
+    "p5": 233.203919,
+    "p95": 420.639143
+   },
+   "zararlarin_toplami": {
+    "ortanca": -282.393498,
+    "p5": -364.116273,
+    "p95": -208.920411
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -40.998741,
+    "p5": -60.408408,
+    "p95": -23.538609
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 875.626348,
+    "p5": 748.946097,
+    "p95": 971.142279
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.993651,
+    "p5": 0.946418,
+    "p95": 0.995635
+   },
+   "zararda_biten_tohum_payi": 0.814,
+   "hep_tut_dolar": 948.922209
+  },
+  {
+   "yil": 2015,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 887.716651,
+    "p5": 743.304691,
+    "p95": 1023.258316
+   },
+   "kar_zarar": {
+    "ortanca": -112.283349,
+    "p5": -256.695309,
+    "p95": 23.258316
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 121.0,
+    "p5": 101.0,
+    "p95": 141.0
+   },
+   "acilan_islem": {
+    "ortanca": 131.0,
+    "p5": 110.0,
+    "p95": 150.0
+   },
+   "karli_islem": {
+    "ortanca": 67.0,
+    "p5": 52.0,
+    "p95": 83.0
+   },
+   "karli_pay": {
+    "ortanca": 0.555556,
+    "p5": 0.491055,
+    "p95": 0.619103
+   },
+   "karlarin_toplami": {
+    "ortanca": 297.296356,
+    "p5": 212.882412,
+    "p95": 387.583365
+   },
+   "zararlarin_toplami": {
+    "ortanca": -296.472575,
+    "p5": -379.649645,
+    "p95": -219.240094
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -41.1761,
+    "p5": -60.527421,
+    "p95": -23.442742
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 844.582396,
+    "p5": 723.350403,
+    "p95": 950.774233
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.982738,
+    "p5": 0.94123,
+    "p95": 0.995635
+   },
+   "zararda_biten_tohum_payi": 0.906,
+   "hep_tut_dolar": 948.922209
+  },
+  {
+   "yil": 2015,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 918.109539,
+    "p5": 772.070309,
+    "p95": 1038.365021
+   },
+   "kar_zarar": {
+    "ortanca": -81.890461,
+    "p5": -227.929691,
+    "p95": 38.365021
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 125.0,
+    "p5": 103.0,
+    "p95": 148.0
+   },
+   "acilan_islem": {
+    "ortanca": 135.0,
+    "p5": 112.0,
+    "p95": 158.05
+   },
+   "karli_islem": {
+    "ortanca": 74.0,
+    "p5": 58.0,
+    "p95": 92.05
+   },
+   "karli_pay": {
+    "ortanca": 0.596154,
+    "p5": 0.535078,
+    "p95": 0.661654
+   },
+   "karlarin_toplami": {
+    "ortanca": 326.148456,
+    "p5": 233.640208,
+    "p95": 433.706736
+   },
+   "zararlarin_toplami": {
+    "ortanca": -292.671369,
+    "p5": -382.809746,
+    "p95": -220.769959
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -41.609501,
+    "p5": -60.408408,
+    "p95": -23.522397
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 870.153421,
+    "p5": 745.554835,
+    "p95": 956.691228
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.963556,
+    "p5": 0.923106,
+    "p95": 0.994557
+   },
+   "zararda_biten_tohum_payi": 0.852,
+   "hep_tut_dolar": 948.922209
+  },
+  {
+   "yil": 2016,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1305.618343,
+    "p5": 1125.795038,
+    "p95": 1463.905417
+   },
+   "kar_zarar": {
+    "ortanca": 305.618343,
+    "p5": 125.795038,
+    "p95": 463.905417
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 171.0,
+    "p5": 147.0,
+    "p95": 195.0
+   },
+   "acilan_islem": {
+    "ortanca": 181.0,
+    "p5": 157.0,
+    "p95": 205.0
+   },
+   "karli_islem": {
+    "ortanca": 117.0,
+    "p5": 96.0,
+    "p95": 138.0
+   },
+   "karli_pay": {
+    "ortanca": 0.686527,
+    "p5": 0.628743,
+    "p95": 0.739144
+   },
+   "karlarin_toplami": {
+    "ortanca": 590.805135,
+    "p5": 467.81741,
+    "p95": 723.375475
+   },
+   "zararlarin_toplami": {
+    "ortanca": -235.199611,
+    "p5": -320.222142,
+    "p95": -162.987526
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -33.970609,
+    "p5": -50.263602,
+    "p95": -18.993857
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 895.807909,
+    "p5": 855.423808,
+    "p95": 923.558034
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.986905,
+    "p5": 0.980952,
+    "p95": 0.993254
+   },
+   "zararda_biten_tohum_payi": 0.002,
+   "hep_tut_dolar": 1247.134419
+  },
+  {
+   "yil": 2016,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1359.393109,
+    "p5": 1162.019049,
+    "p95": 1554.050403
+   },
+   "kar_zarar": {
+    "ortanca": 359.393109,
+    "p5": 162.019049,
+    "p95": 554.050403
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 184.0,
+    "p5": 153.0,
+    "p95": 212.0
+   },
+   "acilan_islem": {
+    "ortanca": 196.0,
+    "p5": 164.0,
+    "p95": 224.05
+   },
+   "karli_islem": {
+    "ortanca": 132.0,
+    "p5": 104.0,
+    "p95": 157.0
+   },
+   "karli_pay": {
+    "ortanca": 0.716881,
+    "p5": 0.65603,
+    "p95": 0.764706
+   },
+   "karlarin_toplami": {
+    "ortanca": 655.435282,
+    "p5": 504.190198,
+    "p95": 820.600782
+   },
+   "zararlarin_toplami": {
+    "ortanca": -239.76056,
+    "p5": -321.421391,
+    "p95": -167.464719
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -33.838285,
+    "p5": -51.777779,
+    "p95": -21.157259
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 896.695584,
+    "p5": 856.026765,
+    "p95": 923.941095
+   },
+   "D": {
+    "ortanca": 200.0,
+    "p5": 100.0,
+    "p95": 300.0
+   },
+   "N": {
+    "ortanca": 12.0,
+    "p5": 11.0,
+    "p95": 13.0
+   },
+   "doluluk": {
+    "ortanca": 0.985916,
+    "p5": 0.972808,
+    "p95": 0.992539
+   },
+   "zararda_biten_tohum_payi": 0.0,
+   "hep_tut_dolar": 1247.134419
+  },
+  {
+   "yil": 2016,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1322.350514,
+    "p5": 1127.676946,
+    "p95": 1500.870981
+   },
+   "kar_zarar": {
+    "ortanca": 322.350514,
+    "p5": 127.676946,
+    "p95": 500.870981
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 183.0,
+    "p5": 152.0,
+    "p95": 213.0
+   },
+   "acilan_islem": {
+    "ortanca": 194.5,
+    "p5": 162.95,
+    "p95": 225.0
+   },
+   "karli_islem": {
+    "ortanca": 125.0,
+    "p5": 100.95,
+    "p95": 149.05
+   },
+   "karli_pay": {
+    "ortanca": 0.68548,
+    "p5": 0.631822,
+    "p95": 0.735166
+   },
+   "karlarin_toplami": {
+    "ortanca": 624.166462,
+    "p5": 476.373559,
+    "p95": 775.545311
+   },
+   "zararlarin_toplami": {
+    "ortanca": -249.047873,
+    "p5": -335.571148,
+    "p95": -176.86208
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -33.970609,
+    "p5": -51.874224,
+    "p95": -21.261059
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 895.807909,
+    "p5": 855.423808,
+    "p95": 923.558034
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 100.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 11.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.985564,
+    "p5": 0.970989,
+    "p95": 0.991921
+   },
+   "zararda_biten_tohum_payi": 0.002,
+   "hep_tut_dolar": 1247.134419
+  },
+  {
+   "yil": 2016,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1260.238384,
+    "p5": 1078.588151,
+    "p95": 1424.991043
+   },
+   "kar_zarar": {
+    "ortanca": 260.238384,
+    "p5": 78.588151,
+    "p95": 424.991043
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 179.0,
+    "p5": 149.95,
+    "p95": 208.0
+   },
+   "acilan_islem": {
+    "ortanca": 190.0,
+    "p5": 160.0,
+    "p95": 219.05
+   },
+   "karli_islem": {
+    "ortanca": 117.0,
+    "p5": 94.95,
+    "p95": 140.0
+   },
+   "karli_pay": {
+    "ortanca": 0.653732,
+    "p5": 0.59792,
+    "p95": 0.704173
+   },
+   "karlarin_toplami": {
+    "ortanca": 578.953727,
+    "p5": 437.203626,
+    "p95": 723.040787
+   },
+   "zararlarin_toplami": {
+    "ortanca": -262.062372,
+    "p5": -345.557211,
+    "p95": -189.359427
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -34.169094,
+    "p5": -52.01889,
+    "p95": -21.17378
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 894.387759,
+    "p5": 852.745879,
+    "p95": 922.456985
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.984127,
+    "p5": 0.965985,
+    "p95": 0.992083
+   },
+   "zararda_biten_tohum_payi": 0.008,
+   "hep_tut_dolar": 1247.134419
+  },
+  {
+   "yil": 2016,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1348.305018,
+    "p5": 1143.90549,
+    "p95": 1545.699949
+   },
+   "kar_zarar": {
+    "ortanca": 348.305018,
+    "p5": 143.90549,
+    "p95": 545.699949
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 203.0,
+    "p5": 165.0,
+    "p95": 243.0
+   },
+   "acilan_islem": {
+    "ortanca": 216.5,
+    "p5": 177.0,
+    "p95": 258.0
+   },
+   "karli_islem": {
+    "ortanca": 139.5,
+    "p5": 108.0,
+    "p95": 171.05
+   },
+   "karli_pay": {
+    "ortanca": 0.686425,
+    "p5": 0.628396,
+    "p95": 0.734703
+   },
+   "karlarin_toplami": {
+    "ortanca": 686.481449,
+    "p5": 500.591951,
+    "p95": 880.557564
+   },
+   "zararlarin_toplami": {
+    "ortanca": -274.75951,
+    "p5": -364.711246,
+    "p95": -203.508363
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -33.970609,
+    "p5": -53.094001,
+    "p95": -22.472063
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 895.807909,
+    "p5": 855.423808,
+    "p95": 923.558034
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 14.0,
+    "p5": 12.0,
+    "p95": 16.0
+   },
+   "doluluk": {
+    "ortanca": 0.982616,
+    "p5": 0.964759,
+    "p95": 0.989664
+   },
+   "zararda_biten_tohum_payi": 0.004,
+   "hep_tut_dolar": 1247.134419
+  },
+  {
+   "yil": 2017,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1145.031511,
+    "p5": 979.613946,
+    "p95": 1349.63698
+   },
+   "kar_zarar": {
+    "ortanca": 145.031511,
+    "p5": -20.386054,
+    "p95": 349.63698
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 157.0,
+    "p5": 133.0,
+    "p95": 181.0
+   },
+   "acilan_islem": {
+    "ortanca": 167.0,
+    "p5": 143.0,
+    "p95": 191.0
+   },
+   "karli_islem": {
+    "ortanca": 104.0,
+    "p5": 84.0,
+    "p95": 125.0
+   },
+   "karli_pay": {
+    "ortanca": 0.66246,
+    "p5": 0.605147,
+    "p95": 0.718186
+   },
+   "karlarin_toplami": {
+    "ortanca": 440.138561,
+    "p5": 326.538899,
+    "p95": 602.116249
+   },
+   "zararlarin_toplami": {
+    "ortanca": -256.46215,
+    "p5": -351.562656,
+    "p95": -189.85384
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -36.152704,
+    "p5": -92.093572,
+    "p95": -18.66236
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 973.843282,
+    "p5": 875.976598,
+    "p95": 1005.821574
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 1.0,
+    "p5": 0.969323,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.078,
+   "hep_tut_dolar": 1215.815239
+  },
+  {
+   "yil": 2017,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1180.218402,
+    "p5": 1011.103999,
+    "p95": 1392.499597
+   },
+   "kar_zarar": {
+    "ortanca": 180.218402,
+    "p5": 11.103999,
+    "p95": 392.499597
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 159.0,
+    "p5": 135.95,
+    "p95": 187.0
+   },
+   "acilan_islem": {
+    "ortanca": 170.0,
+    "p5": 145.0,
+    "p95": 198.0
+   },
+   "karli_islem": {
+    "ortanca": 110.0,
+    "p5": 87.0,
+    "p95": 133.0
+   },
+   "karli_pay": {
+    "ortanca": 0.6875,
+    "p5": 0.624964,
+    "p95": 0.740741
+   },
+   "karlarin_toplami": {
+    "ortanca": 470.457576,
+    "p5": 351.930494,
+    "p95": 655.925417
+   },
+   "zararlarin_toplami": {
+    "ortanca": -252.081384,
+    "p5": -346.481476,
+    "p95": -184.863147
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -36.530138,
+    "p5": -92.077728,
+    "p95": -19.228559
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 982.738436,
+    "p5": 889.889913,
+    "p95": 1006.790065
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.998805,
+    "p5": 0.972075,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.042,
+   "hep_tut_dolar": 1215.815239
+  },
+  {
+   "yil": 2017,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1147.072751,
+    "p5": 981.005393,
+    "p95": 1354.822561
+   },
+   "kar_zarar": {
+    "ortanca": 147.072751,
+    "p5": -18.994607,
+    "p95": 354.822561
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 158.5,
+    "p5": 133.95,
+    "p95": 184.0
+   },
+   "acilan_islem": {
+    "ortanca": 169.0,
+    "p5": 143.0,
+    "p95": 195.05
+   },
+   "karli_islem": {
+    "ortanca": 106.0,
+    "p5": 84.0,
+    "p95": 127.0
+   },
+   "karli_pay": {
+    "ortanca": 0.662824,
+    "p5": 0.605147,
+    "p95": 0.717963
+   },
+   "karlarin_toplami": {
+    "ortanca": 443.184275,
+    "p5": 326.538899,
+    "p95": 613.249168
+   },
+   "zararlarin_toplami": {
+    "ortanca": -258.873065,
+    "p5": -351.810972,
+    "p95": -191.842263
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -36.152704,
+    "p5": -92.093572,
+    "p95": -18.704004
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 973.931429,
+    "p5": 875.976598,
+    "p95": 1005.807454
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.998913,
+    "p5": 0.964044,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.076,
+   "hep_tut_dolar": 1215.815239
+  },
+  {
+   "yil": 2017,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1096.867242,
+    "p5": 939.080253,
+    "p95": 1301.779676
+   },
+   "kar_zarar": {
+    "ortanca": 96.867242,
+    "p5": -60.919747,
+    "p95": 301.779676
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 157.0,
+    "p5": 132.95,
+    "p95": 182.05
+   },
+   "acilan_islem": {
+    "ortanca": 168.0,
+    "p5": 141.0,
+    "p95": 193.0
+   },
+   "karli_islem": {
+    "ortanca": 98.0,
+    "p5": 78.95,
+    "p95": 119.0
+   },
+   "karli_pay": {
+    "ortanca": 0.625,
+    "p5": 0.559985,
+    "p95": 0.676708
+   },
+   "karlarin_toplami": {
+    "ortanca": 405.098875,
+    "p5": 301.278403,
+    "p95": 572.801676
+   },
+   "zararlarin_toplami": {
+    "ortanca": -274.166966,
+    "p5": -363.679262,
+    "p95": -205.795974
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -36.34463,
+    "p5": -92.117339,
+    "p95": -19.632416
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 960.205409,
+    "p5": 856.989281,
+    "p95": 1004.890148
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.998406,
+    "p5": 0.947945,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.156,
+   "hep_tut_dolar": 1215.815239
+  },
+  {
+   "yil": 2017,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1155.691717,
+    "p5": 977.478961,
+    "p95": 1384.888396
+   },
+   "kar_zarar": {
+    "ortanca": 155.691717,
+    "p5": -22.521039,
+    "p95": 384.888396
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 167.0,
+    "p5": 134.95,
+    "p95": 199.05
+   },
+   "acilan_islem": {
+    "ortanca": 178.0,
+    "p5": 144.0,
+    "p95": 212.05
+   },
+   "karli_islem": {
+    "ortanca": 111.0,
+    "p5": 85.0,
+    "p95": 138.0
+   },
+   "karli_pay": {
+    "ortanca": 0.665808,
+    "p5": 0.606327,
+    "p95": 0.715221
+   },
+   "karlarin_toplami": {
+    "ortanca": 461.582938,
+    "p5": 326.538899,
+    "p95": 683.857417
+   },
+   "zararlarin_toplami": {
+    "ortanca": -274.494074,
+    "p5": -363.89405,
+    "p95": -209.710276
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -36.679236,
+    "p5": -92.093572,
+    "p95": -19.439473
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 972.228491,
+    "p5": 873.733128,
+    "p95": 1005.979781
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 12.0,
+    "p5": 10.0,
+    "p95": 14.0
+   },
+   "doluluk": {
+    "ortanca": 0.990538,
+    "p5": 0.95138,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.076,
+   "hep_tut_dolar": 1215.815239
+  },
+  {
+   "yil": 2018,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 954.52249,
+    "p5": 748.728076,
+    "p95": 1300.995886
+   },
+   "kar_zarar": {
+    "ortanca": -45.47751,
+    "p5": -251.271924,
+    "p95": 300.995886
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 139.0,
+    "p5": 120.0,
+    "p95": 162.0
+   },
+   "acilan_islem": {
+    "ortanca": 149.0,
+    "p5": 129.0,
+    "p95": 172.0
+   },
+   "karli_islem": {
+    "ortanca": 88.0,
+    "p5": 71.95,
+    "p95": 107.0
+   },
+   "karli_pay": {
+    "ortanca": 0.633831,
+    "p5": 0.571378,
+    "p95": 0.686614
+   },
+   "karlarin_toplami": {
+    "ortanca": 431.719558,
+    "p5": 298.900503,
+    "p95": 757.665535
+   },
+   "zararlarin_toplami": {
+    "ortanca": -300.195233,
+    "p5": -412.123475,
+    "p95": -216.591305
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -34.303258,
+    "p5": -76.407111,
+    "p95": -21.482142
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 900.62689,
+    "p5": 712.321577,
+    "p95": 1001.382874
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.998008,
+    "p5": 0.960558,
+    "p95": 0.998008
+   },
+   "zararda_biten_tohum_payi": 0.618,
+   "hep_tut_dolar": 903.321714
+  },
+  {
+   "yil": 2018,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 972.827145,
+    "p5": 763.817954,
+    "p95": 1320.492766
+   },
+   "kar_zarar": {
+    "ortanca": -27.172855,
+    "p5": -236.182046,
+    "p95": 320.492766
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 144.0,
+    "p5": 122.0,
+    "p95": 176.05
+   },
+   "acilan_islem": {
+    "ortanca": 154.0,
+    "p5": 131.0,
+    "p95": 187.05
+   },
+   "karli_islem": {
+    "ortanca": 93.0,
+    "p5": 73.95,
+    "p95": 119.0
+   },
+   "karli_pay": {
+    "ortanca": 0.648118,
+    "p5": 0.588705,
+    "p95": 0.702166
+   },
+   "karlarin_toplami": {
+    "ortanca": 455.615731,
+    "p5": 320.028582,
+    "p95": 842.889558
+   },
+   "zararlarin_toplami": {
+    "ortanca": -306.125373,
+    "p5": -409.126526,
+    "p95": -223.047746
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -34.171602,
+    "p5": -76.359831,
+    "p95": -22.201334
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 917.090736,
+    "p5": 731.251497,
+    "p95": 1001.382874
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 300.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 13.0
+   },
+   "doluluk": {
+    "ortanca": 0.994356,
+    "p5": 0.958964,
+    "p95": 0.998008
+   },
+   "zararda_biten_tohum_payi": 0.58,
+   "hep_tut_dolar": 903.321714
+  },
+  {
+   "yil": 2018,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 951.145032,
+    "p5": 748.728076,
+    "p95": 1287.957535
+   },
+   "kar_zarar": {
+    "ortanca": -48.854968,
+    "p5": -251.271924,
+    "p95": 287.957535
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 143.0,
+    "p5": 121.95,
+    "p95": 175.0
+   },
+   "acilan_islem": {
+    "ortanca": 153.0,
+    "p5": 131.0,
+    "p95": 186.05
+   },
+   "karli_islem": {
+    "ortanca": 91.0,
+    "p5": 72.95,
+    "p95": 115.0
+   },
+   "karli_pay": {
+    "ortanca": 0.633308,
+    "p5": 0.571429,
+    "p95": 0.690158
+   },
+   "karlarin_toplami": {
+    "ortanca": 431.049781,
+    "p5": 298.900503,
+    "p95": 815.37712
+   },
+   "zararlarin_toplami": {
+    "ortanca": -312.897148,
+    "p5": -416.75083,
+    "p95": -228.226448
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -34.303258,
+    "p5": -76.407111,
+    "p95": -22.356932
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 898.65227,
+    "p5": 712.321577,
+    "p95": 1000.781205
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.992461,
+    "p5": 0.954183,
+    "p95": 0.998008
+   },
+   "zararda_biten_tohum_payi": 0.64,
+   "hep_tut_dolar": 903.321714
+  },
+  {
+   "yil": 2018,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 899.196857,
+    "p5": 713.10395,
+    "p95": 1213.546585
+   },
+   "kar_zarar": {
+    "ortanca": -100.803143,
+    "p5": -286.89605,
+    "p95": 213.546585
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 141.0,
+    "p5": 117.95,
+    "p95": 169.0
+   },
+   "acilan_islem": {
+    "ortanca": 151.0,
+    "p5": 127.0,
+    "p95": 179.0
+   },
+   "karli_islem": {
+    "ortanca": 84.0,
+    "p5": 68.0,
+    "p95": 105.0
+   },
+   "karli_pay": {
+    "ortanca": 0.596206,
+    "p5": 0.533254,
+    "p95": 0.65873
+   },
+   "karlarin_toplami": {
+    "ortanca": 389.189335,
+    "p5": 273.546072,
+    "p95": 757.790731
+   },
+   "zararlarin_toplami": {
+    "ortanca": -323.954214,
+    "p5": -421.074275,
+    "p95": -240.757911
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -34.500744,
+    "p5": -76.478031,
+    "p95": -22.587193
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 848.862833,
+    "p5": 677.244311,
+    "p95": 996.930725
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.992696,
+    "p5": 0.940342,
+    "p95": 0.99761
+   },
+   "zararda_biten_tohum_payi": 0.778,
+   "hep_tut_dolar": 903.321714
+  },
+  {
+   "yil": 2018,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 938.570778,
+    "p5": 747.373316,
+    "p95": 1249.711674
+   },
+   "kar_zarar": {
+    "ortanca": -61.429222,
+    "p5": -252.626684,
+    "p95": 249.711674
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 152.0,
+    "p5": 123.95,
+    "p95": 204.05
+   },
+   "acilan_islem": {
+    "ortanca": 163.0,
+    "p5": 133.0,
+    "p95": 217.1
+   },
+   "karli_islem": {
+    "ortanca": 97.0,
+    "p5": 73.0,
+    "p95": 131.0
+   },
+   "karli_pay": {
+    "ortanca": 0.629852,
+    "p5": 0.572662,
+    "p95": 0.686689
+   },
+   "karlarin_toplami": {
+    "ortanca": 454.66658,
+    "p5": 305.476199,
+    "p95": 909.298816
+   },
+   "zararlarin_toplami": {
+    "ortanca": -337.671156,
+    "p5": -461.899581,
+    "p95": -240.080224
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -34.394708,
+    "p5": -76.407111,
+    "p95": -22.929013
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 884.553379,
+    "p5": 706.02546,
+    "p95": 999.850268
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 12.0,
+    "p5": 10.0,
+    "p95": 15.05
+   },
+   "doluluk": {
+    "ortanca": 0.98247,
+    "p5": 0.946197,
+    "p95": 0.998008
+   },
+   "zararda_biten_tohum_payi": 0.676,
+   "hep_tut_dolar": 903.321714
+  },
+  {
+   "yil": 2019,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1240.326364,
+    "p5": 1052.118751,
+    "p95": 1436.600537
+   },
+   "kar_zarar": {
+    "ortanca": 240.326364,
+    "p5": 52.118751,
+    "p95": 436.600537
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 155.0,
+    "p5": 134.95,
+    "p95": 176.05
+   },
+   "acilan_islem": {
+    "ortanca": 165.0,
+    "p5": 144.0,
+    "p95": 186.05
+   },
+   "karli_islem": {
+    "ortanca": 103.0,
+    "p5": 85.0,
+    "p95": 121.0
+   },
+   "karli_pay": {
+    "ortanca": 0.666667,
+    "p5": 0.610185,
+    "p95": 0.720047
+   },
+   "karlarin_toplami": {
+    "ortanca": 636.510162,
+    "p5": 519.452093,
+    "p95": 759.849164
+   },
+   "zararlarin_toplami": {
+    "ortanca": -377.500077,
+    "p5": -505.184616,
+    "p95": -278.89014
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -57.866186,
+    "p5": -87.036655,
+    "p95": -27.874804
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 1035.42503,
+    "p5": 927.724251,
+    "p95": 1035.42503
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.998016,
+    "p5": 0.996429,
+    "p95": 0.99881
+   },
+   "zararda_biten_tohum_payi": 0.022,
+   "hep_tut_dolar": 1304.628237
+  },
+  {
+   "yil": 2019,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1277.003801,
+    "p5": 1072.778201,
+    "p95": 1492.981967
+   },
+   "kar_zarar": {
+    "ortanca": 277.003801,
+    "p5": 72.778201,
+    "p95": 492.981967
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 166.0,
+    "p5": 139.0,
+    "p95": 192.05
+   },
+   "acilan_islem": {
+    "ortanca": 177.0,
+    "p5": 149.0,
+    "p95": 204.0
+   },
+   "karli_islem": {
+    "ortanca": 115.0,
+    "p5": 91.0,
+    "p95": 137.0
+   },
+   "karli_pay": {
+    "ortanca": 0.684544,
+    "p5": 0.624203,
+    "p95": 0.734463
+   },
+   "karlarin_toplami": {
+    "ortanca": 695.17454,
+    "p5": 547.65465,
+    "p95": 847.840851
+   },
+   "zararlarin_toplami": {
+    "ortanca": -394.284308,
+    "p5": -521.193939,
+    "p95": -296.243749
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -59.898477,
+    "p5": -87.010676,
+    "p95": -29.290613
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 1035.42503,
+    "p5": 927.996702,
+    "p95": 1035.42503
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 100.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 11.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.988561,
+    "p5": 0.927237,
+    "p95": 0.998415
+   },
+   "zararda_biten_tohum_payi": 0.018,
+   "hep_tut_dolar": 1304.628237
+  },
+  {
+   "yil": 2019,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1241.354367,
+    "p5": 1048.168623,
+    "p95": 1442.021433
+   },
+   "kar_zarar": {
+    "ortanca": 241.354367,
+    "p5": 48.168623,
+    "p95": 442.021433
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 165.0,
+    "p5": 139.95,
+    "p95": 190.0
+   },
+   "acilan_islem": {
+    "ortanca": 175.5,
+    "p5": 149.0,
+    "p95": 202.0
+   },
+   "karli_islem": {
+    "ortanca": 110.0,
+    "p5": 87.0,
+    "p95": 131.0
+   },
+   "karli_pay": {
+    "ortanca": 0.66482,
+    "p5": 0.609411,
+    "p95": 0.716922
+   },
+   "karlarin_toplami": {
+    "ortanca": 666.433575,
+    "p5": 519.79977,
+    "p95": 811.46756
+   },
+   "zararlarin_toplami": {
+    "ortanca": -402.140639,
+    "p5": -509.174423,
+    "p95": -305.042288
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -59.97868,
+    "p5": -87.036655,
+    "p95": -30.68566
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 1035.42503,
+    "p5": 917.841375,
+    "p95": 1035.42503
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 100.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 11.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.98465,
+    "p5": 0.912139,
+    "p95": 0.998413
+   },
+   "zararda_biten_tohum_payi": 0.026,
+   "hep_tut_dolar": 1304.628237
+  },
+  {
+   "yil": 2019,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1194.867226,
+    "p5": 989.871923,
+    "p95": 1397.423047
+   },
+   "kar_zarar": {
+    "ortanca": 194.867226,
+    "p5": -10.128077,
+    "p95": 397.423047
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 162.0,
+    "p5": 136.0,
+    "p95": 188.0
+   },
+   "acilan_islem": {
+    "ortanca": 173.0,
+    "p5": 145.0,
+    "p95": 199.0
+   },
+   "karli_islem": {
+    "ortanca": 103.0,
+    "p5": 81.95,
+    "p95": 125.0
+   },
+   "karli_pay": {
+    "ortanca": 0.633338,
+    "p5": 0.576118,
+    "p95": 0.688195
+   },
+   "karlarin_toplami": {
+    "ortanca": 619.518467,
+    "p5": 481.456695,
+    "p95": 779.548334
+   },
+   "zararlarin_toplami": {
+    "ortanca": -412.013781,
+    "p5": -528.271403,
+    "p95": -313.991597
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -60.098984,
+    "p5": -87.075623,
+    "p95": -29.528822
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 1028.824134,
+    "p5": 894.022152,
+    "p95": 1035.42503
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.975685,
+    "p5": 0.900579,
+    "p95": 0.998413
+   },
+   "zararda_biten_tohum_payi": 0.062,
+   "hep_tut_dolar": 1304.628237
+  },
+  {
+   "yil": 2019,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1246.772279,
+    "p5": 1023.916191,
+    "p95": 1454.621305
+   },
+   "kar_zarar": {
+    "ortanca": 246.772279,
+    "p5": 23.916191,
+    "p95": 454.621305
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 183.0,
+    "p5": 151.95,
+    "p95": 214.05
+   },
+   "acilan_islem": {
+    "ortanca": 195.0,
+    "p5": 162.0,
+    "p95": 228.0
+   },
+   "karli_islem": {
+    "ortanca": 121.0,
+    "p5": 95.0,
+    "p95": 149.05
+   },
+   "karli_pay": {
+    "ortanca": 0.661196,
+    "p5": 0.608222,
+    "p95": 0.710911
+   },
+   "karlarin_toplami": {
+    "ortanca": 717.778011,
+    "p5": 554.262845,
+    "p95": 905.955932
+   },
+   "zararlarin_toplami": {
+    "ortanca": -451.228324,
+    "p5": -575.632523,
+    "p95": -353.45939
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -65.235111,
+    "p5": -87.036655,
+    "p95": -30.941628
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 1035.42503,
+    "p5": 891.572199,
+    "p95": 1035.42503
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 13.0,
+    "p5": 12.0,
+    "p95": 15.0
+   },
+   "doluluk": {
+    "ortanca": 0.966715,
+    "p5": 0.910058,
+    "p95": 0.995856
+   },
+   "zararda_biten_tohum_payi": 0.038,
+   "hep_tut_dolar": 1304.628237
+  },
+  {
+   "yil": 2020,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1345.866636,
+    "p5": 1054.792249,
+    "p95": 1635.037339
+   },
+   "kar_zarar": {
+    "ortanca": 345.866636,
+    "p5": 54.792249,
+    "p95": 635.037339
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 154.0,
+    "p5": 132.0,
+    "p95": 175.0
+   },
+   "acilan_islem": {
+    "ortanca": 164.0,
+    "p5": 142.0,
+    "p95": 185.0
+   },
+   "karli_islem": {
+    "ortanca": 102.0,
+    "p5": 84.0,
+    "p95": 120.0
+   },
+   "karli_pay": {
+    "ortanca": 0.666667,
+    "p5": 0.608683,
+    "p95": 0.719321
+   },
+   "karlarin_toplami": {
+    "ortanca": 863.29244,
+    "p5": 613.8213,
+    "p95": 1108.364673
+   },
+   "zararlarin_toplami": {
+    "ortanca": -487.377108,
+    "p5": -598.51867,
+    "p95": -381.925947
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -57.165596,
+    "p5": -80.04,
+    "p95": -39.900863
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 603.797369,
+    "p5": 503.928202,
+    "p95": 711.473014
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.967589,
+    "p5": 0.907411,
+    "p95": 0.987747
+   },
+   "zararda_biten_tohum_payi": 0.018,
+   "hep_tut_dolar": 1380.722517
+  },
+  {
+   "yil": 2020,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1404.317926,
+    "p5": 1088.965653,
+    "p95": 1769.293128
+   },
+   "kar_zarar": {
+    "ortanca": 404.317926,
+    "p5": 88.965653,
+    "p95": 769.293128
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 162.0,
+    "p5": 133.0,
+    "p95": 191.0
+   },
+   "acilan_islem": {
+    "ortanca": 174.0,
+    "p5": 144.0,
+    "p95": 204.0
+   },
+   "karli_islem": {
+    "ortanca": 109.5,
+    "p5": 87.0,
+    "p95": 134.0
+   },
+   "karli_pay": {
+    "ortanca": 0.678788,
+    "p5": 0.620655,
+    "p95": 0.725365
+   },
+   "karlarin_toplami": {
+    "ortanca": 919.052374,
+    "p5": 650.806079,
+    "p95": 1281.778538
+   },
+   "zararlarin_toplami": {
+    "ortanca": -492.552811,
+    "p5": -602.431565,
+    "p95": -395.85039
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -57.503547,
+    "p5": -80.0,
+    "p95": -40.021443
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 607.50279,
+    "p5": 510.154285,
+    "p95": 717.374869
+   },
+   "D": {
+    "ortanca": 200.0,
+    "p5": 0.0,
+    "p95": 400.0
+   },
+   "N": {
+    "ortanca": 12.0,
+    "p5": 10.0,
+    "p95": 14.0
+   },
+   "doluluk": {
+    "ortanca": 0.966469,
+    "p5": 0.916996,
+    "p95": 0.988364
+   },
+   "zararda_biten_tohum_payi": 0.008,
+   "hep_tut_dolar": 1380.722517
+  },
+  {
+   "yil": 2020,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1363.290064,
+    "p5": 1054.792249,
+    "p95": 1724.41707
+   },
+   "kar_zarar": {
+    "ortanca": 363.290064,
+    "p5": 54.792249,
+    "p95": 724.41707
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 161.0,
+    "p5": 133.0,
+    "p95": 189.05
+   },
+   "acilan_islem": {
+    "ortanca": 173.0,
+    "p5": 143.95,
+    "p95": 202.05
+   },
+   "karli_islem": {
+    "ortanca": 107.0,
+    "p5": 84.0,
+    "p95": 130.0
+   },
+   "karli_pay": {
+    "ortanca": 0.666667,
+    "p5": 0.608653,
+    "p95": 0.718391
+   },
+   "karlarin_toplami": {
+    "ortanca": 896.508536,
+    "p5": 613.8213,
+    "p95": 1211.597632
+   },
+   "zararlarin_toplami": {
+    "ortanca": -499.661795,
+    "p5": -610.307834,
+    "p95": -398.675875
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -57.165596,
+    "p5": -80.04,
+    "p95": -40.004199
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 603.797369,
+    "p5": 503.928202,
+    "p95": 711.473014
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 300.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 13.0
+   },
+   "doluluk": {
+    "ortanca": 0.964822,
+    "p5": 0.905514,
+    "p95": 0.985877
+   },
+   "zararda_biten_tohum_payi": 0.018,
+   "hep_tut_dolar": 1380.722517
+  },
+  {
+   "yil": 2020,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1306.609348,
+    "p5": 1003.769222,
+    "p95": 1627.491745
+   },
+   "kar_zarar": {
+    "ortanca": 306.609348,
+    "p5": 3.769222,
+    "p95": 627.491745
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 158.0,
+    "p5": 129.95,
+    "p95": 186.0
+   },
+   "acilan_islem": {
+    "ortanca": 169.0,
+    "p5": 139.0,
+    "p95": 198.05
+   },
+   "karli_islem": {
+    "ortanca": 101.0,
+    "p5": 79.0,
+    "p95": 124.0
+   },
+   "karli_pay": {
+    "ortanca": 0.643334,
+    "p5": 0.582634,
+    "p95": 0.695667
+   },
+   "karlarin_toplami": {
+    "ortanca": 847.060604,
+    "p5": 566.824982,
+    "p95": 1136.296041
+   },
+   "zararlarin_toplami": {
+    "ortanca": -509.240457,
+    "p5": -621.05974,
+    "p95": -413.801667
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -58.222765,
+    "p5": -81.079318,
+    "p95": -40.081522
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 597.668874,
+    "p5": 504.587459,
+    "p95": 702.432756
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 300.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 13.0
+   },
+   "doluluk": {
+    "ortanca": 0.961265,
+    "p5": 0.891114,
+    "p95": 0.983024
+   },
+   "zararda_biten_tohum_payi": 0.048,
+   "hep_tut_dolar": 1380.722517
+  },
+  {
+   "yil": 2020,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1403.362736,
+    "p5": 1053.155284,
+    "p95": 1812.011748
+   },
+   "kar_zarar": {
+    "ortanca": 403.362736,
+    "p5": 53.155284,
+    "p95": 812.011748
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 173.0,
+    "p5": 134.0,
+    "p95": 214.1
+   },
+   "acilan_islem": {
+    "ortanca": 187.0,
+    "p5": 145.0,
+    "p95": 233.0
+   },
+   "karli_islem": {
+    "ortanca": 114.0,
+    "p5": 84.95,
+    "p95": 151.0
+   },
+   "karli_pay": {
+    "ortanca": 0.666667,
+    "p5": 0.60937,
+    "p95": 0.716532
+   },
+   "karlarin_toplami": {
+    "ortanca": 954.942306,
+    "p5": 617.527161,
+    "p95": 1345.876436
+   },
+   "zararlarin_toplami": {
+    "ortanca": -517.459614,
+    "p5": -624.970317,
+    "p95": -424.307358
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -57.377068,
+    "p5": -80.04,
+    "p95": -40.147095
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 603.619721,
+    "p5": 503.928202,
+    "p95": 705.970311
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 14.0,
+    "p5": 11.0,
+    "p95": 18.0
+   },
+   "doluluk": {
+    "ortanca": 0.961806,
+    "p5": 0.902749,
+    "p95": 0.984049
+   },
+   "zararda_biten_tohum_payi": 0.018,
+   "hep_tut_dolar": 1380.722517
+  },
+  {
+   "yil": 2021,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1160.182586,
+    "p5": 941.766027,
+    "p95": 1392.655531
+   },
+   "kar_zarar": {
+    "ortanca": 160.182586,
+    "p5": -58.233973,
+    "p95": 392.655531
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 148.5,
+    "p5": 128.0,
+    "p95": 172.05
+   },
+   "acilan_islem": {
+    "ortanca": 158.5,
+    "p5": 138.0,
+    "p95": 182.05
+   },
+   "karli_islem": {
+    "ortanca": 95.0,
+    "p5": 76.0,
+    "p95": 115.0
+   },
+   "karli_pay": {
+    "ortanca": 0.636364,
+    "p5": 0.574578,
+    "p95": 0.690979
+   },
+   "karlarin_toplami": {
+    "ortanca": 599.82619,
+    "p5": 439.333869,
+    "p95": 773.273772
+   },
+   "zararlarin_toplami": {
+    "ortanca": -335.401229,
+    "p5": -444.776726,
+    "p95": -243.501294
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -40.868899,
+    "p5": -65.102255,
+    "p95": -25.242781
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 977.093795,
+    "p5": 890.166718,
+    "p95": 989.3494
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 1.0,
+    "p5": 0.997619,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.118,
+   "hep_tut_dolar": 1258.806477
+  },
+  {
+   "yil": 2021,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1188.792302,
+    "p5": 956.18214,
+    "p95": 1450.075148
+   },
+   "kar_zarar": {
+    "ortanca": 188.792302,
+    "p5": -43.81786,
+    "p95": 450.075148
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 159.5,
+    "p5": 130.0,
+    "p95": 190.05
+   },
+   "acilan_islem": {
+    "ortanca": 170.0,
+    "p5": 140.0,
+    "p95": 201.05
+   },
+   "karli_islem": {
+    "ortanca": 104.0,
+    "p5": 81.95,
+    "p95": 130.0
+   },
+   "karli_pay": {
+    "ortanca": 0.654071,
+    "p5": 0.597206,
+    "p95": 0.704819
+   },
+   "karlarin_toplami": {
+    "ortanca": 653.422772,
+    "p5": 464.612872,
+    "p95": 885.087431
+   },
+   "zararlarin_toplami": {
+    "ortanca": -349.408174,
+    "p5": -453.507968,
+    "p95": -263.665095
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -41.275424,
+    "p5": -65.032319,
+    "p95": -26.962455
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 977.694171,
+    "p5": 911.389471,
+    "p95": 989.599745
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.996986,
+    "p5": 0.940025,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.088,
+   "hep_tut_dolar": 1258.806477
+  },
+  {
+   "yil": 2021,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1148.788255,
+    "p5": 931.131361,
+    "p95": 1407.107305
+   },
+   "kar_zarar": {
+    "ortanca": 148.788255,
+    "p5": -68.868639,
+    "p95": 407.107305
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 157.5,
+    "p5": 130.0,
+    "p95": 188.0
+   },
+   "acilan_islem": {
+    "ortanca": 168.0,
+    "p5": 140.0,
+    "p95": 199.05
+   },
+   "karli_islem": {
+    "ortanca": 100.0,
+    "p5": 77.0,
+    "p95": 125.05
+   },
+   "karli_pay": {
+    "ortanca": 0.633588,
+    "p5": 0.575749,
+    "p95": 0.689683
+   },
+   "karlarin_toplami": {
+    "ortanca": 628.039205,
+    "p5": 446.857139,
+    "p95": 843.395527
+   },
+   "zararlarin_toplami": {
+    "ortanca": -358.715347,
+    "p5": -455.533137,
+    "p95": -267.630237
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -41.359303,
+    "p5": -65.102255,
+    "p95": -27.108531
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 976.756815,
+    "p5": 892.84487,
+    "p95": 989.591313
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.995473,
+    "p5": 0.931576,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.128,
+   "hep_tut_dolar": 1258.806477
+  },
+  {
+   "yil": 2021,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1106.817288,
+    "p5": 878.605756,
+    "p95": 1333.121112
+   },
+   "kar_zarar": {
+    "ortanca": 106.817288,
+    "p5": -121.394244,
+    "p95": 333.121112
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 156.0,
+    "p5": 125.95,
+    "p95": 184.1
+   },
+   "acilan_islem": {
+    "ortanca": 166.0,
+    "p5": 135.0,
+    "p95": 196.05
+   },
+   "karli_islem": {
+    "ortanca": 94.0,
+    "p5": 72.0,
+    "p95": 116.05
+   },
+   "karli_pay": {
+    "ortanca": 0.606061,
+    "p5": 0.54486,
+    "p95": 0.662794
+   },
+   "karlarin_toplami": {
+    "ortanca": 589.351314,
+    "p5": 413.475587,
+    "p95": 793.715287
+   },
+   "zararlarin_toplami": {
+    "ortanca": -371.860729,
+    "p5": -468.269978,
+    "p95": -285.037132
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -41.283999,
+    "p5": -65.207158,
+    "p95": -25.944516
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 974.875806,
+    "p5": 840.278418,
+    "p95": 988.802029
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.991991,
+    "p5": 0.918092,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.2,
+   "hep_tut_dolar": 1258.806477
+  },
+  {
+   "yil": 2021,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1162.38329,
+    "p5": 924.297589,
+    "p95": 1427.951151
+   },
+   "kar_zarar": {
+    "ortanca": 162.38329,
+    "p5": -75.702411,
+    "p95": 427.951151
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 176.5,
+    "p5": 140.0,
+    "p95": 218.05
+   },
+   "acilan_islem": {
+    "ortanca": 188.0,
+    "p5": 150.0,
+    "p95": 234.0
+   },
+   "karli_islem": {
+    "ortanca": 111.0,
+    "p5": 83.0,
+    "p95": 142.0
+   },
+   "karli_pay": {
+    "ortanca": 0.633626,
+    "p5": 0.569521,
+    "p95": 0.680481
+   },
+   "karlarin_toplami": {
+    "ortanca": 693.585837,
+    "p5": 472.574194,
+    "p95": 961.924624
+   },
+   "zararlarin_toplami": {
+    "ortanca": -407.021785,
+    "p5": -509.188756,
+    "p95": -315.398483
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -42.640723,
+    "p5": -71.41766,
+    "p95": -27.982022
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 976.602263,
+    "p5": 882.518578,
+    "p95": 989.599745
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 13.0,
+    "p5": 11.0,
+    "p95": 16.0
+   },
+   "doluluk": {
+    "ortanca": 0.978687,
+    "p5": 0.925269,
+    "p95": 0.998877
+   },
+   "zararda_biten_tohum_payi": 0.132,
+   "hep_tut_dolar": 1258.806477
+  },
+  {
+   "yil": 2022,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 786.792738,
+    "p5": 616.909808,
+    "p95": 1019.904926
+   },
+   "kar_zarar": {
+    "ortanca": -213.207262,
+    "p5": -383.090192,
+    "p95": 19.904926
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 109.0,
+    "p5": 87.0,
+    "p95": 135.0
+   },
+   "acilan_islem": {
+    "ortanca": 118.0,
+    "p5": 94.0,
+    "p95": 144.0
+   },
+   "karli_islem": {
+    "ortanca": 62.0,
+    "p5": 45.0,
+    "p95": 84.0
+   },
+   "karli_pay": {
+    "ortanca": 0.571429,
+    "p5": 0.5,
+    "p95": 0.640394
+   },
+   "karlarin_toplami": {
+    "ortanca": 442.250208,
+    "p5": 297.984057,
+    "p95": 648.00931
+   },
+   "zararlarin_toplami": {
+    "ortanca": -550.997954,
+    "p5": -663.252066,
+    "p95": -455.322973
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -60.327951,
+    "p5": -76.649913,
+    "p95": -51.993226
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 700.873736,
+    "p5": 572.045587,
+    "p95": 828.574712
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.888446,
+    "p5": 0.788426,
+    "p95": 0.992849
+   },
+   "zararda_biten_tohum_payi": 0.932,
+   "hep_tut_dolar": 776.803048
+  },
+  {
+   "yil": 2022,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 808.154384,
+    "p5": 624.081814,
+    "p95": 1065.541395
+   },
+   "kar_zarar": {
+    "ortanca": -191.845616,
+    "p5": -375.918186,
+    "p95": 65.541395
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 111.0,
+    "p5": 87.95,
+    "p95": 137.0
+   },
+   "acilan_islem": {
+    "ortanca": 119.0,
+    "p5": 95.0,
+    "p95": 146.05
+   },
+   "karli_islem": {
+    "ortanca": 65.0,
+    "p5": 46.95,
+    "p95": 86.0
+   },
+   "karli_pay": {
+    "ortanca": 0.587056,
+    "p5": 0.518817,
+    "p95": 0.652688
+   },
+   "karlarin_toplami": {
+    "ortanca": 463.218341,
+    "p5": 303.450172,
+    "p95": 667.67006
+   },
+   "zararlarin_toplami": {
+    "ortanca": -546.531032,
+    "p5": -655.850961,
+    "p95": -450.113479
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -60.248448,
+    "p5": -76.603119,
+    "p95": -51.89702
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 718.549483,
+    "p5": 574.701598,
+    "p95": 838.433186
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.905578,
+    "p5": 0.800777,
+    "p95": 0.993247
+   },
+   "zararda_biten_tohum_payi": 0.896,
+   "hep_tut_dolar": 776.803048
+  },
+  {
+   "yil": 2022,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 786.792738,
+    "p5": 616.909808,
+    "p95": 1016.401619
+   },
+   "kar_zarar": {
+    "ortanca": -213.207262,
+    "p5": -383.090192,
+    "p95": 16.401619
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 109.0,
+    "p5": 87.0,
+    "p95": 135.0
+   },
+   "acilan_islem": {
+    "ortanca": 118.0,
+    "p5": 94.0,
+    "p95": 144.05
+   },
+   "karli_islem": {
+    "ortanca": 62.0,
+    "p5": 45.0,
+    "p95": 84.0
+   },
+   "karli_pay": {
+    "ortanca": 0.571429,
+    "p5": 0.5,
+    "p95": 0.642235
+   },
+   "karlarin_toplami": {
+    "ortanca": 442.250208,
+    "p5": 297.984057,
+    "p95": 645.320629
+   },
+   "zararlarin_toplami": {
+    "ortanca": -550.997954,
+    "p5": -663.252066,
+    "p95": -455.972329
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -60.327951,
+    "p5": -76.649913,
+    "p95": -51.993226
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 700.873736,
+    "p5": 572.045587,
+    "p95": 828.574712
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.888247,
+    "p5": 0.788426,
+    "p95": 0.991255
+   },
+   "zararda_biten_tohum_payi": 0.934,
+   "hep_tut_dolar": 776.803048
+  },
+  {
+   "yil": 2022,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 763.601049,
+    "p5": 597.838672,
+    "p95": 999.670064
+   },
+   "kar_zarar": {
+    "ortanca": -236.398951,
+    "p5": -402.161328,
+    "p95": -0.329936
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 106.0,
+    "p5": 83.95,
+    "p95": 134.05
+   },
+   "acilan_islem": {
+    "ortanca": 114.0,
+    "p5": 90.0,
+    "p95": 144.05
+   },
+   "karli_islem": {
+    "ortanca": 59.0,
+    "p5": 42.0,
+    "p95": 80.05
+   },
+   "karli_pay": {
+    "ortanca": 0.550562,
+    "p5": 0.479167,
+    "p95": 0.61873
+   },
+   "karlarin_toplami": {
+    "ortanca": 414.190905,
+    "p5": 262.010739,
+    "p95": 629.069772
+   },
+   "zararlarin_toplami": {
+    "ortanca": -557.220944,
+    "p5": -661.440628,
+    "p95": -455.364085
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -60.447205,
+    "p5": -76.720103,
+    "p95": -52.137535
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 681.66026,
+    "p5": 540.667647,
+    "p95": 824.156955
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.874502,
+    "p5": 0.77488,
+    "p95": 0.980464
+   },
+   "zararda_biten_tohum_payi": 0.95,
+   "hep_tut_dolar": 776.803048
+  },
+  {
+   "yil": 2022,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 786.792738,
+    "p5": 620.514528,
+    "p95": 1029.989804
+   },
+   "kar_zarar": {
+    "ortanca": -213.207262,
+    "p5": -379.485472,
+    "p95": 29.989804
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 109.0,
+    "p5": 87.0,
+    "p95": 136.0
+   },
+   "acilan_islem": {
+    "ortanca": 118.0,
+    "p5": 94.0,
+    "p95": 146.0
+   },
+   "karli_islem": {
+    "ortanca": 62.0,
+    "p5": 45.0,
+    "p95": 84.05
+   },
+   "karli_pay": {
+    "ortanca": 0.57265,
+    "p5": 0.5,
+    "p95": 0.639675
+   },
+   "karlarin_toplami": {
+    "ortanca": 442.07494,
+    "p5": 297.984057,
+    "p95": 656.112514
+   },
+   "zararlarin_toplami": {
+    "ortanca": -550.983486,
+    "p5": -664.187181,
+    "p95": -459.058463
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -60.327951,
+    "p5": -76.649913,
+    "p95": -51.993226
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 699.048381,
+    "p5": 572.045587,
+    "p95": 830.228275
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.883466,
+    "p5": 0.788426,
+    "p95": 0.973347
+   },
+   "zararda_biten_tohum_payi": 0.926,
+   "hep_tut_dolar": 776.803048
+  },
+  {
+   "yil": 2023,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1139.320824,
+    "p5": 948.33834,
+    "p95": 1353.486395
+   },
+   "kar_zarar": {
+    "ortanca": 139.320824,
+    "p5": -51.66166,
+    "p95": 353.486395
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 151.0,
+    "p5": 128.0,
+    "p95": 174.05
+   },
+   "acilan_islem": {
+    "ortanca": 161.0,
+    "p5": 137.95,
+    "p95": 184.05
+   },
+   "karli_islem": {
+    "ortanca": 88.0,
+    "p5": 71.0,
+    "p95": 106.0
+   },
+   "karli_pay": {
+    "ortanca": 0.584891,
+    "p5": 0.527384,
+    "p95": 0.644459
+   },
+   "karlarin_toplami": {
+    "ortanca": 592.426166,
+    "p5": 449.664453,
+    "p95": 737.727465
+   },
+   "zararlarin_toplami": {
+    "ortanca": -450.598247,
+    "p5": -563.71617,
+    "p95": -335.085627
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.67274,
+    "p5": -83.278473,
+    "p95": -32.624867
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 932.504837,
+    "p5": 782.459595,
+    "p95": 985.046399
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.9984,
+    "p5": 0.96756,
+    "p95": 0.9996
+   },
+   "zararda_biten_tohum_payi": 0.138,
+   "hep_tut_dolar": 1171.749177
+  },
+  {
+   "yil": 2023,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1159.758894,
+    "p5": 982.267145,
+    "p95": 1382.458193
+   },
+   "kar_zarar": {
+    "ortanca": 159.758894,
+    "p5": -17.732855,
+    "p95": 382.458193
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 154.0,
+    "p5": 131.0,
+    "p95": 183.0
+   },
+   "acilan_islem": {
+    "ortanca": 164.0,
+    "p5": 140.0,
+    "p95": 194.0
+   },
+   "karli_islem": {
+    "ortanca": 93.5,
+    "p5": 75.0,
+    "p95": 116.0
+   },
+   "karli_pay": {
+    "ortanca": 0.609514,
+    "p5": 0.551448,
+    "p95": 0.666667
+   },
+   "karlarin_toplami": {
+    "ortanca": 615.039069,
+    "p5": 463.574612,
+    "p95": 805.344921
+   },
+   "zararlarin_toplami": {
+    "ortanca": -447.603714,
+    "p5": -557.080386,
+    "p95": -346.858049
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.573888,
+    "p5": -83.244963,
+    "p95": -33.469507
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 945.129805,
+    "p5": 809.004008,
+    "p95": 985.047444
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.986036,
+    "p5": 0.934773,
+    "p95": 0.9992
+   },
+   "zararda_biten_tohum_payi": 0.082,
+   "hep_tut_dolar": 1171.749177
+  },
+  {
+   "yil": 2023,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1131.328324,
+    "p5": 948.33834,
+    "p95": 1347.600741
+   },
+   "kar_zarar": {
+    "ortanca": 131.328324,
+    "p5": -51.66166,
+    "p95": 347.600741
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 153.0,
+    "p5": 127.95,
+    "p95": 180.05
+   },
+   "acilan_islem": {
+    "ortanca": 163.0,
+    "p5": 137.0,
+    "p95": 191.0
+   },
+   "karli_islem": {
+    "ortanca": 89.0,
+    "p5": 69.95,
+    "p95": 110.05
+   },
+   "karli_pay": {
+    "ortanca": 0.584135,
+    "p5": 0.527005,
+    "p95": 0.639581
+   },
+   "karlarin_toplami": {
+    "ortanca": 595.328947,
+    "p5": 448.170124,
+    "p95": 769.582159
+   },
+   "zararlarin_toplami": {
+    "ortanca": -458.808741,
+    "p5": -571.200469,
+    "p95": -351.178337
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.67274,
+    "p5": -84.142565,
+    "p95": -33.602568
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 930.55468,
+    "p5": 782.202738,
+    "p95": 984.659566
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.986818,
+    "p5": 0.931109,
+    "p95": 0.9992
+   },
+   "zararda_biten_tohum_payi": 0.148,
+   "hep_tut_dolar": 1171.749177
+  },
+  {
+   "yil": 2023,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1086.736393,
+    "p5": 898.80028,
+    "p95": 1303.028087
+   },
+   "kar_zarar": {
+    "ortanca": 86.736393,
+    "p5": -101.19972,
+    "p95": 303.028087
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 151.0,
+    "p5": 126.0,
+    "p95": 179.0
+   },
+   "acilan_islem": {
+    "ortanca": 161.0,
+    "p5": 135.95,
+    "p95": 190.0
+   },
+   "karli_islem": {
+    "ortanca": 85.0,
+    "p5": 67.0,
+    "p95": 104.05
+   },
+   "karli_pay": {
+    "ortanca": 0.561868,
+    "p5": 0.503972,
+    "p95": 0.617667
+   },
+   "karlarin_toplami": {
+    "ortanca": 555.507583,
+    "p5": 414.995396,
+    "p95": 746.159447
+   },
+   "zararlarin_toplami": {
+    "ortanca": -473.089302,
+    "p5": -577.386317,
+    "p95": -364.778019
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.821018,
+    "p5": -83.328738,
+    "p95": -33.624818
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 903.897992,
+    "p5": 751.807622,
+    "p95": 983.528997
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.984,
+    "p5": 0.926744,
+    "p95": 0.9992
+   },
+   "zararda_biten_tohum_payi": 0.26,
+   "hep_tut_dolar": 1171.749177
+  },
+  {
+   "yil": 2023,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1115.297196,
+    "p5": 936.406058,
+    "p95": 1372.826653
+   },
+   "kar_zarar": {
+    "ortanca": 115.297196,
+    "p5": -63.593942,
+    "p95": 372.826653
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 163.0,
+    "p5": 134.0,
+    "p95": 196.0
+   },
+   "acilan_islem": {
+    "ortanca": 174.0,
+    "p5": 143.0,
+    "p95": 209.0
+   },
+   "karli_islem": {
+    "ortanca": 95.0,
+    "p5": 73.0,
+    "p95": 122.0
+   },
+   "karli_pay": {
+    "ortanca": 0.581265,
+    "p5": 0.529395,
+    "p95": 0.639365
+   },
+   "karlarin_toplami": {
+    "ortanca": 622.837377,
+    "p5": 451.102463,
+    "p95": 840.848571
+   },
+   "zararlarin_toplami": {
+    "ortanca": -494.672203,
+    "p5": -606.856601,
+    "p95": -393.454569
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -52.11205,
+    "p5": -84.142565,
+    "p95": -35.908682
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 907.814472,
+    "p5": 764.405204,
+    "p95": 984.068543
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 12.0,
+    "p5": 11.0,
+    "p95": 14.0
+   },
+   "doluluk": {
+    "ortanca": 0.960655,
+    "p5": 0.902032,
+    "p95": 0.992612
+   },
+   "zararda_biten_tohum_payi": 0.168,
+   "hep_tut_dolar": 1171.749177
+  },
+  {
+   "yil": 2024,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1035.903185,
+    "p5": 817.59553,
+    "p95": 1245.888268
+   },
+   "kar_zarar": {
+    "ortanca": 35.903185,
+    "p5": -182.40447,
+    "p95": 245.888268
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 140.0,
+    "p5": 112.95,
+    "p95": 164.0
+   },
+   "acilan_islem": {
+    "ortanca": 150.0,
+    "p5": 122.0,
+    "p95": 174.0
+   },
+   "karli_islem": {
+    "ortanca": 90.0,
+    "p5": 68.0,
+    "p95": 107.05
+   },
+   "karli_pay": {
+    "ortanca": 0.634067,
+    "p5": 0.574926,
+    "p95": 0.689189
+   },
+   "karlarin_toplami": {
+    "ortanca": 532.113577,
+    "p5": 378.762366,
+    "p95": 713.986748
+   },
+   "zararlarin_toplami": {
+    "ortanca": -381.626328,
+    "p5": -490.588542,
+    "p95": -288.701366
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -45.928031,
+    "p5": -73.343743,
+    "p95": -45.563636
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 873.820396,
+    "p5": 760.212788,
+    "p95": 920.226991
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.98631,
+    "p5": 0.913472,
+    "p95": 0.996825
+   },
+   "zararda_biten_tohum_payi": 0.392,
+   "hep_tut_dolar": 1164.353807
+  },
+  {
+   "yil": 2024,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1058.199265,
+    "p5": 845.471344,
+    "p95": 1282.308072
+   },
+   "kar_zarar": {
+    "ortanca": 58.199265,
+    "p5": -154.528656,
+    "p95": 282.308072
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 143.0,
+    "p5": 113.95,
+    "p95": 169.0
+   },
+   "acilan_islem": {
+    "ortanca": 153.0,
+    "p5": 123.0,
+    "p95": 180.05
+   },
+   "karli_islem": {
+    "ortanca": 93.0,
+    "p5": 71.95,
+    "p95": 115.05
+   },
+   "karli_pay": {
+    "ortanca": 0.650153,
+    "p5": 0.587407,
+    "p95": 0.705148
+   },
+   "karlarin_toplami": {
+    "ortanca": 553.427254,
+    "p5": 398.78866,
+    "p95": 756.410706
+   },
+   "zararlarin_toplami": {
+    "ortanca": -374.52241,
+    "p5": -484.900923,
+    "p95": -287.072398
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -45.81967,
+    "p5": -73.290323,
+    "p95": -45.454545
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 881.417492,
+    "p5": 767.452959,
+    "p95": 923.060045
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.98631,
+    "p5": 0.919444,
+    "p95": 0.996483
+   },
+   "zararda_biten_tohum_payi": 0.328,
+   "hep_tut_dolar": 1164.353807
+  },
+  {
+   "yil": 2024,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1036.291052,
+    "p5": 817.59553,
+    "p95": 1253.64801
+   },
+   "kar_zarar": {
+    "ortanca": 36.291052,
+    "p5": -182.40447,
+    "p95": 253.64801
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 141.5,
+    "p5": 112.95,
+    "p95": 167.0
+   },
+   "acilan_islem": {
+    "ortanca": 152.0,
+    "p5": 122.0,
+    "p95": 178.0
+   },
+   "karli_islem": {
+    "ortanca": 90.0,
+    "p5": 68.0,
+    "p95": 111.0
+   },
+   "karli_pay": {
+    "ortanca": 0.634979,
+    "p5": 0.575,
+    "p95": 0.685731
+   },
+   "karlarin_toplami": {
+    "ortanca": 534.857083,
+    "p5": 378.762366,
+    "p95": 736.879669
+   },
+   "zararlarin_toplami": {
+    "ortanca": -383.258031,
+    "p5": -490.588542,
+    "p95": -293.746977
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -45.928031,
+    "p5": -73.343743,
+    "p95": -45.563636
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 874.225996,
+    "p5": 760.212788,
+    "p95": 920.226991
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.98254,
+    "p5": 0.913075,
+    "p95": 0.996429
+   },
+   "zararda_biten_tohum_payi": 0.392,
+   "hep_tut_dolar": 1164.353807
+  },
+  {
+   "yil": 2024,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 996.471954,
+    "p5": 797.360498,
+    "p95": 1199.647226
+   },
+   "kar_zarar": {
+    "ortanca": -3.528046,
+    "p5": -202.639502,
+    "p95": 199.647226
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 139.0,
+    "p5": 111.0,
+    "p95": 167.0
+   },
+   "acilan_islem": {
+    "ortanca": 149.0,
+    "p5": 119.95,
+    "p95": 177.0
+   },
+   "karli_islem": {
+    "ortanca": 84.0,
+    "p5": 64.0,
+    "p95": 104.0
+   },
+   "karli_pay": {
+    "ortanca": 0.601533,
+    "p5": 0.539453,
+    "p95": 0.655854
+   },
+   "karlarin_toplami": {
+    "ortanca": 501.186016,
+    "p5": 336.025623,
+    "p95": 687.86237
+   },
+   "zararlarin_toplami": {
+    "ortanca": -390.099088,
+    "p5": -499.834159,
+    "p95": -309.158573
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -46.090572,
+    "p5": -73.423872,
+    "p95": -45.727273
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 865.628533,
+    "p5": 739.527919,
+    "p95": 916.940712
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.971843,
+    "p5": 0.888869,
+    "p95": 0.996032
+   },
+   "zararda_biten_tohum_payi": 0.518,
+   "hep_tut_dolar": 1164.353807
+  },
+  {
+   "yil": 2024,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1042.126676,
+    "p5": 821.18381,
+    "p95": 1258.741377
+   },
+   "kar_zarar": {
+    "ortanca": 42.126676,
+    "p5": -178.81619,
+    "p95": 258.741377
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 146.5,
+    "p5": 112.0,
+    "p95": 180.05
+   },
+   "acilan_islem": {
+    "ortanca": 158.0,
+    "p5": 122.95,
+    "p95": 192.1
+   },
+   "karli_islem": {
+    "ortanca": 93.0,
+    "p5": 68.0,
+    "p95": 119.0
+   },
+   "karli_pay": {
+    "ortanca": 0.634146,
+    "p5": 0.574986,
+    "p95": 0.686918
+   },
+   "karlarin_toplami": {
+    "ortanca": 550.689211,
+    "p5": 378.762366,
+    "p95": 784.842234
+   },
+   "zararlarin_toplami": {
+    "ortanca": -392.632187,
+    "p5": -505.105719,
+    "p95": -299.666834
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -45.928031,
+    "p5": -73.343743,
+    "p95": -45.563636
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 875.46865,
+    "p5": 756.441263,
+    "p95": 920.226991
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 14.0
+   },
+   "doluluk": {
+    "ortanca": 0.968488,
+    "p5": 0.90871,
+    "p95": 0.993651
+   },
+   "zararda_biten_tohum_payi": 0.39,
+   "hep_tut_dolar": 1164.353807
+  },
+  {
+   "yil": 2025,
+   "kismi": false,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1044.373901,
+    "p5": 791.787863,
+    "p95": 1306.79029
+   },
+   "kar_zarar": {
+    "ortanca": 44.373901,
+    "p5": -208.212137,
+    "p95": 306.79029
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 127.0,
+    "p5": 103.0,
+    "p95": 151.0
+   },
+   "acilan_islem": {
+    "ortanca": 137.0,
+    "p5": 112.0,
+    "p95": 161.0
+   },
+   "karli_islem": {
+    "ortanca": 83.0,
+    "p5": 61.0,
+    "p95": 103.0
+   },
+   "karli_pay": {
+    "ortanca": 0.65,
+    "p5": 0.577971,
+    "p95": 0.710984
+   },
+   "karlarin_toplami": {
+    "ortanca": 556.387676,
+    "p5": 369.02267,
+    "p95": 786.377641
+   },
+   "zararlarin_toplami": {
+    "ortanca": -423.425058,
+    "p5": -545.668677,
+    "p95": -321.830298
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -52.03318,
+    "p5": -75.183523,
+    "p95": -35.342904
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 795.648759,
+    "p5": 678.917563,
+    "p95": 917.89972
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.9876,
+    "p5": 0.89076,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.396,
+   "hep_tut_dolar": 1083.001836
+  },
+  {
+   "yil": 2025,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1066.75772,
+    "p5": 814.44204,
+    "p95": 1343.792735
+   },
+   "kar_zarar": {
+    "ortanca": 66.75772,
+    "p5": -185.55796,
+    "p95": 343.792735
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 130.0,
+    "p5": 102.0,
+    "p95": 158.05
+   },
+   "acilan_islem": {
+    "ortanca": 140.0,
+    "p5": 111.0,
+    "p95": 170.0
+   },
+   "karli_islem": {
+    "ortanca": 86.0,
+    "p5": 64.0,
+    "p95": 110.0
+   },
+   "karli_pay": {
+    "ortanca": 0.664336,
+    "p5": 0.593078,
+    "p95": 0.719333
+   },
+   "karlarin_toplami": {
+    "ortanca": 580.409542,
+    "p5": 370.840787,
+    "p95": 848.037393
+   },
+   "zararlarin_toplami": {
+    "ortanca": -426.078458,
+    "p5": -544.540432,
+    "p95": -316.496956
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -52.933203,
+    "p5": -79.428571,
+    "p95": -35.23519
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 800.910355,
+    "p5": 686.773624,
+    "p95": 924.653121
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.985255,
+    "p5": 0.90198,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.362,
+   "hep_tut_dolar": 1083.001836
+  },
+  {
+   "yil": 2025,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1043.359801,
+    "p5": 791.787863,
+    "p95": 1316.215404
+   },
+   "kar_zarar": {
+    "ortanca": 43.359801,
+    "p5": -208.212137,
+    "p95": 316.215404
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 128.5,
+    "p5": 103.0,
+    "p95": 158.0
+   },
+   "acilan_islem": {
+    "ortanca": 139.0,
+    "p5": 112.0,
+    "p95": 169.0
+   },
+   "karli_islem": {
+    "ortanca": 84.0,
+    "p5": 61.0,
+    "p95": 107.0
+   },
+   "karli_pay": {
+    "ortanca": 0.65035,
+    "p5": 0.578219,
+    "p95": 0.707706
+   },
+   "karlarin_toplami": {
+    "ortanca": 556.196757,
+    "p5": 369.02267,
+    "p95": 820.103737
+   },
+   "zararlarin_toplami": {
+    "ortanca": -427.736673,
+    "p5": -547.143842,
+    "p95": -326.296802
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -51.864143,
+    "p5": -79.469714,
+    "p95": -35.364719
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 795.37814,
+    "p5": 678.917563,
+    "p95": 918.120284
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.982927,
+    "p5": 0.88994,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.398,
+   "hep_tut_dolar": 1083.001836
+  },
+  {
+   "yil": 2025,
+   "kismi": false,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1002.802689,
+    "p5": 737.59769,
+    "p95": 1261.096601
+   },
+   "kar_zarar": {
+    "ortanca": 2.802689,
+    "p5": -262.40231,
+    "p95": 261.096601
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 128.0,
+    "p5": 97.95,
+    "p95": 155.05
+   },
+   "acilan_islem": {
+    "ortanca": 138.0,
+    "p5": 105.95,
+    "p95": 166.05
+   },
+   "karli_islem": {
+    "ortanca": 80.0,
+    "p5": 56.0,
+    "p95": 103.0
+   },
+   "karli_pay": {
+    "ortanca": 0.625954,
+    "p5": 0.553693,
+    "p95": 0.6862
+   },
+   "karlarin_toplami": {
+    "ortanca": 525.711253,
+    "p5": 325.769945,
+    "p95": 776.385458
+   },
+   "zararlarin_toplami": {
+    "ortanca": -438.906394,
+    "p5": -560.240104,
+    "p95": -329.317539
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -52.719379,
+    "p5": -79.531429,
+    "p95": -35.559014
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 784.886419,
+    "p5": 658.611587,
+    "p95": 908.337098
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 200.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 12.0
+   },
+   "doluluk": {
+    "ortanca": 0.978,
+    "p5": 0.87312,
+    "p95": 1.0
+   },
+   "zararda_biten_tohum_payi": 0.498,
+   "hep_tut_dolar": 1083.001836
+  },
+  {
+   "yil": 2025,
+   "kismi": false,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1034.668681,
+    "p5": 790.152196,
+    "p95": 1345.350012
+   },
+   "kar_zarar": {
+    "ortanca": 34.668681,
+    "p5": -209.847804,
+    "p95": 345.350012
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 135.0,
+    "p5": 102.95,
+    "p95": 172.05
+   },
+   "acilan_islem": {
+    "ortanca": 146.0,
+    "p5": 111.0,
+    "p95": 186.05
+   },
+   "karli_islem": {
+    "ortanca": 87.5,
+    "p5": 61.0,
+    "p95": 117.05
+   },
+   "karli_pay": {
+    "ortanca": 0.646609,
+    "p5": 0.575307,
+    "p95": 0.706296
+   },
+   "karlarin_toplami": {
+    "ortanca": 583.53898,
+    "p5": 355.884215,
+    "p95": 914.287919
+   },
+   "zararlarin_toplami": {
+    "ortanca": -446.957336,
+    "p5": -560.473692,
+    "p95": -347.910545
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -52.95143,
+    "p5": -74.957934,
+    "p95": -36.130586
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 789.867847,
+    "p5": 668.844449,
+    "p95": 904.7724
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 15.0
+   },
+   "doluluk": {
+    "ortanca": 0.962951,
+    "p5": 0.874518,
+    "p95": 0.993428
+   },
+   "zararda_biten_tohum_payi": 0.412,
+   "hep_tut_dolar": 1083.001836
+  },
+  {
+   "yil": 2026,
+   "kismi": true,
+   "kol": "V0-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1078.176138,
+    "p5": 892.470287,
+    "p95": 1273.440182
+   },
+   "kar_zarar": {
+    "ortanca": 78.176138,
+    "p5": -107.529713,
+    "p95": 273.440182
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 69.0,
+    "p5": 55.0,
+    "p95": 83.0
+   },
+   "acilan_islem": {
+    "ortanca": 69.0,
+    "p5": 55.0,
+    "p95": 83.0
+   },
+   "karli_islem": {
+    "ortanca": 44.0,
+    "p5": 32.0,
+    "p95": 57.0
+   },
+   "karli_pay": {
+    "ortanca": 0.636364,
+    "p5": 0.546737,
+    "p95": 0.71837
+   },
+   "karlarin_toplami": {
+    "ortanca": 336.430889,
+    "p5": 218.670595,
+    "p95": 478.008888
+   },
+   "zararlarin_toplami": {
+    "ortanca": -246.163364,
+    "p5": -346.566211,
+    "p95": -169.244605
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.1,
+    "p5": -89.245191,
+    "p95": -26.897253
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 906.023624,
+    "p5": 804.268989,
+    "p95": 996.827604
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 10.0
+   },
+   "doluluk": {
+    "ortanca": 0.702711,
+    "p5": 0.659639,
+    "p95": 0.75
+   },
+   "zararda_biten_tohum_payi": 0.262,
+   "hep_tut_dolar": 1147.589192
+  },
+  {
+   "yil": 2026,
+   "kismi": true,
+   "kol": "V1-R",
+   "maliyet": 0.0,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1095.25006,
+    "p5": 900.772018,
+    "p95": 1303.581132
+   },
+   "kar_zarar": {
+    "ortanca": 95.25006,
+    "p5": -99.227982,
+    "p95": 303.581132
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 70.0,
+    "p5": 55.95,
+    "p95": 85.0
+   },
+   "acilan_islem": {
+    "ortanca": 70.0,
+    "p5": 56.0,
+    "p95": 85.0
+   },
+   "karli_islem": {
+    "ortanca": 45.0,
+    "p5": 32.0,
+    "p95": 59.0
+   },
+   "karli_pay": {
+    "ortanca": 0.6485,
+    "p5": 0.55548,
+    "p95": 0.734421
+   },
+   "karlarin_toplami": {
+    "ortanca": 347.756341,
+    "p5": 227.895839,
+    "p95": 506.644966
+   },
+   "zararlarin_toplami": {
+    "ortanca": -241.565646,
+    "p5": -340.132717,
+    "p95": -165.799954
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.0,
+    "p5": -89.223639,
+    "p95": -26.709941
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 910.293344,
+    "p5": 809.140538,
+    "p95": 999.789402
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.701807,
+    "p5": 0.659639,
+    "p95": 0.748825
+   },
+   "zararda_biten_tohum_payi": 0.216,
+   "hep_tut_dolar": 1147.589192
+  },
+  {
+   "yil": 2026,
+   "kismi": true,
+   "kol": "V1-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1078.176138,
+    "p5": 892.470287,
+    "p95": 1275.730545
+   },
+   "kar_zarar": {
+    "ortanca": 78.176138,
+    "p5": -107.529713,
+    "p95": 275.730545
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 69.0,
+    "p5": 55.0,
+    "p95": 85.0
+   },
+   "acilan_islem": {
+    "ortanca": 69.0,
+    "p5": 55.0,
+    "p95": 85.0
+   },
+   "karli_islem": {
+    "ortanca": 44.0,
+    "p5": 32.0,
+    "p95": 58.0
+   },
+   "karli_pay": {
+    "ortanca": 0.636364,
+    "p5": 0.548311,
+    "p95": 0.717765
+   },
+   "karlarin_toplami": {
+    "ortanca": 337.095607,
+    "p5": 218.670595,
+    "p95": 487.682615
+   },
+   "zararlarin_toplami": {
+    "ortanca": -245.570901,
+    "p5": -346.566211,
+    "p95": -174.246631
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.1,
+    "p5": -89.245191,
+    "p95": -27.093798
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 906.023624,
+    "p5": 804.268989,
+    "p95": 996.739527
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.699398,
+    "p5": 0.659036,
+    "p95": 0.747078
+   },
+   "zararda_biten_tohum_payi": 0.258,
+   "hep_tut_dolar": 1147.589192
+  },
+  {
+   "yil": 2026,
+   "kismi": true,
+   "kol": "V1-R",
+   "maliyet": 0.005,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1057.924391,
+    "p5": 874.829451,
+    "p95": 1255.91376
+   },
+   "kar_zarar": {
+    "ortanca": 57.924391,
+    "p5": -125.170549,
+    "p95": 255.91376
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 69.0,
+    "p5": 55.0,
+    "p95": 85.0
+   },
+   "acilan_islem": {
+    "ortanca": 69.0,
+    "p5": 55.0,
+    "p95": 85.0
+   },
+   "karli_islem": {
+    "ortanca": 42.0,
+    "p5": 30.0,
+    "p95": 56.0
+   },
+   "karli_pay": {
+    "ortanca": 0.611853,
+    "p5": 0.522162,
+    "p95": 0.7
+   },
+   "karlarin_toplami": {
+    "ortanca": 323.386592,
+    "p5": 202.036809,
+    "p95": 476.665973
+   },
+   "zararlarin_toplami": {
+    "ortanca": -253.450127,
+    "p5": -348.639042,
+    "p95": -179.41256
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.25,
+    "p5": -89.27752,
+    "p95": -27.312955
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 898.355922,
+    "p5": 793.450685,
+    "p95": 995.06114
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 100.0
+   },
+   "N": {
+    "ortanca": 10.0,
+    "p5": 10.0,
+    "p95": 11.0
+   },
+   "doluluk": {
+    "ortanca": 0.700958,
+    "p5": 0.654789,
+    "p95": 0.744614
+   },
+   "zararda_biten_tohum_payi": 0.306,
+   "hep_tut_dolar": 1147.589192
+  },
+  {
+   "yil": 2026,
+   "kismi": true,
+   "kol": "V2-R",
+   "maliyet": 0.002,
+   "n_tohum": 500,
+   "yil_sonu_toplam": {
+    "ortanca": 1078.634033,
+    "p5": 895.465821,
+    "p95": 1299.950531
+   },
+   "kar_zarar": {
+    "ortanca": 78.634033,
+    "p5": -104.534179,
+    "p95": 299.950531
+   },
+   "islem_sayisi_kapali": {
+    "ortanca": 72.0,
+    "p5": 56.0,
+    "p95": 92.0
+   },
+   "acilan_islem": {
+    "ortanca": 72.0,
+    "p5": 56.0,
+    "p95": 92.0
+   },
+   "karli_islem": {
+    "ortanca": 46.0,
+    "p5": 31.95,
+    "p95": 63.05
+   },
+   "karli_pay": {
+    "ortanca": 0.637681,
+    "p5": 0.549282,
+    "p95": 0.714286
+   },
+   "karlarin_toplami": {
+    "ortanca": 351.037706,
+    "p5": 218.670595,
+    "p95": 525.853731
+   },
+   "zararlarin_toplami": {
+    "ortanca": -256.405511,
+    "p5": -350.403569,
+    "p95": -183.947984
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -50.1,
+    "p5": -89.245191,
+    "p95": -27.540017
+   },
+   "yil_ici_en_dusuk_toplam": {
+    "ortanca": 904.565868,
+    "p5": 803.780527,
+    "p95": 992.474131
+   },
+   "D": {
+    "ortanca": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 13.0
+   },
+   "doluluk": {
+    "ortanca": 0.691621,
+    "p5": 0.646162,
+    "p95": 0.734913
+   },
+   "zararda_biten_tohum_payi": 0.264,
+   "hep_tut_dolar": 1147.589192
+  }
+ ],
+ "B": {
+  "B1": {
+   "V0-R|0.002": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 2259.912853,
+     "p5": 1410.220815,
+     "p95": 2930.422901
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.066522,
+     "p5": 0.027525,
+     "p95": 0.088636
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "N": {
+     "ortanca": 10.0,
+     "p5": 10.0,
+     "p95": 10.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 564.831801,
+     "p5": 424.783205,
+     "p95": 832.608992
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.343411,
+     "p5": 0.23807,
+     "p95": 0.540419
+    },
+    "islem_kapali": {
+     "ortanca": 1837.0,
+     "p5": 1730.95,
+     "p95": 1917.0
+    },
+    "karli_pay": {
+     "ortanca": 0.624766,
+     "p5": 0.604873,
+     "p95": 0.641502
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -85.201766,
+     "p5": -96.710081,
+     "p95": -68.796852
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 821.152017,
+     "p5": 574.899405,
+     "p95": 950.06352
+    },
+    "zararda_biten_tohum_payi": 0.012,
+    "hep_tut_dolar": 4267.426715,
+    "hep_tut_yillik": 0.121442,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2014,
+      "toplam": {
+       "ortanca": 1066.434689,
+       "p5": 925.408317,
+       "p95": 1234.851142
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1066.434689,
+       "p5": 925.408317,
+       "p95": 1234.851142
+      }
+     },
+     {
+      "yil": 2015,
+      "toplam": {
+       "ortanca": 973.36066,
+       "p5": 788.307814,
+       "p95": 1195.046497
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 973.36066,
+       "p5": 788.307814,
+       "p95": 1195.046497
+      }
+     },
+     {
+      "yil": 2016,
+      "toplam": {
+       "ortanca": 1238.616508,
+       "p5": 929.406791,
+       "p95": 1526.925975
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1238.616508,
+       "p5": 929.406791,
+       "p95": 1526.925975
+      }
+     },
+     {
+      "yil": 2017,
+      "toplam": {
+       "ortanca": 1387.086418,
+       "p5": 1023.678152,
+       "p95": 1726.781688
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1387.086418,
+       "p5": 1023.678152,
+       "p95": 1726.781688
+      }
+     },
+     {
+      "yil": 2018,
+      "toplam": {
+       "ortanca": 1323.957047,
+       "p5": 903.681158,
+       "p95": 1709.971897
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1323.957047,
+       "p5": 903.681158,
+       "p95": 1709.971897
+      }
+     },
+     {
+      "yil": 2019,
+      "toplam": {
+       "ortanca": 1486.593402,
+       "p5": 1022.501354,
+       "p95": 1923.417753
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1486.593402,
+       "p5": 1022.501354,
+       "p95": 1923.417753
+      }
+     },
+     {
+      "yil": 2020,
+      "toplam": {
+       "ortanca": 1854.725185,
+       "p5": 1321.366421,
+       "p95": 2394.993861
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1854.725185,
+       "p5": 1321.366421,
+       "p95": 2394.993861
+      }
+     },
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 2039.62531,
+       "p5": 1466.18738,
+       "p95": 2624.554334
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2039.62531,
+       "p5": 1466.18738,
+       "p95": 2624.554334
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 1868.627608,
+       "p5": 1215.774012,
+       "p95": 2444.914047
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1868.627608,
+       "p5": 1215.774012,
+       "p95": 2444.914047
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 2036.399665,
+       "p5": 1326.686555,
+       "p95": 2654.071996
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2036.399665,
+       "p5": 1326.686555,
+       "p95": 2654.071996
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 2104.454856,
+       "p5": 1387.774564,
+       "p95": 2730.290683
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2104.454856,
+       "p5": 1387.774564,
+       "p95": 2730.290683
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 2156.837372,
+       "p5": 1377.905739,
+       "p95": 2844.857193
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2156.837372,
+       "p5": 1377.905739,
+       "p95": 2844.857193
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 2259.912853,
+       "p5": 1410.220815,
+       "p95": 2930.422901
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2259.912853,
+       "p5": 1410.220815,
+       "p95": 2930.422901
+      }
+     }
+    ]
+   },
+   "V1-R|0.002": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 2455.343321,
+     "p5": 1362.337666,
+     "p95": 3656.617078
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.073532,
+     "p5": 0.024725,
+     "p95": 0.107842
+    },
+    "D": {
+     "ortanca": 800.0,
+     "p5": 300.0,
+     "p95": 1400.0
+    },
+    "N": {
+     "ortanca": 18.0,
+     "p5": 13.0,
+     "p95": 24.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 715.444379,
+     "p5": 552.366857,
+     "p95": 982.93471
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.388668,
+     "p5": 0.304729,
+     "p95": 0.531049
+    },
+    "islem_kapali": {
+     "ortanca": 2338.0,
+     "p5": 1780.15,
+     "p95": 2936.4
+    },
+    "karli_pay": {
+     "ortanca": 0.621171,
+     "p5": 0.604501,
+     "p95": 0.634857
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -87.036655,
+     "p5": -98.919913,
+     "p95": -72.628434
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 817.766161,
+     "p5": 576.104194,
+     "p95": 947.698787
+    },
+    "zararda_biten_tohum_payi": 0.022,
+    "hep_tut_dolar": 4267.426715,
+    "hep_tut_yillik": 0.121442,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2014,
+      "toplam": {
+       "ortanca": 1067.806765,
+       "p5": 925.408317,
+       "p95": 1235.504073
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 100.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 11.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1049.034968,
+       "p5": 922.352544,
+       "p95": 1150.760076
+      }
+     },
+     {
+      "yil": 2015,
+      "toplam": {
+       "ortanca": 970.820072,
+       "p5": 788.307814,
+       "p95": 1188.83076
+      },
+      "D": {
+       "ortanca": 50.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 10.5,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 921.790651,
+       "p5": 769.469787,
+       "p95": 1074.048516
+      }
+     },
+     {
+      "yil": 2016,
+      "toplam": {
+       "ortanca": 1212.984238,
+       "p5": 919.159865,
+       "p95": 1556.797964
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1115.712188,
+       "p5": 903.541071,
+       "p95": 1297.428234
+      }
+     },
+     {
+      "yil": 2017,
+      "toplam": {
+       "ortanca": 1397.074358,
+       "p5": 1014.008007,
+       "p95": 1801.874408
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 0.0,
+       "p95": 400.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 10.0,
+       "p95": 14.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1223.837671,
+       "p5": 981.412903,
+       "p95": 1435.479796
+      }
+     },
+     {
+      "yil": 2018,
+      "toplam": {
+       "ortanca": 1301.196887,
+       "p5": 899.177415,
+       "p95": 1753.950884
+      },
+      "D": {
+       "ortanca": 300.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1045.290962,
+       "p5": 807.881025,
+       "p95": 1250.788337
+      }
+     },
+     {
+      "yil": 2019,
+      "toplam": {
+       "ortanca": 1513.560827,
+       "p5": 980.96722,
+       "p95": 2076.947154
+      },
+      "D": {
+       "ortanca": 300.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1227.69177,
+       "p5": 880.664393,
+       "p95": 1551.91582
+      }
+     },
+     {
+      "yil": 2020,
+      "toplam": {
+       "ortanca": 1926.032306,
+       "p5": 1197.308041,
+       "p95": 2751.205178
+      },
+      "D": {
+       "ortanca": 400.0,
+       "p5": 100.0,
+       "p95": 800.0
+      },
+      "N": {
+       "ortanca": 14.0,
+       "p5": 11.0,
+       "p95": 18.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1491.991879,
+       "p5": 1048.72524,
+       "p95": 1907.923988
+      }
+     },
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 2211.507307,
+       "p5": 1369.026561,
+       "p95": 3117.797691
+      },
+      "D": {
+       "ortanca": 700.0,
+       "p5": 200.0,
+       "p95": 1200.0
+      },
+      "N": {
+       "ortanca": 17.0,
+       "p5": 12.0,
+       "p95": 22.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1530.497316,
+       "p5": 1129.090111,
+       "p95": 1966.716737
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 1898.120537,
+       "p5": 1099.084416,
+       "p95": 2817.711933
+      },
+      "D": {
+       "ortanca": 700.0,
+       "p5": 200.0,
+       "p95": 1200.0
+      },
+      "N": {
+       "ortanca": 17.0,
+       "p5": 12.0,
+       "p95": 22.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1233.742222,
+       "p5": 819.347259,
+       "p95": 1688.53993
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 2082.468453,
+       "p5": 1201.798332,
+       "p95": 3061.640167
+      },
+      "D": {
+       "ortanca": 700.0,
+       "p5": 200.0,
+       "p95": 1200.0
+      },
+      "N": {
+       "ortanca": 17.0,
+       "p5": 12.0,
+       "p95": 22.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1409.885705,
+       "p5": 891.300008,
+       "p95": 1957.595834
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 2203.631141,
+       "p5": 1230.513884,
+       "p95": 3321.830719
+      },
+      "D": {
+       "ortanca": 700.0,
+       "p5": 300.0,
+       "p95": 1300.0
+      },
+      "N": {
+       "ortanca": 17.0,
+       "p5": 13.0,
+       "p95": 23.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1485.342514,
+       "p5": 897.721682,
+       "p95": 2063.734446
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 2288.499781,
+       "p5": 1222.783412,
+       "p95": 3466.551272
+      },
+      "D": {
+       "ortanca": 800.0,
+       "p5": 300.0,
+       "p95": 1400.0
+      },
+      "N": {
+       "ortanca": 18.0,
+       "p5": 13.0,
+       "p95": 24.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1537.219723,
+       "p5": 896.947803,
+       "p95": 2117.105951
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 2455.343321,
+       "p5": 1362.337666,
+       "p95": 3656.617078
+      },
+      "D": {
+       "ortanca": 800.0,
+       "p5": 300.0,
+       "p95": 1400.0
+      },
+      "N": {
+       "ortanca": 18.0,
+       "p5": 13.0,
+       "p95": 24.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1643.282638,
+       "p5": 945.566381,
+       "p95": 2294.166671
+      }
+     }
+    ]
+   },
+   "V2-R|0.002": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 2956.613086,
+     "p5": 1431.586659,
+     "p95": 4920.132528
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.089402,
+     "p5": 0.028746,
+     "p95": 0.134121
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "N": {
+     "ortanca": 33.5,
+     "p5": 18.95,
+     "p95": 53.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 1115.02239,
+     "p5": 708.476052,
+     "p95": 1721.517415
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.471988,
+     "p5": 0.39156,
+     "p95": 0.581746
+    },
+    "islem_kapali": {
+     "ortanca": 3474.5,
+     "p5": 2111.05,
+     "p95": 5125.15
+    },
+    "karli_pay": {
+     "ortanca": 0.618339,
+     "p5": 0.604917,
+     "p95": 0.629612
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -90.909307,
+     "p5": -99.409991,
+     "p95": -80.130317
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 795.035827,
+     "p5": 571.767876,
+     "p95": 943.988085
+    },
+    "zararda_biten_tohum_payi": 0.02,
+    "hep_tut_dolar": 4267.426715,
+    "hep_tut_yillik": 0.121442,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2014,
+      "toplam": {
+       "ortanca": 1063.798559,
+       "p5": 925.408317,
+       "p95": 1245.686144
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1063.798559,
+       "p5": 925.408317,
+       "p95": 1245.686144
+      }
+     },
+     {
+      "yil": 2015,
+      "toplam": {
+       "ortanca": 963.540399,
+       "p5": 778.717387,
+       "p95": 1186.282973
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 10.0,
+       "p95": 14.0
+      },
+      "islem_hesabi": {
+       "ortanca": 963.540399,
+       "p5": 778.717387,
+       "p95": 1186.282973
+      }
+     },
+     {
+      "yil": 2016,
+      "toplam": {
+       "ortanca": 1224.312729,
+       "p5": 920.848715,
+       "p95": 1604.941403
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 10.0,
+       "p95": 16.05
+      },
+      "islem_hesabi": {
+       "ortanca": 1224.312729,
+       "p5": 920.848715,
+       "p95": 1604.941403
+      }
+     },
+     {
+      "yil": 2017,
+      "toplam": {
+       "ortanca": 1450.747243,
+       "p5": 1015.877717,
+       "p95": 1909.357908
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 15.0,
+       "p5": 11.0,
+       "p95": 19.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1450.747243,
+       "p5": 1015.877717,
+       "p95": 1909.357908
+      }
+     },
+     {
+      "yil": 2018,
+      "toplam": {
+       "ortanca": 1318.247693,
+       "p5": 894.954326,
+       "p95": 1823.668443
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 17.0,
+       "p5": 12.0,
+       "p95": 23.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1318.247693,
+       "p5": 894.954326,
+       "p95": 1823.668443
+      }
+     },
+     {
+      "yil": 2019,
+      "toplam": {
+       "ortanca": 1581.092665,
+       "p5": 998.13269,
+       "p95": 2237.676064
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 17.0,
+       "p5": 12.0,
+       "p95": 24.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1581.092665,
+       "p5": 998.13269,
+       "p95": 2237.676064
+      }
+     },
+     {
+      "yil": 2020,
+      "toplam": {
+       "ortanca": 2240.607512,
+       "p5": 1276.856918,
+       "p95": 3364.45672
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 22.0,
+       "p5": 13.0,
+       "p95": 34.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2240.607512,
+       "p5": 1276.856918,
+       "p95": 3364.45672
+      }
+     },
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 2648.88164,
+       "p5": 1469.154285,
+       "p95": 4086.016527
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 30.0,
+       "p5": 16.95,
+       "p95": 46.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2648.88164,
+       "p5": 1469.154285,
+       "p95": 4086.016527
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 2068.546541,
+       "p5": 1136.829937,
+       "p95": 3272.995589
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 30.0,
+       "p5": 16.95,
+       "p95": 46.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2068.546541,
+       "p5": 1136.829937,
+       "p95": 3272.995589
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 2372.858383,
+       "p5": 1233.031448,
+       "p95": 3850.377824
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 30.0,
+       "p5": 17.95,
+       "p95": 46.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2372.858383,
+       "p5": 1233.031448,
+       "p95": 3850.377824
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 2610.257942,
+       "p5": 1281.780037,
+       "p95": 4218.582393
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 31.0,
+       "p5": 18.0,
+       "p95": 48.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2610.257942,
+       "p5": 1281.780037,
+       "p95": 4218.582393
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 2718.728238,
+       "p5": 1314.760518,
+       "p95": 4472.302887
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 32.0,
+       "p5": 18.0,
+       "p95": 50.05
+      },
+      "islem_hesabi": {
+       "ortanca": 2718.728238,
+       "p5": 1314.760518,
+       "p95": 4472.302887
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 2956.613086,
+       "p5": 1431.586659,
+       "p95": 4920.132528
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 33.5,
+       "p5": 18.95,
+       "p95": 53.0
+      },
+      "islem_hesabi": {
+       "ortanca": 2956.613086,
+       "p5": 1431.586659,
+       "p95": 4920.132528
+      }
+     }
+    ]
+   }
+  },
+  "B2": {
+   "V0-R|0.002": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1325.530542,
+     "p5": 707.615484,
+     "p95": 1855.387201
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.051109,
+     "p5": -0.05934,
+     "p95": 0.115526
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "N": {
+     "ortanca": 10.0,
+     "p5": 10.0,
+     "p95": 10.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 460.114361,
+     "p5": 314.116247,
+     "p95": 729.276956
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.358145,
+     "p5": 0.220305,
+     "p95": 0.595895
+    },
+    "islem_kapali": {
+     "ortanca": 758.5,
+     "p5": 572.0,
+     "p95": 823.0
+    },
+    "karli_pay": {
+     "ortanca": 0.606023,
+     "p5": 0.577157,
+     "p95": 0.6345
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -81.219901,
+     "p5": -96.323158,
+     "p95": -61.718904
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 816.473706,
+     "p5": 487.397502,
+     "p95": 984.19171
+    },
+    "zararda_biten_tohum_payi": 0.196,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1160.182586,
+       "p5": 941.766027,
+       "p95": 1392.655531
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1160.182586,
+       "p5": 941.766027,
+       "p95": 1392.655531
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 969.032858,
+       "p5": 658.971436,
+       "p95": 1317.136198
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 969.032858,
+       "p5": 658.971436,
+       "p95": 1317.136198
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 1114.602302,
+       "p5": 671.956227,
+       "p95": 1536.619931
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1114.602302,
+       "p5": 671.956227,
+       "p95": 1536.619931
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 1194.300705,
+       "p5": 671.87121,
+       "p95": 1621.207415
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1194.300705,
+       "p5": 671.87121,
+       "p95": 1621.207415
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 1236.272099,
+       "p5": 665.230316,
+       "p95": 1742.199824
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1236.272099,
+       "p5": 665.230316,
+       "p95": 1742.199824
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1325.530542,
+       "p5": 707.615484,
+       "p95": 1855.387201
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 10.0,
+       "p5": 10.0,
+       "p95": 10.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1325.530542,
+       "p5": 707.615484,
+       "p95": 1855.387201
+      }
+     }
+    ]
+   },
+   "V1-R|0.0": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1487.249409,
+     "p5": 776.355132,
+     "p95": 2277.086308
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.072731,
+     "p5": -0.043788,
+     "p95": 0.156677
+    },
+    "D": {
+     "ortanca": 300.0,
+     "p5": 100.0,
+     "p95": 600.0
+    },
+    "N": {
+     "ortanca": 13.0,
+     "p5": 11.0,
+     "p95": 16.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 469.343103,
+     "p5": 349.285787,
+     "p95": 704.052418
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.338312,
+     "p5": 0.233123,
+     "p95": 0.529407
+    },
+    "islem_kapali": {
+     "ortanca": 818.0,
+     "p5": 583.55,
+     "p95": 1008.05
+    },
+    "karli_pay": {
+     "ortanca": 0.62397,
+     "p5": 0.596336,
+     "p95": 0.647902
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -82.418328,
+     "p5": -97.810526,
+     "p95": -62.659622
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 857.626637,
+     "p5": 571.324691,
+     "p95": 985.75383
+    },
+    "zararda_biten_tohum_payi": 0.118,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1188.792302,
+       "p5": 956.18214,
+       "p95": 1450.075148
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1065.928504,
+       "p5": 889.041068,
+       "p95": 1230.907203
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 998.312099,
+       "p5": 703.835189,
+       "p95": 1359.57457
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 880.816806,
+       "p5": 603.7326,
+       "p95": 1150.909237
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 1158.927904,
+       "p5": 740.149909,
+       "p95": 1610.487257
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 100.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 11.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1033.440306,
+       "p5": 634.406623,
+       "p95": 1355.709744
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 1281.344513,
+       "p5": 780.420281,
+       "p95": 1822.402352
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1093.527732,
+       "p5": 671.227953,
+       "p95": 1386.429654
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 1349.095508,
+       "p5": 744.569428,
+       "p95": 2033.393104
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 600.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 16.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1133.967063,
+       "p5": 634.371332,
+       "p95": 1501.567859
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1487.249409,
+       "p5": 776.355132,
+       "p95": 2277.086308
+      },
+      "D": {
+       "ortanca": 300.0,
+       "p5": 100.0,
+       "p95": 600.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 11.0,
+       "p95": 16.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1209.35464,
+       "p5": 676.387115,
+       "p95": 1622.0328
+      }
+     }
+    ]
+   },
+   "V1-R|0.002": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1291.309603,
+     "p5": 703.295367,
+     "p95": 1965.380719
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.046258,
+     "p5": -0.060358,
+     "p95": 0.126948
+    },
+    "D": {
+     "ortanca": 200.0,
+     "p5": 100.0,
+     "p95": 500.0
+    },
+    "N": {
+     "ortanca": 12.0,
+     "p5": 11.0,
+     "p95": 15.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 486.007977,
+     "p5": 356.702358,
+     "p95": 746.808107
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.369146,
+     "p5": 0.245663,
+     "p95": 0.580497
+    },
+    "islem_kapali": {
+     "ortanca": 774.0,
+     "p5": 536.8,
+     "p95": 963.05
+    },
+    "karli_pay": {
+     "ortanca": 0.605758,
+     "p5": 0.572308,
+     "p95": 0.63302
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -81.786384,
+     "p5": -97.814905,
+     "p95": -62.005077
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 811.957108,
+     "p5": 515.981178,
+     "p95": 982.845953
+    },
+    "zararda_biten_tohum_payi": 0.248,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1148.788255,
+       "p5": 931.131361,
+       "p95": 1407.107305
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1043.404294,
+       "p5": 866.609025,
+       "p95": 1208.516746
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 957.365213,
+       "p5": 684.79063,
+       "p95": 1293.195112
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 833.798832,
+       "p5": 606.239667,
+       "p95": 1112.231002
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 1076.065445,
+       "p5": 704.619339,
+       "p95": 1509.448683
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 956.360579,
+       "p5": 600.243473,
+       "p95": 1271.965174
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 1150.452581,
+       "p5": 656.119324,
+       "p95": 1704.216
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 400.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 14.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1025.299287,
+       "p5": 574.896101,
+       "p95": 1313.963353
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 1198.33569,
+       "p5": 657.87032,
+       "p95": 1819.77854
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1033.859702,
+       "p5": 557.87032,
+       "p95": 1408.543365
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1291.309603,
+       "p5": 703.295367,
+       "p95": 1965.380719
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1106.312765,
+       "p5": 591.391433,
+       "p95": 1477.301317
+      }
+     }
+    ]
+   },
+   "V1-R|0.005": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1039.681757,
+     "p5": 556.168839,
+     "p95": 1633.255872
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.006907,
+     "p5": -0.098568,
+     "p95": 0.090647
+    },
+    "D": {
+     "ortanca": 100.0,
+     "p5": 0.0,
+     "p95": 300.0
+    },
+    "N": {
+     "ortanca": 11.0,
+     "p5": 10.0,
+     "p95": 13.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 529.804322,
+     "p5": 375.319002,
+     "p95": 788.689913
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.424254,
+     "p5": 0.271002,
+     "p95": 0.633404
+    },
+    "islem_kapali": {
+     "ortanca": 707.0,
+     "p5": 490.85,
+     "p95": 903.05
+    },
+    "karli_pay": {
+     "ortanca": 0.580014,
+     "p5": 0.547865,
+     "p95": 0.606635
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -79.895373,
+     "p5": -96.33421,
+     "p95": -61.607841
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 720.242032,
+     "p5": 434.23226,
+     "p95": 973.661895
+    },
+    "zararda_biten_tohum_payi": 0.448,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1106.817288,
+       "p5": 878.605756,
+       "p95": 1333.121112
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1009.755514,
+       "p5": 837.767711,
+       "p95": 1184.230431
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 886.011509,
+       "p5": 615.655302,
+       "p95": 1180.238808
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 783.043342,
+       "p5": 546.268666,
+       "p95": 1057.897059
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 957.670057,
+       "p5": 610.088186,
+       "p95": 1372.518197
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 855.629691,
+       "p5": 548.394429,
+       "p95": 1211.255738
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 977.273996,
+       "p5": 557.898363,
+       "p95": 1450.513553
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 880.796432,
+       "p5": 501.318529,
+       "p95": 1207.921679
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 988.603185,
+       "p5": 566.101711,
+       "p95": 1532.806808
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 884.989023,
+       "p5": 493.875223,
+       "p95": 1223.659646
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1039.681757,
+       "p5": 556.168839,
+       "p95": 1633.255872
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 922.820398,
+       "p5": 483.546418,
+       "p95": 1314.287827
+      }
+     }
+    ]
+   },
+   "V2-R|0.002": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1281.594261,
+     "p5": 699.592866,
+     "p95": 2192.338393
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.044861,
+     "p5": -0.061235,
+     "p95": 0.148943
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "N": {
+     "ortanca": 15.0,
+     "p5": 12.0,
+     "p95": 23.05
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 558.488419,
+     "p5": 415.45594,
+     "p95": 805.567509
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.407909,
+     "p5": 0.28264,
+     "p95": 0.587405
+    },
+    "islem_kapali": {
+     "ortanca": 870.5,
+     "p5": 618.8,
+     "p95": 1244.45
+    },
+    "karli_pay": {
+     "ortanca": 0.604966,
+     "p5": 0.574568,
+     "p95": 0.629562
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -83.191576,
+     "p5": -97.838488,
+     "p95": -62.774425
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 772.056034,
+     "p5": 496.579878,
+     "p95": 979.164469
+    },
+    "zararda_biten_tohum_payi": 0.232,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1162.38329,
+       "p5": 924.297589,
+       "p95": 1427.951151
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 11.0,
+       "p95": 16.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1162.38329,
+       "p5": 924.297589,
+       "p95": 1427.951151
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 928.072073,
+       "p5": 655.618689,
+       "p95": 1276.523056
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 11.0,
+       "p95": 16.0
+      },
+      "islem_hesabi": {
+       "ortanca": 928.072073,
+       "p5": 655.618689,
+       "p95": 1276.523056
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 1057.626367,
+       "p5": 702.344081,
+       "p95": 1557.500869
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 11.0,
+       "p95": 16.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1057.626367,
+       "p5": 702.344081,
+       "p95": 1557.500869
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 1135.480489,
+       "p5": 692.745125,
+       "p95": 1758.165769
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 14.0,
+       "p5": 12.0,
+       "p95": 20.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1135.480489,
+       "p5": 692.745125,
+       "p95": 1758.165769
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 1169.461873,
+       "p5": 685.250912,
+       "p95": 1961.016267
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 14.0,
+       "p5": 12.0,
+       "p95": 21.05
+      },
+      "islem_hesabi": {
+       "ortanca": 1169.461873,
+       "p5": 685.250912,
+       "p95": 1961.016267
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1281.594261,
+       "p5": 699.592866,
+       "p95": 2192.338393
+      },
+      "D": {
+       "ortanca": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "N": {
+       "ortanca": 15.0,
+       "p5": 12.0,
+       "p95": 23.05
+      },
+      "islem_hesabi": {
+       "ortanca": 1281.594261,
+       "p5": 699.592866,
+       "p95": 2192.338393
+      }
+     }
+    ]
+   }
+  }
+ },
+ "C": {
+  "birlesik": {
+   "yillar": "2014-2025",
+   "tohum_yil": 6000,
+   "yuva_basina_yillik_islem": 14.388383,
+   "yuva_basina_yillik_karli_islem": 9.180833,
+   "yuva_basina_yillik_zararli_islem": 5.20755,
+   "karli_pay": 0.638073,
+   "karli_islem_ort_kazanc_dolar": 5.881713,
+   "zararli_islem_ort_kayip_dolar": -7.028882,
+   "islem_basi_maliyet_dolar": 0.202824,
+   "yuva_basina_yillik_maliyet_dolar": 2.918305,
+   "yuva_basina_yillik_gerceklesen_net_dolar": 17.395777,
+   "yuva_basina_yillik_net_dolar_acik_dahil": 9.990029,
+   "karli_islem_basina_is_gunu": 27.448489,
+   "not": "V0-R, maliyet %0,2; yıl içi işlem günü ~252 varsayımıyla 'kaç günde bir kârlı işlem'"
+  },
+  "2021_2025": {
+   "yillar": "2021-2025",
+   "tohum_yil": 2500,
+   "yuva_basina_yillik_islem": 13.55548,
+   "yuva_basina_yillik_karli_islem": 8.36512,
+   "yuva_basina_yillik_zararli_islem": 5.19036,
+   "karli_pay": 0.617102,
+   "karli_islem_ort_kazanc_dolar": 6.558784,
+   "zararli_islem_ort_kayip_dolar": -8.293233,
+   "islem_basi_maliyet_dolar": 0.202148,
+   "yuva_basina_yillik_maliyet_dolar": 2.740217,
+   "yuva_basina_yillik_gerceklesen_net_dolar": 11.820155,
+   "yuva_basina_yillik_net_dolar_acik_dahil": 3.68382,
+   "karli_islem_basina_is_gunu": 30.125091,
+   "not": "V0-R, maliyet %0,2; yıl içi işlem günü ~252 varsayımıyla 'kaç günde bir kârlı işlem'"
+  },
+  "not": "2026 kısmi yıl C'ye girmedi (yıllık oran tam yıl ister)"
+ },
+ "D": {
+  "A": [
+   {
+    "yil": 2014,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1097.016918,
+     "p5": 956.313923,
+     "p95": 1285.013894
+    }
+   },
+   {
+    "yil": 2014,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1067.806765,
+     "p5": 925.408317,
+     "p95": 1235.504073
+    }
+   },
+   {
+    "yil": 2014,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1017.706863,
+     "p5": 877.007313,
+     "p95": 1177.1565
+    }
+   },
+   {
+    "yil": 2015,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 949.796573,
+     "p5": 800.602749,
+     "p95": 1090.10045
+    }
+   },
+   {
+    "yil": 2015,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 925.539512,
+     "p5": 780.723963,
+     "p95": 1062.973798
+    }
+   },
+   {
+    "yil": 2015,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 887.716651,
+     "p5": 743.304691,
+     "p95": 1023.258316
+    }
+   },
+   {
+    "yil": 2016,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1359.393109,
+     "p5": 1162.019049,
+     "p95": 1554.050403
+    }
+   },
+   {
+    "yil": 2016,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1322.350514,
+     "p5": 1127.676946,
+     "p95": 1500.870981
+    }
+   },
+   {
+    "yil": 2016,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1260.238384,
+     "p5": 1078.588151,
+     "p95": 1424.991043
+    }
+   },
+   {
+    "yil": 2017,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1180.218402,
+     "p5": 1011.103999,
+     "p95": 1392.499597
+    }
+   },
+   {
+    "yil": 2017,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1147.072751,
+     "p5": 981.005393,
+     "p95": 1354.822561
+    }
+   },
+   {
+    "yil": 2017,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1096.867242,
+     "p5": 939.080253,
+     "p95": 1301.779676
+    }
+   },
+   {
+    "yil": 2018,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 972.827145,
+     "p5": 763.817954,
+     "p95": 1320.492766
+    }
+   },
+   {
+    "yil": 2018,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 951.145032,
+     "p5": 748.728076,
+     "p95": 1287.957535
+    }
+   },
+   {
+    "yil": 2018,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 899.196857,
+     "p5": 713.10395,
+     "p95": 1213.546585
+    }
+   },
+   {
+    "yil": 2019,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1277.003801,
+     "p5": 1072.778201,
+     "p95": 1492.981967
+    }
+   },
+   {
+    "yil": 2019,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1241.354367,
+     "p5": 1048.168623,
+     "p95": 1442.021433
+    }
+   },
+   {
+    "yil": 2019,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1194.867226,
+     "p5": 989.871923,
+     "p95": 1397.423047
+    }
+   },
+   {
+    "yil": 2020,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1404.317926,
+     "p5": 1088.965653,
+     "p95": 1769.293128
+    }
+   },
+   {
+    "yil": 2020,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1363.290064,
+     "p5": 1054.792249,
+     "p95": 1724.41707
+    }
+   },
+   {
+    "yil": 2020,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1306.609348,
+     "p5": 1003.769222,
+     "p95": 1627.491745
+    }
+   },
+   {
+    "yil": 2021,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1188.792302,
+     "p5": 956.18214,
+     "p95": 1450.075148
+    }
+   },
+   {
+    "yil": 2021,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1148.788255,
+     "p5": 931.131361,
+     "p95": 1407.107305
+    }
+   },
+   {
+    "yil": 2021,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1106.817288,
+     "p5": 878.605756,
+     "p95": 1333.121112
+    }
+   },
+   {
+    "yil": 2022,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 808.154384,
+     "p5": 624.081814,
+     "p95": 1065.541395
+    }
+   },
+   {
+    "yil": 2022,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 786.792738,
+     "p5": 616.909808,
+     "p95": 1016.401619
+    }
+   },
+   {
+    "yil": 2022,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 763.601049,
+     "p5": 597.838672,
+     "p95": 999.670064
+    }
+   },
+   {
+    "yil": 2023,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1159.758894,
+     "p5": 982.267145,
+     "p95": 1382.458193
+    }
+   },
+   {
+    "yil": 2023,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1131.328324,
+     "p5": 948.33834,
+     "p95": 1347.600741
+    }
+   },
+   {
+    "yil": 2023,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1086.736393,
+     "p5": 898.80028,
+     "p95": 1303.028087
+    }
+   },
+   {
+    "yil": 2024,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1058.199265,
+     "p5": 845.471344,
+     "p95": 1282.308072
+    }
+   },
+   {
+    "yil": 2024,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1036.291052,
+     "p5": 817.59553,
+     "p95": 1253.64801
+    }
+   },
+   {
+    "yil": 2024,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 996.471954,
+     "p5": 797.360498,
+     "p95": 1199.647226
+    }
+   },
+   {
+    "yil": 2025,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1066.75772,
+     "p5": 814.44204,
+     "p95": 1343.792735
+    }
+   },
+   {
+    "yil": 2025,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1043.359801,
+     "p5": 791.787863,
+     "p95": 1316.215404
+    }
+   },
+   {
+    "yil": 2025,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1002.802689,
+     "p5": 737.59769,
+     "p95": 1261.096601
+    }
+   },
+   {
+    "yil": 2026,
+    "maliyet": 0.0,
+    "yil_sonu_toplam": {
+     "ortanca": 1095.25006,
+     "p5": 900.772018,
+     "p95": 1303.581132
+    }
+   },
+   {
+    "yil": 2026,
+    "maliyet": 0.002,
+    "yil_sonu_toplam": {
+     "ortanca": 1078.176138,
+     "p5": 892.470287,
+     "p95": 1275.730545
+    }
+   },
+   {
+    "yil": 2026,
+    "maliyet": 0.005,
+    "yil_sonu_toplam": {
+     "ortanca": 1057.924391,
+     "p5": 874.829451,
+     "p95": 1255.91376
+    }
+   }
+  ],
+  "B2": {
+   "V1-R|0.0": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1487.249409,
+     "p5": 776.355132,
+     "p95": 2277.086308
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.072731,
+     "p5": -0.043788,
+     "p95": 0.156677
+    },
+    "D": {
+     "ortanca": 300.0,
+     "p5": 100.0,
+     "p95": 600.0
+    },
+    "N": {
+     "ortanca": 13.0,
+     "p5": 11.0,
+     "p95": 16.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 469.343103,
+     "p5": 349.285787,
+     "p95": 704.052418
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.338312,
+     "p5": 0.233123,
+     "p95": 0.529407
+    },
+    "islem_kapali": {
+     "ortanca": 818.0,
+     "p5": 583.55,
+     "p95": 1008.05
+    },
+    "karli_pay": {
+     "ortanca": 0.62397,
+     "p5": 0.596336,
+     "p95": 0.647902
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -82.418328,
+     "p5": -97.810526,
+     "p95": -62.659622
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 857.626637,
+     "p5": 571.324691,
+     "p95": 985.75383
+    },
+    "zararda_biten_tohum_payi": 0.118,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1188.792302,
+       "p5": 956.18214,
+       "p95": 1450.075148
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1065.928504,
+       "p5": 889.041068,
+       "p95": 1230.907203
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 998.312099,
+       "p5": 703.835189,
+       "p95": 1359.57457
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 880.816806,
+       "p5": 603.7326,
+       "p95": 1150.909237
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 1158.927904,
+       "p5": 740.149909,
+       "p95": 1610.487257
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 100.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 11.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1033.440306,
+       "p5": 634.406623,
+       "p95": 1355.709744
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 1281.344513,
+       "p5": 780.420281,
+       "p95": 1822.402352
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1093.527732,
+       "p5": 671.227953,
+       "p95": 1386.429654
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 1349.095508,
+       "p5": 744.569428,
+       "p95": 2033.393104
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 600.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 16.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1133.967063,
+       "p5": 634.371332,
+       "p95": 1501.567859
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1487.249409,
+       "p5": 776.355132,
+       "p95": 2277.086308
+      },
+      "D": {
+       "ortanca": 300.0,
+       "p5": 100.0,
+       "p95": 600.0
+      },
+      "N": {
+       "ortanca": 13.0,
+       "p5": 11.0,
+       "p95": 16.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1209.35464,
+       "p5": 676.387115,
+       "p95": 1622.0328
+      }
+     }
+    ]
+   },
+   "V1-R|0.002": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1291.309603,
+     "p5": 703.295367,
+     "p95": 1965.380719
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.046258,
+     "p5": -0.060358,
+     "p95": 0.126948
+    },
+    "D": {
+     "ortanca": 200.0,
+     "p5": 100.0,
+     "p95": 500.0
+    },
+    "N": {
+     "ortanca": 12.0,
+     "p5": 11.0,
+     "p95": 15.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 486.007977,
+     "p5": 356.702358,
+     "p95": 746.808107
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.369146,
+     "p5": 0.245663,
+     "p95": 0.580497
+    },
+    "islem_kapali": {
+     "ortanca": 774.0,
+     "p5": 536.8,
+     "p95": 963.05
+    },
+    "karli_pay": {
+     "ortanca": 0.605758,
+     "p5": 0.572308,
+     "p95": 0.63302
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -81.786384,
+     "p5": -97.814905,
+     "p95": -62.005077
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 811.957108,
+     "p5": 515.981178,
+     "p95": 982.845953
+    },
+    "zararda_biten_tohum_payi": 0.248,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1148.788255,
+       "p5": 931.131361,
+       "p95": 1407.107305
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1043.404294,
+       "p5": 866.609025,
+       "p95": 1208.516746
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 957.365213,
+       "p5": 684.79063,
+       "p95": 1293.195112
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 833.798832,
+       "p5": 606.239667,
+       "p95": 1112.231002
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 1076.065445,
+       "p5": 704.619339,
+       "p95": 1509.448683
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 956.360579,
+       "p5": 600.243473,
+       "p95": 1271.965174
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 1150.452581,
+       "p5": 656.119324,
+       "p95": 1704.216
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 400.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 14.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1025.299287,
+       "p5": 574.896101,
+       "p95": 1313.963353
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 1198.33569,
+       "p5": 657.87032,
+       "p95": 1819.77854
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1033.859702,
+       "p5": 557.87032,
+       "p95": 1408.543365
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1291.309603,
+       "p5": 703.295367,
+       "p95": 1965.380719
+      },
+      "D": {
+       "ortanca": 200.0,
+       "p5": 100.0,
+       "p95": 500.0
+      },
+      "N": {
+       "ortanca": 12.0,
+       "p5": 11.0,
+       "p95": 15.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1106.312765,
+       "p5": 591.391433,
+       "p95": 1477.301317
+      }
+     }
+    ]
+   },
+   "V1-R|0.005": {
+    "n_tohum": 500,
+    "donem_sonu_toplam": {
+     "ortanca": 1039.681757,
+     "p5": 556.168839,
+     "p95": 1633.255872
+    },
+    "yillik_bilesik": {
+     "ortanca": 0.006907,
+     "p5": -0.098568,
+     "p95": 0.090647
+    },
+    "D": {
+     "ortanca": 100.0,
+     "p5": 0.0,
+     "p95": 300.0
+    },
+    "N": {
+     "ortanca": 11.0,
+     "p5": 10.0,
+     "p95": 13.0
+    },
+    "en_buyuk_dusus_dolar": {
+     "ortanca": 529.804322,
+     "p5": 375.319002,
+     "p95": 788.689913
+    },
+    "en_buyuk_dusus_yuzde": {
+     "ortanca": 0.424254,
+     "p5": 0.271002,
+     "p95": 0.633404
+    },
+    "islem_kapali": {
+     "ortanca": 707.0,
+     "p5": 490.85,
+     "p95": 903.05
+    },
+    "karli_pay": {
+     "ortanca": 0.580014,
+     "p5": 0.547865,
+     "p95": 0.606635
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -79.895373,
+     "p5": -96.33421,
+     "p95": -61.607841
+    },
+    "en_dusuk_toplam": {
+     "ortanca": 720.242032,
+     "p5": 434.23226,
+     "p95": 973.661895
+    },
+    "zararda_biten_tohum_payi": 0.448,
+    "hep_tut_dolar": 1658.078763,
+    "hep_tut_yillik": 0.093561,
+    "yil_sonu_yolu": [
+     {
+      "yil": 2021,
+      "toplam": {
+       "ortanca": 1106.817288,
+       "p5": 878.605756,
+       "p95": 1333.121112
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 1009.755514,
+       "p5": 837.767711,
+       "p95": 1184.230431
+      }
+     },
+     {
+      "yil": 2022,
+      "toplam": {
+       "ortanca": 886.011509,
+       "p5": 615.655302,
+       "p95": 1180.238808
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 783.043342,
+       "p5": 546.268666,
+       "p95": 1057.897059
+      }
+     },
+     {
+      "yil": 2023,
+      "toplam": {
+       "ortanca": 957.670057,
+       "p5": 610.088186,
+       "p95": 1372.518197
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 200.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 12.0
+      },
+      "islem_hesabi": {
+       "ortanca": 855.629691,
+       "p5": 548.394429,
+       "p95": 1211.255738
+      }
+     },
+     {
+      "yil": 2024,
+      "toplam": {
+       "ortanca": 977.273996,
+       "p5": 557.898363,
+       "p95": 1450.513553
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 880.796432,
+       "p5": 501.318529,
+       "p95": 1207.921679
+      }
+     },
+     {
+      "yil": 2025,
+      "toplam": {
+       "ortanca": 988.603185,
+       "p5": 566.101711,
+       "p95": 1532.806808
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 884.989023,
+       "p5": 493.875223,
+       "p95": 1223.659646
+      }
+     },
+     {
+      "yil": 2026,
+      "toplam": {
+       "ortanca": 1039.681757,
+       "p5": 556.168839,
+       "p95": 1633.255872
+      },
+      "D": {
+       "ortanca": 100.0,
+       "p5": 0.0,
+       "p95": 300.0
+      },
+      "N": {
+       "ortanca": 11.0,
+       "p5": 10.0,
+       "p95": 13.0
+      },
+      "islem_hesabi": {
+       "ortanca": 922.820398,
+       "p5": 483.546418,
+       "p95": 1314.287827
+      }
+     }
+    ]
+   }
+  }
+ },
+ "T6": {
+  "V0R_2021_2025_yillik_ortanca_kar_payi": {
+   "2021": 0.160183,
+   "2022": -0.213207,
+   "2023": 0.139321,
+   "2024": 0.035903,
+   "2025": 0.044374
+  },
+  "ortalama": 0.033315,
+  "c389_taban": "yılda yaklaşık %4 - 5 (bileşik, yuva tanımı farklı)",
+  "2026_kismi_ortanca_kar_payi": 0.078176
+ },
+ "makine": {
+  "C1": {
+   "durum": "KOŞMADI: T5 eşleşme payı 70.06 < %99 (iş tanımı: dur ve raporla)",
+   "T5": {
+    "tahmin_satir": 225168,
+    "islem_C2_satir": 225168,
+    "tahmin_islem_C2_ile_ayni_boy": true,
+    "C1_sinama_islem": 67890,
+    "eslesen": 47564,
+    "pay": 0.700604,
+    "aciklama": "tahmin.parquet Ç387'nin C2 (YAKIN) işlemlerinin puanıdır (225.168 = islem_C2 satır sayısı); C1 işlemlerinin bir kısmı aynı sembol + sinyal gününü paylaşır.",
+    "gecti": false
+   }
+  }
+ },
+ "EK_C2": {
+  "aciklama": "İŞ TANIMI DIŞI BİLGİ (SAPMA-EK): makine puanı Ç387'de C2 (YAKIN) işlemleri için üretildi; aynı para kuralı C2 işlemleriyle 2021+ koşuldu. C1 sonuçlarıyla karıştırılmaz.",
+  "C2_sinama_eslesme_payi": 1.0,
+  "A_V1R": [
+   {
+    "yil": 2021,
+    "kismi": false,
+    "kol": "V1-R",
+    "maliyet": 0.002,
+    "n_tohum": 500,
+    "yil_sonu_toplam": {
+     "ortanca": 1058.862258,
+     "p5": 844.882733,
+     "p95": 1270.677421
+    },
+    "kar_zarar": {
+     "ortanca": 58.862258,
+     "p5": -155.117267,
+     "p95": 270.677421
+    },
+    "islem_sayisi_kapali": {
+     "ortanca": 295.0,
+     "p5": 246.9,
+     "p95": 344.05
+    },
+    "acilan_islem": {
+     "ortanca": 305.0,
+     "p5": 255.95,
+     "p95": 355.05
+    },
+    "karli_islem": {
+     "ortanca": 167.0,
+     "p5": 133.95,
+     "p95": 204.0
+    },
+    "karli_pay": {
+     "ortanca": 0.563299,
+     "p5": 0.516903,
+     "p95": 0.611517
+    },
+    "karlarin_toplami": {
+     "ortanca": 707.623541,
+     "p5": 541.004035,
+     "p95": 912.210227
+    },
+    "zararlarin_toplami": {
+     "ortanca": -569.704537,
+     "p5": -672.594504,
+     "p95": -472.745455
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -42.310879,
+     "p5": -75.226561,
+     "p95": -27.560499
+    },
+    "yil_ici_en_dusuk_toplam": {
+     "ortanca": 970.734637,
+     "p5": 815.498387,
+     "p95": 991.530594
+    },
+    "D": {
+     "ortanca": 100.0,
+     "p5": 0.0,
+     "p95": 200.0
+    },
+    "N": {
+     "ortanca": 11.0,
+     "p5": 10.0,
+     "p95": 12.0
+    },
+    "doluluk": {
+     "ortanca": 0.985065,
+     "p5": 0.899598,
+     "p95": 0.999603
+    },
+    "zararda_biten_tohum_payi": 0.324,
+    "hep_tut_dolar": 1258.806477
+   },
+   {
+    "yil": 2022,
+    "kismi": false,
+    "kol": "V1-R",
+    "maliyet": 0.002,
+    "n_tohum": 500,
+    "yil_sonu_toplam": {
+     "ortanca": 724.842064,
+     "p5": 531.324636,
+     "p95": 977.589157
+    },
+    "kar_zarar": {
+     "ortanca": -275.157936,
+     "p5": -468.675364,
+     "p95": -22.410843
+    },
+    "islem_sayisi_kapali": {
+     "ortanca": 212.0,
+     "p5": 157.0,
+     "p95": 272.05
+    },
+    "acilan_islem": {
+     "ortanca": 219.0,
+     "p5": 163.95,
+     "p95": 282.0
+    },
+    "karli_islem": {
+     "ortanca": 113.0,
+     "p5": 78.0,
+     "p95": 151.05
+    },
+    "karli_pay": {
+     "ortanca": 0.535714,
+     "p5": 0.477594,
+     "p95": 0.582978
+    },
+    "karlarin_toplami": {
+     "ortanca": 538.515298,
+     "p5": 326.612212,
+     "p95": 811.943958
+    },
+    "zararlarin_toplami": {
+     "ortanca": -733.072593,
+     "p5": -843.442223,
+     "p95": -630.96161
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -59.865952,
+     "p5": -88.287531,
+     "p95": -46.944344
+    },
+    "yil_ici_en_dusuk_toplam": {
+     "ortanca": 643.568087,
+     "p5": 492.465861,
+     "p95": 780.360478
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "N": {
+     "ortanca": 10.0,
+     "p5": 10.0,
+     "p95": 10.0
+    },
+    "doluluk": {
+     "ortanca": 0.816534,
+     "p5": 0.692809,
+     "p95": 0.942709
+    },
+    "zararda_biten_tohum_payi": 0.97,
+    "hep_tut_dolar": 776.803048
+   },
+   {
+    "yil": 2023,
+    "kismi": false,
+    "kol": "V1-R",
+    "maliyet": 0.002,
+    "n_tohum": 500,
+    "yil_sonu_toplam": {
+     "ortanca": 1125.880817,
+     "p5": 866.523096,
+     "p95": 1371.868985
+    },
+    "kar_zarar": {
+     "ortanca": 125.880817,
+     "p5": -133.476904,
+     "p95": 371.868985
+    },
+    "islem_sayisi_kapali": {
+     "ortanca": 332.5,
+     "p5": 277.95,
+     "p95": 389.0
+    },
+    "acilan_islem": {
+     "ortanca": 343.0,
+     "p5": 286.9,
+     "p95": 400.0
+    },
+    "karli_islem": {
+     "ortanca": 188.0,
+     "p5": 152.0,
+     "p95": 225.05
+    },
+    "karli_pay": {
+     "ortanca": 0.563794,
+     "p5": 0.521329,
+     "p95": 0.601574
+    },
+    "karlarin_toplami": {
+     "ortanca": 811.270965,
+     "p5": 626.849771,
+     "p95": 1054.717994
+    },
+    "zararlarin_toplami": {
+     "ortanca": -680.715614,
+     "p5": -809.236448,
+     "p95": -578.453337
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -52.13384,
+     "p5": -96.395485,
+     "p95": -35.320851
+    },
+    "yil_ici_en_dusuk_toplam": {
+     "ortanca": 924.222742,
+     "p5": 738.652219,
+     "p95": 1006.48706
+    },
+    "D": {
+     "ortanca": 100.0,
+     "p5": 0.0,
+     "p95": 200.0
+    },
+    "N": {
+     "ortanca": 11.0,
+     "p5": 10.0,
+     "p95": 12.0
+    },
+    "doluluk": {
+     "ortanca": 0.9698,
+     "p5": 0.879909,
+     "p95": 0.9996
+    },
+    "zararda_biten_tohum_payi": 0.204,
+    "hep_tut_dolar": 1171.749177
+   },
+   {
+    "yil": 2024,
+    "kismi": false,
+    "kol": "V1-R",
+    "maliyet": 0.002,
+    "n_tohum": 500,
+    "yil_sonu_toplam": {
+     "ortanca": 967.153262,
+     "p5": 734.644668,
+     "p95": 1216.97308
+    },
+    "kar_zarar": {
+     "ortanca": -32.846738,
+     "p5": -265.355332,
+     "p95": 216.97308
+    },
+    "islem_sayisi_kapali": {
+     "ortanca": 271.0,
+     "p5": 213.95,
+     "p95": 322.05
+    },
+    "acilan_islem": {
+     "ortanca": 281.0,
+     "p5": 222.0,
+     "p95": 333.1
+    },
+    "karli_islem": {
+     "ortanca": 158.0,
+     "p5": 118.95,
+     "p95": 195.05
+    },
+    "karli_pay": {
+     "ortanca": 0.584229,
+     "p5": 0.536617,
+     "p95": 0.627125
+    },
+    "karlarin_toplami": {
+     "ortanca": 711.917162,
+     "p5": 498.267309,
+     "p95": 938.626003
+    },
+    "zararlarin_toplami": {
+     "ortanca": -621.112057,
+     "p5": -745.71749,
+     "p95": -499.396709
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -73.451263,
+     "p5": -91.110252,
+     "p95": -61.440909
+    },
+    "yil_ici_en_dusuk_toplam": {
+     "ortanca": 825.030809,
+     "p5": 665.95269,
+     "p95": 934.828602
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 100.0
+    },
+    "N": {
+     "ortanca": 10.0,
+     "p5": 10.0,
+     "p95": 11.0
+    },
+    "doluluk": {
+     "ortanca": 0.964484,
+     "p5": 0.857738,
+     "p95": 0.998413
+    },
+    "zararda_biten_tohum_payi": 0.56,
+    "hep_tut_dolar": 1164.353807
+   },
+   {
+    "yil": 2025,
+    "kismi": false,
+    "kol": "V1-R",
+    "maliyet": 0.002,
+    "n_tohum": 500,
+    "yil_sonu_toplam": {
+     "ortanca": 1012.55009,
+     "p5": 758.528903,
+     "p95": 1282.281388
+    },
+    "kar_zarar": {
+     "ortanca": 12.55009,
+     "p5": -241.471097,
+     "p95": 282.281388
+    },
+    "islem_sayisi_kapali": {
+     "ortanca": 247.0,
+     "p5": 200.95,
+     "p95": 297.0
+    },
+    "acilan_islem": {
+     "ortanca": 257.0,
+     "p5": 209.0,
+     "p95": 308.05
+    },
+    "karli_islem": {
+     "ortanca": 146.0,
+     "p5": 112.0,
+     "p95": 181.05
+    },
+    "karli_pay": {
+     "ortanca": 0.581035,
+     "p5": 0.529137,
+     "p95": 0.631199
+    },
+    "karlarin_toplami": {
+     "ortanca": 730.196128,
+     "p5": 509.710844,
+     "p95": 999.379554
+    },
+    "zararlarin_toplami": {
+     "ortanca": -634.422387,
+     "p5": -756.922295,
+     "p95": -536.212091
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -54.521986,
+     "p5": -83.497638,
+     "p95": -36.35942
+    },
+    "yil_ici_en_dusuk_toplam": {
+     "ortanca": 790.890197,
+     "p5": 669.221148,
+     "p95": 924.218962
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 200.0
+    },
+    "N": {
+     "ortanca": 10.0,
+     "p5": 10.0,
+     "p95": 12.0
+    },
+    "doluluk": {
+     "ortanca": 0.972673,
+     "p5": 0.8715,
+     "p95": 0.999289
+    },
+    "zararda_biten_tohum_payi": 0.472,
+    "hep_tut_dolar": 1083.001836
+   },
+   {
+    "yil": 2026,
+    "kismi": true,
+    "kol": "V1-R",
+    "maliyet": 0.002,
+    "n_tohum": 500,
+    "yil_sonu_toplam": {
+     "ortanca": 1073.457131,
+     "p5": 885.150227,
+     "p95": 1281.748793
+    },
+    "kar_zarar": {
+     "ortanca": 73.457131,
+     "p5": -114.849773,
+     "p95": 281.748793
+    },
+    "islem_sayisi_kapali": {
+     "ortanca": 128.0,
+     "p5": 99.95,
+     "p95": 155.0
+    },
+    "acilan_islem": {
+     "ortanca": 128.0,
+     "p5": 99.95,
+     "p95": 155.0
+    },
+    "karli_islem": {
+     "ortanca": 77.0,
+     "p5": 57.0,
+     "p95": 97.0
+    },
+    "karli_pay": {
+     "ortanca": 0.6,
+     "p5": 0.534329,
+     "p95": 0.657749
+    },
+    "karlarin_toplami": {
+     "ortanca": 447.813908,
+     "p5": 316.133087,
+     "p95": 596.53169
+    },
+    "zararlarin_toplami": {
+     "ortanca": -357.712881,
+     "p5": -472.160752,
+     "p95": -272.881626
+    },
+    "en_buyuk_tek_zarar": {
+     "ortanca": -50.792675,
+     "p5": -87.019877,
+     "p95": -34.570955
+    },
+    "yil_ici_en_dusuk_toplam": {
+     "ortanca": 929.146125,
+     "p5": 808.801913,
+     "p95": 1016.159634
+    },
+    "D": {
+     "ortanca": 0.0,
+     "p5": 0.0,
+     "p95": 100.0
+    },
+    "N": {
+     "ortanca": 10.0,
+     "p5": 10.0,
+     "p95": 11.0
+    },
+    "doluluk": {
+     "ortanca": 0.670263,
+     "p5": 0.624699,
+     "p95": 0.712486
+    },
+    "zararda_biten_tohum_payi": 0.254,
+    "hep_tut_dolar": 1147.589192
+   }
+  ],
+  "B2_V1R": {
+   "n_tohum": 500,
+   "donem_sonu_toplam": {
+    "ortanca": 941.002486,
+    "p5": 467.098609,
+    "p95": 1595.787026
+   },
+   "yillik_bilesik": {
+    "ortanca": -0.010698,
+    "p5": -0.12597,
+    "p95": 0.086179
+   },
+   "D": {
+    "ortanca": 100.0,
+    "p5": 0.0,
+    "p95": 300.0
+   },
+   "N": {
+    "ortanca": 11.0,
+    "p5": 10.0,
+    "p95": 13.0
+   },
+   "en_buyuk_dusus_dolar": {
+    "ortanca": 581.139568,
+    "p5": 387.997869,
+    "p95": 827.048945
+   },
+   "en_buyuk_dusus_yuzde": {
+    "ortanca": 0.466826,
+    "p5": 0.297728,
+    "p95": 0.691827
+   },
+   "islem_kapali": {
+    "ortanca": 1288.0,
+    "p5": 875.9,
+    "p95": 1711.05
+   },
+   "karli_pay": {
+    "ortanca": 0.5622,
+    "p5": 0.537786,
+    "p95": 0.582033
+   },
+   "en_buyuk_tek_zarar": {
+    "ortanca": -82.574603,
+    "p5": -96.868012,
+    "p95": -63.052767
+   },
+   "en_dusuk_toplam": {
+    "ortanca": 647.323121,
+    "p5": 358.843778,
+    "p95": 929.293449
+   },
+   "zararda_biten_tohum_payi": 0.57,
+   "hep_tut_dolar": 1658.078763,
+   "hep_tut_yillik": 0.093561,
+   "yil_sonu_yolu": [
+    {
+     "yil": 2021,
+     "toplam": {
+      "ortanca": 1058.862258,
+      "p5": 844.882733,
+      "p95": 1270.677421
+     },
+     "D": {
+      "ortanca": 100.0,
+      "p5": 0.0,
+      "p95": 200.0
+     },
+     "N": {
+      "ortanca": 11.0,
+      "p5": 10.0,
+      "p95": 12.0
+     },
+     "islem_hesabi": {
+      "ortanca": 979.679236,
+      "p5": 801.194154,
+      "p95": 1137.917496
+     }
+    },
+    {
+     "yil": 2022,
+     "toplam": {
+      "ortanca": 823.599882,
+      "p5": 563.462497,
+      "p95": 1133.069637
+     },
+     "D": {
+      "ortanca": 100.0,
+      "p5": 0.0,
+      "p95": 200.0
+     },
+     "N": {
+      "ortanca": 11.0,
+      "p5": 10.0,
+      "p95": 12.0
+     },
+     "islem_hesabi": {
+      "ortanca": 731.259309,
+      "p5": 509.952634,
+      "p95": 1021.05645
+     }
+    },
+    {
+     "yil": 2023,
+     "toplam": {
+      "ortanca": 888.697247,
+      "p5": 517.283881,
+      "p95": 1319.425313
+     },
+     "D": {
+      "ortanca": 100.0,
+      "p5": 0.0,
+      "p95": 200.0
+     },
+     "N": {
+      "ortanca": 11.0,
+      "p5": 10.0,
+      "p95": 12.0
+     },
+     "islem_hesabi": {
+      "ortanca": 797.072025,
+      "p5": 480.787686,
+      "p95": 1160.306561
+     }
+    },
+    {
+     "yil": 2024,
+     "toplam": {
+      "ortanca": 908.009978,
+      "p5": 469.482786,
+      "p95": 1383.166693
+     },
+     "D": {
+      "ortanca": 100.0,
+      "p5": 0.0,
+      "p95": 200.0
+     },
+     "N": {
+      "ortanca": 11.0,
+      "p5": 10.0,
+      "p95": 12.0
+     },
+     "islem_hesabi": {
+      "ortanca": 819.928379,
+      "p5": 434.874383,
+      "p95": 1171.489807
+     }
+    },
+    {
+     "yil": 2025,
+     "toplam": {
+      "ortanca": 895.663916,
+      "p5": 458.78083,
+      "p95": 1477.483015
+     },
+     "D": {
+      "ortanca": 100.0,
+      "p5": 0.0,
+      "p95": 300.0
+     },
+     "N": {
+      "ortanca": 11.0,
+      "p5": 10.0,
+      "p95": 13.0
+     },
+     "islem_hesabi": {
+      "ortanca": 792.03471,
+      "p5": 389.509483,
+      "p95": 1217.468004
+     }
+    },
+    {
+     "yil": 2026,
+     "toplam": {
+      "ortanca": 941.002486,
+      "p5": 467.098609,
+      "p95": 1595.787026
+     },
+     "D": {
+      "ortanca": 100.0,
+      "p5": 0.0,
+      "p95": 300.0
+     },
+     "N": {
+      "ortanca": 11.0,
+      "p5": 10.0,
+      "p95": 13.0
+     },
+     "islem_hesabi": {
+      "ortanca": 843.063625,
+      "p5": 400.08203,
+      "p95": 1290.492091
+     }
+    }
+   ]
+  },
+  "makine": {
+   "V1-(M-C)": {
+    "A": [
+     {
+      "yil": 2021,
+      "kismi": false,
+      "toplam_son": 962.192939,
+      "kz": -37.807061,
+      "n_kapali": 196,
+      "n_kar": 107,
+      "kar_payi": 0.545918,
+      "kar_top": 746.605088,
+      "zarar_top": -602.940021,
+      "en_buyuk_zarar": -44.720875,
+      "en_dusuk": 899.099872,
+      "D": 100.0,
+      "N": 11,
+      "doluluk": 0.969264,
+      "hep_tut_dolar": 1258.806477
+     },
+     {
+      "yil": 2022,
+      "kismi": false,
+      "toplam_son": 487.997323,
+      "kz": -512.002677,
+      "n_kapali": 91,
+      "n_kar": 48,
+      "kar_payi": 0.527473,
+      "kar_top": 372.333218,
+      "zarar_top": -766.37262,
+      "en_buyuk_zarar": -74.689897,
+      "en_dusuk": 457.891785,
+      "D": 0.0,
+      "N": 10,
+      "doluluk": 0.711952,
+      "hep_tut_dolar": 776.803048
+     },
+     {
+      "yil": 2023,
+      "kismi": false,
+      "toplam_son": 1236.239851,
+      "kz": 236.239851,
+      "n_kapali": 208,
+      "n_kar": 128,
+      "kar_payi": 0.615385,
+      "kar_top": 1088.18871,
+      "zarar_top": -829.627478,
+      "en_buyuk_zarar": -68.556162,
+      "en_dusuk": 907.365254,
+      "D": 200.0,
+      "N": 12,
+      "doluluk": 0.941697,
+      "hep_tut_dolar": 1171.749177
+     },
+     {
+      "yil": 2024,
+      "kismi": false,
+      "toplam_son": 1069.943731,
+      "kz": 69.943731,
+      "n_kapali": 180,
+      "n_kar": 115,
+      "kar_payi": 0.638889,
+      "kar_top": 957.262759,
+      "zarar_top": -754.655412,
+      "en_buyuk_zarar": -82.574603,
+      "en_dusuk": 771.293186,
+      "D": 100.0,
+      "N": 11,
+      "doluluk": 0.97381,
+      "hep_tut_dolar": 1164.353807
+     },
+     {
+      "yil": 2025,
+      "kismi": false,
+      "toplam_son": 1112.756041,
+      "kz": 112.756041,
+      "n_kapali": 176,
+      "n_kar": 112,
+      "kar_payi": 0.636364,
+      "kar_top": 1062.654613,
+      "zarar_top": -839.170701,
+      "en_buyuk_zarar": -66.655607,
+      "en_dusuk": 828.355992,
+      "D": 200.0,
+      "N": 12,
+      "doluluk": 0.947394,
+      "hep_tut_dolar": 1083.001836
+     },
+     {
+      "yil": 2026,
+      "kismi": true,
+      "toplam_son": 1088.279451,
+      "kz": 88.279451,
+      "n_kapali": 92,
+      "n_kar": 56,
+      "kar_payi": 0.608696,
+      "kar_top": 513.466936,
+      "zarar_top": -425.187485,
+      "en_buyuk_zarar": -86.07643,
+      "en_dusuk": 847.200176,
+      "D": 100.0,
+      "N": 11,
+      "doluluk": 0.675246,
+      "hep_tut_dolar": 1147.589192
+     }
+    ],
+    "B2": {
+     "donem_sonu_toplam": 1228.405008,
+     "yillik_bilesik": 0.037057,
+     "D": 100.0,
+     "N": 11,
+     "en_buyuk_dusus_dolar": 589.058645,
+     "en_buyuk_dusus_yuzde": 0.507115,
+     "islem_kapali": 841,
+     "karli_pay": 0.599287,
+     "en_buyuk_tek_zarar": -86.07643,
+     "en_dusuk_toplam": 572.528441,
+     "yil_sonu_yolu": [
+      {
+       "yil": 2021,
+       "toplam": 962.192939,
+       "D": 100.0,
+       "N": 11
+      },
+      {
+       "yil": 2022,
+       "toplam": 608.023535,
+       "D": 100.0,
+       "N": 11
+      },
+      {
+       "yil": 2023,
+       "toplam": 796.611336,
+       "D": 100.0,
+       "N": 11
+      },
+      {
+       "yil": 2024,
+       "toplam": 922.146986,
+       "D": 100.0,
+       "N": 11
+      },
+      {
+       "yil": 2025,
+       "toplam": 1088.022261,
+       "D": 100.0,
+       "N": 11
+      },
+      {
+       "yil": 2026,
+       "toplam": 1228.405008,
+       "D": 100.0,
+       "N": 11
+      }
+     ]
+    }
+   },
+   "V1-(M-B)": {
+    "A": [
+     {
+      "yil": 2021,
+      "kismi": false,
+      "toplam_son": 979.806452,
+      "kz": -20.193548,
+      "n_kapali": 212,
+      "n_kar": 125,
+      "kar_payi": 0.589623,
+      "kar_top": 920.875611,
+      "zarar_top": -667.883112,
+      "en_buyuk_zarar": -56.220115,
+      "en_dusuk": 976.870933,
+      "D": 200.0,
+      "N": 12,
+      "doluluk": 0.948545,
+      "hep_tut_dolar": 1258.806477
+     },
+     {
+      "yil": 2022,
+      "kismi": false,
+      "toplam_son": 791.948681,
+      "kz": -208.051319,
+      "n_kapali": 143,
+      "n_kar": 87,
+      "kar_payi": 0.608392,
+      "kar_top": 742.106562,
+      "zarar_top": -776.32324,
+      "en_buyuk_zarar": -74.689897,
+      "en_dusuk": 606.230551,
+      "D": 0.0,
+      "N": 10,
+      "doluluk": 0.860956,
+      "hep_tut_dolar": 776.803048
+     },
+     {
+      "yil": 2023,
+      "kismi": false,
+      "toplam_son": 1125.527463,
+      "kz": 125.527463,
+      "n_kapali": 226,
+      "n_kar": 128,
+      "kar_payi": 0.566372,
+      "kar_top": 1193.488308,
+      "zarar_top": -1018.316188,
+      "en_buyuk_zarar": -80.706259,
+      "en_dusuk": 851.810505,
+      "D": 100.0,
+      "N": 11,
+      "doluluk": 0.896,
+      "hep_tut_dolar": 1171.749177
+     },
+     {
+      "yil": 2024,
+      "kismi": false,
+      "toplam_son": 1118.14465,
+      "kz": 118.14465,
+      "n_kapali": 188,
+      "n_kar": 114,
+      "kar_payi": 0.606383,
+      "kar_top": 1096.999639,
+      "zarar_top": -846.526611,
+      "en_buyuk_zarar": -82.812222,
+      "en_dusuk": 758.857133,
+      "D": 100.0,
+      "N": 11,
+      "doluluk": 0.979509,
+      "hep_tut_dolar": 1164.353807
+     },
+     {
+      "yil": 2025,
+      "kismi": false,
+      "toplam_son": 806.359565,
+      "kz": -193.640435,
+      "n_kapali": 189,
+      "n_kar": 122,
+      "kar_payi": 0.645503,
+      "kar_top": 1158.231707,
+      "zarar_top": -1057.993956,
+      "en_buyuk_zarar": -82.125374,
+      "en_dusuk": 671.814855,
+      "D": 100.0,
+      "N": 11,
+      "doluluk": 0.939709,
+      "hep_tut_dolar": 1083.001836
+     },
+     {
+      "yil": 2026,
+      "kismi": true,
+      "toplam_son": 984.339503,
+      "kz": -15.660497,
+      "n_kapali": 80,
+      "n_kar": 50,
+      "kar_payi": 0.625,
+      "kar_top": 488.717354,
+      "zarar_top": -504.377851,
+      "en_buyuk_zarar": -64.427725,
+      "en_dusuk": 678.829696,
+      "D": 0.0,
+      "N": 10,
+      "doluluk": 0.675301,
+      "hep_tut_dolar": 1147.589192
+     }
+    ],
+    "B2": {
+     "donem_sonu_toplam": 585.009075,
+     "yillik_bilesik": -0.090471,
+     "D": 200.0,
+     "N": 12,
+     "en_buyuk_dusus_dolar": 826.976789,
+     "en_buyuk_dusus_yuzde": 0.597663,
+     "islem_kapali": 708,
+     "karli_pay": 0.560734,
+     "en_buyuk_tek_zarar": -82.812222,
+     "en_dusuk_toplam": 556.707188,
+     "yil_sonu_yolu": [
+      {
+       "yil": 2021,
+       "toplam": 979.806452,
+       "D": 200.0,
+       "N": 12
+      },
+      {
+       "yil": 2022,
+       "toplam": 885.268436,
+       "D": 200.0,
+       "N": 12
+      },
+      {
+       "yil": 2023,
+       "toplam": 729.121145,
+       "D": 200.0,
+       "N": 12
+      },
+      {
+       "yil": 2024,
+       "toplam": 797.855491,
+       "D": 200.0,
+       "N": 12
+      },
+      {
+       "yil": 2025,
+       "toplam": 715.831507,
+       "D": 200.0,
+       "N": 12
+      },
+      {
+       "yil": 2026,
+       "toplam": 585.009075,
+       "D": 200.0,
+       "N": 12
+      }
+     ]
+    }
+   }
+  }
+ },
+ "yeniden_uretim": {
+  "V1R_t0_2024_kapali_islem_kayit": 120,
+  "tablo": 120,
+  "V1R_t0_2024_karli_kayit": 65,
+  "tablo_karli": 65,
+  "V1R_t0_2024_D_kayit": 0.0,
+  "tablo_D": 0.0,
+  "tutuyor": true
+ },
+ "dosyalar": {
+  "tohum_yil_kol": "/tmp/claude-0/s/332912054668/scratchpad/iz_ara/t7p/tohum_yil_kol.parquet",
+  "surekli_yilsonu": "/tmp/claude-0/s/332912054668/scratchpad/iz_ara/t7p/tohum_surekli_yilsonu.parquet",
+  "gunluk_2024": "/tmp/claude-0/s/332912054668/scratchpad/iz_ara/t7p/gunluk_V1R_t0_2024.csv",
+  "gunluk_B2": "/tmp/claude-0/s/332912054668/scratchpad/iz_ara/t7p/gunluk_V1R_t0_B2.csv"
+ },
+ "sure_sn": 18.9
+}
