@@ -1,7 +1,7 @@
 {
  "surum": "iz_ara7_stop 1.0 (2026-12-10; ön kayıt 0f202c8)",
  "on_kayit": "0f202c8",
- "zaman": "2026-12-10 05:46:55",
+ "zaman": "2026-12-10 05:50:45",
  "makul_stop": "SURE_40",
  "F_yildiz": "SABIT_20",
  "Z_yildiz": "SURE_40",
@@ -551,13 +551,90 @@
   }
  },
  "kalibrasyon": {
-  "tekrar": 5,
-  "yakalanan": 1,
-  "tamam": false,
-  "kural_i_kapsama": {
-   "egitim": 0.2125021297540844,
-   "sinama": 0.20771836794815143
-  }
+  "ilk_kurgu_kusurlu": {
+   "tekrar": 5,
+   "gom": -0.03,
+   "yakalanan": 1,
+   "tamam": false,
+   "kural_i_kapsama": {
+    "egitim": 0.2125021297540844,
+    "sinama": 0.20771836794815143
+   }
+  },
+  "duzeltilmis": {
+   "ek_on_kayit": "4b8dc79",
+   "tekrar": 5,
+   "gom": "kural (i) ELENEN işlemlerinin %5'inde r := min(r, -0.25)",
+   "yakalanan": 5,
+   "tamam": true,
+   "kural_i_kapsama": {
+    "egitim": 0.2125021297540844,
+    "sinama": 0.20771836794815143
+   },
+   "tekrarlar": [
+    {
+     "b": true,
+     "D_KALAN_eksi_ELENEN": 0.0070377571786343,
+     "D_alt": 0.0005783086454764432,
+     "D_ust": 0.013863991195508692,
+     "D_top10_cikinca": 0.006866993450309337,
+     "gomulen_n": 1266,
+     "grup_n": 25327,
+     "grup_y_payi_degisim": 0.04765665100485648,
+     "grup_ort_r_degisim": -0.013389537232435689,
+     "ELENEN_ile_gomulen_ortusme_sinama": 0.43786127167630057
+    },
+    {
+     "b": true,
+     "D_KALAN_eksi_ELENEN": 0.011044396096722111,
+     "D_alt": 0.004372436070232638,
+     "D_ust": 0.017657845686545593,
+     "D_top10_cikinca": 0.010839710680095227,
+     "gomulen_n": 1266,
+     "grup_n": 25327,
+     "grup_y_payi_degisim": 0.04722233189876417,
+     "grup_ort_r_degisim": -0.013148956924810882,
+     "ELENEN_ile_gomulen_ortusme_sinama": 0.5007132667617689
+    },
+    {
+     "b": true,
+     "D_KALAN_eksi_ELENEN": 0.007157154653739218,
+     "D_alt": 0.0019476262781168445,
+     "D_ust": 0.01190074852366818,
+     "D_top10_cikinca": 0.006777053188597501,
+     "gomulen_n": 1266,
+     "grup_n": 25327,
+     "grup_y_payi_degisim": 0.04741974967426068,
+     "grup_ort_r_degisim": -0.013246270365998427,
+     "ELENEN_ile_gomulen_ortusme_sinama": 0.57856093979442
+    },
+    {
+     "b": true,
+     "D_KALAN_eksi_ELENEN": 0.008098576240119242,
+     "D_alt": 0.0019789945035760008,
+     "D_ust": 0.014501811007725652,
+     "D_top10_cikinca": 0.008576190534402417,
+     "gomulen_n": 1266,
+     "grup_n": 25327,
+     "grup_y_payi_degisim": 0.04738026611916137,
+     "grup_ort_r_degisim": -0.0133007940119654,
+     "ELENEN_ile_gomulen_ortusme_sinama": 0.4546742209631728
+    },
+    {
+     "b": true,
+     "D_KALAN_eksi_ELENEN": 0.01047748652211246,
+     "D_alt": 0.004788954068527896,
+     "D_ust": 0.016063133086629974,
+     "D_top10_cikinca": 0.01104505069727374,
+     "gomulen_n": 1266,
+     "grup_n": 25327,
+     "grup_y_payi_degisim": 0.04769613455995578,
+     "grup_ort_r_degisim": -0.013429064203802923,
+     "ELENEN_ile_gomulen_ortusme_sinama": 0.5478502080443828
+    }
+   ]
+  },
+  "karar_okumasi": "duzeltilmis (ön kayıt eki 4b8dc79)"
  },
  "kesme": {
   "test": true,
@@ -565,7 +642,7 @@
   "egit": true
  },
  "dosya_sha256": {
-  "arastirma_cikti/iz_ara/iz_ara7_stop.py": "8b003ad38a8c573607cc4d9cc39e9c0c0b55626c3e0edf01dc516de254b8fc0d",
+  "arastirma_cikti/iz_ara/iz_ara7_stop.py": "f37ef278a10ef5474ce6917e9307a464483175e1fb3e9ab9b27bd3871141abb2",
   "arastirma_cikti/iz_ara/IZ_ARA7_STOP_KONTROL.md": "22359033f4ddced7953768ee33af8c6814c8873d3e784e17e8ffbaa08369bc67",
   "arastirma_cikti/iz_ara/IZ_ARA7_STOP_IS_TANIMI_2026-12-10.md": "13cf9f3e4f67dfceca240292ea2acb20b5d13d39f595c6876ecad2a8d78c0484",
   "t7s/modeller.pkl": "7875479abbd9f298f1b408fb718d5c9454bee3c018741c799074bb6706b01b7a",
@@ -611,6 +688,7 @@
   "t7s/ozellik.json": "82ffd4d1f5ac1dc151a78dbc0a668380589a7162f72aca0922c29f883f269b63",
   "t7s/egit.json": "a2730fc140dbdce880d451e8535f5b571a2b1349e1e0cb9f420cf0158d19d180",
   "t7s/plasebo.json": "e958adc29190ca861136140984843772313f2cc1d730634e066848ac91f912ec",
-  "t7s/kalibrasyon.json": "8583422c0df6b4e6e307563a75a89c4a497ac87d61bf34381a3beeae68ea7cf4"
+  "t7s/kalibrasyon.json": "8583422c0df6b4e6e307563a75a89c4a497ac87d61bf34381a3beeae68ea7cf4",
+  "t7s/kalibrasyon2.json": "e0f953d0fd7821f2af748b623a5d2ac99aebfcf077d58b9134753f2b71289cc8"
  }
 }

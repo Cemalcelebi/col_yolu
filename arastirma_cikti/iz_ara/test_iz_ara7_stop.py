@@ -27,6 +27,11 @@ def test_esik_yalniz_gecmis():
     assert r["gecti"], r
 
 
+def test_kalibrasyon2_gomme_elle():
+    r = S.s7_sent_kal2()
+    assert r["gecti"] and r["secilen"] == 10, r
+
+
 def test_varyant_listesi_sabit():
     beklenen = {"STOPSUZ", "SABIT_05", "SABIT_08", "SABIT_10", "SABIT_15", "SABIT_20", "SABIT_25", "OYNAK_2", "OYNAK_3",
                 "OYNAK_5", "YAPI", "SURE_20", "SURE_40", "SURE_60"}

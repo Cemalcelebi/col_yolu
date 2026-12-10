@@ -11,7 +11,7 @@ altında bitecek işlem sinyal gününde önceden tanınabiliyor mu (Z-B ağaç,
 kazandırıyor mu; (S3) eleme + stop birlikte (bilgi).
 
 Komutlar (sıra bağlayıcı; S17):
-  AŞAMA 1: veri, test, stop_egit, ozellik, egit, plasebo, kalibrasyon, muhur  -> DUR (mühür ana modelce commit edilir)
+  AŞAMA 1: veri, test, stop_egit, ozellik, egit, plasebo, kalibrasyon, kalibrasyon2 (ek 4b8dc79), muhur  -> DUR (mühür ana modelce commit edilir)
   AŞAMA 2: kos --muhur <commit>  (TEK KEZ; t7s/kos_yapildi.txt)
 Ortam: SCR (scratchpad kökü), IA_SCR = $SCR/iz_ara. Ara dosyalar $IA_SCR/t7s/ (repoya girmez).
 """
@@ -1871,7 +1871,19 @@ def s7_rapor_yaz(R: Dict[str, Any], muhur: Dict[str, Any], yol: str) -> None:
     a("")
     a("## KALİBRASYON")
     a(f"- S1: +2 puan / yıl gömülünce (a) yakalama {s7_y(p1['kalibrasyon_yakalama'])}")
-    a(f"- S2 Z-B: {R.get('kalibrasyon', {})}")
+    kr = R.get("kalibrasyon", {})
+    if "duzeltilmis_karar" in kr:
+        k2 = kr["duzeltilmis_karar"]; k1 = kr["ilk_kurgu_kusurlu"]
+        a(f"- S2 Z-B DÜZELTİLMİŞ (karar; ön kayıt eki 4b8dc79; {k2['gom']}): {k2['yakalanan']} / {k2['tekrar']} yakalandı "
+          f"(gereken {S7_KAL_GEREK}) -> {'TAMAM' if k2['tamam'] else 'TAMAM DEĞİL: tutmayan S2 sonucu ÖLÇÜLEMEDİ okunur'}")
+        for i, t in enumerate(k2.get("tekrarlar", []), 1):
+            a(f"  - tekrar {i}: (b) {t['b']}; D {s7_y(t['D_KALAN_eksi_ELENEN'], 2)} [{s7_y(t['D_alt'], 2)}; "
+              f"{s7_y(t['D_ust'], 2)}]; grup y payı değişimi {s7_y(t['grup_y_payi_degisim'], 2)}, "
+              f"grup ortalama r değişimi {s7_y(t['grup_ort_r_degisim'], 2)}")
+        a(f"- S2 Z-B İLK KURGU (KUSURLU; etki r'ye -3 puan gömülüyordu, model y'yi öğreniyor): "
+          f"{k1['yakalanan']} / {k1['tekrar']} (karar için kullanılmaz)")
+    else:
+        a(f"- S2 Z-B: {kr}")
     a("")
     a("## SINIRLAR")
     a("- Yalnız yaşayan hisseler (batanlar yok: büyük zarar payı eksik, stop faydası da eksik ölçülebilir); gün içi stop tam seviyeden "
@@ -2570,6 +2582,76 @@ def s7_cmd_kalibrasyon() -> Dict[str, Any]:
     return R
 
 
+# ------------------------------------------------------------------ DÜZELTİLMİŞ KALİBRASYON (ön kayıt eki 4b8dc79)
+# Kusur (ilk kurgu): etki r'ye -3 puan gömülüyordu; model y'yi (r <= -%20) öğrenir, -3 puan y'yi neredeyse değiştirmez.
+# Düzeltme: kural (i) ELENEN işlemlerinin tohumlu rastgele %5'inde r := min(r, -%25); y yeniden hesaplanır.
+S7_KAL2_PAY = 0.05
+S7_KAL2_SEVIYE = -0.25
+
+
+def s7_kal2_gom(r: np.ndarray, m: np.ndarray, rng: np.random.Generator) -> Tuple[np.ndarray, np.ndarray]:
+    """m içindeki işlemlerin round(%5)'i tohumlu rastgele (yerine koymadan) seçilir; r := min(r, -%25)."""
+    ii = np.flatnonzero(m)
+    k = int(round(S7_KAL2_PAY * len(ii)))
+    sec = np.zeros(len(r), bool)
+    if k > 0:
+        sec[rng.choice(ii, k, replace=False)] = True
+    r2 = r.copy()
+    r2[sec] = np.minimum(r2[sec], S7_KAL2_SEVIYE)
+    return r2, sec
+
+
+def s7_cmd_kalibrasyon2() -> Dict[str, Any]:
+    """Düzeltilmiş S2 kalibrasyonu (Z-B; 5 tekrar; tohumlar ilk kalibrasyonla aynı sırada)."""
+    s7_kapi(); s7_dosya_log("kalibrasyon2")
+    s7_sira_kontrol([("test", s7_json("test")), ("egit", s7_json("egit")), ("kalibrasyon", s7_json("kalibrasyon"))])
+    t0 = time.time()
+    H = s7_pl_hazir()
+    V = H["V"]; sin = H["sin"]
+    e1 = H["isa"]["elenen_B1"].to_numpy(bool)[V["idx"]]
+    m = (V["egit"] | sin) & e1
+    R: Dict[str, Any] = {"zaman": s7_simdi(), "surum": S7_SURUM, "ek_on_kayit": "4b8dc79", "tekrar": S7_KAL_TEKRAR,
+                         "gom": f"kural (i) ELENEN işlemlerinin %{S7_KAL2_PAY * 100:.0f}'inde r := min(r, {S7_KAL2_SEVIYE})",
+                         "kural_i_kapsama": {"egitim": float(e1[V["egit"]].mean()), "sinama": float(e1[sin].mean())},
+                         "tekrarlar": []}
+    yak = 0
+    for k in range(S7_KAL_TEKRAR):
+        rng = np.random.default_rng(S7_KAL_TOHUM + k)
+        r0 = s7_karistir_r(H, rng)
+        r, sec = s7_kal2_gom(r0, m, rng)
+        y0 = (r0 <= S7_Y_ESIK); y = (r <= S7_Y_ESIK).astype(float)
+        E_all = s7_yeniden_egit("Z-B", H["MOD"], V, y, H["X"], H["S"], H["t_all"], H["egit_t"], S7_TOHUM)
+        E = E_all[V["idx"]][sin]
+        D = M7.m7_ayirma(r[sin], ~E, H["kid"], H["W"])
+        b = s7_b_hizli(r[sin], E, H["kid"], H["W"])
+        yak += int(b)
+        # gömülen grup (kural (i) ELENEN; eğitim + sınama): yalnız DEĞİŞİMLER yazılır (düzey değil)
+        R["tekrarlar"].append({"b": bool(b), "D_KALAN_eksi_ELENEN": D["fark"], "D_alt": D["alt"], "D_ust": D["ust"],
+                               "D_top10_cikinca": s7_top10_D(r[sin], E), "gomulen_n": int(sec.sum()),
+                               "grup_n": int(m.sum()), "grup_y_payi_degisim": float(y[m].mean() - y0[m].mean()),
+                               "grup_ort_r_degisim": float(r[m].mean() - r0[m].mean()),
+                               "ELENEN_ile_gomulen_ortusme_sinama": float(E[sec[sin]].mean()) if sec[sin].any() else None})
+        s7_log.info("kalibrasyon2 %d/%d: (b) %s; D %.4f [%.4f; %.4f]", k + 1, S7_KAL_TEKRAR, b, D["fark"], D["alt"], D["ust"])
+    R.update({"yakalanan": yak, "tamam": bool(yak >= S7_KAL_GEREK), "gecti": True, "sure_sn": round(time.time() - t0, 1)})
+    s7_json_yaz(R, s7_json("kalibrasyon2"))
+    return R
+
+
+def s7_sent_kal2() -> Dict[str, Any]:
+    """Elle: 1.000 işlemin 200'ü grupta; %5 = 10 işlem seçilir, yalnız grup içinden; r := min(r, -0,25); y yeniden."""
+    r = np.linspace(-0.3, 0.3, 1000)
+    m = np.zeros(1000, bool); m[100:300] = True
+    r2, sec = s7_kal2_gom(r, m, np.random.default_rng(1))
+    y0 = r <= S7_Y_ESIK; y = r2 <= S7_Y_ESIK
+    ok = (sec.sum() == 10 and not sec[~m].any() and np.all(r2[sec] <= -0.25 + 1e-15)
+          and np.all(r2[sec] == np.minimum(r[sec], -0.25)) and np.array_equal(r2[~sec], r[~sec])
+          and np.all(y[sec]) and int(y.sum() - y0.sum()) == int((~y0[sec]).sum()))
+    # aynı tohum -> aynı seçim
+    _, sec2 = s7_kal2_gom(r, m, np.random.default_rng(1))
+    return {"gecti": bool(ok and np.array_equal(sec, sec2)), "secilen": int(sec.sum()),
+            "y_artis": int(y.sum() - y0.sum())}
+
+
 # ------------------------------------------------------------------ MÜHÜR
 def s7_muhur_dosyalar() -> List[str]:
     ad = [os.path.join(S7_KOD_DIZIN, "iz_ara7_stop.py"), S7_KONTROL,
@@ -2579,18 +2661,19 @@ def s7_muhur_dosyalar() -> List[str]:
     se = s7_joku(s7_json("stop_egit"))
     for v in ["STOPSUZ"] + S7_FIYAT_V + S7_SURE_V + [se["FZ"]]:
         ad += [s7_yol(f"islem_ABD_{v}.parquet"), s7_yol(f"es_ABD_{v}.npz")]
-    for k in ("veri", "test", "stop_egit", "ozellik", "egit", "plasebo", "kalibrasyon"):
+    for k in ("veri", "test", "stop_egit", "ozellik", "egit", "plasebo", "kalibrasyon", "kalibrasyon2"):
         ad.append(s7_json(k))
     return ad
 
 
 def s7_cmd_muhur() -> Dict[str, Any]:
     s7_kapi(); s7_dosya_log("muhur")
-    gerek = [(k, s7_json(k)) for k in ("veri", "test", "stop_egit", "ozellik", "egit", "plasebo", "kalibrasyon")]
+    gerek = [(k, s7_json(k)) for k in ("veri", "test", "stop_egit", "ozellik", "egit", "plasebo", "kalibrasyon",
+                                       "kalibrasyon2")]
     s7_sira_kontrol(gerek)
     se = s7_joku(s7_json("stop_egit")); eg = s7_joku(s7_json("egit"))
     pl = s7_joku(s7_json("plasebo")); kal = s7_joku(s7_json("kalibrasyon")); ts = s7_joku(s7_json("test"))
-    oz = s7_joku(s7_json("ozellik"))
+    oz = s7_joku(s7_json("ozellik")); kal2 = s7_joku(s7_json("kalibrasyon2"))
     if not (ts["gecti"] and oz["kesme_ozellik"]["gecti"] and eg["kesme_2"]["gecti"]):
         raise S7Hata("kesme testi / test geçmeden mühür yazılmaz")
     R = {"surum": S7_SURUM, "on_kayit": S7_ON_KAYIT, "zaman": s7_simdi(),
@@ -2602,7 +2685,11 @@ def s7_cmd_muhur() -> Dict[str, Any]:
                    "n_egitim": eg["model"]["n_egitim"], "y_egitim": eg["model"]["y_egitim"]},
          "basit": eg["basit"], "yedek_esik": eg["yedek_esik"],
          "plasebo": {"S2": pl["S2"], "S1_egitim": pl["S1_egitim"]},
-         "kalibrasyon": {k: kal[k] for k in ("tekrar", "yakalanan", "tamam", "kural_i_kapsama")},
+         "kalibrasyon": {"ilk_kurgu_kusurlu": {k: kal[k] for k in ("tekrar", "gom", "yakalanan", "tamam",
+                                                                   "kural_i_kapsama")},
+                         "duzeltilmis": {k: kal2[k] for k in ("ek_on_kayit", "tekrar", "gom", "yakalanan", "tamam",
+                                                              "kural_i_kapsama", "tekrarlar")},
+                         "karar_okumasi": "duzeltilmis (ön kayıt eki 4b8dc79)"},
          "kesme": {"test": ts["gercek"]["kesme_1"]["gecti"], "ozellik": oz["kesme_ozellik"]["gecti"],
                    "egit": eg["kesme_2"]["gecti"]},
          "dosya_sha256": {}}
@@ -2690,12 +2777,16 @@ def s7_cmd_kos(commit: str) -> Dict[str, Any]:
         o = np.argsort(-pi.importances_mean)[:10]
         return {S7_OZ[k]: float(pi.importances_mean[k]) for k in o}
 
-    pl = s7_joku(s7_json("plasebo")); kal = s7_joku(s7_json("kalibrasyon"))
+    pl = s7_joku(s7_json("plasebo")); kal1 = s7_joku(s7_json("kalibrasyon"))
+    kal = s7_joku(s7_json("kalibrasyon2"))  # karar: düzeltilmiş kalibrasyon (ön kayıt eki 4b8dc79)
     ctx = {"M": Mh, "isaret": isr, "muhur": mu, "ana_al": ana_al, "B": S7_B, "sira": S7_SIRA, "kg": S7_KG_TEKRAR,
            "plasebo": pl["S2"], "kalibrasyon": kal, "yaz": True, "onem": onem}
     R = s7_asama_kos(ctx)
     R.update({"zaman": s7_simdi(), "surum": S7_SURUM, "muhur_commit": commit, "plasebo": pl["S2"],
-              "kalibrasyon": {k: kal[k] for k in ("tekrar", "yakalanan", "tamam", "kural_i_kapsama")},
+              "kalibrasyon": {"duzeltilmis_karar": {k: kal[k] for k in ("tekrar", "gom", "yakalanan", "tamam",
+                                                                        "kural_i_kapsama", "tekrarlar")},
+                              "ilk_kurgu_kusurlu": {k: kal1[k] for k in ("tekrar", "gom", "yakalanan", "tamam",
+                                                                         "kural_i_kapsama")}},
               "sure_sn": round(time.time() - t0, 1)})
     R["K11"] = s7_k11(R)
     s7_json_yaz(R, S7_SONUC)
@@ -2772,7 +2863,8 @@ _cakisma_kontrol_s7()
 
 def _ana(argv=None) -> int:
     ap = argparse.ArgumentParser(description="İZ ARA 7 — Bollinger kuralına makul stop + büyük zararı önceden tanıma")
-    ap.add_argument("komut", choices=["veri", "test", "stop_egit", "ozellik", "egit", "plasebo", "kalibrasyon", "muhur",
+    ap.add_argument("komut", choices=["veri", "test", "stop_egit", "ozellik", "egit", "plasebo", "kalibrasyon",
+                                      "kalibrasyon2", "muhur",
                                       "kos"])
     ap.add_argument("--muhur", default=None, help="kos: mühür commit kimliği")
     a = ap.parse_args(argv)
@@ -2784,7 +2876,8 @@ def _ana(argv=None) -> int:
         print(f"kos bitti -> {S7_SONUC}, {S7_RAPOR}")
         return 0
     fn = {"veri": s7_cmd_veri, "test": s7_cmd_test, "stop_egit": s7_cmd_stop_egit, "ozellik": s7_cmd_ozellik,
-          "egit": s7_cmd_egit, "plasebo": s7_cmd_plasebo, "kalibrasyon": s7_cmd_kalibrasyon, "muhur": s7_cmd_muhur}[a.komut]
+          "egit": s7_cmd_egit, "plasebo": s7_cmd_plasebo, "kalibrasyon": s7_cmd_kalibrasyon,
+          "kalibrasyon2": s7_cmd_kalibrasyon2, "muhur": s7_cmd_muhur}[a.komut]
     sonuc = fn()
     print(json.dumps(B7.b7_json(sonuc), ensure_ascii=False)[:8000])
     return 0
