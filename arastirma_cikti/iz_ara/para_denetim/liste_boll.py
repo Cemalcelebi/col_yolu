@@ -1178,6 +1178,613 @@ def cmd_ek2() -> Dict[str, Any]:
     return _ek_kos(LB_BLOK2, LB_EK2_DIR, LB_EK2_SONUC, "BLOK2", "ek2")
 
 
+# ------------------------------------------------------------------ EK 3: YENİDEN GİRİŞ (Y1) VE 'KOŞANI BIRAK' (Y2)
+# Ön kayıt (tek kaynak; değişmez): IZ_ARA7_LISTE_BOLL_EK3_2026-12-10.md (ef4cb4c). Eski komutların çıktısı değişmez:
+# makine_hisse / Makine dokunulmadı; EK 3 kendi makinesini (makine_hisse_y; mod TABAN aynı kuralı verir) kullanır.
+LB_EK3_TANIM = os.path.join(_IZ_ARA, "IZ_ARA7_LISTE_BOLL_EK3_2026-12-10.md")
+LB_EK3_DIR = os.path.join(LB_DIR, "ek3")
+LB_EK3_SONUC = os.path.join(_BURADA, "liste_boll_ek3_sonuc.json")
+LB_EK3_RAPOR = os.path.join(_IZ_ARA, "IZ_ARA7_LISTE_BOLL_EK3_RAPOR.md")
+LB_EK3_KURU = os.path.join(LB_EK3_DIR, "kuru.json")
+LB_EK3_PENCERE = 5                   # t-5 .. t-1
+LB_EK3_KESME_TOHUM = 20261213
+LB_EK3_KESME_OLAY = 200              # makine olaylarından (en çok)
+LB_EK3_KESME_RAST = 200              # rastgele kararlar
+LB_EK3_RG_CEKIM = 50                 # Y2 'rastgele giriş, aynı çıkış' çekim sayısı
+LB_EK3_RG_TOHUM = 20261214
+LB_EK3_KOLLAR = ("Y1", "Y2")
+
+
+def ek3_orta(ACf: np.ndarray, gec: np.ndarray, w: int = B7.B7_W, parca: int = 200) -> np.ndarray:
+    """ORTA (T x N): b7_bant ile aynı pencere ve aynı geçerlilik şartı (pencerenin hepsi geçerli bar; değilse NaN)."""
+    from numpy.lib.stride_tricks import sliding_window_view as swv
+    T, N = ACf.shape
+    M = np.full((T, N), np.nan)
+    if T < w:
+        return M
+    for c0 in range(0, N, parca):
+        c1 = min(N, c0 + parca)
+        V = swv(ACf[:, c0:c1], w, axis=0)
+        with np.errstate(invalid="ignore"):
+            m = V.mean(axis=-1)
+        tam = swv(gec[:, c0:c1], w, axis=0).all(axis=-1)
+        M[w - 1:, c0:c1] = np.where(tam, m, np.nan)
+    return M
+
+
+def ek3_diziler(ACf: np.ndarray, AO: np.ndarray, Lf: np.ndarray, ORTA: np.ndarray, ev: np.ndarray, gec: np.ndarray,
+                alt: np.ndarray) -> Dict[str, np.ndarray]:
+    """C1[t]: Y1 gün şartı (geçerli bar, ORTA sonlu, kapanış > ORTA, kapanış > açılış, kapanış > önceki kapanış, ev);
+    W[t]: Lf <= ORTA; nxa: t'den başlayan ilk ALT TEMAS; nxo: t'den başlayan ilk 'geçerli bar ve kapanış < ORTA' günü."""
+    onceki = np.vstack([np.full((1, ACf.shape[1]), np.nan), ACf[:-1]])
+    with np.errstate(invalid="ignore"):
+        fin = np.isfinite(ORTA)
+        C1 = gec & fin & (ACf > ORTA) & (ACf > AO) & (ACf > onceki) & ev
+        W = fin & (Lf <= ORTA)
+        BO = gec & fin & (ACf < ORTA)
+    return {"C1": C1, "W": W, "nxa": B7.b7_sonraki(alt), "nxo": B7.b7_sonraki(BO)}
+
+
+def makine_hisse_y(ts: np.ndarray, c1_j: np.ndarray, w_j: np.ndarray, gec_j: np.ndarray, ao_j: np.ndarray,
+                   LA_j: np.ndarray, nx_j: np.ndarray, nxa_j: np.ndarray, nxo_j: np.ndarray, son: int, rbas: int,
+                   rson: int, izin_j: Optional[np.ndarray], mod: str) -> List[Tuple]:
+    """EK 3 makinesi (tek hisse). Döner (t, g, x, u, r, acik, kaynak, u1). mod:
+    TABAN: makine_hisse(..., yeni=True) ile aynı kural.
+    Y1: + ek giriş: son kapanan işlemin çıkış sinyal günü y (üst temas) sonrasında alt temas yokken (t'de de yok),
+        t > y, t-5 .. t-1 içinde y'den sonraki bir günde Lf <= ORTA, C1[t]; giriş t+1 açılış; çıkış taban.
+    Y2: giriş taban; girişten sonraki ilk üst temas u1 silahlandırır; u1 ve sonrasında ilk 'kapanış < ORTA' günü k
+        çıkış sinyali, satış k+1 açılış; kilit = k. Silahlanmayan / tetiklenmeyen işlem AÇIK (x = son)."""
+    if mod not in ("TABAN", "Y1", "Y2"):
+        raise LBHata(f"mod: {mod}")
+    ts = ts[(ts + 1 >= rbas) & (ts + 1 <= rson)]
+    if izin_j is not None and len(ts):
+        ts = ts[izin_j[ts + 1]]
+    if mod == "Y1":
+        yd = np.nonzero(c1_j)[0]
+        yd = yd[(yd + 1 >= rbas) & (yd + 1 <= rson) & (yd + 1 <= son)]
+        if izin_j is not None and len(yd):
+            yd = yd[izin_j[yd + 1]]
+    else:
+        yd = np.zeros(0, np.int64)
+    out = []
+    kilit = -1; serbest = -1; y1u = -1
+    while True:
+        # sıradaki taban girişi (durum yalnız girişte değişir; atlanan sinyal durum değiştirmez)
+        tb = None
+        for t in ts[np.searchsorted(ts, serbest, side="left"):]:
+            t = int(t)
+            if not gec_j[t + 1]:
+                continue
+            if int(LA_j[t - 1]) <= kilit:
+                continue
+            tb = t
+            break
+        ty = None
+        if mod == "Y1" and y1u >= 0:
+            lo = max(serbest, y1u + 1)
+            na = int(nxa_j[y1u + 1]) if y1u + 1 < len(nxa_j) else len(nxa_j)
+            for t in yd[np.searchsorted(yd, lo, side="left"):]:
+                t = int(t)
+                if t >= na or (tb is not None and t >= tb):
+                    break
+                if not gec_j[t + 1]:
+                    continue
+                if w_j[max(y1u + 1, t - LB_EK3_PENCERE):t].any():
+                    ty = t
+                    break
+        if tb is None and ty is None:
+            break
+        if ty is not None and (tb is None or ty < tb):
+            t, kay = ty, "Y1"
+        else:
+            t, kay = tb, "TABAN"
+        g = t + 1
+        u1 = int(nx_j[g])
+        if mod == "Y2":
+            if u1 >= son:
+                out.append((t, g, son, -1, np.nan, True, kay, -1))
+                break
+            k = int(nxo_j[u1])
+            if k >= son:
+                out.append((t, g, son, -1, np.nan, True, kay, u1))
+                break
+            x = k + 1
+            out.append((t, g, x, k, float(ao_j[x] / ao_j[g] - 1.0), False, kay, u1))
+            kilit = k; serbest = x
+        else:
+            if u1 >= son:
+                out.append((t, g, son, -1, np.nan, True, kay, -1))
+                break
+            x = u1 + 1
+            out.append((t, g, x, u1, float(ao_j[x] / ao_j[g] - 1.0), False, kay, u1))
+            kilit = u1; serbest = x; y1u = u1
+    return out
+
+
+class Makine3(Makine):
+    """EK 3 makinesi; Makine ile aynı önbellek ve süzme (tablo), ek sütunlar 'kay' ve 'u1'."""
+
+    def __init__(self, O: Ortam, D: Dict[str, np.ndarray], mod: str):
+        super().__init__(O)
+        self.D = D
+        self.mod = mod
+
+    def hisse(self, j: int, donemler: Tuple[Tuple[int, int], ...], rbas: int, rson: int) -> list:
+        a = (j, donemler, rbas, rson)
+        if a not in self._bellek:
+            O = self.O; D = self.D
+            izin = np.zeros(O.T, bool)
+            for x0, x1 in donemler:
+                izin[x0:x1 + 1] = True
+            self._bellek[a] = makine_hisse_y(O.ts[j], D["C1"][:, j], D["W"][:, j], O.gec[:, j], O.AO[:, j], O.LA[:, j],
+                                             O.nx[:, j], D["nxa"][:, j], D["nxo"][:, j], O.son, rbas, rson, izin, self.mod)
+        return self._bellek[a]
+
+    def tablo(self, uyelik: Dict[str, List[Tuple[int, int]]], rbas: int, rson: int) -> Tuple[pd.DataFrame, Dict[str, int]]:
+        O = self.O
+        sat = []
+        for s, dl in uyelik.items():
+            j = O.jmap.get(s)
+            if j is None:
+                continue
+            for z in self.hisse(j, tuple(sorted(dl)), rbas, rson):
+                sat.append((j,) + tuple(z))
+        d = pd.DataFrame(sat, columns=["j", "t", "g", "x", "u", "r", "acik", "kay", "u1"])
+        say = {"makine": int(len(d))}
+        if not len(d):
+            say.update(cikis_gecersiz=0, x3=0, kalan=0)
+            d["sembol"] = []
+            return d, say
+        jj = d["j"].to_numpy(); xx = d["x"].to_numpy(); tt = d["t"].to_numpy(); ac = d["acik"].to_numpy(bool)
+        cg = (~ac) & (~O.gec[xx, jj])
+        x3 = (O.cs[xx, jj] - O.cs[tt, jj]) > 0
+        say["cikis_gecersiz"] = int(cg.sum()); say["x3"] = int((x3 & ~cg).sum())
+        d = d[~(cg | x3)].copy()
+        say["kalan"] = int(len(d))
+        d["sembol"] = O.sem[d["j"].to_numpy()]
+        return d.sort_values(["g", "j"], kind="mergesort").reset_index(drop=True), say
+
+
+def ek3_sentetik() -> Dict[str, Any]:
+    """Elle hesaplanmış beklentiler (T = 40; son = 39). Varsayılan mum: açılış 10,4, kapanış 10,5, en düşük 10,3,
+    ORTA 10 -> C1 yok (kapanış = önceki kapanış), W yok. Alt temas 2 ve 30; üst temas 8, 18, 25, 35; taban sinyali 4, 32.
+    Y1 beklentisi: 4 -> g5, u8, x9 (TABAN); 9 C1 ama t = u+1 (pencere boş; u günü 8'deki W sayılmaz); 10 kırmızı mum
+    (kapanış < açılış); 12 C1, pencere 9..11'de W[9] -> g13, u18, x19 (Y1); 21 C1, W[20] -> g22, u25, x26 (Y1);
+    28 C1 ama pencere 26..27'de W yok; 31 C1 + W[30] ama 30'da alt temas (Y1 kapandı); 32 taban (LA[31] = 30 > 25)
+    -> g33, u35, x36; 38 C1 + W[37] -> g39 = son, AÇIK (Y1)."""
+    R: Dict[str, Any] = {}
+    T = 40; son = T - 1
+    AO = np.full((T, 1), 10.4); AC = np.full((T, 1), 10.5); Lf = np.full((T, 1), 10.3); OR = np.full((T, 1), 10.0)
+    ev = np.ones((T, 1), bool); gec = np.ones((T, 1), bool)
+    for d in (9, 12, 21, 28, 31, 38):            # C1 günleri (yeşil, kapanış > önceki, > ORTA)
+        AC[d] = 10.8
+    AC[10] = 10.85; AO[10] = 10.9                 # kırmızı mum: kapanış > ORTA ve > önceki (10,8) ama < açılış
+    for d in (8, 9, 20, 30, 37):                  # W günleri (Lf <= ORTA)
+        Lf[d] = 9.9
+    alt = np.zeros((T, 1), bool); alt[[2, 30]] = True
+    ust = np.zeros((T, 1), bool); ust[[8, 18, 25, 35]] = True
+    D = ek3_diziler(AC, AO, Lf, OR, ev, gec, alt)
+    LA = son_alt_satir(alt)[:, 0]; nx = B7.b7_sonraki(ust)[:, 0]
+    ts = np.array([4, 32])
+    R["C1_gunleri"] = np.nonzero(D["C1"][:, 0])[0].tolist() == [9, 12, 21, 28, 31, 38]
+    R["W_gunleri"] = np.nonzero(D["W"][:, 0])[0].tolist() == [8, 9, 20, 30, 37]
+
+    def kos(mod, izin=None, ts_=ts, nxo=None, nx_=nx):
+        return makine_hisse_y(ts_, D["C1"][:, 0], D["W"][:, 0], gec[:, 0], AO[:, 0], LA, nx_, D["nxa"][:, 0],
+                              D["nxo"][:, 0] if nxo is None else nxo, son, 0, son, izin, mod)
+    a = kos("Y1")
+    R["Y1_zincir"] = [(t, g, x, ac, k) for (t, g, x, u, r, ac, k, u1) in a] == [
+        (4, 5, 9, False, "TABAN"), (12, 13, 19, False, "Y1"), (21, 22, 26, False, "Y1"), (32, 33, 36, False, "TABAN"),
+        (38, 39, son, True, "Y1")]
+    # izin: g = 13 yasak -> 12 sinyali yok sayılır; y1u = 8 sürer; 21 (pencere 16..20 içinde 9'dan sonraki W[20]) girer
+    iz = np.ones(T, bool); iz[13] = False
+    a = kos("Y1", iz)
+    R["Y1_izin"] = [(t, g, x, k) for (t, g, x, u, r, ac, k, u1) in a] == [
+        (4, 5, 9, "TABAN"), (21, 22, 26, "Y1"), (32, 33, 36, "TABAN"), (38, 39, son, "Y1")]
+    # TABAN modu = makine_hisse (yeni=True)
+    a = kos("TABAN"); b = makine_hisse(ts, gec[:, 0], AO[:, 0], LA, nx, son, 0, son, None, True)
+    R["TABAN_esit"] = [(z[0], z[1], z[2], z[3], z[5]) for z in a] == [(z[0], z[1], z[2], z[3], z[5]) for z in b]
+    R["TABAN_zincir"] = [(t, g, x) for (t, g, x, u, r, ac, k, u1) in a] == [(4, 5, 9), (32, 33, 36)]
+    # Y2 senaryo A: silahlanma günü (8) kapanışı ORTA altında -> k = 8, x = 9; ikinci işlem 33, u1 = 35, sonrası
+    # kapanış < ORTA yok -> AÇIK (silahlı, tetiklenmemiş)
+    AC2 = AC.copy(); AC2[8] = 9.5
+    D2 = ek3_diziler(AC2, AO, Lf, OR, ev, gec, alt)
+    a = kos("Y2", nxo=D2["nxo"][:, 0])
+    R["Y2_A_silah_gunu"] = [(t, g, x, u, ac, u1) for (t, g, x, u, r, ac, k, u1) in a] == [
+        (4, 5, 9, 8, False, 8), (32, 33, son, -1, True, 35)]
+    # Y2 senaryo B: kapanış < ORTA 6 (silahlanmadan önce; sayılmaz), 11 ve 37 -> 4: k = 11, x = 12; 32: u1 35, k 37, x 38
+    AC3 = AC.copy(); AC3[[6, 11, 37]] = 9.5
+    D3 = ek3_diziler(AC3, AO, Lf, OR, ev, gec, alt)
+    a = kos("Y2", ts_=np.array([4, 13, 32]), nxo=D3["nxo"][:, 0])
+    R["Y2_B"] = [(t, g, x, u, u1) for (t, g, x, u, r, ac, k, u1) in a] == [(4, 5, 12, 11, 8), (32, 33, 38, 37, 35)]
+    R["Y2_B_getiri"] = abs(a[0][4] - (AO[12, 0] / AO[5, 0] - 1.0)) < 1e-12
+    # Y2 senaryo C: hiç silahlanmayan (üst temas yalnız 8) -> 32: g33, u1 = T -> AÇIK
+    ust2 = np.zeros((T, 1), bool); ust2[8] = True
+    nx2 = B7.b7_sonraki(ust2)[:, 0]
+    a = kos("Y2", nxo=D3["nxo"][:, 0], nx_=nx2)
+    R["Y2_C_silahsiz"] = [(t, g, x, u, ac, u1) for (t, g, x, u, r, ac, k, u1) in a] == [
+        (4, 5, 12, 11, False, 8), (32, 33, son, -1, True, -1)]
+    # C1 bileşen şartları (tek tek bozulunca C1 düşer)
+    c = {}
+    for ad, fn in (("kapanis_orta_alti", lambda A, O_, E: A.__setitem__((12, 0), 9.95)),
+                   ("ev_yok", lambda A, O_, E: E.__setitem__((12, 0), False)),
+                   ("orta_nan", lambda A, O_, E: O_.__setitem__((12, 0), np.nan))):
+        A_ = AC.copy(); O_ = OR.copy(); E_ = ev.copy(); fn(A_, O_, E_)
+        c[ad] = not bool(ek3_diziler(A_, AO, Lf, O_, E_, gec, alt)["C1"][12, 0])
+    R["C1_bilesenler"] = all(c.values())
+    R["gecti"] = all(v for k, v in R.items())
+    return R
+
+
+def ek3_orta_bant_fark(O: Ortam, ORTA: np.ndarray) -> float:
+    with np.errstate(invalid="ignore"):
+        m = (O.ALT + O.UST) / 2.0
+        f = np.abs(ORTA - m) / np.abs(m)
+    ok = np.isfinite(f)
+    if (np.isfinite(ORTA) != np.isfinite(m)).any():
+        return float("inf")
+    return float(f[ok].max())
+
+
+def _ek3_bant_kesik(A: np.ndarray, G: np.ndarray, s: int, w: int = B7.B7_W) -> Tuple[float, float, float]:
+    """Kesik veride s satırının (ALT, ORTA, ÜST)'ü; bağımsız yazım (döngüyle)."""
+    if s < w - 1 or not G[s - w + 1:s + 1].all():
+        return np.nan, np.nan, np.nan
+    v = A[s - w + 1:s + 1]
+    m = float(np.mean(v)); sd = float(np.sqrt(np.mean((v - m) ** 2)))
+    return m - B7.B7_KAT * sd, m, m + B7.B7_KAT * sd
+
+
+def ek3_y1_karar_kesik(O: Ortam, j: int, t: int, y: int) -> bool:
+    """Y1 gün kararı (t; son çıkış sinyali y) veri t'de fiziksel kesilerek, bağımsız yazımla."""
+    A = O.ACf[:t + 1, j].copy(); G = O.gec[:t + 1, j].copy(); L = O.Lf[:t + 1, j].copy()
+    AO_ = O.AO[:t + 1, j].copy(); E = O.ev[:t + 1, j].copy()
+    if not (t > y):
+        return False
+    for s in range(y + 1, t + 1):                      # (y, t] içinde alt temas olmamalı
+        lo, _, hi = _ek3_bant_kesik(A, G, s)
+        if G[s] and np.isfinite(lo) and np.isfinite(hi) and L[s] <= lo:
+            return False
+    pen = False
+    for s in range(max(y + 1, t - LB_EK3_PENCERE), t):
+        _, m, _ = _ek3_bant_kesik(A, G, s)
+        if np.isfinite(m) and np.isfinite(L[s]) and L[s] <= m:
+            pen = True
+    if not pen:
+        return False
+    _, m, _ = _ek3_bant_kesik(A, G, t)
+    if not (G[t] and np.isfinite(m) and E[t]):
+        return False
+    return bool(A[t] > m and A[t] > AO_[t] and t >= 1 and np.isfinite(A[t - 1]) and A[t] > A[t - 1])
+
+
+def ek3_y1_karar_tam(O: Ortam, D: Dict[str, np.ndarray], j: int, t: int, y: int) -> bool:
+    if not (t > y):
+        return False
+    if int(D["nxa"][y + 1, j]) <= t:
+        return False
+    return bool(D["W"][max(y + 1, t - LB_EK3_PENCERE):t, j].any() and D["C1"][t, j])
+
+
+def ek3_y2_karar_kesik(O: Ortam, j: int, u1: int, k: int) -> bool:
+    """Y2 çıkış kararı: k, u1 ve sonrasında 'geçerli bar ve kapanış < ORTA' olan ilk gün mü (veri k'da kesik)."""
+    A = O.ACf[:k + 1, j].copy(); G = O.gec[:k + 1, j].copy()
+    for s in range(u1, k + 1):
+        _, m, _ = _ek3_bant_kesik(A, G, s)
+        if G[s] and np.isfinite(m) and A[s] < m:
+            return s == k
+    return False
+
+
+def ek3_kesme(O: Ortam, D: Dict[str, np.ndarray], olay_y1: List[Tuple[int, int, int]], olay_y2: List[Tuple[int, int, int]],
+              a: int, b: int) -> Dict[str, Any]:
+    """Kesme denetimi: makine olaylarından (en çok LB_EK3_KESME_OLAY) + rastgele kararlar; tam diziyle karar ile kesik
+    veriden bağımsız karar karşılaştırılır."""
+    rng = np.random.default_rng(LB_EK3_KESME_TOHUM)
+    k1 = [olay_y1[i] for i in rng.choice(len(olay_y1), size=min(LB_EK3_KESME_OLAY, len(olay_y1)), replace=False)] if olay_y1 else []
+    k2 = [olay_y2[i] for i in rng.choice(len(olay_y2), size=min(LB_EK3_KESME_OLAY, len(olay_y2)), replace=False)] if olay_y2 else []
+    sj = np.nonzero(O.ev[a:b + 1].any(axis=0))[0]
+    for _ in range(LB_EK3_KESME_RAST):
+        j = int(rng.choice(sj)); t = int(rng.integers(a + 30, b + 1)); y = t - int(rng.integers(1, 11))
+        k1.append((j, t, y))
+        u1 = int(rng.integers(a + 30, b - 20)); k = u1 + int(rng.integers(0, 16))
+        k2.append((j, u1, k))
+    f1 = sum(int(ek3_y1_karar_tam(O, D, j, t, y) != ek3_y1_karar_kesik(O, j, t, y)) for j, t, y in k1)
+    f2 = sum(int((int(D["nxo"][u1, j]) == k) != ek3_y2_karar_kesik(O, j, u1, k)) for j, u1, k in k2)
+    p1 = sum(int(ek3_y1_karar_tam(O, D, j, t, y)) for j, t, y in k1)
+    p2 = sum(int(int(D["nxo"][u1, j]) == k) for j, u1, k in k2)
+    return {"Y1_karar": len(k1), "Y1_olay": min(LB_EK3_KESME_OLAY, len(olay_y1)), "Y1_evet": p1, "Y1_fark": f1,
+            "Y2_karar": len(k2), "Y2_olay": min(LB_EK3_KESME_OLAY, len(olay_y2)), "Y2_evet": p2, "Y2_fark": f2,
+            "gecti": bool(f1 == 0 and f2 == 0 and len(k1) >= 300 and len(k2) >= 300)}
+
+
+def ek3_taban_esit(O: Ortam, D: Dict[str, np.ndarray]) -> Dict[str, Any]:
+    """Bütün hisselerde (listesiz; 2015-01 .. son) makine_hisse_y(TABAN) = makine_hisse(yeni=True)."""
+    rbas = O.yil_sinir(2015)[0]; rson = O.son
+    fark = 0; n = 0
+    for j in range(O.N):
+        a = makine_hisse_y(O.ts[j], None, None, O.gec[:, j], O.AO[:, j], O.LA[:, j], O.nx[:, j], None, None, O.son,
+                           rbas, rson, None, "TABAN")
+        b = makine_hisse(O.ts[j], O.gec[:, j], O.AO[:, j], O.LA[:, j], O.nx[:, j], O.son, rbas, rson, None, True)
+        n += len(b)
+        fark += int([z[:4] + (z[5],) for z in a] != [z[:4] + (z[5],) for z in b])
+    return {"hisse_fark": fark, "islem": n, "gecti": fark == 0}
+
+
+def _ek3_donem(O: Ortam, yillar: List[int]) -> Tuple[int, int]:
+    return O.yil_sinir(yillar[0])[0], (O.son if yillar[-1] == 2026 else O.yil_sinir(yillar[-1])[1])
+
+
+def _ek3_olaylar(O: Ortam, Mk: Makine3, uyelik: Dict[str, List[Tuple[int, int]]], bas: int, son: int, mod: str) -> list:
+    """Kesme için makine olayları: Y1 -> (j, t, y) Y1 kaynaklı girişler (y = önceki işlemin çıkış sinyal günü);
+    Y2 -> (j, u1, k) kapanan işlemler."""
+    out = []
+    for s, dl in uyelik.items():
+        j = O.jmap.get(s)
+        if j is None:
+            continue
+        z = Mk.hisse(j, tuple(sorted(dl)), bas, son)
+        for i, q in enumerate(z):
+            if mod == "Y1" and q[6] == "Y1" and i > 0:
+                out.append((j, q[0], z[i - 1][3]))
+            if mod == "Y2" and not q[5]:
+                out.append((j, q[7], q[3]))
+    return out
+
+
+def ek3_kuru(O: Optional[Ortam] = None) -> Tuple[Dict[str, Any], Ortam, Dict[str, np.ndarray]]:
+    """Mekanik denetimler (getirisiz; para yalnız taban eşliği için): sentetik, ORTA = bant ortası, TABAN modu =
+    makine_hisse (bütün hisseler), taban sayıları (D1, D2) birebir, kesme denetimi, CORT sağlaması (yalnız tarih)."""
+    R: Dict[str, Any] = {"zaman": time.strftime("%Y-%m-%d %H:%M:%S"), "surum": LB_SURUM + " + EK3"}
+    R["sentetik"] = ek3_sentetik()
+    lb_log.info("EK3 sentetik: %s", R["sentetik"])
+    if not R["sentetik"]["gecti"]:
+        raise LBHata(f"EK3 sentetik geçmedi: {R['sentetik']}")
+    O = O or Ortam()
+    ORTA = ek3_orta(O.ACf, O.gec)
+    R["orta_bant_ortasi_goreli_fark_max"] = ek3_orta_bant_fark(O, ORTA)
+    if not R["orta_bant_ortasi_goreli_fark_max"] < 1e-9:
+        raise LBHata("ORTA bant ortasıyla tutmuyor")
+    D = ek3_diziler(O.ACf, O.AO, O.Lf, ORTA, O.ev, O.gec, O.alt)
+    D["ORTA"] = ORTA
+    R["taban_mod_esit"] = ek3_taban_esit(O, D)
+    lb_log.info("TABAN modu = makine_hisse: %s", R["taban_mod_esit"])
+    if not R["taban_mod_esit"]["gecti"]:
+        raise LBHata("TABAN modu makine_hisse ile aynı değil")
+    ANA = lb_json_oku(LB_SONUC)
+    LST = pd.read_parquet(LB_LISTELER); HV = pd.read_parquet(LB_HAVUZ)
+    tohum = [PA.PA_TOHUM_TABAN + k for k in range(LB_NT)]
+    es = {}; olay = {"Y1": [], "Y2": []}
+    for dad, yillar, ak in (("D1", LB_YILLAR, ANA["birincil"]), ("D2", LB_BLOK2, ANA["bilgi_kollari"]["BLOK2"])):
+        bas, son = _ek3_donem(O, yillar)
+        L = {y: LST[(LST["kol"] == "N20") & (LST["yil"] == y)].sort_values("sira")["sembol"].tolist() for y in yillar}
+        H = {y: HV[(HV["yil"] == y) & HV["H2"]]["sembol"].tolist() for y in yillar}
+        M0 = Makine3(O, D, "TABAN")
+        e = {}
+        for nad, lst, ref in (("liste", L, ak["liste"]), ("havuz", H, ak["havuz"])):
+            d, _ = M0.tablo(uyelik_yillik(lst, O), bas, son)
+            pr = para(O, pa_veri(O, d), yillar, tohum, bas, son)
+            oz = ozet(pr["suren"])
+            e[nad] = {"ortanca": oz["ortanca"], "p5": oz["p5"], "p95": oz["p95"],
+                      "fark_max": max(abs(oz[k] - ref["suren"][k]) for k in ("ortanca", "p5", "p95")),
+                      "islem_n_fark": int(len(d)) - int(ref["islem"]["n"])}
+        e["gecti"] = bool(all(e[k]["fark_max"] < 1e-6 and e[k]["islem_n_fark"] == 0 for k in ("liste", "havuz")))
+        es[dad] = e
+        for mod in LB_EK3_KOLLAR:
+            Mk = Makine3(O, D, mod)
+            for lst in (L, H):
+                olay[mod] += _ek3_olaylar(O, Mk, uyelik_yillik(lst, O), bas, son, mod)
+    R["taban_esligi"] = es
+    lb_log.info("taban eşliği: %s", es)
+    if not all(v["gecti"] for v in es.values()):
+        raise LBHata(f"taban eşliği tutmadı: {es}")
+    olay = {k: sorted(set(v)) for k, v in olay.items()}
+    a = O.yil_sinir(2015)[0]; b = O.son
+    R["kesme"] = ek3_kesme(O, D, olay["Y1"], olay["Y2"], a, b)
+    lb_log.info("kesme: %s", R["kesme"])
+    if not R["kesme"]["gecti"]:
+        raise LBHata(f"EK3 kesme denetimi geçmedi: {R['kesme']}")
+    # CORT sağlaması (yalnız tarih; liste kolu 2021 - 2026)
+    R["cort"] = ek3_cort(O, D, getiri=False)
+    lb_log.info("CORT: %s", R["cort"])
+    R["gecti"] = True
+    return R, O, D
+
+
+def ek3_cort(O: Ortam, D: Dict[str, np.ndarray], getiri: bool) -> Dict[str, Any]:
+    """CORT 2026: liste kolundaki işlemleri (taban, Y1, Y2). getiri=False: yalnız tarihler (sağlama)."""
+    j = O.jmap.get("CORT")
+    if j is None:
+        return {"yok": True}
+    LST = pd.read_parquet(LB_LISTELER)
+    L = {y: LST[(LST["kol"] == "N20") & (LST["yil"] == y)].sort_values("sira")["sembol"].tolist() for y in LB_YILLAR}
+    uy = uyelik_yillik(L, O).get("CORT", [])
+    bas, son = _ek3_donem(O, LB_YILLAR)
+    d0 = O.yil_sinir(2026)[0]
+    out: Dict[str, Any] = {"liste_yillari": [y for y in LB_YILLAR if "CORT" in L[y]]}
+    for mod in ("TABAN", "Y1", "Y2"):
+        z = Makine3(O, D, mod).hisse(j, tuple(sorted(uy)), bas, son)
+        isl = []
+        for (t, g, x, u, r, ac, kay, u1) in z:
+            if g < d0:
+                continue
+            e = {"sinyal": str(O.tar[t]), "alis_gunu": str(O.tar[g]), "kaynak": kay,
+                 "cikis_sinyali": None if ac else str(O.tar[u]), "silah": None if u1 < 0 or mod != "Y2" else str(O.tar[u1]),
+                 "satis_gunu": None if ac else str(O.tar[x]), "acik": bool(ac),
+                 "x3": bool((O.cs[x, j] - O.cs[t, j]) > 0) if not ac else False}
+            if getiri:
+                e["alis"] = float(O.AO[g, j]); e["satis"] = float(O.ACf[O.son, j] if ac else O.AO[x, j])
+                e["yuzde"] = (e["satis"] / e["alis"] - 1.0) * 100
+            isl.append(e)
+        out[mod] = isl
+    y1 = [e for e in out["Y1"] if e["kaynak"] == "Y1"]
+    out["Y1_ilk_ek_sinyal"] = y1[0]["sinyal"] if y1 else None
+    y2 = [e for e in out["Y2"] if e["alis_gunu"] == "2026-01-07"]
+    out["Y2_7Ocak_cikis_sinyali"] = y2[0]["cikis_sinyali"] if y2 else None
+    out["Y1_beklenen_tutuyor"] = out["Y1_ilk_ek_sinyal"] == "2026-07-14"
+    out["Y2_beklenen_tutuyor"] = out["Y2_7Ocak_cikis_sinyali"] == "2026-07-13"
+    if getiri:
+        gv = np.nonzero(O.gec[d0:, j])[0]
+        out["bekle_yuzde"] = float(O.ACf[O.son, j] / O.AO[d0 + int(gv[0]), j] - 1.0) * 100 if len(gv) else None
+        out["kapanis_31Agu"] = float(O.ACf[O.son, j])
+    return out
+
+
+def ek3_islem(O: Ortam, d: pd.DataFrame) -> Dict[str, Any]:
+    """İşlem düzeyi: islem_olcu + '+%50 ve üstü' payı (kapanan işlemler)."""
+    z = islem_olcu(O, d)
+    if len(d):
+        kp = d[~d["acik"]]
+        r = kp["r"].to_numpy() * 100
+        z["u50"] = float((r >= 50).mean() * 100) if len(r) else np.nan
+    return z
+
+
+def ek3_rastgele_giris(O: Ortam, D: Dict[str, np.ndarray], d: pd.DataFrame, havuz: Dict[int, List[str]]) -> Dict[str, Any]:
+    """Y2 'rastgele giriş, aynı çıkış' (bilgi): her Y2 işleminin giriş gününde aynı yılın uygun havuzundan (o gün geçerli
+    barı olan) rastgele hisse; Y2 çıkışı; LB_EK3_RG_CEKIM çekim; açık kalan ve x3 / çıkışı geçersiz olan sayılmaz."""
+    rng = np.random.default_rng(LB_EK3_RG_TOHUM)
+    hj = {y: np.array([O.jmap[s] for s in v if s in O.jmap], np.int64) for y, v in havuz.items()}
+    r_all = []; n_acik = 0; n_at = 0
+    gg = d["g"].to_numpy(); tt = d["t"].to_numpy()
+    for _ in range(LB_EK3_RG_CEKIM):
+        for g, t in zip(gg, tt):
+            y = int(O.yil[g])
+            c = hj.get(y)
+            if c is None or not len(c):
+                continue
+            c = c[O.gec[g, c]]
+            if not len(c):
+                continue
+            j = int(rng.choice(c))
+            u1 = int(O.nx[g, j])
+            if u1 >= O.son:
+                n_acik += 1; continue
+            k = int(D["nxo"][u1, j])
+            if k >= O.son:
+                n_acik += 1; continue
+            x = k + 1
+            if (not O.gec[x, j]) or (O.cs[x, j] - O.cs[t, j]) > 0:
+                n_at += 1; continue
+            r_all.append(O.AO[x, j] / O.AO[g, j] - 1.0)
+    r = np.array(r_all) * 100
+    kp = d[~d["acik"]]["r"].to_numpy() * 100
+    f = lambda a: {"n": int(len(a)), "karli": float((a > 0).mean() * 100), "ort": float(a.mean()),
+                   "ortanca": float(np.median(a)), "kotu5": float(np.percentile(a, 5))} if len(a) else {"n": 0}
+    return {"Y2_islem": f(kp), "rastgele_giris": f(r), "cekim": LB_EK3_RG_CEKIM, "rastgele_acik": n_acik,
+            "rastgele_atilan_x3_cikis": n_at}
+
+
+def cmd_ek3kuru() -> Dict[str, Any]:
+    lb_dosya_log("ek3kuru")
+    os.makedirs(LB_EK3_DIR, exist_ok=True)
+    if not os.path.exists(LB_EK3_TANIM):
+        raise LBHata("EK 3 tanım dosyası yok")
+    R, _, _ = ek3_kuru()
+    lb_json_yaz(R, LB_EK3_KURU)
+    return R
+
+
+def cmd_ek3() -> Dict[str, Any]:
+    lb_dosya_log("ek3")
+    os.makedirs(LB_EK3_DIR, exist_ok=True)
+    import IZ_KARNE
+    kap = IZ_KARNE.ik_kontrol_kapisi(LB_IS_TANIMI)
+    if not kap.get("gecti"):
+        raise LBHata("kontrol kapısı geçmedi")
+    if not os.path.exists(LB_EK3_TANIM):
+        raise LBHata("EK 3 tanım dosyası yok")
+    if not (os.path.exists(LB_EK3_KURU) and lb_json_oku(LB_EK3_KURU).get("gecti")):
+        raise LBHata("önce `ek3kuru` (mekanik denetimler) geçmeli")
+    t00 = time.time()
+    R, O, D = ek3_kuru()                       # mekanik denetimler yeniden (geçmezse durur)
+    R["kontrol_kapisi"] = kap["gecti"]
+    LST = pd.read_parquet(LB_LISTELER); HV = pd.read_parquet(LB_HAVUZ)
+    tohum = [PA.PA_TOHUM_TABAN + k for k in range(LB_NT)]
+    para_dizi: Dict[str, Any] = {"tohum": tohum}
+    R["donemler"] = {}
+    for dad, yillar in (("D1", LB_YILLAR), ("D2", LB_BLOK2)):
+        bas, son = _ek3_donem(O, yillar)
+        L = {y: LST[(LST["kol"] == "N20") & (LST["yil"] == y)].sort_values("sira")["sembol"].tolist() for y in yillar}
+        H = {y: HV[(HV["yil"] == y) & HV["H2"]]["sembol"].tolist() for y in yillar}
+        I = {y: HV[(HV["yil"] == y) & ~HV["H2"]]["sembol"].tolist() for y in yillar}
+        bek = {"liste": bekle(O, L, yillar, gun=True), "havuz": bekle(O, H, yillar, gun=True),
+               "isaretli": bekle(O, I, yillar, gun=True)}
+        Rd: Dict[str, Any] = {"bekle": bek, "hisse_yil": {"havuz": {y: len(H[y]) for y in yillar},
+                                                            "isaretli": {y: len(I[y]) for y in yillar}}}
+        S: Dict[str, Dict[str, np.ndarray]] = {}
+        for mod in ("TABAN",) + LB_EK3_KOLLAR:
+            Mk = Makine3(O, D, mod)
+            Rm: Dict[str, Any] = {}
+            S[mod] = {}
+            for nad, lst in (("liste", L), ("havuz", H), ("isaretli", I)):
+                d, say = Mk.tablo(uyelik_yillik(lst, O), bas, son)
+                pr = para(O, pa_veri(O, d), yillar, tohum, bas, son)
+                en_kotu = min(yillar, key=lambda y: float(np.median(pr["yil"][y])))
+                z = {"atilan": say, "islem": ek3_islem(O, d), "suren": ozet(pr["suren"]), "dd": float(np.median(pr["dd"])),
+                     "doluluk": float(np.mean(pr["doluluk"])), "yil": {y: ozet(pr["yil"][y]) for y in yillar},
+                     "en_kotu_yil": [en_kotu, float(np.median(pr["yil"][en_kotu]))]}
+                if mod == "Y1":
+                    z["y1_islem"] = ek3_islem(O, d[d["kay"] == "Y1"]) if len(d) else {"n": 0}
+                    z["y1_pay"] = float((d["kay"] == "Y1").mean() * 100) if len(d) else 0.0
+                if mod == "Y2":
+                    z["silahsiz_acik"] = int((d["acik"] & (d["u1"] < 0)).sum()) if len(d) else 0
+                    z["silahli_acik"] = int((d["acik"] & (d["u1"] >= 0)).sum()) if len(d) else 0
+                    if nad == "havuz":
+                        z["rastgele_giris_ayni_cikis"] = ek3_rastgele_giris(O, D, d, H)
+                Rm[nad] = z
+                S[mod][nad] = pr["suren"]
+                para_dizi[f"{mod}_{dad}_{nad}"] = {"suren": pr["suren"], "yil": pr["yil"]}
+                dd_ = d.copy()
+                if len(dd_):
+                    jj = dd_["j"].to_numpy()
+                    dd_["giris"] = O.AO[dd_["g"].to_numpy(), jj]
+                    dd_["cikis"] = np.where(dd_["acik"], O.ACf[O.son, jj], O.AO[dd_["x"].to_numpy(), jj])
+                    dd_["getiri"] = dd_["cikis"] / dd_["giris"] - 1.0
+                    dd_[["sembol", "j", "t", "g", "u1", "u", "x", "kay", "giris", "cikis", "getiri", "acik"]].to_parquet(
+                        os.path.join(LB_EK3_DIR, f"islemler_{mod}_{dad}_{nad}.parquet"), index=False)
+                lb_log.info("%s %s %s bitti (%.0f sn)", dad, mod, nad, time.time() - t00)
+            Rd[mod] = Rm
+        # karar bileşenleri (dönem)
+        for mod in LB_EK3_KOLLAR:
+            a = float((S[mod]["liste"] > S["TABAN"]["liste"]).mean())
+            c = float((S[mod]["havuz"] > S["TABAN"]["havuz"]).mean())
+            ho = Rd[mod]["havuz"]["suren"]["ortanca"]
+            lo = Rd[mod]["liste"]["suren"]["ortanca"]
+            yil_ust = sum(int(Rd[mod]["liste"]["yil"][y]["ortanca"] >= bek["liste"]["yil"][y]) for y in yillar)
+            Rd[mod]["bilesen"] = {"a_pay": a, "a": bool(a >= 0.90), "c_pay": c, "c": bool(c >= 0.90),
+                                  "h": bool(ho > bek["havuz"]["suren"]), "h_kol": ho, "h_bekle": bek["havuz"]["suren"],
+                                  "b": bool(lo > bek["liste"]["suren"] and yil_ust >= 4), "b_kol": lo,
+                                  "b_bekle": bek["liste"]["suren"], "b_yil_ust": yil_ust}
+        R["donemler"][dad] = Rd
+    # ETİKET (ön kayıt; sırayla)
+    R["karar"] = {}
+    for mod in LB_EK3_KOLLAR:
+        B = {dad: R["donemler"][dad][mod]["bilesen"] for dad in ("D1", "D2")}
+        ac2 = [B[d]["a"] and B[d]["c"] for d in ("D1", "D2")]
+        if all(ac2):
+            et = "İYİLEŞTİRİYOR (ADAY)" + (" + BEKLEMEYİ GEÇİYOR" if all(B[d]["h"] for d in ("D1", "D2"))
+                                            else " + BEKLEMEYİ GEÇMİYOR (KULLANILABİLİR DEĞİL)")
+        elif sum(ac2) == 1:
+            et = "DÖNEMSEL (KIRILGAN; BİLGİ)"
+        elif any(B[d]["a"] and not B[d]["c"] for d in ("D1", "D2")):
+            et = "YALNIZ BU LİSTEDE (KIRILGAN; BİLGİ)"
+        else:
+            et = "İYİLEŞTİRMİYOR"
+        dd = {dad: {"kol": R["donemler"][dad][mod]["liste"]["dd"], "taban": R["donemler"][dad]["TABAN"]["liste"]["dd"],
+                    "kol_havuz": R["donemler"][dad][mod]["havuz"]["dd"], "taban_havuz": R["donemler"][dad]["TABAN"]["havuz"]["dd"]}
+              for dad in ("D1", "D2")}
+        not_ = any((v["kol"] - v["taban"]) > 0.05 for v in dd.values())
+        R["karar"][mod] = {"bilesen": B, "etiket": et + (" — DÜŞÜŞÜ ARTIRIYOR" if not_ else ""), "dusus": dd,
+                           "dusus_artiyor": bool(not_)}
+        lb_log.info("KARAR %s: %s", mod, R["karar"][mod]["etiket"])
+    R["cort"] = ek3_cort(O, D, getiri=True)
+    lb_json_yaz(para_dizi, os.path.join(LB_EK3_DIR, "para_dizi_ek3.json"))
+    R["sure_sn"] = round(time.time() - t00, 1)
+    lb_json_yaz(R, LB_EK3_SONUC)
+    return R
+
+
 # ------------------------------------------------------------------ RAPOR (sayı tabloları; yorum ana metinde)
 def _f(x, n=0):
     return "-" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:,.{n}f}".replace(",", " ")
@@ -1247,11 +1854,12 @@ _cakisma_kontrol_lb()
 
 def _ana(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Seçilmiş liste + yalnız Bollinger al-sat")
-    ap.add_argument("komut", choices=["test", "hazirla", "liste", "kos", "ek", "ek2"])
+    ap.add_argument("komut", choices=["test", "hazirla", "liste", "kos", "ek", "ek2", "ek3kuru", "ek3"])
     a = ap.parse_args(argv)
     os.makedirs(LB_DIR, exist_ok=True)
     try:
-        f = {"test": cmd_test, "hazirla": cmd_hazirla, "liste": cmd_liste, "kos": cmd_kos, "ek": cmd_ek, "ek2": cmd_ek2}[a.komut]
+        f = {"test": cmd_test, "hazirla": cmd_hazirla, "liste": cmd_liste, "kos": cmd_kos, "ek": cmd_ek, "ek2": cmd_ek2, "ek3kuru": cmd_ek3kuru,
+             "ek3": cmd_ek3}[a.komut]
         R = f()
     except Exception:
         lb_log.exception("komut başarısız: %s", a.komut)
@@ -1261,6 +1869,12 @@ def _ana(argv=None) -> int:
     elif a.komut in ("ek", "ek2"):
         print(json.dumps(PA.pa_json({"kesme": R["kesme"], "suzgecsiz_eslik": R["suzgecsiz_eslik"],
                                      "karar": {k: v["karar"] for k, v in R["kollar"].items()}}), ensure_ascii=False))
+    elif a.komut == "ek3kuru":
+        print(json.dumps(PA.pa_json({k: R[k] for k in ("sentetik", "orta_bant_ortasi_goreli_fark_max", "taban_mod_esit",
+                                                       "taban_esligi", "kesme", "cort", "gecti")}), ensure_ascii=False))
+    elif a.komut == "ek3":
+        print(json.dumps(PA.pa_json({"kesme": R["kesme"], "karar": {k: v["etiket"] for k, v in R["karar"].items()}}),
+                         ensure_ascii=False))
     else:
         print(json.dumps(PA.pa_json({k: v for k, v in R.items() if k not in ("bilgi",)}), ensure_ascii=False)[:8000])
     return 0
