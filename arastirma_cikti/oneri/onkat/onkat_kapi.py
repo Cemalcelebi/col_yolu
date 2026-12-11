@@ -307,7 +307,9 @@ def ok_fiyat_olcu(d0: Optional[pd.DataFrame], son_tam: pd.Timestamp, ters_bas: p
         o["ayrilma_detay"] = ";".join(f"{i.date()}:{v:g}" for i, v in ayr.items()) or None
         # erken başlayan seri değilse pencere eksik: VERİ YOK (ters yoksa)
         if not len(ters) and d.index[0] > ters_bas + pd.Timedelta(days=10):
-            o["ters_500"] = None; o["ters_detay"] = f"fiyat {d.index[0].date()}'den (pencere eksik)"
+            # OKUMA: Yahoo geçmişi pencere başından sonra başlıyorsa hisse sonradan kote olmuştur; kote gününden beri bütün
+            # geçmiş görülür (ters bölünme yok). Kote öncesi (ör. SPAC birleşmesi öncesi başka kod) DOSYADA BAKILACAK.
+            o["ters_detay"] = f"yeni kote: fiyat geçmişi {d.index[0].date()}'den (öncesi DOSYADA BAKILACAK)"
     return o
 
 
@@ -487,6 +489,12 @@ def ok_kapilar(g: Dict[str, Any]) -> Dict[str, Any]:
     if g.get("ocf_tur") and str(g.get("ocf_tur")).startswith("YTD") and oc is not None and oc > 0 and not kal:
         vy.append(f"nakit akışı {g.get('ocf_tur')} (12 ay değil)")
     _kap("K-b", kal, vy)
+    ip = []                                                 # bilgi (kapı değil): tek seferlik şüphesi DOSYA'ya not
+    if fq is not None and ft is not None and ft > 0 and fq > ft:
+        ip.append("son çeyrek faaliyet kârı 12 aylıktan büyük")
+    if nt_ is not None and ft is not None and ft > 0 and nt_ > 2 * ft:
+        ip.append("12 ay net kâr faaliyet kârının > 2 katı")
+    o["K-b_dosya"] = "; ".join(ip)
 
     # K-c büyüyor
     kal, vy = [], []
@@ -627,7 +635,16 @@ def ok_girdi_csv(r: pd.Series) -> Dict[str, Any]:
          "pay_son": n(r.pay_son), "pay_y1": n(r.pay_y1), "borc": n(r.borc), "nakit": n(r.nakit), "net_borc": n(r.net_borc),
          "sic": n(r.sic), "raf_12ay": n(r.raf_12ay), "gelir_etiket": r.gelir_etiket if isinstance(r.gelir_etiket, str) else None,
          "pd_csv": n(r.pd_usd), "kapanis_csv": n(r.kapanis_ham), "tv20_csv": n(r.tv20_medyan),
-         "ters_12ay_csv": bool(r.ters_bolunme) if pd.notna(r.ters_bolunme) else None}
+         "ters_12ay_csv": bool(r.ters_bolunme) if pd.notna(r.ters_bolunme) else None, "saglama_not": ""}
+    # pay sağlığı: dei tarihi bir yıldan eski, pay <= 0 ya da yıllık değişim > %50 ise csv payı geçersiz (HATA: csv'de ANIP 2013 dei, EZPW eksi pay)
+    pt = pd.to_datetime(getattr(r, "pay_son_tarih", None), errors="coerce")
+    ps, py = g["pay_son"], g["pay_y1"]
+    bozuk = (ps is not None and ps <= 0) or (py is not None and py <= 0) or \
+        (pd.notna(pt) and pt < OK_KARAR - pd.Timedelta(days=400)) or \
+        (ps is not None and py is not None and py > 0 and abs(ps / py - 1) > 0.5)
+    if bozuk:
+        g["saglama_not"] = f"csv pay geçersiz ({ps}, {py}, {pt.date() if pd.notna(pt) else '-'})"
+        g["pay_son"] = None; g["pay_y1"] = None
     return g
 
 
@@ -653,7 +670,7 @@ def ok_on_eleme(g: Dict[str, Any]) -> bool:
     ps, py = n(g.get("pay_son")), n(g.get("pay_y1"))
     pdv = n(g.get("pd"))
     sic = n(g.get("sic"))
-    if fq is None or fq <= 0:
+    if fq is not None and fq <= 0:              # OKUMA: csv'de faaliyet kârı yoksa (etiket yok) Yahoo'ya sorulur
         return False
     if gq is None or gy is None or gy <= 0 or gq / gy < OK_ESIK["kc"]:
         return False
@@ -692,6 +709,34 @@ def ok_yahoo_birlestir(g: Dict[str, Any], y: Dict[str, Any]) -> Dict[str, Any]:
             g["net_ttm"] = y["yf_net_ttm"]; g["kaynak_ceyrek"] += " + Yahoo net"
         if (g.get("ocf_ttm") is None or str(g.get("ocf_tur") or "").startswith("YTD")) and y.get("yf_ocf_ttm") is not None:
             g["ocf_ttm"] = y["yf_ocf_ttm"]; g["ocf_tur"] = "TTM (Yahoo)"; g["kaynak_ceyrek"] += " + Yahoo nakit"
+    # sağlama / çelişki (yalnız aynı çeyrek): 12 ay net kâr, 12 ay nakit akışı, son çeyrek faaliyet kârı csv ile Yahoo
+    # %25'ten çok ayrışırsa kapıda küçük olan (ihtiyatlı) kullanılır; pay değişimi > 5 puan ayrışırsa büyük olan; not yazılır.
+    notlar = [g.get("saglama_not")] if g.get("saglama_not") else []
+    if not yeni:
+        # csv'de eksik kalem (etiket yok) aynı çeyrekte Yahoo'dan doldurulur
+        for k, yk in (("gelir_q", "yf_gelir_q"), ("gelir_q_y1", "yf_gelir_q_y1"), ("gelir_q_1", "yf_gelir_q_1"),
+                      ("faal_q", "yf_faal_q"), ("faal_q_y1", "yf_faal_q_y1"), ("net_ttm", "yf_net_ttm"), ("ocf_ttm", "yf_ocf_ttm")):
+            if _ok_n(g.get(k)) is None and _ok_n(y.get(yk)) is not None:
+                g[k] = y[yk]; notlar.append(f"{k} Yahoo'dan (csv'de yok)")
+        if _ok_n(g.get("net_borc")) is None and y.get("yf_nakit") is not None:
+            g["nakit"] = y["yf_nakit"]; g["borc"] = y.get("yf_borc"); g["net_borc"] = (y.get("yf_borc") or 0.0) - y["yf_nakit"]
+            notlar.append("bilanço Yahoo'dan (csv'de yok)")
+        for k, yk in (("net_ttm", "yf_net_ttm"), ("ocf_ttm", "yf_ocf_ttm"), ("faal_q", "yf_faal_q")):
+            a, b = _ok_n(g.get(k)), _ok_n(y.get(yk))
+            if a is not None and b is not None and max(abs(a), abs(b)) > 0 and abs(a - b) / max(abs(a), abs(b)) > 0.25:
+                g[k] = min(a, b); notlar.append(f"{k} csv {a / 1e6:.1f} / Yahoo {b / 1e6:.1f} M$ -> {min(a, b) / 1e6:.1f}")
+        a, b = _ok_n(g.get("gelir_q")), _ok_n(y.get("yf_gelir_q"))
+        if a and b and abs(b / a - 1) > 0.05:
+            notlar.append(f"satış csv {a / 1e6:.1f} / Yahoo {b / 1e6:.1f} M$ (> %5)")
+    yps, ypy = _ok_n(y.get("yf_pay_son")), _ok_n(y.get("yf_pay_y1"))
+    ya = None if not yps or not ypy or ypy <= 0 else yps / ypy - 1
+    ps, py = _ok_n(g.get("pay_son")), _ok_n(g.get("pay_y1"))
+    ca = None if ps is None or py is None or py <= 0 else ps / py - 1
+    if ca is None and ya is not None:
+        g["pay_son"], g["pay_y1"] = yps, ypy; notlar.append(f"pay Yahoo ({ya * 100:+.1f}%)")
+    elif ca is not None and ya is not None and abs(ca - ya) > 0.05 and ya > ca:
+        g["pay_son"], g["pay_y1"] = yps, ypy; notlar.append(f"pay csv {ca * 100:+.1f}% / Yahoo {ya * 100:+.1f}% -> Yahoo")
+    g["saglama_not"] = "; ".join(notlar)
     if y.get("yf_faal_ttm") is not None and (yeni or abs((y["yf_son_ceyrek"] - pd.Timestamp(g["son_ceyrek"])).days) <= 10):
         g["faal_ttm"] = y["yf_faal_ttm"]; g["faal_ttm_kaynak"] = "Yahoo"
     g["norm_ttm"] = y.get("yf_norm_ttm")
@@ -774,13 +819,13 @@ def _ok_sub_hepsi(ciks: List[int]) -> Tuple[Dict[int, Optional[Dict[str, Any]]],
 
 def _ok_sutunlar() -> List[str]:
     return (["sembol", "ad", "genel", "kalan_kapilar", "veri_yok_kapilar"] + sum(([k, k + "_neden"] for k in OK_KAPILAR), []) +
-            ["K-e_dosya", "K-f_dosya", "puan", "P1", "P2", "P3", "P4", "P5", "P6", "puan_veri_yok",
+            ["K-b_dosya", "K-e_dosya", "K-f_dosya", "puan", "P1", "P2", "P3", "P4", "P5", "P6", "puan_veri_yok",
              "pd", "pd_kaynak", "kapanis", "son_bar_yeni", "tv20", "borsalar", "sic", "ulke_kod",
              "son_ceyrek", "kaynak_ceyrek", "gelir_q", "gelir_q_y1", "buyume", "gelir_q_1", "gelir_q_1_y1", "buyume_onceki",
              "faal_q", "faal_q_y1", "marj", "marj_y1", "faal_ttm", "faal_ttm_kaynak", "net_ttm", "norm_ttm", "ocf_ttm", "ocf_tur",
              "pay_son", "pay_y1", "pay_artis", "borc", "nakit", "net_borc", "ev", "ev_faal", "fk",
              "ters_500", "ters_detay", "ayrilma_detay", "nt_250", "nt_detay", "raf_12ay", "konv_ipucu", "varant_ipucu",
-             "ilk_dosya", "on_eleme", "yahoo_soruldu", "kaynak",
+             "ilk_dosya", "on_eleme", "yahoo_soruldu", "kaynak", "saglama_not",
              "yf_son_ceyrek", "yf_gelir_q", "yf_faal_q", "yf_faal_ttm", "yf_net_ttm", "yf_ocf_ttm", "yf_hata"])
 
 
@@ -923,15 +968,15 @@ def ok_rapor(R: pd.DataFrame) -> str:
              ", ".join(f"{k} {int((R.kalan_kapilar == k).sum())}" for k in OK_KAPILAR))
     L.append("")
     L.append("## Geçenler (puan sırası; eşitlikte düşük EV / 12 ay esas faaliyet kârı)")
-    L.append("| # | Kod | Ad | PD M$ | Satış büyümesi | Önceki çeyrek büyümesi | Son çeyrek faal. kârı M$ | 12 ay faal. kârı M$ | 12 ay net M$ | 12 ay nakit akışı M$ | EV / faal. | F/K | Pay değişimi | Net borç M$ | P1-P6 | Puan | Çeyrek kaynağı | K-e ipucu |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| # | Kod | Ad | PD M$ | Satış büyümesi | Önceki çeyrek büyümesi | Son çeyrek faal. kârı M$ | 12 ay faal. kârı M$ | 12 ay net M$ | 12 ay nakit akışı M$ | EV / faal. | F/K | Pay değişimi | Net borç M$ | P1-P6 | Puan | Çeyrek kaynağı | K-e ipucu | Tek seferlik ipucu (DOSYA) |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for i, r in enumerate(gec.itertuples(), 1):
         pp = "".join("-" if pd.isna(getattr(r, p)) else str(int(getattr(r, p))) for p in ("P1", "P2", "P3", "P4", "P5", "P6"))
         ip = str(R.loc[r.Index, "K-e_dosya"])
         ip = ip.split("ipucu: ")[-1] if "ipucu" in ip else ""
         L.append(f"| {i} | {r.sembol} | {str(r.ad)[:28]} | {_m(r.pd)} | {_y(r.buyume)} | {_y(r.buyume_onceki)} | {_m(r.faal_q, 1)} | "
                  f"{_m(r.faal_ttm, 1)} | {_m(r.net_ttm, 1)} | {_m(r.ocf_ttm, 1)} | {_x(r.ev_faal)} | {_x(r.fk)} | {_y(r.pay_artis)} | "
-                 f"{_m(r.net_borc)} | {pp} | {int(r.puan)} | {r.kaynak_ceyrek} | {ip} |")
+                 f"{_m(r.net_borc)} | {pp} | {int(r.puan)} | {r.kaynak_ceyrek} | {ip} | {R.loc[r.Index, 'K-b_dosya'] or ''} |")
     L.append("")
     L.append("## VERİ YOK (kalmadı ama en az bir kapı ölçülemedi; geçmiş SAYILMAZ)")
     L.append("| Kod | VERİ YOK kapı | Neden | Puan |")
@@ -1061,6 +1106,21 @@ def ok_test() -> None:
     sub["recent"]["filingDate"][0] = "2026-03-02"
     if ok_sub_ozet(sub, pd.Timestamp("2025-12-12"))["nt_250"] is not True:
         hata.append("NT pencere içi yakalanmadı")
+    # yeni kote: geçmiş pencereden sonra başlıyor, ters bölünme yok -> GEÇTİ (False)
+    fo = ok_fiyat_olcu(d.loc[ix[300]:].assign(**{"Stock Splits": 0.0}), ix[-1], ix[-500])
+    if fo["ters_500"] is not False or "yeni kote" not in str(fo["ters_detay"]):
+        hata.append(f"yeni kote: {fo['ters_500']} {fo['ters_detay']}")
+    # Yahoo birleştirme: aynı çeyrek, %25'ten çok ayrışan net kâr -> küçük olan; geçersiz csv payı -> Yahoo; eksik kalem doldurma
+    g0 = dict(taban, sembol="X", net_ttm=9.9e9, pay_son=None, pay_y1=None, faal_q=None, saglama_not="")
+    yy = {"yf_var": True, "yf_son_ceyrek": pd.Timestamp("2026-09-30"), "yf_net_ttm": 26e6, "yf_ocf_ttm": 25e6, "yf_faal_q": 9e6,
+          "yf_gelir_q": 121e6, "yf_pay_son": 102e6, "yf_pay_y1": 100e6, "yf_faal_ttm": 40e6, "yf_norm_ttm": 26e6}
+    gb = ok_yahoo_birlestir(g0, yy)
+    if gb["net_ttm"] != 26e6 or gb["pay_son"] != 102e6 or gb["faal_q"] != 9e6 or gb["kaynak_ceyrek"] != "csv (SEC)":
+        hata.append(f"Yahoo birleştirme: net {gb['net_ttm']} pay {gb['pay_son']} faal {gb['faal_q']} {gb['kaynak_ceyrek']}")
+    gb = ok_yahoo_birlestir(dict(taban, sembol="X", saglama_not=""), dict(yy, yf_son_ceyrek=pd.Timestamp("2026-10-31"), yf_gelir_q=130e6,
+                                                                        yf_gelir_q_y1=100e6))
+    if gb["kaynak_ceyrek"] != "Yahoo (yeni çeyrek)" or gb["gelir_q"] != 130e6:
+        hata.append(f"Yahoo yeni çeyrek: {gb['kaynak_ceyrek']} {gb['gelir_q']}")
     if hata:
         for h in hata:
             log_ok.error("TEST KALDI: %s", h)

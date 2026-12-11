@@ -26,6 +26,9 @@ UYGULAMA AYRINTILARI (koşudan ÖNCE yazıldı; sonuca göre değişmez):
      sıçrama öncesinin [0,5; 2] katına dönüyorsa (sıçra-dön) aradaki barlar VERİ HATASI sayılıp atılır. Dönmeyen
      > 5 / < 0,2 sıçrama Yahoo bölünme kaydıyla (+-5 gün) çakışıyorsa 'düzeltilmemiş bölünme şüphesi': o sıçramayı
      içeren pencereler ölçülmez. Çakışmayan dönmeyen sıçrama gerçek sayılır (sayısı yazılır).
+     EK (koşudan sonra, ilk tabloda CHRD 1.485 kat görülünce; duyarlılık satırı, ana satır DEĞİŞMEDİ): dönmeyen
+     sıçramayı içeren pencereler 'sic3 / sic5' ile işaretlenir ve 'hariç' satırı ayrıca yazılır (iflastan çıkışta eski
+     ve yeni payın birleştirilmesi gibi veri birleştirme hataları bölünme kaydıyla yakalanamıyor).
   U8 kırılım özellikleri (yalnız t'ye kadarki geçerli barlar): oynaklık = son 250 geçerli barın günlük log kapanış
      getirisi std'si (>= 200 bar şart); ay içi kesitte beşte birler (Q1 sakin .. Q5 oynak). Tepeden düşüş = kapanış(t)
      / son 365 gündeki en yüksek kapanış - 1 (son 365 günde >= 200 bar şart); >= %50 düşmüş / altı. Likidite (bilgi):
@@ -48,6 +51,11 @@ UYGULAMA AYRINTILARI (koşudan ÖNCE yazıldı; sonuca göre değişmez):
      GÖREN şirketlerin payı.
   U13 kesme testi: rastgele 200 (sembol, t) (tohum 20261211): fiyat t'de, olgular filed <= t ile FİZİKSEL kesilip
      özellikler ve profil değerleri yeniden hesaplanır; ana hesapla birebir aynı olmalı (fark 0), yoksa kos durur.
+  U14 (EK, koşudan önce, B paneli sonuçları görülmeden; gerekçe: B evreninde OTC / kuruş hisseleri var, 0,001 -> 0,05
+     gibi fiyat adımı sıçramaları 10 kat üretiyor; iş tanımı bölüm 1 evren sınırı NYSE / Nasdaq / NYSE American):
+     ANA TABLOLAR yalnız BUGÜN NYSE / Nasdaq'ta işlem gören sembollerdir (SEC submissions 'exchanges' alanı, 7 Aralık 2026
+     indirmesi, iz_ara/veri/sec_ham; SEC NYSE American'ı 'NYSE' yazar). OTC ve borsası bilinmeyen semboller yalnız bilgi
+     satırında. Bugünkü borsa geçmişteki borsa değildir (sonradan üst pazara geçenler dahil: yukarı yanlı).
 Önek `ot_`; yüklenirken bellekteki başka bir dosyanın adını ezerse duran çakışma kapısı (dosya sonu).
 Ortam: ONKAT_SCR (geçici alan; varsayılan aşağıda). Ham veri repoya yazılmaz.
 """
@@ -83,6 +91,8 @@ OT_FIYAT_A = "/tmp/veri/V_ABD.pkl"
 OT_FIYAT_B = os.path.join(OT_SCR, "oneri_zemin", "zemin_sonra_abd", "fiyat_2013.pkl")
 OT_EYLEM = os.path.join(OT_SCR, "iz_ara", "veri", "eylem.parquet")
 OT_TICKERS = "/tmp/iv/secfs/company_tickers.json"
+OT_SEC_HAM = os.path.join(OT_SCR, "iz_ara", "veri", "sec_ham")
+OT_LISTELI = ("Nasdaq", "NYSE")
 
 # ------------------------------------------------------------------ SABİTLER
 OT_SURUM = "onkat_taban 1.0 (2026-12-11; iş tanımı 31599cf bölüm 8)"
@@ -149,7 +159,7 @@ def ot_sha(yol: str) -> str:
 
 def ot_gun(x) -> np.ndarray:
     """Tarihleri gün sayısına (int64) çevirir (datetime64[D])."""
-    return pd.to_datetime(pd.Series(x)).values.astype("datetime64[D]").astype(np.int64)
+    return pd.to_datetime(pd.Series(x), format="mixed").values.astype("datetime64[D]").astype(np.int64)
 
 
 # ------------------------------------------------------------------ SEC companyfacts İNDİRME
@@ -263,13 +273,83 @@ def ot_indir() -> Dict[str, Any]:
         for i, _ in enumerate(ex.map(tek, cikler)):
             if i % 250 == 0:
                 ot_log.info("indir %d / %d; %s; hata %d; %.0f sn", i, len(cikler), sayac, len(hata), time.time() - t0)
+    # U14: sec_ham'da submissions dosyası olmayan CIK'ler için submissions (yalnız borsa alanı için) indirilir
+    os.makedirs(os.path.join(OT_DIR, "sub"), exist_ok=True)
+    sub_eksik = [c for c in cikler if not os.path.exists(os.path.join(OT_SEC_HAM, f"CIK{c:010d}.json.gz"))
+                 and not os.path.exists(os.path.join(OT_DIR, "sub", f"CIK{c:010d}.json.gz"))]
+    sub_say = {"istek": len(sub_eksik), "tamam": 0}
+
+    def sub(cik: int) -> None:
+        url = f"https://data.sec.gov/submissions/CIK{cik:010d}.json"
+        for deneme in range(4):
+            hiz.bekle()
+            try:
+                r = oturum.get(url, headers={"User-Agent": OT_UA, "Accept-Encoding": "gzip, deflate"}, timeout=90)
+            except Exception as e:
+                hata[cik] = f"sub ag: {e}"
+                time.sleep(2 + deneme * 3)
+                continue
+            if r.status_code != 200:
+                hata[cik] = f"sub http {r.status_code}"
+                time.sleep(3 + deneme * 5)
+                continue
+            d = r.json()
+            with gzip.open(os.path.join(OT_DIR, "sub", f"CIK{cik:010d}.json.gz"), "wt", encoding="utf-8") as f:
+                json.dump({"tickers": d.get("tickers"), "exchanges": d.get("exchanges"), "name": d.get("name"),
+                           "sic": d.get("sic")}, f)
+            sub_say["tamam"] += 1
+            hata.pop(cik, None)
+            return
+
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(sub, sub_eksik))
     ozet = {"surum": OT_SURUM, "sembol": len(sembol), "cik": len(cikler), "eksik_sembol": eksik_sembol,
+            "submissions": sub_say,
             "sayac": sayac, "hata": {str(k): v for k, v in hata.items()}, "sure_sn": round(time.time() - t0, 1),
             "zaman": pd.Timestamp.now(tz="UTC").isoformat()}
     with open(os.path.join(OT_DIR, "indir.json"), "w", encoding="utf-8") as f:
         json.dump(ozet, f, ensure_ascii=False, indent=1)
     ot_log.info("indir bitti: %s", {k: v for k, v in ozet.items() if k != "eksik_sembol"})
     return ozet
+
+
+# ------------------------------------------------------------------ BORSA (U14)
+def ot_borsa(semboller: List[str]) -> Dict[str, str]:
+    """Sembol -> 'listeli' (bugün NYSE / Nasdaq) / 'OTC' / 'bilinmiyor' (SEC submissions, sembolün kendi satırı;
+    sembol listede yoksa şirketin ilk borsası)."""
+    sc = ot_sembol_cik()
+    out: Dict[str, str] = {}
+    onbellek: Dict[int, Optional[Dict[str, Any]]] = {}
+    for s in semboller:
+        cik = sc.get(s.upper())
+        if cik is None:
+            out[s] = "bilinmiyor"
+            continue
+        if cik not in onbellek:
+            yol = os.path.join(OT_SEC_HAM, f"CIK{cik:010d}.json.gz")
+            if not os.path.exists(yol):
+                yol = os.path.join(OT_DIR, "sub", f"CIK{cik:010d}.json.gz")
+            if os.path.exists(yol):
+                with gzip.open(yol, "rt", encoding="utf-8") as f:
+                    d = json.load(f)
+                onbellek[cik] = {"t": [str(x).upper() for x in (d.get("tickers") or [])],
+                                 "e": list(d.get("exchanges") or [])}
+            else:
+                onbellek[cik] = None
+        d = onbellek[cik]
+        if d is None or not d["e"]:
+            out[s] = "bilinmiyor"
+            continue
+        ss = s.upper()
+        ex = None
+        for tk, e in zip(d["t"], d["e"]):
+            if tk == ss or tk.replace(".", "-") == ss:
+                ex = e
+                break
+        if ex is None:
+            ex = d["e"][0]
+        out[s] = "listeli" if ex in OT_LISTELI else ("OTC" if ex == "OTC" else "bilinmiyor")
+    return out
 
 
 # ------------------------------------------------------------------ FİYAT (U2, U7, U8)
@@ -306,6 +386,7 @@ def ot_seri(df: pd.DataFrame, bol: Optional[Tuple[np.ndarray, np.ndarray]] = Non
     gun, O, C, V = gun[gec], O[gec], C[gec], V[gec]
     say = {"sicra_don": 0, "sicra_don_bar": 0, "bolunme_suphe": 0, "gercek_sicra": 0}
     suphe: List[int] = []
+    gercek: List[int] = []
     for _tur in range(3):
         if len(C) < 3:
             break
@@ -340,7 +421,9 @@ def ot_seri(df: pd.DataFrame, bol: Optional[Tuple[np.ndarray, np.ndarray]] = Non
                 suphe.append(int(gun[i]))
             else:
                 say["gercek_sicra"] += 1
-    return {"gun": gun, "O": O, "C": C, "V": V, "say": say, "suphe": np.array(suphe, np.int64)}
+                gercek.append(int(gun[i]))
+    return {"gun": gun, "O": O, "C": C, "V": V, "say": say, "suphe": np.array(suphe, np.int64),
+            "gercek": np.array(gercek, np.int64)}
 
 
 def ot_ozellik(S: Dict[str, Any], k: int) -> Tuple[float, float, float]:
@@ -371,6 +454,7 @@ def ot_baslangic(s: str, S: Dict[str, Any], panel_son: int) -> List[Tuple]:
     if len(gun) < 30:
         return out
     supheli = S["suphe"]
+    gercek = S.get("gercek", np.array([], np.int64))
     for t in ot_ay_sonlari(OT_SON_BAS):
         e = int(np.searchsorted(gun, t, side="right"))
         k = e - 1
@@ -398,14 +482,16 @@ def ot_baslangic(s: str, S: Dict[str, Any], panel_son: int) -> List[Tuple]:
                 seg = C[e:j]
                 mx = float(seg.max()) / giris
                 sonr = float(seg[-1]) / giris
-                rec += [durum, mx, sonr]
+                sic = int(len(gercek) > 0 and bool(np.any((gercek > gun[e]) & (gercek <= wend))))
+                rec += [durum, mx, sonr, sic]
             else:
-                rec += [durum, np.nan, np.nan]
+                rec += [durum, np.nan, np.nan, 0]
         out.append(tuple(rec))
     return out
 
 
-OT_BAS_SUTUN = ["sembol", "t", "giris_gun", "giris", "vol", "dd", "lik", "d3", "mx3", "son3", "d5", "mx5", "son5"]
+OT_BAS_SUTUN = ["sembol", "t", "giris_gun", "giris", "vol", "dd", "lik", "d3", "mx3", "son3", "sic3", "d5", "mx5",
+                "son5", "sic5"]
 
 
 # ------------------------------------------------------------------ TEMEL (U9 - U11)
@@ -506,7 +592,8 @@ def ot_profil_deger(X: Optional[pd.DataFrame], ts: np.ndarray, kapanis: np.ndarr
     kapanış, bargun = o barın günü. Değer yoksa NaN."""
     R = np.full((len(ts), 6), np.nan)
     if X is None or not len(X):
-        return R
+        # DÜZELTME (kesme testi buldu): olgu yoksa da ham kapanış yazılır (kesik ile tam veri aynı biçimde)
+        X = pd.DataFrame(columns=["kavram", "start", "end", "val", "filed", "form", "accn"])
     Yr = ot_ceyrek_yapi(X, OT_GELIR)
     Yn = ot_ceyrek_yapi(X, OT_NI)
     Yo = ot_ceyrek_yapi(X, OT_OI)
@@ -608,7 +695,9 @@ def ot_panel(yol: str, ad: str, profil: bool) -> Tuple[pd.DataFrame, Dict[str, A
             D[c] = Pm[:, i]
         D = ot_profil_etiket(D)
     D["panel"] = ad
-    ozet = {"panel": ad, "yol": yol, "sembol": len(semboller), "panel_son": str(np.datetime64(panel_son, "D")),
+    bor = ot_borsa(semboller)
+    D["borsa"] = D["sembol"].map(bor).fillna("bilinmiyor")
+    ozet = {"borsa_sembol": pd.Series(bor).value_counts().to_dict(),"panel": ad, "yol": yol, "sembol": len(semboller), "panel_son": str(np.datetime64(panel_son, "D")),
             "baslangic": int(len(D)), "sayim": say, "sure_sn": round(time.time() - t0, 1)}
     ot_log.info("panel %s: %s", ad, ozet)
     _OT_G.clear()
@@ -911,7 +1000,28 @@ def ot_kos_komut() -> Dict[str, Any]:
                              "indir": {k: v for k, v in json.load(open(ij, encoding="utf-8")).items()
                                        if k != "eksik_sembol"}}
     md = []
-    for ad, D in (("B", DB), ("A", DA)):
+    for ad, Dt in (("B", DB), ("A", DA)):
+        for yil in (3, 5):
+            ek = []
+            for ek_ad, m in (("Bütün semboller (OTC dahil; bilgi)", np.ones(len(Dt), bool)),
+                             ("NYSE / Nasdaq (bugün) = ANA EVREN", (Dt["borsa"] == "listeli").to_numpy()),
+                             ("ANA EVREN, tek günde > 5 kat dönmeyen sıçramalı pencereler hariç (duyarlılık)",
+                              (Dt["borsa"] == "listeli").to_numpy() & (Dt[f"sic{yil}"].to_numpy() == 0)),
+                             ("OTC (bugün; bilgi)", (Dt["borsa"] == "OTC").to_numpy()),
+                             ("Borsası bilinmiyor (bilgi)", (Dt["borsa"] == "bilinmiyor").to_numpy())):
+                r = ot_satir(Dt, m, yil)
+                r["kirilim"] = ek_ad
+                ek.append(r)
+            sonuc[f"{ad}{yil}_evren"] = ek
+            e_md = ["| Evren | başlangıç | 10 kat gördü % | tuttu % | 5 kat % | 2 kat % | sonunda <= 0,5 x % | şirket | "
+                    "şirket başına 10 kat % |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+            for r in ek:
+                e_md.append(f"| {r['kirilim']} | 0 | - | - | - | - | - | - | - |" if r["n"] == 0 else
+                            f"| {r['kirilim']} | {_b(r['n'])} | {_y(r['gor10'], 2)} | {_y(r['tut10'], 2)} | "
+                            f"{_y(r['gor5'], 1)} | {_y(r['gor2'], 1)} | {_y(r['yari'], 1)} | {_b(r['sirket_n'])} | "
+                            f"{_y(r['sirket10'], 1)} ({r['sirket10_n']}) |")
+            md.append((ad, f"{yil} evren", "\n".join(e_md), ""))
+        D = Dt[Dt["borsa"] == "listeli"].reset_index(drop=True)
         for yil in (3, 5):
             t_md, t_s = ot_tablo_md(D, yil)
             y_md, y_s = ot_yil_md(D, yil)
