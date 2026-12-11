@@ -37,6 +37,14 @@ BIST fon krizi dönüşü (13 Kas 2026; ölçülmüş sinyal YOK, tarama kapıs�
 - KARNE NOTU (16 Kas -> 4 Ara; XU100 -%7,8): VBTYZ -%12,7 (18 Kas'ta 19,8'in altında kapandı: yazılı çıkış kuralı tetiklendi; izlemeden düştü), PNLSN -%14,6, FORTE -%14,3, GWIND -%10,6, EUPWR -%16,5: hepsi endeksin gerisinde. ABD 13 Kas -> 4 Ara (IWM -%0,6): DGXX +%1,3, QMLS -%26,5, CENX -%9,7, AEHR -%9,7. İleri test: tarama v2 puanı >= 7 olan BIST 27 / ABD 36 hissenin 60 işlem günü sonraki kıyası (IK_ILERI 'ÖNERİ T2', Mart 2027).
 - TARAMANIN BİLİNEN KÖRLÜKLERİ (hata defteri): tek seferlik kalem, TMS 29 uygulamayan şirkette nominal büyüme, dönüştürülebilir tahvil / kayıtlı sermaye tavanı; tasfiye fonu payı en geç Temmuz pozisyonu (alt sınır). Bu yüzden puan tek başına okunmaz; ad ancak DOSYA'dan geçince izleme adayı olur.
 
+## 11 Aralık 2026 — Cemal: 'neden DGXX; ORCL ve SOUN gibi direkt para yapanlar varken' (yeni ölçüm yok; kayıt + fiyat)
+- KAYIT: DGXX üç kapıdan geçmiş öneri değildi ('Verilmiş öneriler: henüz yok'). 4 Kasım raporu dört mikro-cap yapay zekâ adayını denetledi; karar 'hiçbiri al seviyesinde değil, DGXX dahil; izleme'; DGXX kalite sırasında 1. idi ve öznel senaryo satırında 'beklenen +%40' yazıyordu (karışık mesaj; IK_HATA).
+- İYİ YÖNÜ (4 Kasım): Cerebras ile SEC ekli 10 yıllık al-ya-da-öde sözleşmesi, kendi trafo merkezi, borçsuz, nakit 128 M$. ZAYIF YÖNÜ: gelir teslime bağlı (Faz 1 hedef 15 Aralık 2026; 200 M$ kredi kapanışı hedef ~11 Ocak 2027; Faz 2 Mart 2027); pay sayısı +%207; esas iş zararda (brüt kâr -2,4 M$; 3Ç net kârı +1,0 M$ kripto değerlemesinden). Bugünkü kapı kuralıyla (v2: esas faaliyet kârı şart) GEÇMEZ.
+- FİYAT (Yahoo; 6 Kasım -> 11 Aralık 2026): DGXX 2,09 -> 1,96 $ (-%6,0; maliyet 2,01 $'a göre -%2,5); ORCL 116,10 -> 97,91 $ (-%15,7); SOUN 4,11 -> 2,59 $ (-%37,1); IWM -%3,0. Yıl başından beri: DGXX -%30, ORCL -%49, SOUN -%76, IWM +%7,5.
+- SOUN: zararda (son çeyrek faaliyet zararı 46 M$; yıllık nakit çıkışı 118 M$; raf kaydı; 5 Aralık tarama puanı 3 / 8, 5 kırmızı bayrak). ORCL: kârlı dev şirket; 10x hedefli mikro-cap aramasının evreni dışındaydı.
+- CEMAL'İN TERCİHİ: bugün para kazanan şirket; hikâyesi ileride olan değil. 5 Aralık v2 kapı kuralı bunu zaten istiyor (esas faaliyet kârı + konsolide net kâr); izleme adayları LMB ve DCTH bu kuralla seçildi.
+- Pozisyon kuralları AYNI (öneri ya da çıkış çağrısı değil): teslim kayarsa / kötü bilanço beklemeden sat; 4,02 $'da 88 adet sat.
+
 ## Risk süzgeci (K60 / K60-B, 11 Kasım 2026; bilgi düzeyi, İZ değil)
 Kaynak: 4.666 ABD hissesi, 2012-2026, üç dönem (Ç154, Ç155). Yalnız yaşayan şirketler: gerçek batma olasılıkları buradakinden BÜYÜKTÜR.
 - Taban (herhangi bir hisse, 12 ay): ikiye katlanma %4-7, yarıya inme %6-7.
