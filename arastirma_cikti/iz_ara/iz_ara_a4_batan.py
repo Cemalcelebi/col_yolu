@@ -306,6 +306,8 @@ def ab_tiingo_komut() -> Dict[str, Any]:
         y = _scr("tiingo", f"{k}.csv")
         if os.path.exists(y):
             continue
+        if str(G["durum"].get(k, "")).startswith("HTTP"):
+            continue  # kesin yanıt alınmış (ör. fiyat yok): yeniden istenmez
         if k not in G["istenen"]:
             if len(set(G["istenen"]) | {k}) > ab_TIINGO_TAVAN:
                 raise ABHata("Tiingo tavanı (istek defteri)")
