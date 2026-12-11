@@ -1,0 +1,54 @@
+{
+ "tekrar": 200,
+ "h": 250,
+ "esik": 200000.0,
+ "nler": {
+  "100": {
+   "gecerli_tekrar": 200,
+   "olculen_n_ortanca": 99.0,
+   "yanlis_aday_yukari": 0.0,
+   "yanlis_aday_kacinma": 0.08,
+   "yanlis_aralik_yukari": 0.005,
+   "yakala": {
+    "0.05": {
+     "aday": 0.01,
+     "aralik": 0.04
+    },
+    "0.1": {
+     "aday": 0.11,
+     "aralik": 0.295
+    },
+    "0.2": {
+     "aday": 0.83,
+     "aralik": 0.875
+    }
+   },
+   "sure_sn": 47.0
+  },
+  "300": {
+   "gecerli_tekrar": 200,
+   "olculen_n_ortanca": 296.0,
+   "yanlis_aday_yukari": 0.0,
+   "yanlis_aday_kacinma": 0.065,
+   "yanlis_aralik_yukari": 0.005,
+   "yakala": {
+    "0.05": {
+     "aday": 0.035,
+     "aralik": 0.155
+    },
+    "0.1": {
+     "aday": 0.605,
+     "aralik": 0.725
+    },
+    "0.2": {
+     "aday": 1.0,
+     "aralik": 1.0
+    }
+   },
+   "sure_sn": 109.9
+  }
+ },
+ "kaynak": "T7 (U21: T5 dosyası eşik 500 bin $ ve N1 aylarıyla; bu sınama eşik 200 bin $ ve V1 ölçülebilir olay aylarıyla, ek ve ihtiyatlı)",
+ "kusur": false,
+ "not": "yanlış ADAY = ia_oneri_karar(min_n=0) 'ADAY' (aralık + ters hücre yok + en büyük 10 hariç işaret + SIRA)"
+}

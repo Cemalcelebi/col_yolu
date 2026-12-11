@@ -1,0 +1,146 @@
+{
+ "surum": "iz_ara2b 1.0 (2026-12-08; Devir 2b)",
+ "cetvel": "iz_ara_cetvel 1.1 (2026-12-07; T0a; sıçrama düzeltmesi)",
+ "h": 60,
+ "B": 20000,
+ "tohum_bootstrap": 1,
+ "kural": "beklenen yönde yanlış ADAY > 0,05 -> ÖLÇÜLEMEDİ (CETVEL KUSURLU); ters yönde > 0,05 -> TERS etiketi verilmez (U13)",
+ "hipotez": {
+  "D1": {
+   "kod": "D1",
+   "yon": "kacinma",
+   "n": 633,
+   "tekrar": 200,
+   "gecerli_tekrar": 200,
+   "olculen_n_ortanca": 633.0,
+   "ay_kume_ortanca": 124.0,
+   "fark_ort_ortalama_puan": 0.03620962090609992,
+   "fark_ort_sd_puan": 0.9833742709409432,
+   "yanlis_aday_yukari": 0.01,
+   "yanlis_aday_kacinma": 0.03,
+   "yanlis_aralik_yukari": 0.015,
+   "yanlis_aralik_kacinma": 0.03,
+   "ters_hucre_yukari": 0.1,
+   "ters_hucre_kacinma": 0.11,
+   "yakala": {
+    "0.03": {
+     "aday": 0.82,
+     "aralik": 0.82
+    },
+    "0.05": {
+     "aday": 0.955,
+     "aralik": 0.955
+    }
+   },
+   "sure_sn": 639.1,
+   "zaman": "2026-12-08 13:45:31",
+   "ay_kumelenmesi": "ölçülebilir olayların t ayları (U13)",
+   "yanlis_aday_beklenen": 0.03,
+   "yanlis_aday_ters": 0.01,
+   "kusurlu": false,
+   "ters_yon_uyari": false
+  },
+  "D2": {
+   "kod": "D2",
+   "yon": "yukari",
+   "n": 2168,
+   "tekrar": 200,
+   "gecerli_tekrar": 200,
+   "olculen_n_ortanca": 2167.0,
+   "ay_kume_ortanca": 153.0,
+   "fark_ort_ortalama_puan": 0.017349415612406893,
+   "fark_ort_sd_puan": 0.5088525582740719,
+   "yanlis_aday_yukari": 0.02,
+   "yanlis_aday_kacinma": 0.02,
+   "yanlis_aralik_yukari": 0.02,
+   "yanlis_aralik_kacinma": 0.03,
+   "ters_hucre_yukari": 0.115,
+   "ters_hucre_kacinma": 0.1,
+   "yakala": {
+    "0.03": {
+     "aday": 1.0,
+     "aralik": 1.0
+    },
+    "0.05": {
+     "aday": 1.0,
+     "aralik": 1.0
+    }
+   },
+   "sure_sn": 1145.3,
+   "zaman": "2026-12-08 13:53:57",
+   "ay_kumelenmesi": "ölçülebilir olayların t ayları (U13)",
+   "yanlis_aday_beklenen": 0.02,
+   "yanlis_aday_ters": 0.02,
+   "kusurlu": false,
+   "ters_yon_uyari": false
+  },
+  "D3": {
+   "kod": "D3",
+   "yon": "kacinma",
+   "n": 5000,
+   "tekrar": 200,
+   "gecerli_tekrar": 200,
+   "olculen_n_ortanca": 4999.0,
+   "ay_kume_ortanca": 154.0,
+   "fark_ort_ortalama_puan": -0.01725709684852947,
+   "fark_ort_sd_puan": 0.3555411052310213,
+   "yanlis_aday_yukari": 0.02,
+   "yanlis_aday_kacinma": 0.05,
+   "yanlis_aralik_yukari": 0.02,
+   "yanlis_aralik_kacinma": 0.05,
+   "ters_hucre_yukari": 0.14,
+   "ters_hucre_kacinma": 0.065,
+   "yakala": {
+    "0.03": {
+     "aday": 0.995,
+     "aralik": 0.995
+    },
+    "0.05": {
+     "aday": 1.0,
+     "aralik": 1.0
+    }
+   },
+   "sure_sn": 1460.6,
+   "zaman": "2026-12-08 13:59:12",
+   "ay_kumelenmesi": "ölçülebilir olayların t ayları (U13)",
+   "yanlis_aday_beklenen": 0.05,
+   "yanlis_aday_ters": 0.02,
+   "kusurlu": false,
+   "ters_yon_uyari": false
+  },
+  "D4": {
+   "kod": "D4",
+   "yon": "yukari",
+   "n": 5000,
+   "tekrar": 200,
+   "gecerli_tekrar": 200,
+   "olculen_n_ortanca": 4998.0,
+   "ay_kume_ortanca": 154.0,
+   "fark_ort_ortalama_puan": 0.020440945754469395,
+   "fark_ort_sd_puan": 0.38675702367122483,
+   "yanlis_aday_yukari": 0.03,
+   "yanlis_aday_kacinma": 0.04,
+   "yanlis_aralik_yukari": 0.03,
+   "yanlis_aralik_kacinma": 0.04,
+   "ters_hucre_yukari": 0.12,
+   "ters_hucre_kacinma": 0.06,
+   "yakala": {
+    "0.03": {
+     "aday": 1.0,
+     "aralik": 1.0
+    },
+    "0.05": {
+     "aday": 1.0,
+     "aralik": 1.0
+    }
+   },
+   "sure_sn": 1583.8,
+   "zaman": "2026-12-08 14:01:15",
+   "ay_kumelenmesi": "ölçülebilir olayların t ayları (U13)",
+   "yanlis_aday_beklenen": 0.03,
+   "yanlis_aday_ters": 0.04,
+   "kusurlu": false,
+   "ters_yon_uyari": false
+  }
+ }
+}

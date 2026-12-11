@@ -1,0 +1,663 @@
+{
+ "tarih": "2026-12-09",
+ "kaynak": "Cemal'in işaretli PDF'i (yükleme 2026-12-09; ModDate 2026-12-09 08:34 +03)",
+ "isaretli_pdf_sha256": "97cc8fa81a3461e8daebdb623aed868ae429f3356a7a524d3db480ecd0ac3086",
+ "gonderilen_pdf_sha256": "fe3a6b60d9b16c5b7d162a312e3b87337e8d9a4c6bd5640dd5558be668b3aadc",
+ "okuma_yontemi": "PDF'teki el yazısı Ink açıklamaları (sayfa 2-26 ve 60) vektör olarak okundu; her sayfa 96-110 dpi'de ana modelce gözle okundu; kutu sayımı ayrıca piksel farkıyla doğrulandı. ANAHTAR (rastgele100_anahtar.json) BU DOSYA COMMIT EDİLMEDEN AÇILMADI.",
+ "isaret_bicimi": "Cemal her hücrede seçtiği kutunun (✓ ya da ✗) üstüne çarpı attı ve grafiğin üstüne 1-4 arası bir derece yazdı.",
+ "aciklama_sayfa60": "✓ 1 En iyi / ✓ 2 Çok iyi / ✓ 3 iyi / ✓ 4 Biraz [iyi]",
+ "aciklama_sayfa26_alti": "✗ 1 En kötü / ✗ 2 Çok [kötü] / ✗ 3 Kötü / ✗ 4 Biraz kötü (sayfa 26'nın altına, sayfa dışına yazılmış; 08:34)",
+ "isaretleme_sirasi": "07:56-08:14 sayfa 2-12 ileri; 08:16-08:20 sayfa 20'den 13'e geri; 08:20-08:24 sayfa 26'dan 20'ye geri; 08:32 sayfa 60 açıklaması; 08:34 ✗ açıklaması. 2. bölüm sayfalarında (27-59) işaret yok.",
+ "kor_mu": "KÖR ETİKET (Cemal, 9 Aralık 2026): 1. bölüm 2. bölüme (sonrasına) bakılmadan işaretlendi; 2. bölüme 1. bölüm bittikten sonra bakıldı (2. bölümü de işaretleyeceğini sanmıştı; işaret yeri yoktu). İlk kayıt (yanıt gelmeden): 'BİLİNMİYOR ... ÇALIŞMA ETİKETİ sayılır'.",
+ "cift_isaret_notu": "Sayfa 19'da (69-72) iki işaret takımı var: ilki sayfa 20 nesnesinde sayfa dışı çizgiler, ikincisi sayfa 19'un kendi nesnesi. Kutu yalnız 69'da farklı. Sayfa 4 (9, 10) ve sayfa 10 (33, 34) üst sırasında da çift çizim var; ikisi aynı kutuyu ve dereceyi gösteriyor.",
+ "sayim": {
+  "✓": 64,
+  "✗": 36,
+  "derece_✓": {
+   "1": 20,
+   "2": 28,
+   "3": 11,
+   "4": 4,
+   "None": 1
+  },
+  "derece_✗": {
+   "1": 2,
+   "2": 23,
+   "3": 5,
+   "4": 5,
+   "None": 1
+  },
+  "not": "69. hücre Cemal'in teyidiyle ✓ 4: sayım kesin (64 / 36)"
+ },
+ "olcut_onceden_yazili": "✓ >= 80 / 100 -> Ç375 sonucu Cemal'in çöl tanımı için de geçerli; daha azsa ✓ verdiği bölgelerden yeni yazım, ayrı ön kayıtla.",
+ "hucre": {
+  "1": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "2": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "3": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "4": {
+   "isaret": "✓",
+   "derece": null,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yok",
+   "derece_not": "grafikte rakam yok"
+  },
+  "5": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "6": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "7": {
+   "isaret": "✗",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "orta",
+   "derece_not": "1 (tek çizgi)"
+  },
+  "8": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "9": {
+   "isaret": "✗",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "orta",
+   "derece_not": "3 (2 de olabilir)"
+  },
+  "10": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "orta",
+   "derece_not": "2"
+  },
+  "11": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "12": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "13": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "14": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "15": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "16": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "17": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "18": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "19": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "20": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "21": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "22": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "23": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "24": {
+   "isaret": "✗",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "25": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "26": {
+   "isaret": "✗",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "orta",
+   "derece_not": "3 (başında ek çizgi)"
+  },
+  "27": {
+   "isaret": "✓",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "28": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "29": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "orta",
+   "derece_not": "2"
+  },
+  "30": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "31": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "32": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "33": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "34": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "35": {
+   "isaret": "✗",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "36": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "37": {
+   "isaret": "✗",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "38": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "39": {
+   "isaret": "✗",
+   "derece": null,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yok",
+   "derece_not": "okunamadı: üç uzun çizgi + yay (4 olabilir)"
+  },
+  "40": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "41": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "42": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "43": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "orta",
+   "derece_not": "2"
+  },
+  "44": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "45": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "46": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "47": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "48": {
+   "isaret": "✗",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "49": {
+   "isaret": "✗",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "50": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "51": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "52": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "53": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "54": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "55": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "56": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "57": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "58": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "59": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "60": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "61": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "62": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "63": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "64": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "65": {
+   "isaret": "✗",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "66": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "67": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "orta",
+   "derece_kesinlik": "yüksek",
+   "kutu_not": "çarpı ✗ simgesinin üstünde, ✗ kutusunun hemen solunda"
+  },
+  "68": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "69": {
+   "isaret": "✓",
+   "derece": 4,
+   "kutu_kesinlik": "Cemal teyit etti (9 Aralık 2026): ✓, derece 4 ('çok zayıf')",
+   "derece_kesinlik": "yüksek",
+   "cift_isaret": {
+    "ilk_set (sayfa 20 nesnesi, <= 08:16:04)": "✗4",
+    "ikinci_set (sayfa 19 nesnesi, 08:16:29-42)": "✓4"
+   },
+   "kutu_not": "iki kutuda da çarpı var (ilk set ✗, ikinci set ✓); Cemal'e sorulacak; ana kayıt ikinci (sonra çizilen) set | YANIT (9 Aralık 2026): ✓ 4; ilk çizim (✗) geçersiz"
+  },
+  "70": {
+   "isaret": "✓",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek",
+   "cift_isaret": {
+    "ilk_set (sayfa 20 nesnesi, <= 08:16:04)": "✓4",
+    "ikinci_set (sayfa 19 nesnesi, 08:16:29-42)": "✓4"
+   }
+  },
+  "71": {
+   "isaret": "✗",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "düşük",
+   "cift_isaret": {
+    "ilk_set (sayfa 20 nesnesi, <= 08:16:04)": "✗1",
+    "ikinci_set (sayfa 19 nesnesi, 08:16:29-42)": "✗4"
+   }
+  },
+  "72": {
+   "isaret": "✓",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "düşük",
+   "cift_isaret": {
+    "ilk_set (sayfa 20 nesnesi, <= 08:16:04)": "✓2",
+    "ikinci_set (sayfa 19 nesnesi, 08:16:29-42)": "✓4"
+   }
+  },
+  "73": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "74": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "75": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "76": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "77": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "78": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "79": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "80": {
+   "isaret": "✗",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "81": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "82": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "83": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "84": {
+   "isaret": "✗",
+   "derece": 4,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "85": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "86": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "87": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "88": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "89": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "90": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "91": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "92": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "orta",
+   "derece_not": "3"
+  },
+  "93": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "94": {
+   "isaret": "✗",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "95": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "96": {
+   "isaret": "✓",
+   "derece": 1,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "97": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "98": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "99": {
+   "isaret": "✓",
+   "derece": 3,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  },
+  "100": {
+   "isaret": "✓",
+   "derece": 2,
+   "kutu_kesinlik": "yüksek",
+   "derece_kesinlik": "yüksek"
+  }
+ },
+ "cemal_yanit_2026_12_09": "69'daki ✓, üstünde 4, çok zayıf olur; 2. bölüme sonra da baktım, zaten ilk etapta onları da işaretleyeceğim diye biliyordum, sonra sıra gelince işaret yeri yoktu, okuyunca anladım; açıklama zorunda değil, baktıysam baktım derim; bu seni kandırma olmaz, kendimi kandırma olur, yapmam öyle bir şey"
+}

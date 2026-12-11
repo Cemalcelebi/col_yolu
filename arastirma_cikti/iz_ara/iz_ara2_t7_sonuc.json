@@ -1,0 +1,696 @@
+{
+ "surum": "iz_ara2_t7 1.0 (2026-12-08)",
+ "cetvel": "iz_ara_cetvel 1.1 (2026-12-07; T0a; sıçrama düzeltmesi)",
+ "tarih": "2026-12-08 13:02",
+ "on_kayit": [
+  "IZ_ARA2_IS_TANIMI_2026-12-08.md (0abdd56)",
+  "IZ_ARA2_EK1_T7_ON_KAYIT_2026-12-08.md (cf7e9c0)"
+ ],
+ "h": 250,
+ "anlamli": 0.1,
+ "hipotez": [
+  {
+   "kod": "V1",
+   "ad": "NET NAKİT > PİYASA DEĞERİ",
+   "yon": "yukari",
+   "ufuk": 250,
+   "esik_dv20": 200000.0,
+   "n": 255,
+   "olay_tekil": 316,
+   "olculebilir": 263,
+   "sayim": {
+    "sembol_yok": 0,
+    "t_takvimde_degil_kaydirildi": 0,
+    "t_takvim_disi": 0,
+    "eslesmedi": 0,
+    "kesik_asan": 52,
+    "pencere_hatali": 0,
+    "evren_disi": 0,
+    "giris_gecersiz": 1,
+    "r_yok": 0,
+    "sicrama_atilan": 8,
+    "es_yetersiz": 0,
+    "kova_lik_dustu": 0,
+    "kova_mom_dustu": 0,
+    "olculen": 255,
+    "girdi": 316
+   },
+   "hucre_sayilari": {
+    "2013-17": 20,
+    "2018-22": 123,
+    "2023-26": 112
+   },
+   "fark_ort": 0.17184100031667146,
+   "fark_medyan": -0.23755155000760533,
+   "ci_alt": -0.057558197585156554,
+   "ci_ust": 0.4413118347250557,
+   "p": 0.15592203898050974,
+   "kume_sayisi": 86,
+   "sira_ort": -0.01141413230351962,
+   "ilk10_pay": 1.6166348733091458,
+   "ilk10_haric_ort": -0.11028818013140751,
+   "ilk10_haric_isaret": -1,
+   "hucreler": {
+    "2013-17": {
+     "n": 20,
+     "fark_ort": 0.24818214206815564,
+     "ci_alt": -0.24179913434197878,
+     "ci_ust": 0.8221444162828178
+    },
+    "2018-22": {
+     "n": 123,
+     "fark_ort": 0.12089124017968851,
+     "ci_alt": -0.17446307540116449,
+     "ci_ust": 0.5354433666021291
+    },
+    "2023-26": {
+     "n": 112,
+     "fark_ort": 0.21416240801148587,
+     "ci_alt": -0.1409047485607593,
+     "ci_ust": 0.6038111882049275
+    }
+   },
+   "ters_hucre": [],
+   "sicrama_olay": 3,
+   "sicrama_haric": {
+    "n": 252,
+    "fark_ort": 0.1857070200469369,
+    "ci_alt": -0.04733968461538132,
+    "ci_ust": 0.43635151021291385
+   },
+   "pl1": {
+    "pay": 0.015,
+    "pay_ters_yon": 0.055,
+    "yanlilik": 0.7352461602536349,
+    "yanlilik_sd": 6.561367413138802,
+    "temiz": false,
+    "tekrar": 200,
+    "olay_basi_gecerli": 1.0
+   },
+   "pl2": {
+    "ort": -0.3482905498868193,
+    "gercek_eksi_pl2": 0.5466521435697463,
+    "alt": 0.2909372708483574,
+    "ust": 0.819846486219103,
+    "p": 0.0009995002498750624,
+    "pay_ayni_sirket": 0.0,
+    "yanlilik_ayni_sirket": -34.82905498868193,
+    "olay_pl2_yok": 22,
+    "aday_gun_ortanca": 420.0
+   },
+   "doz_rho": -0.11732428207503473,
+   "doz": {
+    "doz": "oran",
+    "n": 255,
+    "rho": -0.11732428207503473,
+    "p": 0.06137560577560565
+   },
+   "mutlak": {
+    "olay_r_ort": 0.3451136516165183,
+    "olay_r_ortanca": -0.2222222712795422,
+    "es_r_ort": 0.17327265129984687,
+    "es_r_ortanca": 0.10466355534658425,
+    "olay_arti_pay": 0.3764705882352941
+   },
+   "olasilik": {
+    "ufuk": 250,
+    "n": 255,
+    "atilan_kesik_ya_da_evren": 53,
+    "sicrama_atilan": 8,
+    "p100_olay": 0.33725490196078434,
+    "p100_es": 0.2401771871389004,
+    "kat100": 1.404192071604792,
+    "kat100_alt": 1.1622650053387078,
+    "kat100_ust": 1.695008964433959,
+    "p50_olay": 0.4823529411764706,
+    "p50_es": 0.38361030654280265,
+    "kat50": 1.2574034976368664,
+    "kat50_alt": 1.0813334807778354,
+    "kat50_ust": 1.421006595505134,
+    "p100_son_olay": 0.16862745098039217,
+    "p100_son_es": 0.12138037056025511,
+    "kat100_son": 1.3892481148480502,
+    "kat100_son_alt": 1.0241952083702477,
+    "kat100_son_ust": 1.814158618196399,
+    "p50_son_olay": 0.3215686274509804,
+    "p50_son_es": 0.23219294323934267,
+    "kat50_son": 1.3849198987908518,
+    "kat50_son_alt": 1.1475294843866608,
+    "kat50_son_ust": 1.605235877763343
+   },
+   "portfoy": {
+    "olay": -0.14660117547193052,
+    "rastgele_yuzdelik": 0.425,
+    "rastgele_p90": 3.435659070079459,
+    "rastgele_ort": 1.786316122777949,
+    "rastgele_ortanca": 0.006577613715676112,
+    "sart_90": false,
+    "karistirma_aralik": [
+     -0.25509366156160396,
+     1.4648731299367048
+    ],
+    "karistirma_ort": 0.4003822294437078,
+    "aday_yok_olay": 0
+   },
+   "kullanilabilir_sartlari": {
+    "olay_ortanca_r_arti": false,
+    "olay_ortanca_gt_es_ortanca": false,
+    "portfoy_90": false
+   },
+   "kalibrasyon": {
+    "kaynak": "T5",
+    "yol": "arastirma_cikti/iz_ara/iz_ara2_kalibrasyon250.json",
+    "yanlis_aday_yukari": {
+     "100": 0.005,
+     "300": 0.0
+    },
+    "t7_kendi": {
+     "yol": "arastirma_cikti/iz_ara/iz_ara2_t7_kalibrasyon250.json",
+     "yanlis_aday_yukari": {
+      "100": 0.0,
+      "300": 0.0
+     },
+     "yakala": {
+      "100": {
+       "0.05": {
+        "aday": 0.01,
+        "aralik": 0.04
+       },
+       "0.1": {
+        "aday": 0.11,
+        "aralik": 0.295
+       },
+       "0.2": {
+        "aday": 0.83,
+        "aralik": 0.875
+       }
+      },
+      "300": {
+       "0.05": {
+        "aday": 0.035,
+        "aralik": 0.155
+       },
+       "0.1": {
+        "aday": 0.605,
+        "aralik": 0.725
+       },
+       "0.2": {
+        "aday": 1.0,
+        "aralik": 1.0
+       }
+      }
+     }
+    },
+    "t5_yakala": {
+     "100": {
+      "0.05": {
+       "aday": 0.05,
+       "aralik": 0.17
+      },
+      "0.1": {
+       "aday": 0.385,
+       "aralik": 0.545
+      },
+      "0.2": {
+       "aday": 0.975,
+       "aralik": 0.98
+      }
+     },
+     "300": {
+      "0.05": {
+       "aday": 0.27,
+       "aralik": 0.355
+      },
+      "0.1": {
+       "aday": 0.91,
+       "aralik": 0.925
+      },
+      "0.2": {
+       "aday": 1.0,
+       "aralik": 1.0
+      }
+     }
+    },
+    "kusur": false
+   },
+   "mekanik_karar": "ÖLÇÜLEMEDİ",
+   "mekanik_neden": [
+    "CETVEL KUSURLU (PL1)",
+    "PL1 kusurlu (CETVEL KUSURLU)",
+    "en büyük 10 hariç işaret değişiyor",
+    "ortalama SIRA ters yönde"
+   ],
+   "bilgi_pl1_disarida_mekanik_karar": {
+    "karar": "ÖLÇÜLEMEDİ",
+    "neden": [
+     "aralık geniş (beklenen uç 0.4413 >= 0.1)"
+    ],
+    "not": "BİLGİ; karar değildir (PL1 iş tanımı şartı)"
+   },
+   "oneri_karar": "ÖLÇÜLEMEDİ (CETVEL KUSURLU: PL1)",
+   "karar_tavani": "EMARE (ön kayıt; ADAY yazılmaz)",
+   "bilgi": {
+    "B1_h60": {
+     "n": 298,
+     "fark_ort": 0.12379801180412937,
+     "fark_medyan": -0.05427895625668756,
+     "ci_alt": 0.01275947753965474,
+     "ci_ust": 0.28495411566338996,
+     "p": 0.020989505247376312,
+     "sira_ort": 0.011005781559814132,
+     "ilk10_pay": 1.1246200445784775,
+     "ilk10_haric_ort": -0.015963398254957406,
+     "ilk10_haric_isaret": -1,
+     "hucre_sayilari": {
+      "2013-17": 20,
+      "2018-22": 126,
+      "2023-26": 152
+     },
+     "ters_hucre": []
+    },
+    "B2_pay_sonrasi_bolunme_haric": {
+     "n": 253,
+     "fark_ort": 0.16433158055669528,
+     "fark_medyan": -0.24476051144857086,
+     "ci_alt": -0.0653858852594556,
+     "ci_ust": 0.42910746107012265,
+     "p": 0.17091454272863568,
+     "sira_ort": -0.01473558789485179,
+     "ilk10_pay": 1.7038735530609923,
+     "ilk10_haric_ort": -0.12042868037902127,
+     "ilk10_haric_isaret": -1,
+     "hucre_sayilari": {
+      "2013-17": 20,
+      "2018-22": 122,
+      "2023-26": 111
+     },
+     "ters_hucre": []
+    },
+    "B3_evren_5M": {
+     "n": 22,
+     "fark_ort": -0.04042004281737834,
+     "fark_medyan": -0.19547289835970547,
+     "ci_alt": -0.24714107333865812,
+     "ci_ust": 0.1900803314857116,
+     "p": 0.6776611694152923,
+     "sira_ort": -0.003399493121973952,
+     "ilk10_pay": -5.233471013771816,
+     "ilk10_haric_ort": -0.4619214696754967,
+     "ilk10_haric_isaret": -1,
+     "hucre_sayilari": {
+      "2013-17": 1,
+      "2018-22": 9,
+      "2023-26": 12
+     },
+     "ters_hucre": []
+    },
+    "B4_pay_ayni_accn": {
+     "n": 255,
+     "fark_ort": 0.17184100031667146,
+     "fark_medyan": -0.23755155000760533,
+     "ci_alt": -0.057558197585156554,
+     "ci_ust": 0.4413118347250557,
+     "p": 0.15592203898050974,
+     "sira_ort": -0.01141413230351962,
+     "ilk10_pay": 1.6166348733091458,
+     "ilk10_haric_ort": -0.11028818013140751,
+     "ilk10_haric_isaret": -1,
+     "hucre_sayilari": {
+      "2013-17": 20,
+      "2018-22": 123,
+      "2023-26": 112
+     },
+     "ters_hucre": []
+    },
+    "B5_pf_kuskulu_haric": {
+     "n": 249,
+     "fark_ort": 0.12590238900160658,
+     "fark_medyan": -0.227160678622086,
+     "ci_alt": -0.07965146169280739,
+     "ci_ust": 0.3483851001538875,
+     "p": 0.2698650674662669,
+     "sira_ort": -0.009968505943134521,
+     "ilk10_pay": 1.8862781787108462,
+     "ilk10_haric_ort": -0.11625334922553303,
+     "ilk10_haric_isaret": -1,
+     "hucre_sayilari": {
+      "2013-17": 19,
+      "2018-22": 120,
+      "2023-26": 110
+     },
+     "ters_hucre": []
+    },
+    "B6_duzeltmesiz_ham": {
+     "n": 270,
+     "fark_ort": 0.14115781223680948,
+     "fark_medyan": -0.2552596192383918,
+     "ci_alt": -0.05871877345250484,
+     "ci_ust": 0.384249097389378,
+     "p": 0.19490254872563717,
+     "sira_ort": -0.023531079613256168,
+     "ilk10_pay": 1.8586686638332386,
+     "ilk10_haric_ort": -0.12586962810081215,
+     "ilk10_haric_isaret": -1,
+     "hucre_sayilari": {
+      "2013-17": 24,
+      "2018-22": 131,
+      "2023-26": 115
+     },
+     "ters_hucre": []
+    },
+    "B1_mutlak": {
+     "olay_r_ort": 0.16425628747203402,
+     "olay_r_ortanca": -0.03759507720886379,
+     "es_r_ort": 0.04045827566790467
+    }
+   }
+  }
+ ],
+ "olay_ozet": {
+  "say": {
+   "accn": {
+    "accn": 176171,
+    "accn_sec_yok": 7634,
+    "accn_sec_yok_2013_sonrasi": 2
+   },
+   "ilk": {
+    "bilanco_10qk_satir": 2237032,
+    "gecikme_120_ustu": 1421206,
+    "end_filed_sonrasi_satir": 91,
+    "ilk_bildirim_satir": 781767
+   },
+   "bildirim": {
+    "aday": 168045,
+    "nakit_yok": 7322,
+    "borc_yok": 1094,
+    "karisik_accn": 469,
+    "karisik_nakit": 403,
+    "karisik_kvy": 119,
+    "karisik_borc": 441,
+    "gecerli_aday": 159160,
+    "ayni_accn_cok_end": 96,
+    "kg_filed_yedek": 6638,
+    "kg_nat": 16993,
+    "dei_ayni_accn_cok": 175,
+    "pay_ayni_accn": 141261,
+    "pay_yedek": 88,
+    "pay_yedek_kg_engeli": 0,
+    "pay_yok_ya_da_sifir": 17980,
+    "pay_yok_kg_nat": 1480,
+    "bildirim": 141084,
+    "pay_kuskulu": 211,
+    "pay_kuskulu_kg_var": 168,
+    "bildirim_birincil": 140873
+   }
+  },
+  "olay_say": {
+   "bildirim": 140873,
+   "kg_nat": 15410,
+   "kg_takvimde_degil": 0,
+   "panel_disi_cik": 0,
+   "sic_haric_bildirim": 20384,
+   "esik_alti_bildirim": 86905,
+   "kaynak_bildirim": 18174,
+   "pencere_bos": 0,
+   "aday": 672,
+   "tekil_atilan": 356,
+   "olay": 316
+  },
+  "hucre": {
+   "2013-17": {
+    "tekil": 20,
+    "olculebilir": 20
+   },
+   "2018-22": {
+    "tekil": 128,
+    "olculebilir": 127
+   },
+   "2023-26": {
+    "tekil": 168,
+    "olculebilir": 116
+   }
+  },
+  "olay_tekil": 316,
+  "olculebilir": 263,
+  "kesik_asan": 52,
+  "giris_gecersiz": 1,
+  "sembol": 192,
+  "yil_olculebilir": {
+   "2013": 6,
+   "2014": 3,
+   "2015": 1,
+   "2016": 8,
+   "2017": 2,
+   "2018": 13,
+   "2019": 18,
+   "2020": 16,
+   "2021": 23,
+   "2022": 57,
+   "2023": 40,
+   "2024": 36,
+   "2025": 40
+  },
+  "oran_dagilim_olculebilir": {
+   "p10": 1.0073647704792945,
+   "p50": 1.059556133087887,
+   "p90": 1.748664278180908,
+   "max": 10.647910239978199
+  },
+  "pay_kaynak": {
+   "ayni_accn": 314,
+   "yedek": 2
+  },
+  "borc_yol": {
+   "Liabilities": 289,
+   "LSE-SE": 20,
+   "LSE-SEINCI": 7
+  },
+  "pay_sonrasi_bolunme_olculebilir": 2,
+  "gun_no_ortanca": 26.0,
+  "gun_no_0_pay": 0.17405063291139242
+ },
+ "veri_duzeltme": {
+  "U18_bolunme_islenmemis": [
+   {
+    "sembol": "CAPS",
+    "kesik_sonrasi": [
+     [
+      "2026-10-19",
+      0.03333333333333333
+     ]
+    ],
+    "carpim": 0.03333333333333333,
+    "n_pf": 4,
+    "r_ortanca_varsayilan": 16.335158046436366,
+    "skor_varsayilan": 2.789647623331428,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.6115497583307276,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.5445052682145456
+   },
+   {
+    "sembol": "HLSQ",
+    "kesik_sonrasi": [
+     [
+      "2026-09-09",
+      0.1
+     ]
+    ],
+    "carpim": 0.1,
+    "n_pf": 8,
+    "r_ortanca_varsayilan": 7.475947034378616,
+    "skor_varsayilan": 2.0116856290189777,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.2908994639750679,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.7475947034378616
+   },
+   {
+    "sembol": "MBRX",
+    "kesik_sonrasi": [
+     [
+      "2026-10-20",
+      0.05
+     ]
+    ],
+    "carpim": 0.05,
+    "n_pf": 9,
+    "r_ortanca_varsayilan": 13.381964325455659,
+    "skor_varsayilan": 2.5939078544966367,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.40182441905735417,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.669098216272783
+   },
+   {
+    "sembol": "NFE",
+    "kesik_sonrasi": [
+     [
+      "2026-09-14",
+      0.02
+     ]
+    ],
+    "carpim": 0.02,
+    "n_pf": 6,
+    "r_ortanca_varsayilan": 18.42107282506357,
+    "skor_varsayilan": 2.913157381486399,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.998865623941747,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.36842145650127134
+   },
+   {
+    "sembol": "OMEX",
+    "kesik_sonrasi": [
+     [
+      "2026-10-29",
+      0.04
+     ]
+    ],
+    "carpim": 0.04,
+    "n_pf": 12,
+    "r_ortanca_varsayilan": 22.409236033946073,
+    "skor_varsayilan": 3.1094700115032934,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.10940581336490737,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.8963694413578429
+   },
+   {
+    "sembol": "OPTT",
+    "kesik_sonrasi": [
+     [
+      "2026-09-14",
+      0.03333333333333333
+     ]
+    ],
+    "carpim": 0.03333333333333333,
+    "n_pf": 13,
+    "r_ortanca_varsayilan": 15.015439286434685,
+    "skor_varsayilan": 2.709078957513137,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.6921184241490186,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.5005146428811561
+   },
+   {
+    "sembol": "SKIN",
+    "kesik_sonrasi": [
+     [
+      "2026-10-14",
+      0.05
+     ]
+    ],
+    "carpim": 0.05,
+    "n_pf": 5,
+    "r_ortanca_varsayilan": 12.982868921127396,
+    "skor_varsayilan": 2.5636307131342355,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.4321015604197555,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.6491434460563699
+   },
+   {
+    "sembol": "SPWR",
+    "kesik_sonrasi": [
+     [
+      "2026-11-18",
+      0.02857142857142857
+     ]
+    ],
+    "carpim": 0.02857142857142857,
+    "n_pf": 2,
+    "r_ortanca_varsayilan": 13.467169084099796,
+    "skor_varsayilan": 2.5990114713473464,
+    "en_iyi_islenmemis": [
+     0
+    ],
+    "skor_en_iyi": 0.9563365901420673,
+    "karar": "islenmemis: tablodan cikarildi",
+    "r_ortanca_duzeltilmis": 0.38477625954570843
+   }
+  ],
+  "U18_inceleme_sayisi": 88,
+  "U19_pay_kuskulu_bildirim": 211,
+  "B6_ham_olay_say": {
+   "bildirim": 141084,
+   "kg_nat": 15453,
+   "kg_takvimde_degil": 0,
+   "panel_disi_cik": 0,
+   "sic_haric_bildirim": 20408,
+   "esik_alti_bildirim": 87028,
+   "kaynak_bildirim": 18195,
+   "pencere_bos": 0,
+   "aday": 713,
+   "tekil_atilan": 380,
+   "olay": 333
+  },
+  "B6_ham_olay": 333,
+  "B6_ham_olculebilir": 279,
+  "yalniz_hamda": [
+   "FTCO 2023-03-07",
+   "HLSQ 2020-06-15",
+   "HLSQ 2021-10-19",
+   "IOVA 2021-08-06",
+   "MBRX 2016-11-18",
+   "MBRX 2017-11-16",
+   "MBRX 2018-12-12",
+   "MBRX 2019-12-17",
+   "MBRX 2021-05-12",
+   "MBRX 2026-07-31",
+   "NXTT 2023-08-22",
+   "OPTT 2013-11-06",
+   "OPTT 2016-06-14",
+   "OPTT 2017-06-12",
+   "OPTT 2018-06-08",
+   "OPTT 2020-07-20",
+   "OPTT 2021-07-16",
+   "OPTT 2022-07-14",
+   "OPTT 2025-03-18",
+   "SNDX 2023-03-01"
+  ],
+  "yalniz_duzeltilmiste": [
+   "MBRX 2021-11-10",
+   "OPTT 2016-06-24",
+   "OPTT 2022-01-19"
+  ]
+ },
+ "U20_pf": {
+  "pf_var": 269,
+  "pf_kusku": 7,
+  "pf_kusku_olculebilir": 6,
+  "pf_pd_ortanca": 0.659717146125906
+ },
+ "panel_disi": {
+  "frames_cik": 14794,
+  "sart_saglayan_cik": 4053,
+  "panel_ici": 1591,
+  "panel_disi": 2462,
+  "panel_disi_pay": 0.6074512706637059,
+  "panel_ici_sic_haric_sonrasi": 1402,
+  "not": "SIC panel dışında bilinmediği için süzgeçsiz; panel dışı CIK fiyatı olmayan (batan, satın alınan, kottan çıkan, hiç kote olmayan, yabancı / fon filer) şirketleri birlikte içerir"
+ },
+ "frames_saglama": {
+  "ornek": 25,
+  "esit": 23,
+  "esit_degil": 2,
+  "ayni_accn": 11,
+  "tum_eslesen": 703095,
+  "tum_esit_pay": 0.9549278546995783,
+  "tum_esit_degil": 31690
+ }
+}
