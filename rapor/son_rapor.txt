@@ -1,27 +1,28 @@
-COL GUNLUK RAPOR — 2026-12-10 09:26 (TR)
+COL GUNLUK RAPOR — 2026-12-11 11:12 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
 Onbellek: sarildi (586 hisse)
-Veri: 586 hisse | son bar 2026-12-09
-Ozet: aday 9 | pozisyon 4 | kapanan 20 | sure 59 sn
-UYARI: bugunun bari yok (son bar 2026-12-09). Yahoo gecikmis olabilir.
+Veri: 586 hisse | son bar 2026-12-10
+Ozet: aday 7 | pozisyon 4 | kapanan 20 | sure 58 sn
+UYARI: bugunun bari yok (son bar 2026-12-10). Yahoo gecikmis olabilir.
 ============================================================
 
-== 2026-12-09  CDS 0.84 -> 1.5x
-aday 9 | poz 4 | kapanan 20
-
-AL  (hisse  pozisyon%  borc  doji  fitil  dar)
-  POLHO  %nan  0.84 OZ-  0  0.231  0.195  serbest
+== 2026-12-10  CDS 0.84 -> 1.5x
+aday 7 | poz 4 | kapanan 20
 
 TUT  (hisse  kar%  durum  tabana%)
-  BIGEN   +10%  120g  taban -82%
-  HKTM     +5%  109g  taban -34%
-  KNFRT    +3%  120g  taban -38%
-  POLHO    +0%  120g  taban -35%
+  BIGEN   +21%  TRAIL sat:-46%  taban -84%
+  KNFRT   +12%  119g  taban -43%
+  HKTM     +2%  108g  taban -32%
+  POLHO    +2%  120g  taban -37%
 
-BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 9]
-  HUNER    -7%   %4.4   nan  nan    -2  (serbest)
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 7]
+  CMENT    -7%   %9.4   0.089  0.289    +3  
 
-KAPANAN 20: kazanan %5  ort -19.4% | acilis->acilis ort -20.0% (n=19)
+SURESI DOLDU (60 bar): HUNER
 
-=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-39.5
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-30, XULAS %-31, XSGRT %-34
+COL BOZULDU (taban kirildi, aday dustu): ONCSM
+
+KAPANAN 20: kazanan %5  ort -19.4% | acilis->acilis ort -19.8% (n=20)
+
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-38.2
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-28, XULAS %-29, XFINK %-33
