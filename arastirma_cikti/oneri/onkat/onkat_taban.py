@@ -270,3 +270,47 @@ def ot_indir() -> Dict[str, Any]:
         json.dump(ozet, f, ensure_ascii=False, indent=1)
     ot_log.info("indir bitti: %s", {k: v for k, v in ozet.items() if k != "eksik_sembol"})
     return ozet
+
+
+# ------------------------------------------------------------------ ÇAKIŞMA KAPISI
+def _cakisma_kontrol_ot(_once=_CK_ONCE_OT, _dosya="onkat_taban.py"):
+    """Çakışma kapısı: bu dosya bellekteki mevcut bir adı (başka dosyanın) ezdiyse durur."""
+    g = globals()
+    kayit = g.setdefault("_CK_KAYIT_OT", {})
+    atla = ("_CK_ONCE_OT", "_CK_KAYIT_OT", "_cakisma_kontrol_ot", "In", "Out", "_", "_i", "_ii", "_iii",
+            "get_ipython", "exit", "quit")
+    std = ("os", "sys", "gzip", "json", "time", "pickle", "hashlib", "logging", "argparse", "threading",
+           "ThreadPoolExecutor", "np", "pd", "annotations", "Any", "Dict", "List", "Optional", "Tuple", "_ot_h")
+    degisen = [k for k, i in _once.items() if k in g and id(g[k]) != i and not k.startswith("__") and k not in atla
+               and not (k.startswith("_i") and k[2:].isdigit()) and not (k.startswith("_") and k[1:].isdigit())]
+    ezilen = sorted(k for k in degisen if kayit.get(k) != _dosya and k not in std)
+    for k in [k for k in g if k not in _once and not k.startswith("__") and k not in atla] + degisen:
+        kayit[k] = _dosya
+    if ezilen:
+        raise RuntimeError(f"{_dosya}: bellekteki şu adları EZDİ -> {ezilen}")
+
+
+_cakisma_kontrol_ot()
+
+
+def _ana(argv=None) -> int:
+    p = argparse.ArgumentParser(description=OT_SURUM)
+    p.add_argument("komut", choices=("indir", "test", "kos"))
+    a = p.parse_args(argv)
+    try:
+        if a.komut == "indir":
+            r = ot_indir()
+            r = {k: v for k, v in r.items() if k != "eksik_sembol"}
+        elif a.komut == "test":
+            r = ot_test_komut()
+        else:
+            r = ot_kos_komut()
+        print(json.dumps(r, ensure_ascii=False, indent=1, default=str))
+        return 0
+    except OTHata as e:
+        ot_log.error("%s", e)
+        return 2
+
+
+if __name__ == "__main__" and "get_ipython" not in globals():
+    sys.exit(_ana())
