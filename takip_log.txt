@@ -110,3 +110,4 @@
 2026-12-10 06:27 INFO gun 2026-12-09 aday 9 poz 4 kapanan 20 cds_pct 0.84
 2026-12-11 08:13 INFO COL BOZULDU aday ONCSM @7.40 taban 77.0
 2026-12-11 08:13 INFO gun 2026-12-10 aday 7 poz 4 kapanan 20 cds_pct 0.84
+2026-12-12 08:25 INFO gun 2026-12-11 aday 9 poz 4 kapanan 20 cds_pct 0.84
