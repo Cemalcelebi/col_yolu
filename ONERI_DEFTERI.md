@@ -45,6 +45,16 @@ BIST fon krizi dönüşü (13 Kas 2026; ölçülmüş sinyal YOK, tarama kapıs�
 - CEMAL'İN TERCİHİ: bugün para kazanan şirket; hikâyesi ileride olan değil. 5 Aralık v2 kapı kuralı bunu zaten istiyor (esas faaliyet kârı + konsolide net kâr); izleme adayları LMB ve DCTH bu kuralla seçildi.
 - Pozisyon kuralları AYNI (öneri ya da çıkış çağrısı değil): teslim kayarsa / kötü bilanço beklemeden sat; 4,02 $'da 88 adet sat.
 
+## 11 Aralık 2026 — ONKAT: "10 kat kâr edeceğim doğru dürüst bir tane hisse" araması (Ç387P)
+
+- İstek: Cemal, aynı gün 'bugün para kazanan şirket' şartıyla tek bir 10 kat adayı istedi ("bulmadan gelme").
+- SONUÇ: ÖNERİ YOK, İZLEME ADAYI YOK. Seçim kuralının üç şartını (dosya kapısı v2 geçti + öldürücü bulgu yok + 10 kat matematiği 5 yılda sığıyor) birlikte sağlayan hisse iki turda da çıkmadı (1.524 hisse mekanik; 55'i sekiz kapıdan geçti; 31 dosya; 2 bağımsız çürütme).
+- En yakın ad (kayıt; ADAY DEĞİL): GCT (GigaCloud Technology; 11 Aralık kapanışı 72,24 $). Var: 12 ay net kâr 170 M$, nakit 418 M$, borç yok, pay -%4,7, F/K ~15. Eksik: 10 kat için satışın 8,3 katına çıkması gerek (5 yıl, yılda %53; gerçek %38; 2027 beklentisi +%8; emsal yok); kâr artışının ~%39'u navlun farkından; işletme nakit akışı 9 ayda -%34; kurucu 2026'da ~45 M$ nakde çevirdi; fiyat 12 ayın en yükseğinde.
+- İkinci en yakın: ANIP (çürütmede: beklenti iki kez kesildi; ~560 M$ borçlu satın alma; dönüştürülebilir tahvil payların %18,6'sı). Ötekiler: AUPH, EVER, DCTH, LEGH, QNST (hepsi 10 kat matematiğinden kaldı; ayrıntı arastirma_cikti/oneri/onkat/ONKAT_SONUC_2026-12-11.md).
+- Taban oran (kendi sayımımız; yalnız yaşayan hisseler): kârlı + satışı en az %20 büyüyen + 50 M$ - 3 B$ profilinde 3 yılda 10 kat gören %0,5 (bütün hisseler %1,6), 5 yılda %1,4; 3 yılda 2 kat gören %30; yarıda %14.
+- Karne: 55 kapı geçen adın ileri izlemesi IK_ILERI 'ONKAT KAPI GEÇENLER' (okuma Aralık 2027 / 2029 / 2031).
+- Cemal'in kararı bekleniyor: (A) 'bugün para kazanan' şartı kalır, hedef küçülür; (B) 10 kat hedefi kalır, zarardaki şirketler de evrene girer.
+
 ## Risk süzgeci (K60 / K60-B, 11 Kasım 2026; bilgi düzeyi, İZ değil)
 Kaynak: 4.666 ABD hissesi, 2012-2026, üç dönem (Ç154, Ç155). Yalnız yaşayan şirketler: gerçek batma olasılıkları buradakinden BÜYÜKTÜR.
 - Taban (herhangi bir hisse, 12 ay): ikiye katlanma %4-7, yarıya inme %6-7.
