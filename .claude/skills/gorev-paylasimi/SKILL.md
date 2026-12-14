@@ -27,9 +27,10 @@ Kural tarihi: 14 Aralık 2026 (Cemal: "her modelin bir üstün tarafı var; üst
 ## 2. Dağıtım sırası (her iş için)
 1. İşi sınıfla: uzun / mekanik kod mu (DeepSeek), web mi (Sonnet), sayım mı (Haiku), iddia taşıyan sonucun denetimi mi (Opus), karar / hüküm mü (ana model), göz mü (Cemal).
 2. Cemal limitinin az olduğunu söylediyse yeni Claude alt ajanı başlatılmaz; iş DeepSeek'e ya da limitin açıldığı güne (hatırlatmaya bağlı) kalır.
-3. İş tanımını ana model yazar; başına `python IZ_KARNE.py kontrol istanimi` çıktısı (Claude alt ajanları için) ya da aynı kontrol maddelerinin kısa hali (DeepSeek için) konur.
-4. Her iş tanımında çapraz kontrolün nasıl yapılacağı ÖNCEDEN yazılır (bölüm 4); kontrol sayıları işçiye verilmez (gizli test / bağımsız sayım).
-5. Her mesaj ve görev 10 kat hedefine bağlanır: bu adım sepete ne kadar yaklaştırdı.
+3. Cemal'in sözündeki sayılar (yüzde, gün, mum sayısı) kendisi 'kesin' demedikçe ÖRNEKTİR (14 Aralık 2026): iş tanımında sabit eşik yapılmaz; değişken / bant olarak ya da birkaç değerle önceden yazılı sınanır.
+4. İş tanımını ana model yazar; başına `python IZ_KARNE.py kontrol istanimi` çıktısı (Claude alt ajanları için) ya da aynı kontrol maddelerinin kısa hali (DeepSeek için) konur.
+5. Her iş tanımında çapraz kontrolün nasıl yapılacağı ÖNCEDEN yazılır (bölüm 4); kontrol sayıları işçiye verilmez (gizli test / bağımsız sayım).
+6. Her mesaj ve görev 10 kat hedefine bağlanır: bu adım sepete ne kadar yaklaştırdı.
 
 ## 3. DeepSeek görev dosyası (zorunlu parçalar)
 - Başlık satırı: "Yalnız VERİ İŞİ. Yorum, sıralama, seçim, öneri YOK."
