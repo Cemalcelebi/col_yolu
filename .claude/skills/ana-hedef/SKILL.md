@@ -17,6 +17,7 @@ CLAUDE.md'deki bütün kurallar yürürlüktedir; bu skill onları tek bir amaca
 - Cemal'in gözü + Claude'un ölçümü. Cemal görür, söyler, işaretler; Claude ölçer, sınar, kaydeder. Biri ötekinin yerine geçmez.
 - Tutmayan her ölçüm bir DERSTİR, boşa giden emek değildir: "ne öğrendik" tek cümleyle deftere ve mesaja yazılır.
 - Cemal'in sözü önce sayıya dökülür (örnek grafik fiyat verisiyle), sonra ölçülür. Sayıları çoğu zaman örnektir (14 Aralık kuralı).
+- GÖZ ÖRNEKLE ÖĞRENİLİR, TARİFLE DEĞİL (15 Aralık 2026; Cemal: "gerçekten de tam da öyle; örnekler ancak ne demek istediğimi anlatır"): Cemal tanım yapmak zorunda değildir; işaretler (✓ / ✗, istersen 1 - 4 derece). Ana model tanım uydurmaz; hoşgörü payını ve sınırları Cemal'in işaretli örneklerinden ölçer. Ayrılık olursa tek sözcük sorulur (mum / Bollinger / fitil / dip); yeni madde eklenmez.
 - Bilmediğimizi alt modellere ve DeepSeek'e araştırtırız (gorev-paylasimi skill'i); her çıktı çapraz kontrolden geçer.
 
 ## 3. Vazgeçmek yok, uydurmak da yok
