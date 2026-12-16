@@ -9,3 +9,6 @@ BİLGİ KOLLARI (karar değil; karar EK1 + EK2'deki kademeli kural). Hedef iki h
 - KADEMELİ (EK1): %25 açılış + %75 M.
 Her kol için: dolan pay, hedefe varan pay, varmayan / stoplanan pay, toplam sermaye getirisi ortalama ve ortanca, en kötü %5, K2P farkı ve aralığı.
 ÇOKLU SINAMA UYARISI: 5 giriş x 2 hedef x 2 stop = 20 hücre; en iyi hücre seçilip sonuç diye sunulmaz. Bir kol ancak iki alt dönemde ve K2P'ye karşı aynı yönde ise 'aday kol' diye not edilir ve yeni veride (ileri test) aynı tanımla sınanmadan kural olmaz.
+
+## EK (14:23; sonuç görülmeden) — Cemal: "40: mumun fitil dahil yüzde 40 inerse tamamını al"
+- S40F: tamamı, fiyat H0 - 0,40 x (H0 - L0) seviyesine inince (limit; dolum = min(seviye, o günün açılışı); 8 haftada dolmazsa işlem yok). Öteki kollarla aynı ölçüler. Kol sayısı 6 giriş x 2 hedef x 2 stop = 24 hücre; çoklu sınama uyarısı aynen.
