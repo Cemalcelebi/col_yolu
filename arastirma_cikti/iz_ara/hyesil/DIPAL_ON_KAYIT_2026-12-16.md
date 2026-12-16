@@ -22,3 +22,7 @@ Dönemler: 2014-19, 2020-26, tümü.
 - SIK TUTUYOR AMA KAZANDIRMIYOR: emir gelen pay >= %70 ama maliyetli ortalama aralığı 0'ı içeriyor ya da < 0.
 - TUTMUYOR: emir gelen pay < %70.
 5 derinlik = çoklu sınama; yalnız bütün tablo birlikte okunur. Yalnız yaşayan hisseler (sınır). Portföy hesabı yok; öneri değil.
+
+## EK (14:47; sonuç görülmeden) — Cemal: "cuma 100 gördü; sonraki hafta pazartesi 101 görmeyen, direkt aşağıda başlayan mumlar aranırsa; haftanın bir gününde 101'i buluyorsa kâr bu"
+- KOL AÇ: sonraki haftanın ilk günü AÇILIŞI C0'ın altında olan haftalar; alış = o açılış; boşluk dilimleri: açılış C0'ın %0 - 1, %1 - 2, %2 - 3, %3 - 5, %5+ altında. Satış emri C0 x 1,001; emir İLK GÜN içinde de sayılır (alış açılışta olduğu için gün içi sıra sorunu yok: açılıştan sonra günün en yükseği >= limit ise dolum = limit). Ufuklar H1 / H4 / H13; aynı ölçüler ve etiket kuralı (her dilim ayrı).
+- Düz sayım: açılışı C0 altında olan haftaların payı; bunlarda 'aynı hafta C0 x 1,001 görüldü' payı, dilim dilim.
