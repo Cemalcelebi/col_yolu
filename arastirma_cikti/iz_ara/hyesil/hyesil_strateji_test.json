@@ -1,0 +1,85 @@
+{
+ "gecti": true,
+ "sonuc": {
+  "yalniz_G1_hedef": {
+   "gecti": true,
+   "hata": []
+  },
+  "G1_G2_hedef": {
+   "gecti": true,
+   "hata": []
+  },
+  "G2_bosluk": {
+   "gecti": true,
+   "hata": []
+  },
+  "G1_acilis_M_alti": {
+   "gecti": true,
+   "hata": []
+  },
+  "bosluklu_hedef": {
+   "gecti": true,
+   "hata": []
+  },
+  "KOL_B_stop": {
+   "gecti": true,
+   "hata": []
+  },
+  "varmadi_52": {
+   "gecti": true,
+   "hata": []
+  },
+  "kesik": {
+   "gecti": true,
+   "hata": []
+  },
+  "ayni_gun_G2_hedef": {
+   "gecti": true,
+   "hata": []
+  },
+  "kesme": {
+   "olay": 100,
+   "fark": 0,
+   "detay": [],
+   "not": "TEK çıkışı hedef/stop ile aynı ya da daha erken; kesim en geç strateji çıkışında"
+  },
+  "rastgele": {
+   "H_A": {
+    "n": 702,
+    "SIN_ortalama": 0.04363688537283663,
+    "K2P_ortalama": 0.04829190677026682,
+    "fark": -0.004655021397430188,
+    "alt": -0.017672469497339062,
+    "ust": 0.008529549879787851,
+    "ortanca_fark": -0.0838817821259785
+   },
+   "H_B": {
+    "n": 702,
+    "SIN_ortalama": 0.014725802025162051,
+    "K2P_ortalama": 0.014616814443845716,
+    "fark": 0.00010898758131633497,
+    "alt": -0.008951592687197822,
+    "ust": 0.009218030180695466,
+    "ortanca_fark": 0.046446708298427675
+   },
+   "C_A": {
+    "n": 702,
+    "SIN_ortalama": 0.03391475008713,
+    "K2P_ortalama": 0.037884694289466246,
+    "fark": -0.003969944202336248,
+    "alt": -0.017000838959650703,
+    "ust": 0.007936395549349624,
+    "ortanca_fark": -0.06571895604422084
+   },
+   "C_B": {
+    "n": 702,
+    "SIN_ortalama": 0.013856591883730335,
+    "K2P_ortalama": 0.013146683119086617,
+    "fark": 0.0007099087646437185,
+    "alt": -0.0065013672321148006,
+    "ust": 0.00821989153722347,
+    "ortanca_fark": 0.03117124774462346
+   }
+  }
+ }
+}

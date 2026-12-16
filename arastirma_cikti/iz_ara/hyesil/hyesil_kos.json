@@ -1,0 +1,128 @@
+{
+ "sayim": {
+  "ABD": {
+   "hisse_toplam": 1411,
+   "hisse_kurulan": 1411,
+   "hafta_hisse_gecerli": 697522,
+   "e_S_yok": 29871,
+   "e_donem_disi": 5644,
+   "e_ileri4_eksik": 726,
+   "e_fiyat": 4364,
+   "e_likidite": 41037,
+   "uygun": 615880,
+   "BY_ham": 36166,
+   "SIN_ham": 7756,
+   "SIN_once_eksik": 35,
+   "SIN_uygun": 7196,
+   "K1_uygun": 26127,
+   "hisse_uygun": 1407,
+   "ilk_hafta": "2015-10-23",
+   "son_hafta": "2026-07-31",
+   "olay_es_var": 7196,
+   "olay_es_yok": 0,
+   "olay_2014-19": 2331,
+   "olay_2020-26": 4865,
+   "olay_tumu": 7196
+  },
+  "BIST": {
+   "hisse_toplam": 581,
+   "hisse_kurulan": 581,
+   "hafta_hisse_gecerli": 250008,
+   "e_S_yok": 12142,
+   "e_donem_disi": 2319,
+   "e_ileri4_eksik": 21117,
+   "e_fiyat": 41893,
+   "e_likidite": 45430,
+   "uygun": 127107,
+   "BY_ham": 16199,
+   "SIN_ham": 2700,
+   "SIN_once_eksik": 1122,
+   "SIN_uygun": 1389,
+   "K1_uygun": 6611,
+   "hisse_uygun": 571,
+   "ilk_hafta": "2015-10-23",
+   "son_hafta": "2026-07-31",
+   "olay_es_var": 1389,
+   "olay_es_yok": 0,
+   "olay_2014-19": 144,
+   "olay_2020-26": 1245,
+   "olay_tumu": 1389
+  }
+ },
+ "etiket": {
+  "ABD": [
+   "DOĞRU AMA SIRADAN",
+   {
+    "A2_alt>0": true,
+    "U4_alt>0": false,
+    "alt_donem_isaret_ayni": true,
+    "A2_ust<0": false,
+    "U4_ust<0": false,
+    "A2_0_iceriyor": false,
+    "U4_0_iceriyor": true
+   }
+  ]
+ },
+ "sure_sn": 23.311492919921875,
+ "kural": {
+  "s_pencere": 26,
+  "s_en_az": 20,
+  "buyuk": 1.5,
+  "govde_pay": 0.5,
+  "kucuk": 0.75,
+  "once_k": 3,
+  "gun_en_az": 3,
+  "ileri": 4,
+  "fiyat_en_az": 1.0,
+  "lik_gun": 130,
+  "lik_gun_en_az": 60,
+  "lik_esik": {
+   "ABD": 1000000.0,
+   "BIST": 5000000.0,
+   "SYN": 0.0
+  },
+  "kesim": "2026-08-31",
+  "baslangic": "2014-01-01",
+  "donemler": [
+   [
+    "2014-19",
+    "2014-01-01",
+    "2019-12-31"
+   ],
+   [
+    "2020-26",
+    "2020-01-01",
+    "2026-08-31"
+   ],
+   [
+    "tumu",
+    "2014-01-01",
+    "2026-08-31"
+   ]
+  ],
+  "bootstrap": 2000,
+  "plasebo": 200,
+  "tohum": 20261216,
+  "u1_esik": 0.5,
+  "u4_esik": 1.0,
+  "d4_esik": -1.0,
+  "duyarlilik": [
+   [
+    1.25,
+    3
+   ],
+   [
+    2.0,
+    3
+   ],
+   [
+    1.5,
+    2
+   ],
+   [
+    1.5,
+    4
+   ]
+  ]
+ }
+}

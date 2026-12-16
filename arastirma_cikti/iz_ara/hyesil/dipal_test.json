@@ -1,0 +1,51 @@
+{
+ "gecti": true,
+ "yollar": [
+  {
+   "yol": "1 giriş + aynı hafta emir (d=%2)",
+   "gecti": true,
+   "hata": []
+  },
+  {
+   "yol": "2 giriş, emir 3. haftada (d=%3)",
+   "gecti": true,
+   "hata": []
+  },
+  {
+   "yol": "3 giriş, emir yok (d=%5)",
+   "gecti": true,
+   "hata": []
+  },
+  {
+   "yol": "4 boşluklu açılış (d=%5)",
+   "gecti": true,
+   "hata": []
+  },
+  {
+   "yol": "5 giriş günü limit görüldü, sayılmaz (d=%2)",
+   "gecti": true,
+   "hata": []
+  },
+  {
+   "yol": "6 KOL AÇ, emir ilk gün (boşluk %2)",
+   "gecti": true,
+   "hata": []
+  },
+  {
+   "yol": "7 KOL AÇ, emir 2. hafta boşlukla (boşluk %6)",
+   "gecti": true,
+   "hata": []
+  },
+  {
+   "yol": "8 KOL AÇ değil (açılış 100,2)",
+   "gecti": true,
+   "hata": []
+  }
+ ],
+ "kesme": {
+  "islem": 100,
+  "fark": 0,
+  "detay": [],
+  "not": "her (kol, ufuk) giriş / emir / getiri sonucu kendi kullandığı son günde (emir günü ya da ufuk sonu), emirsiz tutma ufuk sonunda kesilmiş veriyle yeniden hesaplandı"
+ }
+}

@@ -1,0 +1,204 @@
+{
+ "dogrulama": {
+  "ABD": {
+   "eski": 7196,
+   "yeni": 7196,
+   "ortak": 7196,
+   "yalniz_eski": 0,
+   "yalniz_yeni": 0
+  },
+  "BIST": {
+   "eski": 1389,
+   "yeni": 1389,
+   "ortak": 1389,
+   "yalniz_eski": 0,
+   "yalniz_yeni": 0
+  }
+ },
+ "sayim": {
+  "ABD": {
+   "hisse_toplam": 1411,
+   "hisse_kurulan": 1411,
+   "hafta_hisse_gecerli": 697522,
+   "e_S_yok": 29871,
+   "e_donem_disi": 5644,
+   "e_ileri4_eksik": 726,
+   "e_fiyat": 4364,
+   "e_likidite": 41037,
+   "uygun": 615880,
+   "BY_ham": 36166,
+   "SIN_ham": 7756,
+   "SIN_once_eksik": 35,
+   "SIN_uygun": 7196,
+   "K1_uygun": 26127,
+   "hisse_uygun": 1407,
+   "ilk_hafta": "2015-10-23",
+   "son_hafta": "2026-07-31",
+   "olay": 7196,
+   "K1": 26127
+  },
+  "BIST": {
+   "hisse_toplam": 581,
+   "hisse_kurulan": 581,
+   "hafta_hisse_gecerli": 250008,
+   "e_S_yok": 12142,
+   "e_donem_disi": 2319,
+   "e_ileri4_eksik": 21117,
+   "e_fiyat": 41893,
+   "e_likidite": 45430,
+   "uygun": 127107,
+   "BY_ham": 16199,
+   "SIN_ham": 2700,
+   "SIN_once_eksik": 1122,
+   "SIN_uygun": 1389,
+   "K1_uygun": 6611,
+   "hisse_uygun": 571,
+   "ilk_hafta": "2015-10-23",
+   "son_hafta": "2026-07-31",
+   "olay": 1389,
+   "K1": 6611
+  }
+ },
+ "etiket": {
+  "ABD": {
+   "H_A": [
+    "TUTMADI",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": false,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": true,
+     "aralik_0_iceriyor": false
+    }
+   ],
+   "H_B": [
+    "KURAL İŞLİYOR, SİNYAL KATMIYOR",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": true,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": false,
+     "aralik_0_iceriyor": true
+    }
+   ],
+   "C_A": [
+    "KURAL İŞLİYOR, SİNYAL KATMIYOR",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": false,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": false,
+     "aralik_0_iceriyor": true
+    }
+   ],
+   "C_B": [
+    "KURAL İŞLİYOR, SİNYAL KATMIYOR",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": true,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": false,
+     "aralik_0_iceriyor": true
+    }
+   ]
+  },
+  "BIST": {
+   "H_A": [
+    "TUTMADI",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": false,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": true,
+     "aralik_0_iceriyor": false
+    }
+   ],
+   "H_B": [
+    "KURAL İŞLİYOR, SİNYAL KATMIYOR",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": true,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": false,
+     "aralik_0_iceriyor": true
+    }
+   ],
+   "C_A": [
+    "TUTMADI",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": false,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": true,
+     "aralik_0_iceriyor": false
+    }
+   ],
+   "C_B": [
+    "KURAL İŞLİYOR, SİNYAL KATMIYOR",
+    {
+     "fark_alt>0": false,
+     "ortanca_fark>=0": true,
+     "alt_donem_isaret_ayni": true,
+     "SIN_ortalama>0": true,
+     "fark_ust<0": false,
+     "aralik_0_iceriyor": true
+    }
+   ]
+  }
+ },
+ "sure_sn": 66.79442739486694,
+ "kural": {
+  "g1_pay": 0.25,
+  "hedef_kat": 1.1,
+  "hedefler": [
+   "H",
+   "C"
+  ],
+  "ufuk_hafta": 52,
+  "bekle": [
+   13,
+   26
+  ],
+  "varis_ufuk": [
+   4,
+   13,
+   26,
+   52
+  ],
+  "maliyet": 0.002,
+  "plasebo": 200,
+  "bootstrap": 2000,
+  "tohum": 20261216,
+  "kesim": "2026-08-31",
+  "limit_hafta": 8,
+  "limit_kollar": [
+   [
+    "S20",
+    "govde",
+    0.2
+   ],
+   [
+    "S40",
+    "govde",
+    0.4
+   ],
+   [
+    "S40F",
+    "fitil",
+    0.4
+   ],
+   [
+    "S50F",
+    "M",
+    null
+   ]
+  ]
+ }
+}
