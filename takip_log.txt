@@ -114,3 +114,4 @@
 2026-12-15 13:00 INFO AL ALCAR @681.50 poz%7.7 carpan={'cds': 1.5, 'borc': 0.7, 'doji': 0.7, 'fitil': 2.5, 'dar': 1.0, 'kural': 0.7, 'likit': 1.0}
 2026-12-15 13:00 INFO SAT BIGEN @24.96 +0.0% maliyet bar=4
 2026-12-15 13:00 INFO gun 2026-12-14 aday 9 poz 4 kapanan 21 cds_pct 0.84
+2026-12-16 07:47 INFO gun 2026-12-15 aday 9 poz 4 kapanan 21 cds_pct 0.84
