@@ -1,0 +1,347 @@
+{
+ "tohum": 20261218,
+ "nufus": 7275,
+ "bant_n": {
+  "C": 3595,
+  "B": 2952,
+  "A": 728
+ },
+ "satirlar": [
+  {
+   "no": 1,
+   "sembol": "ARCT",
+   "olay_gunu": "2023-11-17",
+   "puan": 0.9459027880117962,
+   "bant": "C"
+  },
+  {
+   "no": 2,
+   "sembol": "INOD",
+   "olay_gunu": "2023-12-11",
+   "puan": 0.9766316181592564,
+   "bant": "B"
+  },
+  {
+   "no": 3,
+   "sembol": "PAYO",
+   "olay_gunu": "2023-06-30",
+   "puan": 0.9497311273880304,
+   "bant": "C"
+  },
+  {
+   "no": 4,
+   "sembol": "ADT",
+   "olay_gunu": "2021-11-10",
+   "puan": 0.988205568014446,
+   "bant": "A"
+  },
+  {
+   "no": 5,
+   "sembol": "EVH",
+   "olay_gunu": "2026-01-14",
+   "puan": 0.9866544757189228,
+   "bant": "A"
+  },
+  {
+   "no": 6,
+   "sembol": "GEO",
+   "olay_gunu": "2023-08-09",
+   "puan": 0.9395040410465184,
+   "bant": "C"
+  },
+  {
+   "no": 7,
+   "sembol": "VSH",
+   "olay_gunu": "2025-05-23",
+   "puan": 0.9386930180307524,
+   "bant": "C"
+  },
+  {
+   "no": 8,
+   "sembol": "VERA",
+   "olay_gunu": "2026-04-10",
+   "puan": 0.9843718573644294,
+   "bant": "A"
+  },
+  {
+   "no": 9,
+   "sembol": "NXH",
+   "olay_gunu": "2025-07-10",
+   "puan": 0.9787346399491058,
+   "bant": "A"
+  },
+  {
+   "no": 10,
+   "sembol": "SRRK",
+   "olay_gunu": "2022-08-16",
+   "puan": 0.94574195766282,
+   "bant": "C"
+  },
+  {
+   "no": 11,
+   "sembol": "COHR",
+   "olay_gunu": "2021-06-23",
+   "puan": 0.9469352151361924,
+   "bant": "C"
+  },
+  {
+   "no": 12,
+   "sembol": "AEHL",
+   "olay_gunu": "2025-02-20",
+   "puan": 0.9844238756818852,
+   "bant": "A"
+  },
+  {
+   "no": 13,
+   "sembol": "JANX",
+   "olay_gunu": "2025-10-27",
+   "puan": 0.9664359866093302,
+   "bant": "B"
+  },
+  {
+   "no": 14,
+   "sembol": "NEWP",
+   "olay_gunu": "2024-09-25",
+   "puan": 0.9843966797943536,
+   "bant": "A"
+  },
+  {
+   "no": 15,
+   "sembol": "CADL",
+   "olay_gunu": "2023-05-02",
+   "puan": 0.949760459715737,
+   "bant": "C"
+  },
+  {
+   "no": 16,
+   "sembol": "PLTR",
+   "olay_gunu": "2023-09-12",
+   "puan": 0.9501375449396856,
+   "bant": "C"
+  },
+  {
+   "no": 17,
+   "sembol": "TECH",
+   "olay_gunu": "2025-06-26",
+   "puan": 0.9559516934348952,
+   "bant": "B"
+  },
+  {
+   "no": 18,
+   "sembol": "CELH",
+   "olay_gunu": "2023-05-02",
+   "puan": 0.9844172303501616,
+   "bant": "A"
+  },
+  {
+   "no": 19,
+   "sembol": "HUBG",
+   "olay_gunu": "2023-07-10",
+   "puan": 0.9771557568185324,
+   "bant": "A"
+  },
+  {
+   "no": 20,
+   "sembol": "ZURA",
+   "olay_gunu": "2024-10-01",
+   "puan": 0.9920337547058812,
+   "bant": "A"
+  },
+  {
+   "no": 21,
+   "sembol": "ANF",
+   "olay_gunu": "2022-11-10",
+   "puan": 0.9454358363836448,
+   "bant": "C"
+  },
+  {
+   "no": 22,
+   "sembol": "LBRT",
+   "olay_gunu": "2022-01-03",
+   "puan": 0.94263179842209,
+   "bant": "C"
+  },
+  {
+   "no": 23,
+   "sembol": "NVTS",
+   "olay_gunu": "2024-06-12",
+   "puan": 0.9642330976848968,
+   "bant": "B"
+  },
+  {
+   "no": 24,
+   "sembol": "NEM",
+   "olay_gunu": "2022-10-03",
+   "puan": 0.9379445997010464,
+   "bant": "C"
+  },
+  {
+   "no": 25,
+   "sembol": "MGM",
+   "olay_gunu": "2022-08-24",
+   "puan": 0.955849523982636,
+   "bant": "B"
+  },
+  {
+   "no": 26,
+   "sembol": "ABSI",
+   "olay_gunu": "2023-11-20",
+   "puan": 0.9777462341369408,
+   "bant": "A"
+  },
+  {
+   "no": 27,
+   "sembol": "RYAM",
+   "olay_gunu": "2025-06-11",
+   "puan": 0.9822492042830396,
+   "bant": "A"
+  },
+  {
+   "no": 28,
+   "sembol": "FIS",
+   "olay_gunu": "2023-05-01",
+   "puan": 0.94627059960468,
+   "bant": "C"
+  },
+  {
+   "no": 29,
+   "sembol": "SBET",
+   "olay_gunu": "2024-10-04",
+   "puan": 0.9604204697446448,
+   "bant": "B"
+  },
+  {
+   "no": 30,
+   "sembol": "DHC",
+   "olay_gunu": "2025-06-23",
+   "puan": 0.965542835341451,
+   "bant": "B"
+  },
+  {
+   "no": 31,
+   "sembol": "APPS",
+   "olay_gunu": "2021-06-04",
+   "puan": 0.9489550897652076,
+   "bant": "C"
+  },
+  {
+   "no": 32,
+   "sembol": "METC",
+   "olay_gunu": "2026-01-26",
+   "puan": 0.9602267317968344,
+   "bant": "B"
+  },
+  {
+   "no": 33,
+   "sembol": "DUOT",
+   "olay_gunu": "2025-07-24",
+   "puan": 0.9523767105506836,
+   "bant": "C"
+  },
+  {
+   "no": 34,
+   "sembol": "ASM",
+   "olay_gunu": "2024-01-02",
+   "puan": 0.9787489024539447,
+   "bant": "A"
+  },
+  {
+   "no": 35,
+   "sembol": "BFLY",
+   "olay_gunu": "2025-10-29",
+   "puan": 0.9557566070222924,
+   "bant": "B"
+  },
+  {
+   "no": 36,
+   "sembol": "DAL",
+   "olay_gunu": "2025-06-11",
+   "puan": 0.964036844420071,
+   "bant": "B"
+  },
+  {
+   "no": 37,
+   "sembol": "ERAS",
+   "olay_gunu": "2023-09-01",
+   "puan": 0.9367836857697602,
+   "bant": "C"
+  },
+  {
+   "no": 38,
+   "sembol": "ERII",
+   "olay_gunu": "2025-03-07",
+   "puan": 0.9872170764113264,
+   "bant": "A"
+  },
+  {
+   "no": 39,
+   "sembol": "DFTX",
+   "olay_gunu": "2024-07-12",
+   "puan": 0.9555940623702088,
+   "bant": "B"
+  },
+  {
+   "no": 40,
+   "sembol": "ABTC",
+   "olay_gunu": "2024-11-25",
+   "puan": 0.980799492945562,
+   "bant": "A"
+  },
+  {
+   "no": 41,
+   "sembol": "STLN",
+   "olay_gunu": "2022-10-20",
+   "puan": 0.964052488145046,
+   "bant": "B"
+  },
+  {
+   "no": 42,
+   "sembol": "ESRT",
+   "olay_gunu": "2025-10-02",
+   "puan": 0.9605957728616878,
+   "bant": "B"
+  },
+  {
+   "no": 43,
+   "sembol": "PAYS",
+   "olay_gunu": "2023-11-29",
+   "puan": 0.9784975777268394,
+   "bant": "A"
+  },
+  {
+   "no": 44,
+   "sembol": "BKD",
+   "olay_gunu": "2022-02-17",
+   "puan": 0.9764592733314742,
+   "bant": "B"
+  },
+  {
+   "no": 45,
+   "sembol": "ABCL",
+   "olay_gunu": "2026-04-02",
+   "puan": 0.9811002040953618,
+   "bant": "A"
+  },
+  {
+   "no": 46,
+   "sembol": "CRVS",
+   "olay_gunu": "2022-04-04",
+   "puan": 0.9365824885049188,
+   "bant": "C"
+  },
+  {
+   "no": 47,
+   "sembol": "CSTM",
+   "olay_gunu": "2025-03-20",
+   "puan": 0.9665490149695624,
+   "bant": "B"
+  },
+  {
+   "no": 48,
+   "sembol": "CLYM",
+   "olay_gunu": "2025-06-04",
+   "puan": 0.9554116947463506,
+   "bant": "B"
+  }
+ ]
+}
