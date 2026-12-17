@@ -1269,6 +1269,711 @@ if os.path.exists(_md_yol):
     KONTROL_MD, HATA_MD, SAPMA_MD = _md.get("kontrol", []), _md.get("hata", []), _md.get("sapma", [])
 
 
+# ============================================================ 7) 2. YÖNTEM (EK2 ön kayıt: GOZ_OGREN_KOL_B_EK2_ON_KAYIT_2026-12-17.md)
+# D1: her işlem günü / her hafta karar; D2: eşik Cemal'in kör etiketlerinin OOF puanlarından; D3: iki aşama (önce sayım + adsız levha).
+GK2_DIR = os.path.join(GO.GO_TMP, "kolb2")
+GK2_E: Dict[str, Any] = {"pay_E2": 0.85, "pay_E3": 0.80, "en_az_satir": 40, "bist_1d_ana_min": 300,
+                         "levha": {"BIST 1D": 24, "BIST 1W": 12, "ABD": 12, "rastgele": 12}, "kesme_bayrakli_min": 200,
+                         "kesme_rastgele": 800, "dogrulama_hisse": 60, "ozellik_ornek": 3000}
+GK2_LEVHA_ANAHTAR = os.path.join(GK_KOK, "kolb2_levha_anahtar.json")
+os.makedirs(GK2_DIR, exist_ok=True)
+
+
+def _yaz2(ad: str, obj: Any) -> None:
+    with open(os.path.join(GK2_DIR, ad), "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1, default=str)
+
+
+def _oku2(ad: str) -> Any:
+    yol = os.path.join(GK2_DIR, ad)
+    if not os.path.exists(yol):
+        raise GKHata(f"dosya yok: {yol} (sıra: y2_test -> y2_olay -> y2_levha -> y2_plasebo -> y2_kalibrasyon -> y2_olc -> y2_rapor)")
+    with open(yol, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def gk2_esik() -> Dict[str, Any]:
+    """D2: sınav modelinin eğitim kümesindeki KÖR satırların OOF puanı. Eşik adayı = her kör satırın OOF puanı; eşiğin üstündeki
+    (>=) kör satırlarda ✓ payı >= hedef VE satır >= 40 olan EN DÜŞÜK eşik. Getiri kullanılmaz."""
+    F = pd.read_csv(os.path.join(GK_SDIR, "egitim_oof.csv"))
+    if len(F) != 413:
+        raise GKHata(f"OOF tablosu 413 satır değil ({len(F)})")
+    K = F[F["kor"] == 1].copy()
+    out: Dict[str, Any] = {"kor_satir": int(len(K)), "kor_tik": int(K["etiket"].sum())}
+    o = K["oof"].to_numpy(float)
+    y = K["etiket"].to_numpy(int)
+    for ad, hedef in (("E2", GK2_E["pay_E2"]), ("E3", GK2_E["pay_E3"])):
+        en = None
+        for t in np.sort(np.unique(o)):
+            m = o >= t
+            if m.sum() >= GK2_E["en_az_satir"] and y[m].mean() >= hedef:
+                en = (float(t), int(m.sum()), int(y[m].sum()), float(y[m].mean()))
+                break
+        if en is None:
+            raise GKHata(f"{ad} bulunamadı")
+        out[ad] = {"esik": en[0], "kor_satir": en[1], "tik": en[2], "tik_pay": en[3], "hedef_pay": hedef}
+    return out
+
+
+# ---------------------------------------------------------------- vektörel özellik (go_ozellik'in aynısı; bire bir doğrulanır)
+def _swv(x: np.ndarray, w: int) -> np.ndarray:
+    return np.lib.stride_tricks.sliding_window_view(x, w)
+
+
+def gk2_ozellik_vek(A: Dict[str, Any], L: int, ee: np.ndarray) -> Dict[str, np.ndarray]:
+    """Uzunluğu L, son mumu ee olan pencereler için go_ozellik'in bütün özellikleri (dizi). Şart: ee - L + 1 - çerçeve >= 19.
+    Her değer yalnız [.. e] mumlarından (pencereler e'de biter; çerçeve ve 250 mum geriye bakar)."""
+    per = A["per"]
+    cer = GO.GO_E["cerceve"][per]
+    ee = np.asarray(ee, dtype=np.int64)
+    ss = ee - L + 1
+    aa = ss - cer
+    if ee.size == 0:
+        return {}
+    if aa.min() < GO.GO_E["bb_n"] - 1:
+        raise GKHata("vektörel özellik: çerçeve yetersiz")
+    O, H, Lw, C, V = A["O"], A["H"], A["L"], A["C"], A["V"]
+    boy, gov, altf, ustf, w = A["boy"], A["gov"], A["altf"], A["ustf"], A["bbw"]
+    n = L
+    f: Dict[str, np.ndarray] = {}
+    R = lambda x: _swv(x, L)[ss]                # noqa: E731
+    P = lambda x: _swv(x, cer)[aa]              # noqa: E731
+    r, b = R(boy), R(gov)
+    mr = np.median(r, axis=1)
+    f["a_boy_med"], f["a_boy_ort"], f["a_boy_p90"], f["a_boy_max"] = mr, np.mean(r, axis=1), np.quantile(r, 0.9, axis=1), np.max(r, axis=1)
+    mrn = np.mean(r, axis=1)
+    sdr = np.std(r, axis=1)
+    f["a_boy_cv"] = np.where(mrn > 0, sdr / np.where(mrn > 0, mrn, 1), np.nan)
+    f["a_gov_med"], f["a_gov_ort"], f["a_gov_p90"], f["a_gov_max"] = np.median(b, axis=1), np.mean(b, axis=1), np.quantile(b, 0.9, axis=1), np.max(b, axis=1)
+    HL, OC = H - Lw, np.abs(C - O)
+    rp, bp = R(HL), R(OC)
+    with np.errstate(divide="ignore", invalid="ignore", all="ignore"):
+        gbr = np.where(rp > 0, bp / np.where(rp > 0, rp, 1), np.nan)
+    f["a_gov_boy_med"] = _nanmed_satir(gbr)
+    f["a_alt_med"], f["a_ust_med"] = np.median(R(altf), axis=1), np.median(R(ustf), axis=1)
+    sa, su = np.sum(R(altf), axis=1), np.sum(R(ustf), axis=1)
+    f["a_alt_ust_log"] = np.log((sa + 1e-6) / (su + 1e-6))
+    pre_rp, pre_bp = P(HL), P(OC)
+    mrp = np.median(rp, axis=1)
+    q90 = np.quantile(pre_rp, 0.9, axis=1)
+    mpre = np.median(pre_rp, axis=1)
+    xpre = np.max(pre_rp, axis=1)
+    qb90 = np.quantile(pre_bp, 0.9, axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["a_ekran_p90"] = np.where(q90 > 0, mrp / q90, np.nan)
+        f["a_ekran_med"] = np.where(mpre > 0, mrp / mpre, np.nan)
+        f["a_ekran_max"] = np.where(xpre > 0, mrp / xpre, np.nan)
+        f["a_ekran_gov_p90"] = np.where(qb90 > 0, np.median(bp, axis=1) / qb90, np.nan)
+    # q250 / y250'ye bağlı olanlar: tam satırlar vektörel, kısmi satırlar özgün skaler ifadelerle
+    N = len(C)
+    m250 = np.full(ee.size, np.nan)
+    tepe_i = np.zeros(ee.size, np.int64)
+    minLq = np.full(ee.size, np.nan)
+    q_r = np.full(ee.size, np.nan)
+    q_b = np.full(ee.size, np.nan)
+    sira = np.full(ee.size, np.nan)
+    sira_min = np.full(ee.size, np.nan)
+    lo = np.full(ee.size, np.nan)
+    hi = np.full(ee.size, np.nan)
+    wr = R(w)
+    f["b_bb_son"] = w[ee].astype(float)
+    f["b_bb_ort"] = np.nanmean(wr, axis=1)
+    wp = np.nanmean(P(w), axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["b_bb_once_oran"] = np.where(wp > 0, f["b_bb_ort"] / np.where(wp > 0, wp, 1), np.nan)
+    wmin = np.nanmin(wr, axis=1)
+    tam_q = ss - GO.GO_E["sira_n"] >= 0
+    tam_y = ee - GO.GO_E["sira_n"] + 1 >= GO.GO_E["bb_n"] - 1
+    if tam_q.any():
+        ix = ss[tam_q] - GO.GO_E["sira_n"]
+        qb = _swv(boy, GO.GO_E["sira_n"])[ix]
+        qg = _swv(gov, GO.GO_E["sira_n"])[ix]
+        m250[tam_q] = np.median(qb, axis=1)
+        tepe_i[tam_q] = np.argmax(_swv(H, GO.GO_E["sira_n"])[ix], axis=1) + ix
+        minLq[tam_q] = np.min(_swv(Lw, GO.GO_E["sira_n"])[ix], axis=1)
+        q_r[tam_q] = np.quantile(qb, 0.25, axis=1)
+        q_b[tam_q] = np.quantile(qg, 0.25, axis=1)
+    if tam_y.any():
+        iy = ee[tam_y] - GO.GO_E["sira_n"] + 1
+        hv = _swv(w, GO.GO_E["sira_n"])[iy]
+        d0 = w[ee[tam_y]][:, None]
+        dm = wmin[tam_y][:, None]
+        sira[tam_y] = (np.sum(hv < d0, axis=1) + 0.5 * np.sum(hv == d0, axis=1)) / hv.shape[1]
+        sira_min[tam_y] = (np.sum(hv < dm, axis=1) + 0.5 * np.sum(hv == dm, axis=1)) / hv.shape[1]
+        lo[tam_y] = np.min(_swv(Lw, GO.GO_E["sira_n"])[iy], axis=1)
+        hi[tam_y] = np.max(_swv(H, GO.GO_E["sira_n"])[iy], axis=1)
+    for j in np.nonzero(~tam_q)[0]:
+        s, e = int(ss[j]), int(ee[j])
+        q = slice(max(0, s - GO.GO_E["sira_n"]), s)
+        m250[j] = GO._med(boy[:e + 1][q])
+        tepe_i[j] = int(np.argmax(H[:e + 1][q])) + q.start
+        minLq[j] = float(np.min(Lw[:e + 1][q]))
+        q_r[j] = GO._q(boy[:e + 1][q], 0.25)
+        q_b[j] = GO._q(gov[:e + 1][q], 0.25)
+    for j in np.nonzero(~tam_y)[0]:
+        e = int(ee[j])
+        hv1 = w[max(0, e - GO.GO_E["sira_n"] + 1):e + 1]
+        sira[j] = GO._sira(float(w[e]), hv1)
+        sira_min[j] = GO._sira(float(wmin[j]), hv1)
+        y2 = slice(max(0, e - GO.GO_E["sira_n"] + 1), e + 1)
+        lo[j], hi[j] = float(np.min(Lw[y2])), float(np.max(H[y2]))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["a_boy_250"] = np.where(m250 > 0, mr / np.where(m250 > 0, m250, 1), np.nan)
+    f["b_bb_sira"], f["b_bb_min_sira"] = sira, sira_min
+    tepe = H[tepe_i]
+    mc = np.median(R(C), axis=1)
+    f["c_derinlik"] = 1.0 - mc / tepe
+    f["c_tepe_uzak"] = (ss - tepe_i).astype(float)
+    f["c_hiz"] = f["c_derinlik"] / np.maximum(1.0, f["c_tepe_uzak"])
+    f["c_cer_getiri"] = C[ss - 1] / C[aa] - 1.0
+    f["c_cer_tepeden"] = C[ss - 1] / np.max(P(H), axis=1) - 1.0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["c_yer"] = np.where(hi > lo, (mc - lo) / np.where(hi > lo, hi - lo, 1), np.nan)
+    f["c_dipten"] = mc / minLq - 1.0
+    lc = np.log(R(C))
+    if n >= 3:
+        xn = np.arange(n)   # satır satır np.polyfit (çok sütunlu çağrı 1e-16 düzeyinde farklı sonuç veriyor; bire bir eşitlik için)
+        f["d_egim"] = np.array([np.polyfit(xn, lc[i], 1)[0] for i in range(lc.shape[0])], dtype=float)
+    else:
+        f["d_egim"] = np.full(ee.size, np.nan)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["d_egim_boy"] = np.where(mr > 0, f["d_egim"] / np.where(mr > 0, mr, 1), np.nan)
+        f["d_kayma"] = C[ee] / C[ss] - 1.0
+        f["d_kayma_boy"] = np.where(mr > 0, np.log(C[ee] / C[ss]) / np.where(mr > 0, mr, 1), np.nan)
+    h2 = n // 2
+    Lr, Hr, Cr = R(Lw), R(H), R(C)
+    f["d_dip2_dip1"] = np.min(Lr[:, h2:], axis=1) / np.min(Lr[:, :h2], axis=1)
+    f["d_tepe2_tepe1"] = np.max(Hr[:, h2:], axis=1) / np.max(Hr[:, :h2], axis=1)
+    dd1 = _maxdd_satir(Cr[:, :h2])
+    dd2 = _maxdd_satir(Cr[:, h2:])
+    f["d_salinim_2_1"] = np.log((dd2 + 1e-4) / (dd1 + 1e-4))
+    gm = np.max(R(np.maximum(O, C)), axis=1) - np.min(R(np.minimum(O, C)), axis=1)
+    f["d_yuks_govde"] = gm / mc
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["d_yuks_govde_boy"] = np.where(mr > 0, (gm / mc) / np.where(mr > 0, mr, 1), np.nan)
+    f["d_yuks_fitil"] = (np.max(Hr, axis=1) - np.min(Lr, axis=1)) / mc
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ky = np.where(rp > 0, (Cr - Lr) / np.where(rp > 0, rp, 1), np.nan)
+    f["d_kapanis_yeri"] = _nanmed_satir(ky)
+    f["e_uzunluk"] = np.full(ee.size, float(n))
+    kr = np.where(np.isfinite(q_r)[:, None], r < q_r[:, None], False)
+    f["e_kucuk_say"] = np.sum(kr, axis=1).astype(float)
+    f["e_kucuk_pay"] = np.mean(kr, axis=1)
+    f["e_kucuk_gov_pay"] = np.where(np.isfinite(q_b), np.mean(b < q_b[:, None], axis=1), np.nan)
+    Vr = R(V)
+    vp = np.median(P(V), axis=1)
+    mvr = np.median(Vr, axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f["f_hacim_once"] = np.where((vp > 0) & (mvr > 0), np.log(mvr / np.where(vp > 0, vp, 1)), np.nan)
+        m1, m2 = np.median(Vr[:, :h2], axis=1), np.median(Vr[:, h2:], axis=1)
+        f["f_hacim_2_1"] = np.where((m1 > 0) & (m2 > 0), np.log(m2 / np.where(m1 > 0, m1, 1)), np.nan)
+    k = min(n, GO.GO_E["sekil_n"])
+    xs = np.linspace(0, 1, k)
+    xt = np.linspace(0, 1, GO.GO_E["sekil_n"])
+    for ad, arr in (("c", C), ("h", H), ("l", Lw)):
+        y = _swv(arr, k)[ee - k + 1] / mc[:, None]
+        yy = _interp_satir(xt, xs, y)
+        for i in range(GO.GO_E["sekil_n"]):
+            f[f"g_{ad}{i:02d}"] = yy[:, i]
+    return f
+
+
+def _nanmed_satir(x: np.ndarray) -> np.ndarray:
+    """Satır başına sonlu değerlerin ortancası (GO._med ile aynı): satırları sıralar, sonlu sayısına göre ortadaki iki değer."""
+    out = np.full(x.shape[0], np.nan)
+    srt = np.sort(x, axis=1)                       # NaN sona
+    k = np.sum(np.isfinite(x), axis=1)
+    for kk in np.unique(k):
+        if kk == 0:
+            continue
+        m = k == kk
+        out[m] = np.median(srt[m, :kk], axis=1)
+    return out
+
+
+def _maxdd_satir(c: np.ndarray) -> np.ndarray:
+    if c.shape[1] < 2:
+        return np.zeros(c.shape[0])
+    return np.max(1.0 - c / np.maximum.accumulate(c, axis=1), axis=1)
+
+
+def _interp_satir(xt: np.ndarray, xs: np.ndarray, Y: np.ndarray) -> np.ndarray:
+    if xs.size == xt.size and np.array_equal(xs, xt):
+        return Y.copy()
+    out = np.empty((Y.shape[0], xt.size))
+    for i in range(Y.shape[0]):
+        out[i] = np.interp(xt, xs, Y[i])
+    return out
+
+
+# ---------------------------------------------------------------- her gün puanlama (süzgeçler go_cmd_aday ile aynı, vektörel)
+def gk2_karar_indeksleri(d: pd.DataFrame, A: Dict[str, Any], per: str, takvim_pos: np.ndarray,
+                         bas: pd.Timestamp, son: pd.Timestamp) -> Tuple[np.ndarray, Dict[str, int]]:
+    """Karar mumları e (günlük: her işlem günü; haftalık: her hafta, karar = haftanın son işlem günü) aralıkta ve işlem şartını
+    (son 20 takvim gününün >= 15'inde işlem) sağlayan. takvim_pos: hissenin günlük mumlarının pazar takvimindeki sırası."""
+    say: Dict[str, int] = {}
+    sg = pd.DatetimeIndex(A["son_gun"])
+    e_all = np.nonzero((sg >= bas) & (sg <= son))[0]
+    if e_all.size == 0:
+        return e_all, say
+    gidx = d.index
+    i_k = gidx.searchsorted(sg[e_all])               # karar gününün günlük indeksi (karar günü hissenin işlem günü)
+    kp = takvim_pos[i_k]
+    say20 = i_k + 1 - np.searchsorted(takvim_pos, kp - GO.GO_E["islem_pencere"] + 1, side="left")
+    ok = say20 >= GO.GO_E["islem_min"]
+    say[f"{per}: işlem şartı (son 20 günün 15'i)"] = int((~ok).sum())
+    return e_all[ok], say
+
+
+def gk2_puanla_hisse(pazar: str, sym: str, d: pd.DataFrame, takvim: pd.DatetimeIndex, M: Any, ad: List[str],
+                     UZ: Dict[str, List[int]], pers: Tuple[str, ...] = ("1D", "1W"), e_sec: Optional[Dict[str, np.ndarray]] = None,
+                     pencere_dok: bool = False) -> Tuple[Dict[str, Any], Dict[str, int]]:
+    """Bir hisse: her karar mumunda bütün pencere uzunlukları; süzgeçler (çerçeve, açılış boşluğu, kilitli mum) sınavla aynı.
+    Çıktı: periyot -> hisse-gün dizileri (e, puan_max, ham_max, L_best, c_yer_best) [+ pencere dökümü]."""
+    bas, son = pd.Timestamp(GO.GO_E["aday_bas"]), pd.Timestamp(GO.GO_E["aday_son"])
+    say: Dict[str, int] = {}
+    gidx = d.index
+    tpos = takvim.searchsorted(gidx)
+    gb = np.cumsum(GO.go_bosluk_bayrak(d))
+    duz = ((d["Open"] == d["High"]) & (d["High"] == d["Low"]) & (d["Low"] == d["Close"])).to_numpy(np.int64)
+    duz_c = np.r_[0, np.cumsum(duz)]
+    out: Dict[str, Any] = {}
+    for per in pers:
+        A = GO.go_hazirla(d, per)
+        if e_sec is not None:
+            ee0 = np.asarray(e_sec.get(per, []), dtype=np.int64)
+        else:
+            ee0, s_ = gk2_karar_indeksleri(d, A, per, tpos, bas, son)
+            for k_, v_ in s_.items():
+                say[k_] = say.get(k_, 0) + v_
+        sg = pd.DatetimeIndex(A["son_gun"])
+        ig = pd.DatetimeIndex(A["ilk_gun"])
+        best = {"puan": np.full(ee0.size, -np.inf), "ham": np.full(ee0.size, np.nan), "L": np.zeros(ee0.size, np.int64),
+                "c_yer": np.full(ee0.size, np.nan), "boy_med": np.full(ee0.size, np.nan), "gov_med": np.full(ee0.size, np.nan)}
+        dok = []
+        for L in UZ[per]:
+            ss = ee0 - L + 1
+            aa = ss - GO.GO_E["cerceve"][per]
+            ok = aa >= GO.GO_E["bb_n"] - 1
+            say[f"{per}: çerçeve için veri yetersiz"] = say.get(f"{per}: çerçeve için veri yetersiz", 0) + int((~ok).sum())
+            if ok.any():
+                i0 = gidx.searchsorted(ig[aa[ok]], side="left")
+                i1 = gidx.searchsorted(sg[ee0[ok]], side="right") - 1
+                bos = (gb[i1] - gb[i0]) > 0
+                j0 = gidx.searchsorted(ig[ss[ok]], side="left")
+                j1 = gidx.searchsorted(sg[ee0[ok]], side="right")
+                kil = (j1 > j0) & ((duz_c[j1] - duz_c[j0]) / np.maximum(j1 - j0, 1) > GK_E["kilitli_esik"])
+                ok2 = ~bos & ~kil
+                say[f"{per}: çerçevede açılış boşluğu > 0,25"] = say.get(f"{per}: çerçevede açılış boşluğu > 0,25", 0) + int(bos.sum())
+                say[f"{per}: kilitli / tek fiyatlı mum > %20 (hariç)"] = say.get(f"{per}: kilitli / tek fiyatlı mum > %20 (hariç)", 0) + int((~bos & kil).sum())
+                idx = np.nonzero(ok)[0][ok2]
+            else:
+                idx = np.zeros(0, np.int64)
+            say[f"{per}: pencere"] = say.get(f"{per}: pencere", 0) + int(idx.size)
+            if idx.size == 0:
+                continue
+            for c0 in range(0, idx.size, 4000):
+                ii = idx[c0:c0 + 4000]
+                f = gk2_ozellik_vek(A, L, ee0[ii])
+                X = np.column_stack([f[c] for c in ad])
+                p = M.predict_proba(X)[:, 1]
+                hm = M.decision_function(X)
+                b_ = p > best["puan"][ii]
+                for k_, v_ in (("puan", p), ("ham", hm), ("c_yer", f["c_yer"]), ("boy_med", f["a_boy_med"]), ("gov_med", f["a_gov_med"])):
+                    best[k_][ii[b_]] = v_[b_]
+                best["L"][ii[b_]] = L
+                if pencere_dok:
+                    dok.append(pd.DataFrame({"e": ee0[ii], "s": ee0[ii] - L + 1, "L": L, "puan": p, "ham": hm}))
+        m = best["L"] > 0
+        o = {k_: v_[m] for k_, v_ in best.items()}
+        o["e"] = ee0[m]
+        o["son"] = sg[ee0[m]].to_numpy()
+        o["bar"] = pd.DatetimeIndex(A["idx"])[ee0[m]].to_numpy()
+        if pencere_dok:
+            o["dok"] = pd.concat(dok, ignore_index=True) if dok else pd.DataFrame(columns=["e", "s", "L", "puan", "ham"])
+        o.update(_on_bilgi_vek(A, o["e"]))
+        out[per] = o
+    return out, say
+
+
+def _on_bilgi_vek(A: Dict[str, Any], ee: np.ndarray) -> Dict[str, np.ndarray]:
+    """Karar anı bilgisi (yalnız e'ye kadar): düşüş (250), oynaklık (60; ddof 1), momentum (60). Ayrıca getirisiz ölçülebilirlik:
+    giriş mumu kilitli mi (-1: giriş kesimden sonra), 15 mum ufkunun son mumu kesimden önce mi."""
+    kes = np.datetime64(pd.Timestamp(GK_E["kesim"]))
+    H, L_, C, sg = A["H"], A["L"], A["C"], A["son_gun"]
+    N = len(C)
+    ee = np.asarray(ee, dtype=np.int64)
+    Hp = np.r_[np.full(GK_E["dusus_n"] - 1, -np.inf), H]
+    tmax = np.max(_swv(Hp, GK_E["dusus_n"])[ee], axis=1) if ee.size else np.zeros(0)
+    dus = 1.0 - C[ee] / tmax
+    lr = np.diff(np.log(C))
+    sig = np.full(ee.size, np.nan)
+    okv = ee >= GK_E["oyn_n"]
+    if okv.any():
+        sig[okv] = np.std(_swv(lr, GK_E["oyn_n"])[ee[okv] - GK_E["oyn_n"]], axis=1, ddof=1)
+    mom = np.full(ee.size, np.nan)
+    okm = ee >= GK_E["mom_n"]
+    mom[okm] = C[ee[okm]] / C[ee[okm] - GK_E["mom_n"]] - 1.0
+    gk = np.full(ee.size, -1, np.int64)
+    okg = (ee + 1 < N)
+    okg[okg] = sg[ee[okg] + 1] <= kes
+    gk[okg] = (H[ee[okg] + 1] == L_[ee[okg] + 1]).astype(np.int64)
+    ok15 = np.zeros(ee.size, np.int64)
+    o15 = ee + GK_E["ufuk"] < N
+    o15[o15] = sg[ee[o15] + GK_E["ufuk"]] <= kes
+    ok15[o15] = 1
+    return {"dus250": dus, "sig60": sig, "mom60": mom, "giris_kilitli": gk, "ok15": ok15}
+
+
+def _isci2(is_: List[Tuple[str, str]]) -> Tuple[List[pd.DataFrame], Dict[str, int]]:
+    sat, say = [], {}
+    for pazar, sym in is_:
+        o, s_ = gk2_puanla_hisse(pazar, sym, _G["veri"][pazar][sym], _G["tk2"][pazar], _G["M"], _G["ad"], _G["UZ"])
+        for k_, v_ in s_.items():
+            say[f"{pazar} {k_}"] = say.get(f"{pazar} {k_}", 0) + v_
+        for per, d_ in o.items():
+            if d_["e"].size == 0:
+                continue
+            sat.append(pd.DataFrame({"pazar": pazar, "sembol": sym, "periyot": per, **{k: v for k, v in d_.items()}}))
+    return sat, say
+
+
+def gk2_puanla_hepsi() -> Tuple[pd.DataFrame, Dict[str, int]]:
+    import multiprocessing as mp
+    M, ad = _model()
+    veri = {p: GO.go_veri_yukle(p) for p in GO.GO_PAZAR_DOSYA}
+    _G.update({"veri": veri, "M": M, "ad": ad, "UZ": _uzunluklar(), "tk2": {p: _takvim(v)[0] for p, v in veri.items()}})
+    isler = [(p, s) for p in veri for s in veri[p]]
+    parca = [isler[i:i + 10] for i in range(0, len(isler), 10)]
+    sat, say = [], {}
+    t0 = time.time()
+    with mp.get_context("fork").Pool(GK_E["is_parcasi"]) as pool:
+        for i, (o, s_) in enumerate(pool.imap(_isci2, parca)):
+            sat.extend(o)
+            for k, v in s_.items():
+                say[k] = say.get(k, 0) + v
+            if i % 20 == 0:
+                _LOG.info("y2 puanlama %d / %d parça (%.0f sn)", i + 1, len(parca), time.time() - t0)
+    G = pd.concat(sat, ignore_index=True)
+    for c in ("pazar", "sembol", "periyot"):
+        G[c] = G[c].astype("category")
+    return G, say
+
+
+# ---------------------------------------------------------------- y2_test
+def gk2_cmd_test() -> Dict[str, Any]:
+    R: Dict[str, Any] = {"surum": GK_SURUM + " y2", "sinama": []}
+
+    def kayit(ad_: str, ok: bool, bilgi: Any = "") -> None:
+        R["sinama"].append({"ad": ad_, "gecti": bool(ok), "bilgi": bilgi})
+        _LOG.info("Y2 TEST %s: %s %s", ad_, "GEÇTİ" if ok else "KALDI", bilgi)
+
+    Ei = gk2_esik()
+    R["esik"] = Ei
+    kayit("E2 / E3 hesaplandı (kör OOF)", True, {k: Ei[k] for k in ("E2", "E3")})
+    M, ad = _model()
+    UZ = _uzunluklar()
+    veri = {p: GO.go_veri_yukle(p) for p in GO.GO_PAZAR_DOSYA}
+    rng = np.random.default_rng(GK_E["tohum"])
+    # (1) vektörel özellik == go_ozellik (rastgele pencereler; kısmi 250 mumlu baş dahil)
+    kombi = [(p, s) for p in veri for s in veri[p]]
+    fmax, n_f, kotu = 0.0, 0, []
+    puan_fark = 0.0
+    while n_f < GK2_E["ozellik_ornek"]:
+        p, sym = kombi[int(rng.integers(len(kombi)))]
+        per = "1W" if rng.random() < 0.4 else "1D"
+        A = GO.go_hazirla(veri[p][sym], per)
+        L = int(rng.choice(UZ[per]))
+        e_min = GO.GO_E["cerceve"][per] + GO.GO_E["bb_n"] - 1 + L - 1
+        N = len(A["C"])
+        if N - 1 <= e_min:
+            continue
+        ee = rng.integers(e_min, N, size=5)
+        fv = gk2_ozellik_vek(A, L, ee)
+        Xv = np.column_stack([fv[c] for c in ad])
+        for j, e in enumerate(ee):
+            fs = GO.go_ozellik(A, int(e) - L + 1, int(e))
+            xs_ = np.array([fs[c] for c in ad])
+            both_nan = np.isnan(xs_) & np.isnan(Xv[j])
+            dif = np.where(both_nan, 0.0, np.abs(xs_ - Xv[j]) / np.maximum(1.0, np.abs(xs_)))
+            if np.any(np.isnan(dif)):
+                kotu.append(f"{p}/{sym}/{per}/{e}/{L}: NaN uyuşmazlığı {[ad[i] for i in np.nonzero(np.isnan(dif))[0]][:5]}")
+                dif = np.nan_to_num(dif, nan=1.0)
+            if dif.max() > fmax:
+                fmax = float(dif.max())
+            if dif.max() > 1e-12:
+                kotu.append(f"{p}/{sym}/{per}/{e}/{L}: {[ad[i] for i in np.nonzero(dif > 1e-12)[0]][:5]} {dif.max():.2e}")
+            ps = M.predict_proba(xs_[None, :])[0, 1]
+            pv = M.predict_proba(Xv[j][None, :])[0, 1]
+            puan_fark = max(puan_fark, abs(ps - pv))
+            n_f += 1
+    kayit("vektörel özellik == go_ozellik (göreli fark <= 1e-12)", fmax <= 1e-12 and not kotu,
+          {"pencere": n_f, "en_buyuk_goreli_fark": fmax, "puan_fark": puan_fark, "ornek": kotu[:5]})
+    # (2) 1. yöntemin ay sonu pencereleri (go_cmd_aday yolu) ile her gün puanlama: aynı pencere aynı puan, aynı süzgeç
+    P1 = pd.read_pickle(os.path.join(GK_DIR, "pencere.pkl"))
+    semb = sorted({(p, s) for p in veri for s in veri[p]})
+    secim = [semb[int(i)] for i in rng.choice(len(semb), GK2_E["dogrulama_hisse"], replace=False)]
+    tk = {p: _takvim(v)[0] for p, v in veri.items()}
+    n_k, n_eks, n_fazla, pf = 0, 0, 0, 0.0
+    for p, sym in secim:
+        o, _ = gk2_puanla_hisse(p, sym, veri[p][sym], tk[p], M, ad, UZ, pencere_dok=True)
+        q = P1[(P1["pazar"] == p) & (P1["sembol"] == sym)]
+        for per in ("1D", "1W"):
+            qq = q[q["periyot"] == per]
+            if per not in o:
+                n_eks += len(qq)
+                continue
+            dk = o[per]["dok"]
+            J = qq.merge(dk, on=["e", "s", "L"], how="left", suffixes=("_1", "_2"))
+            n_k += int(J["puan_2"].notna().sum())
+            n_eks += int(J["puan_2"].isna().sum())
+            if J["puan_2"].notna().any():
+                pf = max(pf, float(np.nanmax(np.abs(J["puan_1"] - J["puan_2"]))))
+            # aynı ay sonu günlerinde 2. yöntemin fazladan geçirdiği pencere (süzgeç farkı) olmamalı
+            ay_e = set(qq["e"])
+            fz = dk[dk["e"].isin(ay_e)].merge(qq[["e", "s", "L"]], on=["e", "s", "L"], how="left", indicator=True)
+            n_fazla += int((fz["_merge"] == "left_only").sum())
+    kayit("ay sonu pencereleri 1. yöntemle aynı (eksik 0, fazla 0, puan farkı <= 1e-12)", n_eks == 0 and n_fazla == 0 and pf <= 1e-12,
+          {"hisse": len(secim), "karsilastirilan": n_k, "eksik": n_eks, "fazla_ay_sonu": n_fazla, "puan_max_fark": pf})
+    # (3) kesme testi (gerçek veri): bayraklı (puan >= E3) en az 200 karar + 800 rastgele karar; veri karar gününde fiziksel kesilir
+    E3 = Ei["E3"]["esik"] - GK_E["tolerans"]
+    E2 = Ei["E2"]["esik"] - GK_E["tolerans"]
+    bay2, bay3, ras = [], [], []
+    hedef = GK2_E["kesme_bayrakli_min"] + 20
+    sira = list(rng.permutation(len(semb)))
+    for i_ in sira:
+        if len(bay2) >= hedef and len(bay3) >= hedef and len(ras) >= GK2_E["kesme_rastgele"]:
+            break
+        p, sym = semb[int(i_)]
+        o, _ = gk2_puanla_hisse(p, sym, veri[p][sym], tk[p], M, ad, UZ)
+        for per, d_ in o.items():
+            if d_["e"].size == 0:
+                continue
+            pu_ = d_["puan"]
+            if len(bay2) < hedef:
+                for j in rng.permutation(np.nonzero(pu_ >= E2)[0])[:5]:
+                    bay2.append((p, sym, per, int(d_["e"][j]), float(pu_[j]), d_["son"][j]))
+            if len(bay3) < hedef:
+                for j in rng.permutation(np.nonzero((pu_ >= E3) & (pu_ < E2))[0])[:5]:
+                    bay3.append((p, sym, per, int(d_["e"][j]), float(pu_[j]), d_["son"][j]))
+            if len(ras) < GK2_E["kesme_rastgele"]:
+                for j in rng.choice(d_["e"].size, min(20, d_["e"].size), replace=False):
+                    ras.append((p, sym, per, int(d_["e"][j]), float(pu_[j]), d_["son"][j]))
+    bay = bay2 + bay3
+    fark, ornek, n_b2 = 0, [], 0
+    for p, sym, per, e, pu, sn in bay + ras:
+        d = veri[p][sym]
+        dk_ = d[d.index <= pd.Timestamp(sn)]
+        A2 = GO.go_hazirla(dk_, per)
+        if len(A2["C"]) != e + 1:
+            fark += 1
+            ornek.append(f"{p}/{sym}/{per}/{sn}: kesik seri boyu")
+            continue
+        o2, _ = gk2_puanla_hisse(p, sym, dk_, tk[p], M, ad, UZ, pers=(per,), e_sec={per: np.array([e])})
+        pu2 = float(o2[per]["puan"][0]) if o2[per]["e"].size else None
+        if pu2 is None or pu2 != pu or (pu >= E3) != (pu2 >= E3) or (pu >= E2) != (pu2 >= E2):
+            fark += 1
+            ornek.append(f"{p}/{sym}/{per}/{sn}: {pu} / {pu2}")
+        n_b2 += int(pu >= E2)
+    R["kesme"] = {"karar": len(bay) + len(ras), "bayrakli_E3": len(bay), "bayrakli_E2": n_b2, "fark": fark, "ornek": ornek[:10],
+                  "olcut": "kesik veriyle aynı karar mumunda en yüksek pencere puanı birebir aynı; E2 ve E3 bayrağı aynı"}
+    kayit("kesme testi (gerçek veri, E2'de ve E3'te >= 200 bayraklı karar) fark 0",
+          fark == 0 and n_b2 >= GK2_E["kesme_bayrakli_min"] and len(bay) >= GK2_E["kesme_bayrakli_min"], R["kesme"])
+    R["gecti"] = all(s_["gecti"] for s_ in R["sinama"])
+    _yaz2("y2_test.json", R)
+    if not R["gecti"]:
+        raise GKHata("y2 test kaldı")
+    return {"gecti": True, "esik": {k: Ei[k] for k in ("E2", "E3")}, "kesme": {k: R["kesme"][k] for k in ("karar", "bayrakli_E3", "bayrakli_E2", "fark")}}
+
+
+# ---------------------------------------------------------------- y2_olay (GETİRİ YOK)
+def _y2_olaylar(G: pd.DataFrame, E: float, veri: Dict[str, Dict[str, pd.DataFrame]]) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    G = G.copy()
+    G["olay_ham"] = (G["puan"] >= E).astype(np.int8)
+    G = G.sort_values(["pazar", "sembol", "periyot", "e"], kind="mergesort").reset_index(drop=True)
+    olay = np.zeros(len(G), np.int8)
+    yakin = np.zeros(len(G), np.int8)
+    oh = G["olay_ham"].to_numpy()
+    ev = G["e"].to_numpy()
+    key = (G["pazar"].astype(str) + "|" + G["sembol"].astype(str) + "|" + G["periyot"].astype(str)).to_numpy()
+    per = G["periyot"].astype(str).to_numpy()
+    # yalnız ham olay taşıyan grupları dolaş (ham olay yoksa her şey 0)
+    gruplar = pd.unique(key[oh == 1])
+    gi = pd.Series(np.arange(len(G))).groupby(key).agg(["min", "max"])
+    for k in gruplar:
+        a, b = int(gi.loc[k, "min"]), int(gi.loc[k, "max"])
+        tk = GK_E["tekil"][per[a]]
+        son_kabul, son_ham = -10 ** 9, -10 ** 9
+        for i in range(a, b + 1):
+            if 0 < ev[i] - son_ham <= GK_E["es_olaysiz_mum"]:
+                yakin[i] = 1
+            if oh[i]:
+                if ev[i] - son_kabul > tk:
+                    olay[i] = 1
+                    son_kabul = ev[i]
+                son_ham = ev[i]
+    G["olay"] = olay
+    G["son20_olay"] = yakin
+    O = G[G["olay"] == 1].copy()
+    O["s_best"] = O["e"] - O["L"] + 1
+    O["ilk_best"] = ""
+    O = O.rename(columns={"puan": "puan_max", "L": "L_best", "c_yer": "c_yer_best"})
+    O = gk_egitim_ortusme(O, veri)
+    O["alinamaz"] = (O["giris_kilitli"] == 1).astype(int)
+    O["giris_yok"] = (O["giris_kilitli"] == -1).astype(int)
+    O["ana"] = ((O["alinamaz"] == 0) & (O["giris_yok"] == 0) & (O["egitimde_gorulmus"] == 0)).astype(int)
+    return G, O
+
+
+def _y2_hucre_essiz(G: pd.DataFrame, O: pd.DataFrame, E: float) -> pd.DataFrame:
+    """Getirisiz eşsiz sayımı: aynı pazar / periyot / mum havuzunda düşüş beşliği x oynaklık üçlüsü; geçerli eş = puan < E, son 20
+    mumda olay yok, giriş kilitli değil, 15 mum ufku kesimden önce, oynaklık > 0. Olayın hücresinde < 5 geçerli eş -> eşsiz."""
+    def _qb(x: pd.Series, q: int) -> pd.Series:
+        r = x.rank(method="first", pct=True)
+        return np.minimum(np.ceil(r * q), q).where(x.notna())
+
+    gb = G.groupby(["pazar", "periyot", "bar"], sort=False, observed=True)
+    G["q_dus"] = gb["dus250"].transform(lambda x: _qb(x, 5))
+    G["q_sig"] = gb["sig60"].transform(lambda x: _qb(x, 3))
+    G["q_mom"] = gb["mom60"].transform(lambda x: _qb(x, 5))
+    gecerli = (G["puan"] < E) & (G["son20_olay"] == 0) & (G["giris_kilitli"] == 0) & (G["ok15"] == 1) & (G["sig60"] > 0)
+    say = G[gecerli].groupby(["pazar", "periyot", "bar", "q_dus", "q_sig"], observed=True).size()
+    kk = G.loc[O.index, ["pazar", "periyot", "bar", "q_dus", "q_sig"]]
+    O = O.copy()
+    for c in ("q_dus", "q_sig", "q_mom"):
+        O[c] = G.loc[O.index, c].to_numpy()
+    O["n_es_getirisiz"] = [int(say.get(tuple(r), 0)) if not pd.isna(r[3]) and not pd.isna(r[4]) else 0
+                           for r in kk.itertuples(index=False, name=None)]
+    O["essiz"] = (O["n_es_getirisiz"] < GK_E["es_min"]).astype(int)
+    O["olculemez15"] = (O["ok15"] == 0).astype(int)
+    return O
+
+
+def gk2_cmd_olay() -> Dict[str, Any]:
+    t0 = time.time()
+    T = _oku2("y2_test.json")
+    if not T.get("gecti"):
+        raise GKHata("y2 test geçmedi")
+    Ei = T["esik"]
+    G, say = gk2_puanla_hepsi()
+    G.to_pickle(os.path.join(GK2_DIR, "gun_ham.pkl"))
+    _LOG.info("y2 puanlama bitti: %d hisse-gün (%.0f sn)", len(G), time.time() - t0)
+    veri = {p: GO.go_veri_yukle(p) for p in GO.GO_PAZAR_DOSYA}
+    secim = []
+    kullanilan = None
+    for ad_ in ("E2", "E3"):
+        E = Ei[ad_]["esik"] - GK_E["tolerans"]
+        G2, O = _y2_olaylar(G, E, veri)
+        n_bist = int(((O["pazar"] == "BIST") & (O["periyot"] == "1D") & (O["ana"] == 1)).sum())
+        secim.append({"esik": ad_, "deger": Ei[ad_]["esik"], "bist_1d_ana": n_bist})
+        _LOG.info("y2 eşik %s: BIST 1D ana olay %d", ad_, n_bist)
+        if n_bist >= GK2_E["bist_1d_ana_min"]:
+            kullanilan = ad_
+            break
+    R: Dict[str, Any] = {"surum": GK_SURUM + " y2", "esik": Ei, "esik_secim": secim, "sayac": say, "hisse_gun": int(len(G))}
+    if kullanilan is None:
+        R["sonuc"] = "UYGULANAMADI: E3'te de BIST 1D ana olay < 300"
+        _yaz2("y2_olay.json", R)
+        return R
+    E = Ei[kullanilan]["esik"] - GK_E["tolerans"]
+    R["kullanilan"] = {"ad": kullanilan, "esik": Ei[kullanilan]["esik"], "karsilastirma": E, **Ei[kullanilan]}
+    O = _y2_hucre_essiz(G2, O, E)
+    O["fon29"] = (O["sembol"].astype(str).isin(set(pd.read_csv(GK_FON29)["sembol"]) - {"XU100"}) & (O["pazar"] == "BIST")).astype(int)
+    O["donem"] = _donem(O["son"].astype(str))
+    O["ana_karar"] = ((O["ana"] == 1) & (O["essiz"] == 0) & (O["olculemez15"] == 0)).astype(int)
+    G2.to_pickle(os.path.join(GK2_DIR, "gun.pkl"))
+    O.to_pickle(os.path.join(GK2_DIR, "olay.pkl"))
+    tab = {}
+    for (pz, per), g in O.groupby(["pazar", "periyot"], observed=True):
+        tab[f"{pz} {per}"] = {"ham_olay": int(G2[(G2["pazar"] == pz) & (G2["periyot"] == per)]["olay_ham"].sum()),
+                              "olay_tekil": int(len(g)), "alinamaz": int(g["alinamaz"].sum()), "giris_kesim_sonrasi": int(g["giris_yok"].sum()),
+                              "egitimde_gorulmus": int(g["egitimde_gorulmus"].sum()), "egitim_herhangi_ortusme": int(g["egitim_herhangi"].sum()),
+                              "ana": int(g["ana"].sum()), "ana_essiz": int(((g["ana"] == 1) & (g["essiz"] == 1)).sum()),
+                              "ana_ufku_olculemez": int(((g["ana"] == 1) & (g["olculemez15"] == 1)).sum()),
+                              "ana_karar_n_getirisiz": int(g["ana_karar"].sum()),
+                              "donem_ana": {d_: int(((g["ana"] == 1) & (g["donem"] == d_)).sum()) for d_, _, _ in GK_E["donem"]},
+                              "donem_ana_karar": {d_: int(((g["ana_karar"] == 1) & (g["donem"] == d_)).sum()) for d_, _, _ in GK_E["donem"]}}
+    R["olay"] = tab
+    R["hisse_gun_pazar_periyot"] = {f"{a} {b}": int(v) for (a, b), v in G2.groupby(["pazar", "periyot"], observed=True).size().items()}
+    R["fon29_ana_bist"] = {per: int(((O["pazar"] == "BIST") & (O["periyot"] == per) & (O["ana"] == 1) & (O["fon29"] == 1)).sum()) for per in ("1D", "1W")}
+    R["sure_sn"] = round(time.time() - t0, 1)
+    _yaz2("y2_olay.json", R)
+    return {"kullanilan": R["kullanilan"], "olay": tab, "secim": secim}
+
+
+# ---------------------------------------------------------------- y2_levha (adsız; olay gününde kesik)
+def gk2_cmd_levha() -> Dict[str, Any]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from PIL import Image
+    Oj = _oku2("y2_olay.json")
+    if "kullanilan" not in Oj:
+        raise GKHata("y2_olay UYGULANAMADI; levha yok")
+    E = Oj["kullanilan"]["karsilastirma"]
+    G = pd.read_pickle(os.path.join(GK2_DIR, "gun.pkl"))
+    O = pd.read_pickle(os.path.join(GK2_DIR, "olay.pkl"))
+    rng = np.random.default_rng(GK_E["tohum"])
+    A_ = O[O["ana"] == 1]
+    n_abd = {per: int(((A_["pazar"] == "ABD") & (A_["periyot"] == per)).sum()) for per in ("1D", "1W")}
+    tot = max(1, sum(n_abd.values()))
+    abd_1d = int(round(GK2_E["levha"]["ABD"] * n_abd["1D"] / tot))
+    kota = {("BIST", "1D"): GK2_E["levha"]["BIST 1D"], ("BIST", "1W"): GK2_E["levha"]["BIST 1W"],
+            ("ABD", "1D"): abd_1d, ("ABD", "1W"): GK2_E["levha"]["ABD"] - abd_1d}
+    sec = []
+    for (pz, per), k in kota.items():
+        g = A_[(A_["pazar"] == pz) & (A_["periyot"] == per)]
+        k = min(k, len(g))
+        for i in rng.choice(g.index.to_numpy(), k, replace=False):
+            r = O.loc[i]
+            sec.append({"kol": "olay", "pazar": pz, "periyot": per, "sembol": str(r["sembol"]), "e": int(r["e"]), "L": int(r["L_best"]),
+                        "son": str(pd.Timestamp(r["son"]).date()), "puan": float(r["puan_max"])})
+    n_olay = len(sec)
+    # olaysız rastgele pencereler: olayların pazar / periyot dağılımıyla (orantılı, toplam 12)
+    pay = pd.Series([(s_["pazar"], s_["periyot"]) for s_ in sec]).value_counts()
+    rk = (pay / pay.sum() * GK2_E["levha"]["rastgele"]).round().astype(int)
+    while rk.sum() > GK2_E["levha"]["rastgele"]:
+        rk[rk.idxmax()] -= 1
+    while rk.sum() < GK2_E["levha"]["rastgele"]:
+        rk[rk.idxmax()] += 1
+    for (pz, per), k in rk.items():
+        g = G[(G["pazar"] == pz) & (G["periyot"] == per) & (G["puan"] < E) & (G["son20_olay"] == 0)]
+        for i in rng.choice(g.index.to_numpy(), int(k), replace=False):
+            r = G.loc[i]
+            sec.append({"kol": "rastgele", "pazar": pz, "periyot": per, "sembol": str(r["sembol"]), "e": int(r["e"]), "L": int(r["L"]),
+                        "son": str(pd.Timestamp(r["son"]).date()), "puan": float(r["puan"])})
+    sira = rng.permutation(len(sec))
+    S = [dict(sec[i], hucre=j + 1) for j, i in enumerate(sira)]
+    veri = {p: GO.go_veri_yukle(p) for p in GO.GO_PAZAR_DOSYA}
+    hucre = os.path.join(GK2_DIR, "_hucre.png")
+    W, Hh = 2000, 2500
+    cw, ch = W // 4, Hh // 5
+    levha = []
+    for li in range(int(np.ceil(len(S) / 20))):
+        lv = Image.new("RGB", (W, Hh), "white")
+        for j in range(20):
+            if li * 20 + j >= len(S):
+                break
+            r = S[li * 20 + j]
+            A = GO.go_hazirla(veri[r["pazar"]][r["sembol"]], r["periyot"])
+            if str(pd.Timestamp(A["son_gun"][r["e"]]).date()) != r["son"]:
+                raise GKHata(f"levha hücre {r['hucre']}: uç tarihi tutmuyor")
+            fig = GO.go_ciz(plt, A, r["e"] - r["L"] + 1, r["e"], r["periyot"], f"{r['hucre']} · {GO.GO_ADLAR[r['periyot']]}", "",
+                            (5.0, 5.0), onay=False)
+            fig.savefig(hucre, dpi=100)
+            plt.close(fig)
+            lv.paste(Image.open(hucre).convert("RGB").resize((cw - 6, ch - 6)), ((j % 4) * cw + 3, (j // 4) * ch + 3))
+        yol = os.path.join(GK_KOK, f"kolb2_levha_{li + 1}.png")
+        lv.save(yol)
+        levha.append(os.path.relpath(yol, GK_REPO))
+    with open(GK2_LEVHA_ANAHTAR, "w", encoding="utf-8") as f:
+        json.dump({"surum": GK_SURUM + " y2", "not": "anahtar: ana modelin levha yargısı commit edilmeden açılmaz",
+                   "esik": Oj["kullanilan"], "hucre": {str(r["hucre"]): r for r in S}}, f, ensure_ascii=False, indent=1)
+    _yaz2("y2_levha.json", {"levha": levha, "hucre": len(S), "olay_hucre": n_olay, "kota": {f"{a} {b}": v for (a, b), v in kota.items()},
+                            "rastgele_kota": {f"{a} {b}": int(v) for (a, b), v in rk.items()}})
+    return {"levha": levha, "hucre": len(S)}
+
+
 def _cakisma_kapisi() -> None:
     g = globals()
     if g.get("__name__") == "__main__":
@@ -1282,7 +1987,8 @@ _cakisma_kapisi()
 _GK_MODUL_ISARETI = GK_SURUM
 
 GK_KOMUT = {"test": gk_cmd_test, "olay": gk_cmd_olay, "plasebo": gk_cmd_plasebo, "kalibrasyon": gk_cmd_kalibrasyon,
-            "olc": gk_cmd_olc, "rapor": gk_cmd_rapor}
+            "olc": gk_cmd_olc, "rapor": gk_cmd_rapor,
+            "y2_test": gk2_cmd_test, "y2_olay": gk2_cmd_olay, "y2_levha": gk2_cmd_levha}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in GK_KOMUT:
