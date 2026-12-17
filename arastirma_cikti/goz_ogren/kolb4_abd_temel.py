@@ -5,7 +5,8 @@ import sys, json, pickle, logging
 import numpy as np, pandas as pd
 logging.basicConfig(level=logging.INFO, format="%(message)s"); log = logging.getLogger("b4")
 TOHUM, NB, NPL = 20261218, 2000, 200
-OYNAK = True   # EK1: eş oynaklık eşlemeli (False = 1. koşu)
+OYNAK = True
+import os; SGN = int(os.environ.get("B4_SGN", "60"))   # EK3: 250
 
 def hazirla(V):
     """Her hisse için: gün dizini; giriş = sonraki mum açılışı; r15, r60, k2_250, y_250, tepeden düşüş."""
@@ -21,7 +22,7 @@ def hazirla(V):
         k2 = np.full(n, np.nan); y = np.full(n, np.nan); k2[:-1] = (mx[1:] >= 2 * g[:-1]).astype(float); y[:-1] = (mn[1:] <= 0.5 * g[:-1]).astype(float)
         k2[np.isnan(np.append(mx[1:], np.nan))] = np.nan; y[np.isnan(np.append(mn[1:], np.nan))] = np.nan
         dd = (v.Close / v.Close.rolling(250, min_periods=60).max() - 1).values
-        sg = np.log(pd.Series(C).pct_change().rolling(60, min_periods=40).std().values + 1e-9)
+        sg = np.log(pd.Series(C).pct_change().rolling(SGN, min_periods=SGN * 2 // 3).std().values + 1e-9)
         H[s] = pd.DataFrame(dict(r15=r15, r60=r60, k2=k2, y=y, dd=dd, sg=sg), index=v.index)
     return H
 
