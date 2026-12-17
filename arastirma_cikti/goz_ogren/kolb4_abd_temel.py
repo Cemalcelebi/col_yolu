@@ -37,10 +37,10 @@ def boot(d, ay, rng, nb=NB):
     return float(np.percentile(o, 2.5)), float(np.percentile(o, 97.5))
 
 def main(satir, vpkl, fpkl, alt, cikti):
-    alt = float(alt); rng = np.random.default_rng(TOHUM)
+    ust_p = float(alt.split(":")[1]) if ":" in alt else 9.0; alt = float(alt.split(":")[0]); rng = np.random.default_rng(TOHUM)
     d = pd.read_csv(satir, low_memory=False); f = pickle.load(open(fpkl, "rb")).sort_values("filed"); H = hazirla(pickle.load(open(vpkl, "rb")))
     tum = d[(d.pazar == "ABD") & (d.periyot == "1D")]; isaret = {s: np.sort(pd.to_datetime(g.olay_gunu).values) for s, g in tum.groupby("sembol")}
-    e = d[(d.tur == "olay") & (d.pazar == "ABD") & (d.periyot == "1D") & (d.karar == 1) & (d.olay_gunu >= "2021-06-01") & (d.olay_gunu <= "2026-05-31") & (d.puan >= alt)].copy()
+    e = d[(d.tur == "olay") & (d.pazar == "ABD") & (d.periyot == "1D") & (d.karar == 1) & (d.olay_gunu >= "2021-06-01") & (d.olay_gunu <= "2026-05-31") & (d.puan >= alt) & (d.puan < ust_p)].copy()
     e["t"] = pd.to_datetime(e.olay_gunu); log.info("olay (puan >= %.4f): %d", alt, len(e)); rows = []; PL = []; kontrol = []
     for gun, grp in e.groupby("t"):
         ts = temel_sinif(f, gun); iyi = [s for s in ts.index[ts == "IYI"] if s in H and gun in H[s].index]
@@ -74,6 +74,11 @@ def main(satir, vpkl, fpkl, alt, cikti):
         for ad, a, b in (("2021-23", "2021", "2023"), ("2024-26", "2024", "2026")):
             m = (x.t.dt.year >= int(a)) & (x.t.dt.year <= int(b))
             if m.sum() >= 20: l2, h2 = boot(fark[m.values], ay[m.values], rng, 1000); g["donem"][ad] = dict(n=int(m.sum()), fark_ort=float(fark[m.values].mean()), alt=l2, ust=h2)
+        z = x.dropna(subset=["k2", "es_k2"]); az = z.t.dt.strftime("%Y-%m").values
+        if len(z) >= 20:
+            a1, a2 = boot((z.k2 - z.es_k2).values, az, rng); b1, b2 = boot((z.y - z.es_y).values, az, rng); ilk = z.sort_values("t").groupby("sembol").first()
+            g["kuyruk"] = dict(n=int(len(z)), hisse=int(z.sembol.nunique()), k2_fark=float((z.k2 - z.es_k2).mean()), k2_alt=a1, k2_ust=a2, y_fark=float((z.y - z.es_y).mean()), y_alt=b1, y_ust=b2, ilk_k2=float(ilk.k2.mean()), ilk_es_k2=float(ilk.es_k2.mean()), ilk_y=float(ilk.y.mean()), ilk_es_y=float(ilk.es_y.mean()),
+                               yil={int(k): dict(n=int(len(v)), k2=float(v.k2.mean()), es_k2=float(v.es_k2.mean()), y=float(v.y.mean()), es_y=float(v.es_y.mean())) for k, v in z.groupby(z.t.dt.year)})
         out["grup"][tml] = g; log.info("%s: %s", tml, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in g.items()})
     if PL:
         P = np.array(PL, float); pm = np.nanmean(P, axis=0); out["plasebo"] = dict(tekrar=int(P.shape[1]), ort=float(np.nanmean(pm)), p2_5=float(np.percentile(pm, 2.5)), p97_5=float(np.percentile(pm, 97.5)))
