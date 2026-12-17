@@ -1974,6 +1974,649 @@ def gk2_cmd_levha() -> Dict[str, Any]:
     return {"levha": levha, "hucre": len(S)}
 
 
+# ---------------------------------------------------------------- AŞAMA 2: getiri, eş sıraları (vektörel), plasebo, kalibrasyon, olc, rapor
+GK2_RAPOR = os.path.join(GK_KOK, "GOZ_OGREN_KOL_B2_RAPOR.md")
+GK2_OZET = os.path.join(GK_KOK, "kolb2_ozet.json")
+GK2_SATIR = os.path.join(GK2_DIR, "kolb2_satir.csv.gz")
+GK2_YARGI = os.path.join(GK_KOK, "kolb2_goz_yargi.json")
+GK2_PP = ("BIST 1D", "BIST 1W", "ABD 1D", "ABD 1W")
+
+
+def _getiri_vek(d: pd.DataFrame, A: Dict[str, Any], ee: np.ndarray, per: str) -> Dict[str, np.ndarray]:
+    """gk_getiri'nin vektörel aynısı. Giriş = e+1 açılışı; 15 / 60 mum kapanışı; önce ±%10 (60 günlük mum) ve 250 gün (+%100 / -%50)
+    günlük mumla, giriş gününden. Ufkun son mumu 31.08.2026'yı aşarsa ölçülmez. Ham fiyatlar (giriş, 15. ve 60. kapanış) da döner."""
+    kes = np.datetime64(pd.Timestamp(GK_E["kesim"]))
+    O_, C, sg, ig = A["O"], A["C"], A["son_gun"], A["ilk_gun"]
+    N = len(C)
+    m = ee.size
+    out = {k: np.full(m, np.nan) for k in ("giris_fiyat", "kapanis15", "kapanis60", "lr15", "lr60", "r15", "r60",
+                                           "once_p10", "once_m10", "ayni_mum10", "k2_250", "y_250")}
+    okg = ee + 1 < N
+    okg[okg] = sg[ee[okg] + 1] <= kes
+    if not okg.any():
+        return out
+    g0 = np.full(m, np.nan)
+    g0[okg] = O_[ee[okg] + 1]
+    out["giris_fiyat"] = g0.copy()
+    for h, kl, kr, kk in ((GK_E["ufuk"], "lr15", "r15", "kapanis15"), (GK_E["ufuk_uzun"], "lr60", "r60", "kapanis60")):
+        if h == GK_E["ufuk_uzun"] and per != "1D":
+            continue
+        okh = okg & (ee + h < N)
+        okh[okh] = sg[ee[okh] + h] <= kes
+        out[kk][okh] = C[ee[okh] + h]
+        out[kl][okh] = np.log(C[ee[okh] + h] / g0[okh])
+        out[kr][okh] = C[ee[okh] + h] / g0[okh] - 1.0
+    dg = d.index.to_numpy()
+    dH, dL = d["High"].to_numpy(float), d["Low"].to_numpy(float)
+    nD = len(dg)
+    jj = np.full(m, -1, np.int64)
+    jj[okg] = np.searchsorted(dg, ig[ee[okg] + 1])
+    for n_, ad_ in ((GK_E["gun_once"], "once"), (GK_E["gun_uzun"], "uzun")):
+        ok = okg & (jj + n_ <= nD)
+        ok[ok] = dg[jj[ok] + n_ - 1] <= kes
+        if not ok.any():
+            continue
+        ix = np.nonzero(ok)[0]
+        hh = _swv(dH, n_)[jj[ix]] / g0[ix, None] - 1.0
+        ll = _swv(dL, n_)[jj[ix]] / g0[ix, None] - 1.0
+        if ad_ == "once":
+            up = hh >= GK_E["esik10"]
+            dn = ll <= -GK_E["esik10"]
+            iu = np.where(up.any(axis=1), np.argmax(up, axis=1), 10 ** 9)
+            idn = np.where(dn.any(axis=1), np.argmax(dn, axis=1), 10 ** 9)
+            out["once_p10"][ix] = (iu < idn).astype(float)
+            out["once_m10"][ix] = (idn < iu).astype(float)
+            out["ayni_mum10"][ix] = ((iu == idn) & (iu < 10 ** 9)).astype(float)
+        else:
+            out["k2_250"][ix] = (np.max(hh, axis=1) >= GK_E["kat2"]).astype(float)
+            out["y_250"][ix] = (np.min(ll, axis=1) <= GK_E["yari"]).astype(float)
+    return out
+
+
+def gk2_getiri_hepsi(G: pd.DataFrame, veri: Dict[str, Dict[str, pd.DataFrame]]) -> pd.DataFrame:
+    parts = []
+    t0 = time.time()
+    for i, ((pz, sy, per), g) in enumerate(G.groupby(["pazar", "sembol", "periyot"], sort=False, observed=True)):
+        d = veri[pz][str(sy)]
+        A = GO.go_hazirla(d, per)
+        o = _getiri_vek(d, A, g["e"].to_numpy(np.int64), per)
+        parts.append(pd.DataFrame(o, index=g.index))
+        if i % 1000 == 0:
+            _LOG.info("y2 getiri %d grup (%.0f sn)", i, time.time() - t0)
+    R = pd.concat(parts).reindex(G.index)
+    R["M2"] = R["lr15"] / (G["sig60"] * np.sqrt(GK_E["ufuk"]))
+    R["M2_60"] = R["lr60"] / (G["sig60"] * np.sqrt(GK_E["ufuk_uzun"]))
+    R.loc[~(G["sig60"] > 0), ["M2", "M2_60"]] = np.nan
+    return R
+
+
+def _sira_hucre(srt: np.ndarray, x: np.ndarray, own: Optional[np.ndarray]) -> np.ndarray:
+    """srt: hücre havuzu (sıralı). x: sorgu değerleri. own: sorgunun kendi havuz değeri (havuzdaysa; değilse None).
+    Döner: (#küçük + 0,5 #eşit) / n, kendisi hariç."""
+    lo = np.searchsorted(srt, x, side="left").astype(float)
+    hi = np.searchsorted(srt, x, side="right").astype(float)
+    n = srt.size
+    if own is None:
+        return (lo + 0.5 * (hi - lo)) / n
+    less = lo - (own < x)
+    eq = (hi - lo) - (own == x)
+    return (less + 0.5 * eq) / (n - 1)
+
+
+def gk2_hazirla_olc() -> Dict[str, Any]:
+    """Getiri + eş havuzu + hücre sıraları (gerçek olaylar ve plasebo / kalibrasyon için havuz üyeleri). Sonuç diskte önbellek."""
+    yol = os.path.join(GK2_DIR, "olc_hazir.pkl")
+    if os.path.exists(yol):
+        with open(yol, "rb") as f:
+            return pickle.load(f)
+    Oj = _oku2("y2_olay.json")
+    E = Oj["kullanilan"]["karsilastirma"]
+    G = pd.read_pickle(os.path.join(GK2_DIR, "gun.pkl"))
+    O = pd.read_pickle(os.path.join(GK2_DIR, "olay.pkl"))
+    veri = {p: GO.go_veri_yukle(p) for p in GO.GO_PAZAR_DOSYA}
+    R = gk2_getiri_hepsi(G, veri)
+    del veri
+    import gc
+    G = G.join(R)
+    del R
+    gc.collect()
+    G["ay"] = pd.to_datetime(G["son"]).dt.strftime("%Y-%m").astype("category")
+    G["donem"] = pd.Series(pd.NA, index=G.index, dtype="object")
+    _ts = pd.to_datetime(G["son"])
+    for ad_, a_, b_ in GK_E["donem"]:
+        m_ = _ts <= pd.Timestamp(b_)
+        if a_:
+            m_ &= _ts >= pd.Timestamp(a_)
+        G.loc[m_, "donem"] = ad_
+    G["donem"] = G["donem"].astype("category")
+    del _ts
+    havuz = (G["puan"] < E) & (G["son20_olay"] == 0) & (G["giris_kilitli"] == 0) & G["M2"].notna()
+    G["havuz"] = havuz.astype(np.int8)
+    # neredeyse çöl (DOZ): her pazar-periyotta ana olay sayısı kadar, E'nin hemen altındaki havuz üyesi (20 / 10 mum tekil)
+    G["neredeyse"] = 0
+    for (pz, per), g in O[O["ana"] == 1].groupby(["pazar", "periyot"], observed=True):
+        n_ana = int(len(g))
+        c = G.loc[(G["pazar"] == str(pz)) & (G["periyot"] == str(per)) & (G["havuz"] == 1), ["sembol", "e", "puan"]]
+        c = c.sort_values("puan", ascending=False, kind="mergesort")
+        kab: Dict[str, List[int]] = {}
+        sec = []
+        for i, sy, e in zip(c.index.to_numpy(), c["sembol"].astype(str).to_numpy(), c["e"].to_numpy()):
+            if len(sec) >= n_ana:
+                break
+            lst = kab.setdefault(sy, [])
+            if all(abs(e - x) > GK_E["tekil"][str(per)] for x in lst):
+                lst.append(e)
+                sec.append(i)
+        G.loc[sec, "neredeyse"] = 1
+    H = {"E": E}
+    for es, qa in (("ana", "q_dus"), ("ikinci", "q_mom")):
+        G[f"hucre_{es}"] = G.groupby(["pazar", "periyot", "bar", qa, "q_sig"], observed=True, dropna=True, sort=False).ngroup()
+        G.loc[G[qa].isna() | G["q_sig"].isna(), f"hucre_{es}"] = -1
+    G["absM2"] = G["M2"].abs()
+    # D4: 1. yöntemin ana olayları (ay sonu, E) bu nüfusun hisse-günleri olarak (puanları >= E2: ham olay; eşleri bu nüfusun havuzu)
+    O1 = pd.read_pickle(os.path.join(GK_DIR, "olay.pkl"))
+    O1 = O1[O1["ana"] == 1][["pazar", "sembol", "periyot", "e"]].astype({"pazar": str, "sembol": str, "periyot": str, "e": np.int64})
+    kk_ = G[["pazar", "sembol", "periyot", "e"]].astype({"pazar": str, "sembol": str, "periyot": str, "e": np.int64}).reset_index()
+    y1_ix = kk_.merge(O1, on=["pazar", "sembol", "periyot", "e"], how="inner")["index"].to_numpy()
+    H["yontem1_ix"] = y1_ix
+    H["yontem1_bulunamayan"] = int(len(O1) - y1_ix.size)
+    olay_ix = np.unique(np.r_[O.index.to_numpy(), y1_ix])
+    sorgu = {"olay": olay_ix, "neredeyse": G.index[G["neredeyse"] == 1].to_numpy()}
+    # gerçek olay sıraları (olay havuzda değil); 60 mum ve ikinci eş
+    res = pd.DataFrame(index=olay_ix)
+    Gp = G.loc[G["havuz"] == 1, ["hucre_ana", "hucre_ikinci", "M2", "M2_60", "absM2", "lr15", "sig60", "r15", "r60"] + GK_PAY]
+    for es in ("ana", "ikinci"):
+        hc = G.loc[olay_ix, f"hucre_{es}"].to_numpy()
+        pg = {k: g for k, g in Gp[Gp[f"hucre_{es}"].isin(set(hc))].groupby(f"hucre_{es}", sort=False)}
+        cols = {k: np.full(olay_ix.size, np.nan) for k in ("M2r", "SRT", "n_es", "M2r60", "SRT60", "n_es60", "es_M2")}
+        for j, (i, h_) in enumerate(zip(olay_ix, hc)):
+            g = pg.get(h_)
+            m2 = G.at[i, "M2"]
+            if g is None or not np.isfinite(m2):
+                cols["n_es"][j] = 0 if g is None else len(g)
+                continue
+            cols["n_es"][j] = len(g)
+            if len(g) < GK_E["es_min"]:
+                continue
+            a = np.sort(g["M2"].to_numpy())
+            cols["M2r"][j] = _sira_hucre(a, np.array([m2]), None)[0] - 0.5
+            cols["SRT"][j] = _sira_hucre(np.sort(np.abs(a)), np.array([abs(m2)]), None)[0] - 0.5
+            cols["es_M2"][j] = float(np.mean(a))
+            m60 = G.at[i, "M2_60"]
+            g60 = g["M2_60"].dropna().to_numpy()
+            if es == "ana" and np.isfinite(m60) and g60.size >= GK_E["es_min"]:
+                cols["M2r60"][j] = _sira_hucre(np.sort(g60), np.array([m60]), None)[0] - 0.5
+                cols["SRT60"][j] = _sira_hucre(np.sort(np.abs(g60)), np.array([abs(m60)]), None)[0] - 0.5
+                cols["n_es60"][j] = g60.size
+        suf = "" if es == "ana" else "_es2"
+        for k, v in cols.items():
+            if es == "ikinci" and k not in ("M2r", "SRT", "n_es"):
+                continue
+            res[k + suf] = v
+    # eş ortalamaları (ana eş = olayın hücresindeki havuzun tamamı)
+    agg = Gp.groupby("hucre_ana").agg(es_r15_ort=("r15", "mean"), es_r15_med=("r15", "median"), es_r60_ort=("r60", "mean"),
+                                      es_r60_med=("r60", "median"), **{f"es_{k}": (k, "mean") for k in GK_PAY})
+    res = res.join(G.loc[olay_ix, ["hucre_ana"]]).join(agg, on="hucre_ana").drop(columns="hucre_ana")
+    # havuz üyelerinin (olay / yakın-olay hücrelerinde) plasebo ve kalibrasyon değerleri: kendisi hariç hücre sırası
+    hedef_h = set(G.loc[olay_ix, "hucre_ana"]) | set(G.loc[sorgu["neredeyse"], "hucre_ana"])
+    U = Gp[Gp["hucre_ana"].isin(hedef_h)]
+    uyeler = {}
+    kay = [0.0] + [float(np.log1p(k)) for k in GK_E["kalib"]]
+    t0 = time.time()
+    for h_, g in U.groupby("hucre_ana", sort=False):
+        a = np.sort(g["M2"].to_numpy())
+        aa = np.sort(g["absM2"].to_numpy())
+        own = g["M2"].to_numpy()
+        lr = g["lr15"].to_numpy()
+        den = g["sig60"].to_numpy() * np.sqrt(GK_E["ufuk"])
+        n = a.size
+        v: Dict[str, np.ndarray] = {"ix": g.index.to_numpy()}
+        for kk, k in zip(("0", "3", "5"), kay):
+            x = (lr + k) / den
+            v[f"y{kk}"] = (_sira_hucre(a, x, own) - 0.5) if n >= 2 else np.full(n, np.nan)
+            xs = (lr + np.sign(lr) * k) / den
+            v[f"s{kk}"] = (_sira_hucre(aa, np.abs(xs), np.abs(own)) - 0.5) if n >= 2 else np.full(n, np.nan)
+        uyeler[h_] = v
+    _LOG.info("y2 havuz sıraları: %d hücre (%.0f sn)", len(uyeler), time.time() - t0)
+    H.update({"G_kol": None})
+    agg_tum = agg
+    sakla = (G["olay"] == 1) | (G["neredeyse"] == 1) | G.index.isin(y1_ix)
+    paket = {"E": E, "res": res, "uyeler": uyeler, "agg": agg_tum, "yontem1_ix": y1_ix, "yontem1_bulunamayan": H["yontem1_bulunamayan"],
+             "G": G.loc[sakla, ["pazar", "sembol", "periyot", "e", "son", "bar", "ay", "donem", "puan", "L", "c_yer", "dus250", "sig60", "mom60",
+                     "giris_kilitli", "ok15", "olay", "son20_olay", "havuz", "neredeyse", "hucre_ana", "hucre_ikinci", "M2", "M2_60",
+                     "giris_fiyat", "kapanis15", "kapanis60", "lr15", "lr60", "r15", "r60"] + GK_PAY + ["ayni_mum10"]].copy()}
+    for c in ("pazar", "sembol", "periyot", "ay", "donem"):
+        paket["G"][c] = paket["G"][c].astype(str)
+    with open(yol + ".tmp", "wb") as f:   # atomik yazım (yarım dosya kalmasın)
+        pickle.dump(paket, f)
+    os.replace(yol + ".tmp", yol)
+    return paket
+
+
+def _y2_ana_olaylar(P: Dict[str, Any]) -> pd.DataFrame:
+    O = pd.read_pickle(os.path.join(GK2_DIR, "olay.pkl"))
+    for c in ("pazar", "sembol", "periyot"):
+        O[c] = O[c].astype(str)
+    G = P["G"]
+    X = O[["pazar", "sembol", "periyot", "e", "son", "bar", "puan_max", "L_best", "s_best", "c_yer_best", "dus250", "sig60", "mom60",
+           "q_dus", "q_sig", "q_mom", "alinamaz", "giris_yok", "egitimde_gorulmus", "egitim_ortak_mum", "egitim_herhangi", "ana",
+           "essiz", "n_es_getirisiz", "fon29", "donem"]].copy()
+    X = X.join(P["G"].loc[X.index, ["ay", "hucre_ana", "giris_fiyat", "kapanis15", "kapanis60", "lr15", "lr60", "r15", "r60", "M2", "M2_60",
+                               "ayni_mum10"] + GK_PAY]).join(P["res"])
+    X["pp"] = X["pazar"] + " " + X["periyot"]
+    X["yil"] = pd.to_datetime(X["son"]).dt.year
+    X["karar"] = ((X["ana"] == 1) & X["M2r"].notna()).astype(int)
+    return X
+
+
+def _plasebo_cek_vek(X: pd.DataFrame, P: Dict[str, Any], rng: np.random.Generator, alan: str) -> Tuple[np.ndarray, np.ndarray]:
+    """Her karar olayı için hücresinden (>= 6 üye) rastgele havuz üyesi; üyenin 'alan' değeri. Döner (değer, geçerli)."""
+    out = np.full(len(X), np.nan)
+    ok = np.zeros(len(X), bool)
+    for j, h_ in enumerate(X["hucre_ana"].to_numpy()):
+        v = P["uyeler"].get(h_)
+        if v is None or v["ix"].size < GK_E["es_min"] + 1:
+            continue
+        out[j] = v[alan][int(rng.integers(v["ix"].size))]
+        ok[j] = True
+    return out, ok
+
+
+def _y2_plasebo_dongu(P: Dict[str, Any], X: pd.DataFrame, alan_y: str, alan_s: str) -> Dict[str, Any]:
+    rng = np.random.default_rng(GK_E["tohum"])
+    W: Dict[int, np.ndarray] = {}
+    K = X[X["karar"] == 1]
+    oz: Dict[str, Any] = {}
+    sonuc = {pp: {k: [] for k in ("n", "yo", "ya", "yk", "so", "sa", "sk")} for pp in GK2_PP}
+    pp_arr = K["pp"].to_numpy()
+    ay = K["ay"].to_numpy()
+    dn = K["donem"].to_numpy()
+    for t in range(GK_E["plasebo_n"]):
+        # aynı çekim hem yön hem sertlik için (tek rng akışı: önce üye indeksi)
+        idx = np.full(len(K), -1, np.int64)
+        for j, h_ in enumerate(K["hucre_ana"].to_numpy()):
+            v = P["uyeler"].get(h_)
+            if v is None or v["ix"].size < GK_E["es_min"] + 1:
+                continue
+            idx[j] = int(rng.integers(v["ix"].size))
+        vy = np.array([P["uyeler"][h_][alan_y][i] if i >= 0 else np.nan for h_, i in zip(K["hucre_ana"].to_numpy(), idx)])
+        vs = np.array([P["uyeler"][h_][alan_s][i] if i >= 0 else np.nan for h_, i in zip(K["hucre_ana"].to_numpy(), idx)])
+        for pp in GK2_PP:
+            m = pp_arr == pp
+            bist = pp.startswith("BIST")
+            ky = gk_karar(vy[m], ay[m], dn[m], bist, W)
+            ks = gk_karar(vs[m], ay[m], dn[m], bist, W)
+            s_ = sonuc[pp]
+            s_["n"].append(ky["birlesik"]["n"])
+            s_["yo"].append(ky["birlesik"]["ort"])
+            s_["ya"].append(bool(ky["birlesik"]["alt"] is not None and ky["birlesik"]["alt"] > 0 and not ky["ters_hucre"]))
+            s_["yk"].append(str(ky["etiket"]).endswith("ADAY"))
+            s_["so"].append(ks["birlesik"]["ort"])
+            s_["sa"].append(bool(ks["birlesik"]["alt"] is not None and ks["birlesik"]["alt"] > 0 and not ks["ters_hucre"]))
+            s_["sk"].append(str(ks["etiket"]).endswith("ADAY"))
+        if t % 100 == 0:
+            _LOG.info("y2 plasebo / kalibrasyon (%s) tekrar %d", alan_y, t)
+    for pp, s_ in sonuc.items():
+        yo = [x for x in s_["yo"] if x is not None]
+        so = [x for x in s_["so"] if x is not None]
+        oz[pp] = {"tekrar": len(s_["n"]), "n_ortanca": float(np.median(s_["n"])) if s_["n"] else 0,
+                  "yon_alt_uc_pozitif_pay": float(np.mean(s_["ya"])), "yon_ortalama_yanlilik": float(np.mean(yo)) if yo else None,
+                  "yon_karar_aday_pay": float(np.mean(s_["yk"])),
+                  "srt_alt_uc_pozitif_pay": float(np.mean(s_["sa"])), "srt_ortalama_yanlilik": float(np.mean(so)) if so else None,
+                  "srt_karar_aday_pay": float(np.mean(s_["sk"]))}
+    return oz
+
+
+def gk2_cmd_plasebo() -> Dict[str, Any]:
+    t0 = time.time()
+    _oku2("y2_levha.json")
+    if not os.path.exists(GK2_YARGI):
+        raise GKHata("göz yargısı dosyası yok (D3: aşama 2 yargıdan sonra)")
+    P = gk2_hazirla_olc()
+    X = _y2_ana_olaylar(P)
+    _G["E"] = P["E"]
+    oz = _y2_plasebo_dongu(P, X, "y0", "s0")
+    for pp, v in oz.items():
+        kus = []
+        if v["yon_alt_uc_pozitif_pay"] > GK_E["plasebo_alt_pay"]:
+            kus.append("yön: alt uç > 0 payı > %10")
+        if v["yon_ortalama_yanlilik"] is not None and abs(v["yon_ortalama_yanlilik"]) > GK_E["plasebo_yanlilik"]:
+            kus.append("yön: ortalama yanlılık > 0,01")
+        if v["srt_alt_uc_pozitif_pay"] > GK_E["plasebo_alt_pay"]:
+            kus.append("sertlik: alt uç > 0 payı > %10")
+        if v["srt_ortalama_yanlilik"] is not None and abs(v["srt_ortalama_yanlilik"]) > GK_E["plasebo_yanlilik"]:
+            kus.append("sertlik: ortalama yanlılık > 0,01")
+        v["cetvel_kusurlu"] = kus
+    R = {"tekrar": GK_E["plasebo_n"], "ozet": oz, "sure_sn": round(time.time() - t0, 1)}
+    _yaz2("y2_plasebo.json", R)
+    return {pp: (v["n_ortanca"], v["yon_alt_uc_pozitif_pay"], round(v["yon_ortalama_yanlilik"] or 0, 4), v["srt_alt_uc_pozitif_pay"],
+                 round(v["srt_ortalama_yanlilik"] or 0, 4), v["cetvel_kusurlu"]) for pp, v in oz.items()}
+
+
+def gk2_cmd_kalibrasyon() -> Dict[str, Any]:
+    t0 = time.time()
+    _oku2("y2_plasebo.json")
+    P = gk2_hazirla_olc()
+    X = _y2_ana_olaylar(P)
+    R: Dict[str, Any] = {"tekrar": GK_E["plasebo_n"], "kaydir": {}}
+    for kk, k in (("3", 0.03), ("5", 0.05)):
+        oz = _y2_plasebo_dongu(P, X, f"y{kk}", f"s{kk}")
+        for pp, v in oz.items():
+            v["yon_guc_yetersiz"] = bool(v["yon_alt_uc_pozitif_pay"] < GK_E["kalib_guc"])
+        R["kaydir"][f"+{kk}%"] = oz
+    R["sure_sn"] = round(time.time() - t0, 1)
+    _yaz2("y2_kalibrasyon.json", R)
+    return {k: {pp: (v["yon_alt_uc_pozitif_pay"], v["yon_karar_aday_pay"], v["srt_alt_uc_pozitif_pay"]) for pp, v in oz.items()}
+            for k, oz in R["kaydir"].items()}
+
+
+def _y2_cemal_geriye(P: Dict[str, Any]) -> Dict[str, Any]:
+    """BIST hisse-yılları (2017 - 2025): yılın ilk işlem günü açılışından sonraki 250 günlük mumda en yüksek >= 2 x açılış ise
+    '+%100 yapmış'. Öncesindeki 60 günlük mumda (ilk günden önce) tekil olay (1D / 1W ayrı ve birlikte) var mı."""
+    kes = pd.Timestamp(GK_E["kesim"])
+    G = P["G"]
+    Ob = G[(G["pazar"] == "BIST") & (G["olay"] == 1)]
+    ev = {k: pd.DatetimeIndex(sorted(pd.to_datetime(g["son"]))) for k, g in Ob.groupby(["sembol", "periyot"])}
+    veri = GO.go_veri_yukle("BIST")
+    sat = []
+    for sy, d in veri.items():
+        dg = d.index
+        for y in range(2017, 2026):
+            j = int(dg.searchsorted(pd.Timestamp(f"{y}-01-01")))
+            if j >= len(dg) or dg[j].year != y or j < 60 or j + 250 > len(dg) or dg[j + 249] > kes:
+                continue
+            g0 = float(d["Open"].iloc[j])
+            k2 = float(d["High"].iloc[j:j + 250].max()) >= 2 * g0
+            a, b = dg[j - 60], dg[j - 1]
+            v = {}
+            for per in ("1D", "1W"):
+                t = ev.get((sy, per))
+                v[per] = bool(t is not None and ((t >= a) & (t <= b)).any())
+            sat.append((sy, y, k2, v["1D"], v["1W"], v["1D"] or v["1W"]))
+    D = pd.DataFrame(sat, columns=["sembol", "yil", "k2", "o1d", "o1w", "oher"])
+    out = {"hisse_yil": int(len(D)), "k2_hisse_yil": int(D["k2"].sum())}
+    for c in ("o1d", "o1w", "oher"):
+        out[c] = {"k2_icinde_olay_onceden": int((D["k2"] & D[c]).sum()), "k2_pay": _f(D.loc[D["k2"], c].mean()),
+                  "k2_olmayan_icinde": int((~D["k2"] & D[c]).sum()), "k2_olmayan_pay": _f(D.loc[~D["k2"], c].mean())}
+    return out
+
+
+def gk2_cmd_olc() -> Dict[str, Any]:
+    t0 = time.time()
+    for f in ("y2_test.json", "y2_olay.json", "y2_levha.json", "y2_plasebo.json", "y2_kalibrasyon.json"):
+        _oku2(f)
+    P = gk2_hazirla_olc()
+    X = _y2_ana_olaylar(P)
+    G = P["G"]
+    W: Dict[int, np.ndarray] = {}
+    Y: Dict[str, Any] = {"karar": {}, "bilgi": {}, "sayim": {}}
+    pvals: Dict[str, Optional[float]] = {}
+    # yakın-olay ('neredeyse çöl'): havuz üyesi; değeri kendisi hariç hücre sırası
+    nr = G[G["neredeyse"] == 1].copy()
+    vmap_y, vmap_s = {}, {}
+    for h_, v in P["uyeler"].items():
+        for i, a, b in zip(v["ix"], v["y0"], v["s0"]):
+            vmap_y[i], vmap_s[i] = a, b
+    nr["M2r"] = [vmap_y.get(i, np.nan) for i in nr.index]
+    nr["SRT"] = [vmap_s.get(i, np.nan) for i in nr.index]
+    nr = nr.join(P["agg"], on="hucre_ana")   # eş ortalaması (kendisi dahil; bilgi)
+    nr["pp"] = nr["pazar"] + " " + nr["periyot"]
+    # 1. yöntem olayları
+    O1 = pd.read_pickle(os.path.join(GK_DIR, "olay.pkl"))
+    O1 = O1[O1["ana"] == 1]
+    k1 = set(zip(O1["pazar"].astype(str), O1["sembol"].astype(str), O1["periyot"].astype(str), O1["e"].astype(int)))
+    X["yontem1"] = [int(k in k1) for k in zip(X["pazar"], X["sembol"], X["periyot"], X["e"].astype(int))]
+    # göz yargısı (levhadaki 48 olay hücresi)
+    Yg = GO._oku_json(GK2_YARGI)["yargi"]
+    An = GO._oku_json(GK2_LEVHA_ANAHTAR)["hucre"]
+    goz = {}
+    for hno, v in An.items():
+        if v["kol"] != "olay":
+            continue
+        m = (X["pazar"] == v["pazar"]) & (X["sembol"] == v["sembol"]) & (X["periyot"] == v["periyot"]) & (X["e"] == v["e"])
+        if m.sum() != 1:
+            raise GKHata(f"levha hücresi {hno} olay tablosunda tek satır değil")
+        goz.setdefault(Yg[hno], []).append(X.index[m][0])
+    Y["goz"] = {k: {"n": len(ix), "M2r_ort": _f(X.loc[ix, "M2r"].mean()), "SRT_ort": _f(X.loc[ix, "SRT"].mean()),
+                    "r15_ort": _f(X.loc[ix, "r15"].mean()), "r15_med": _f(X.loc[ix, "r15"].median())} for k, ix in goz.items()}
+    for pp in GK2_PP:
+        pz, per = pp.split()
+        bist = pz == "BIST"
+        A_ = X[X["pp"] == pp]
+        D = A_[A_["karar"] == 1]
+        Y["sayim"][pp] = {"olay": int(len(A_)), "alinamaz": int(A_["alinamaz"].sum()), "giris_yok_kesim": int(A_["giris_yok"].sum()),
+                          "egitimde_gorulmus": int(A_["egitimde_gorulmus"].sum()),
+                          "ana": int(A_["ana"].sum()), "ana_olculemez_ufuk": int(((A_["ana"] == 1) & A_["M2"].isna()).sum()),
+                          "ana_essiz": int(((A_["ana"] == 1) & A_["M2"].notna() & A_["M2r"].isna()).sum()),
+                          "ana_karar_n": int(len(D)), "es_sayisi_ortanca": _f(D["n_es"].median()) if len(D) else None,
+                          "essiz_getirisiz_ile_ayni": bool(((A_["ana"] == 1) & A_["M2"].notna() & (A_["essiz"] == 1)).sum() ==
+                                                           ((A_["ana"] == 1) & A_["M2"].notna() & A_["M2r"].isna()).sum())}
+        for olc, kol in (("yon", "M2r"), ("sertlik", "SRT")):
+            k = gk_karar(D[kol].to_numpy(float), D["ay"].to_numpy(), D["donem"].to_numpy(), bist, W)
+            Y["karar"][f"{pp} {olc}"] = k
+            pvals[f"{pp} {olc}"] = k["birlesik"]["p"]
+        b: Dict[str, Any] = {"mutlak": _mutlak(D) if len(D) else {}}
+        if per == "1D":
+            D60 = A_[(A_["ana"] == 1) & A_["M2r60"].notna()]
+            b["ufuk60"] = {"yon": gk_boot(D60["M2r60"].to_numpy(float), D60["ay"].to_numpy(), W),
+                           "sertlik": gk_boot(D60["SRT60"].to_numpy(float), D60["ay"].to_numpy(), W)}
+        D2 = A_[(A_["ana"] == 1) & A_["M2r_es2"].notna()]
+        b["ikinci_es"] = {"yon": gk_boot(D2["M2r_es2"].to_numpy(float), D2["ay"].to_numpy(), W),
+                          "sertlik": gk_boot(D2["SRT_es2"].to_numpy(float), D2["ay"].to_numpy(), W)}
+        b["egitimde_gorulmus"] = _alt_satir(A_[(A_["egitimde_gorulmus"] == 1) & A_["M2r"].notna()], W, bist)
+        tur = pd.cut(D["c_yer_best"], [-np.inf, 1 / 3, 2 / 3, np.inf], labels=["dip", "orta", "ust"])
+        b["tur"] = {t: _alt_satir(D[tur == t], W, bist) for t in ("dip", "orta", "ust")}
+        b["doz"] = {}
+        if len(D):
+            med = float(D["puan_max"].median())
+            b["doz"] = {"puan_ortanca": med, "alt_yari": _alt_satir(D[D["puan_max"] <= med], W, bist),
+                        "ust_yari": _alt_satir(D[D["puan_max"] > med], W, bist)}
+        N_ = nr[(nr["pp"] == pp) & nr["M2r"].notna()]
+        b["doz"]["neredeyse_col"] = _alt_satir(N_, W, bist)
+        if len(N_):
+            b["doz"]["neredeyse_puan_aralik"] = [float(N_["puan"].min()), float(N_["puan"].max())]
+        b["dusen"] = {"dusen": _alt_satir(D[D["mom60"] <= GK_E["dus60"]], W, bist),
+                      "dusmeyen": _alt_satir(D[D["mom60"] > GK_E["dus60"]], W, bist)}
+        if len(D):
+            yy = D.groupby("yil")["M2r"].mean().sort_values(ascending=False)
+            iki = list(yy.index[:2])
+            b["guclu_iki_yil_haric"] = {"yillar": [int(x) for x in iki], **_alt_satir(D[~D["yil"].isin(iki)], W, bist)}
+            hk = D.groupby("sembol")["M2r"].sum().sort_values(ascending=False)
+            b["katki20_haric"] = {"hisse_sayisi": int(hk.size), **_alt_satir(D[~D["sembol"].isin(hk.index[:20])], W, bist)}
+            b["yil_dagilim"] = {int(k): int(v) for k, v in D.groupby("yil").size().items()}
+        Y1 = P["G"].loc[P["yontem1_ix"]].join(P["res"])
+        Y1 = Y1[(Y1["pazar"] == pz) & (Y1["periyot"] == per) & Y1["M2r"].notna()]
+        b["yontem1_alt_kume"] = _alt_satir(Y1, W, bist)
+        b["yontem1_eslesme"] = {"yontem1_ana": int(((O1["pazar"].astype(str) == pz) & (O1["periyot"].astype(str) == per)).sum()),
+                                "y2_tekil_olayda_bulunan": int((A_["yontem1"] == 1).sum()),
+                                "y2_ham_olay_olarak_olculen": int(len(Y1)), "bulunamayan_toplam": P["yontem1_bulunamayan"]}
+        if bist:
+            b["fon29"] = {"haric": _alt_satir(D[D["fon29"] == 0], W, bist), "yalniz": _alt_satir(D[D["fon29"] == 1], W, bist)}
+            fp = gk_fon_pay(D.assign(son=pd.to_datetime(D["son"]).dt.strftime("%Y-%m-%d")))
+            b["fon_pay"] = {"yuksek_%5+": _alt_satir(D[fp >= GK_E["fon_esik"]], W, bist),
+                            "dusuk_<%5": _alt_satir(D[fp < GK_E["fon_esik"]], W, bist), "veri_yok": _alt_satir(D[fp.isna()], W, bist)}
+            X.loc[D.index, "fon_pay"] = fp
+        else:
+            b["kacinma"] = "UYGULANAMADI: kaçınma işaretleri (ters bölünme, geç bildirim, piyasa değeri) için hazır tablo diskte yok"
+        Y["bilgi"][pp] = b
+    Y["holm"] = gk_holm(pvals)
+    Y["p_tek_yonlu"] = pvals
+    Y["cemal"] = {"olay_es_250_k2": {pp: _pay(None) for pp in ()}}
+    Y["cemal"] = {"ileri": {pp: Y["bilgi"][pp]["mutlak"].get("k2_250") for pp in GK2_PP},
+                  "ileri_y": {pp: Y["bilgi"][pp]["mutlak"].get("y_250") for pp in GK2_PP},
+                  "geriye_bist": _y2_cemal_geriye(P)}
+    kol = ["pazar", "sembol", "periyot", "son", "bar", "ay", "donem", "puan_max", "L_best", "s_best", "e", "c_yer_best", "giris_fiyat",
+           "kapanis15", "kapanis60", "M2", "M2r", "SRT", "M2_60", "M2r60", "SRT60", "M2r_es2", "SRT_es2", "r15", "r60", "once_p10",
+           "once_m10", "ayni_mum10", "k2_250", "y_250", "n_es", "n_es60", "n_es_es2", "es_M2", "es_r15_ort", "es_r15_med", "es_r60_ort",
+           "es_r60_med"] + [f"es_{k}" for k in GK_PAY] + ["dus250", "sig60", "mom60", "q_dus", "q_sig", "q_mom", "ana", "karar", "alinamaz",
+                                                          "giris_yok", "egitimde_gorulmus", "egitim_ortak_mum", "egitim_herhangi", "essiz",
+                                                          "fon29", "fon_pay", "yontem1"]
+    S = X[[c for c in kol if c in X.columns]].copy()
+    S.insert(0, "tur", "olay")
+    S = S.rename(columns={"son": "olay_gunu", "puan_max": "puan"})
+    S["absM2_sira"] = S["SRT"]
+    S["yer_turu"] = pd.cut(S["c_yer_best"], [-np.inf, 1 / 3, 2 / 3, np.inf], labels=["dip", "orta", "ust"]).astype(str)
+    N2 = nr[["pazar", "sembol", "periyot", "son", "bar", "ay", "donem", "puan", "e", "giris_fiyat", "kapanis15", "kapanis60", "M2",
+             "M2r", "SRT", "r15", "r60"]].rename(columns={"son": "olay_gunu"})
+    N2.insert(0, "tur", "neredeyse_col")
+    pd.concat([S, N2], ignore_index=True).to_csv(GK2_SATIR, index=False)
+    Y["satir_dosyasi"] = {"yol": GK2_SATIR, "olay": int(len(S)), "neredeyse": int(len(N2))}
+    Y["sure_sn"] = round(time.time() - t0, 1)
+    _yaz2("y2_sonuc_olc.json", Y)
+    return {k: (v["etiket"], v["birlesik"]["n"], round(v["birlesik"]["ort"], 4) if v["birlesik"]["ort"] is not None else None,
+                v["birlesik"]["alt"], v["birlesik"]["ust"]) for k, v in Y["karar"].items()}
+
+
+def gk2_cmd_rapor() -> Dict[str, Any]:
+    T, Oj, Lj, Pj, Kj, Y = (_oku2(f) for f in ("y2_test.json", "y2_olay.json", "y2_levha.json", "y2_plasebo.json",
+                                               "y2_kalibrasyon.json", "y2_sonuc_olc.json"))
+    ek = {}
+    if os.path.exists(os.path.join(GK2_DIR, "rapor_ek2.json")):
+        ek = _oku2("rapor_ek2.json")
+    L: List[str] = []
+    a = L.append
+    a(f"# GÖZ ÖĞREN — KOL B, 2. YÖNTEM RAPORU ({GK_SURUM} y2)\n")
+    a("İş tanımı: GOZ_OGREN_KOL_B_EK_ON_KAYIT_2026-12-17.md (bütün maddeler) + GOZ_OGREN_KOL_B_EK2_ON_KAYIT_2026-12-17.md (D1 - D4; "
+      "commit 9bb440c, ölçümden önce). Kod: arastirma_cikti/goz_ogren/goz_ogren_kolb.py (y2_test -> y2_olay -> y2_levha -> [ana modelin "
+      "göz yargısı, commit 766c6e2] -> y2_plasebo -> y2_kalibrasyon -> y2_olc -> y2_rapor). Satır dosyası /tmp/goz_ogren/kolb2/kolb2_satir.csv.gz; "
+      "özet arastirma_cikti/goz_ogren/kolb2_ozet.json. Yalnız sayı ve ön kayıtlı etiket.\n")
+    a("## 0. Eşik, olay sayıları, kesme testi\n")
+    ku = Oj["kullanilan"]
+    a(f"- Kullanılan eşik **{ku['ad']} = {ku['esik']:.10f}** (karşılaştırmada - 1e-12): eşiğin üstündeki kör satır {ku['kor_satir']}, "
+      f"Cemal'in ✓'si {ku['tik']} ({100 * ku['tik_pay']:.1f}%; hedef %85). E3 (bilgi; kullanılmadı): {T['esik']['E3']['esik']:.10f}, "
+      f"{T['esik']['E3']['kor_satir']} kör satır, ✓ %{100 * T['esik']['E3']['tik_pay']:.1f}. Eşik seçimi: {Oj['esik_secim']}.")
+    a(f"- Kesme testi (gerçek veri): {T['kesme']['karar']} karar, E2'de bayraklı {T['kesme']['bayrakli_E2']}, E3'te bayraklı "
+      f"{T['kesme']['bayrakli_E3']}; fark **{T['kesme']['fark']}**. Diğer sınamalar: " +
+      "; ".join(f"{x['ad']}: {'GEÇTİ' if x['gecti'] else 'KALDI'}" for x in T["sinama"]))
+    a(f"- Puanlanan hisse-gün: {Oj['hisse_gun_pazar_periyot']} (her işlem günü / her hafta, 2016-01 .. 2026-08).\n")
+    a("| pazar periyot | ham olay | tekil olay | alınamaz | giriş kesim sonrası | eğitimde görülmüş (> 20 mum) | eğitimle herhangi örtüşme | ana | ufku ölçülemeyen ana | eşsiz ana | karar n | eş ortanca |")
+    a("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for pp in GK2_PP:
+        o = Oj["olay"][pp]
+        y = Y["sayim"][pp]
+        a(f"| {pp} | {o['ham_olay']} | {o['olay_tekil']} | {o['alinamaz']} | {o['giris_kesim_sonrasi']} | {o['egitimde_gorulmus']} | "
+          f"{o['egitim_herhangi_ortusme']} | {o['ana']} | {y['ana_olculemez_ufuk']} | {y['ana_essiz']} | {y['ana_karar_n']} | {_s(y['es_sayisi_ortanca'], 0)} |")
+    a("\n| pazar periyot | bas-2019 (ana / karar) | 2020-2022 | 2023-2026.08 |")
+    a("|---|---|---|---|")
+    for pp in GK2_PP:
+        o = Oj["olay"][pp]
+        a(f"| {pp} | " + " | ".join(f"{o['donem_ana'][d]} / {o['donem_ana_karar'][d]}" for d, _, _ in GK_E["donem"]) + " |")
+    a("\n(Karar n = ana olaylardan getiri ölçülebilen ve hücresinde >= 5 eş olanlar; aşama 1'deki getirisiz sayımla aynı: " +
+      ", ".join(f"{pp} {Y['sayim'][pp]['essiz_getirisiz_ile_ayni']}" for pp in GK2_PP) + ")\n")
+    a("## 1. Göz yargısı (D3; ana modelin kör levha yargısı, commit 766c6e2)\n")
+    a("- BIST olay hücrelerinde EVET + KISMEN 29 / 36 (EVET 14); ABD olay hücrelerinde 3 / 12 (EVET 1); rastgele hücrelerde EVET 1 / 12 "
+      "(ana modelin sayımı). ABD %50'nin altında: ABD sonuçları aşağıda **'TANIMIN BULDUĞU BÖLGELERDE'** başlığıyla okunur.")
+    a("- Levhadaki 48 olay hücresi, göz grubuna göre (n küçük; bilgi):\n")
+    a("| göz | n | M2r ort | sertlik ort | r15 ort | r15 ortanca |")
+    a("|---|---|---|---|---|---|")
+    for k in ("EVET", "KISMEN", "HAYIR"):
+        v = Y["goz"].get(k, {"n": 0})
+        a(f"| {k} | {v['n']} | {_s(v.get('M2r_ort'))} | {_s(v.get('SRT_ort'))} | {_s(v.get('r15_ort'))} | {_s(v.get('r15_med'))} |")
+    a(f"\n## 2. Plasebo ({Pj['tekrar']} tekrar; her karar olayı yerine aynı gün aynı hücreden olaysız rastgele hisse)\n")
+    a("| pazar periyot | n ortanca | yön: alt uç > 0 payı | yön: yanlılık | sertlik: alt uç > 0 payı | sertlik: yanlılık | cetvel |")
+    a("|---|---|---|---|---|---|---|")
+    for pp in GK2_PP:
+        v = Pj["ozet"][pp]
+        a(f"| {pp} | {_s(v['n_ortanca'], 0)} | {_s(v['yon_alt_uc_pozitif_pay'])} | {_s(v['yon_ortalama_yanlilik'], 4)} | "
+          f"{_s(v['srt_alt_uc_pozitif_pay'])} | {_s(v['srt_ortalama_yanlilik'], 4)} | {'KUSURLU: ' + '; '.join(v['cetvel_kusurlu']) if v['cetvel_kusurlu'] else 'temiz'} |")
+    a(f"\n## 3. Kalibrasyon ({Kj['tekrar']} tekrar; plasebo çekimlerine 15 mumda +%3 / +%5 gömülü; sertlik kolu ek: getirinin kendi yönünde)\n")
+    a("| gömülen | pazar periyot | yön: aralık şartı payı | yön: tam karar (ADAY) payı | sertlik: aralık şartı | sertlik: tam karar | yön gücü |")
+    a("|---|---|---|---|---|---|---|")
+    for k, oz in Kj["kaydir"].items():
+        for pp in GK2_PP:
+            v = oz[pp]
+            a(f"| {k} | {pp} | {_s(v['yon_alt_uc_pozitif_pay'])} | {_s(v['yon_karar_aday_pay'])} | {_s(v['srt_alt_uc_pozitif_pay'])} | "
+              f"{_s(v['srt_karar_aday_pay'])} | {'GÜÇSÜZ (< %80)' if v['yon_guc_yetersiz'] else 'yeterli'} |")
+    a("\n## 4. Karar satırları (8 birincil sınama; ana eş = düşüş beşliği x oynaklık üçlüsü; ölçü = eş içi sıra - 0,50)\n")
+    for baslik, pps in (("### BIST", ("BIST 1D", "BIST 1W")), ("### ABD — TANIMIN BULDUĞU BÖLGELERDE (göz: olay hücrelerinin 3 / 12'si EVET + KISMEN)", ("ABD 1D", "ABD 1W"))):
+        a(baslik + "\n")
+        a("| sınama | n | ortalama | %95 aralık (ay kümeli) | bas-2019 | 2020-2022 | 2023-2026.08 | anlamlı ters hücre | p (tek yönlü) | Holm p | etiket |")
+        a("|---|---|---|---|---|---|---|---|---|---|---|")
+        for pp in pps:
+            for olc in ("yon", "sertlik"):
+                k = f"{pp} {olc}"
+                v = Y["karar"][k]
+                B = v["birlesik"]
+                hc = [(_ar(v["hucre"][d]) if v["hucre"][d].get("n", 0) else "n 0") for d, _, _ in GK_E["donem"]]
+                a(f"| {k} | {B['n']} | {_s(B['ort'], 4)} | [{_s(B['alt'], 4)}; {_s(B['ust'], 4)}] | {hc[0]} | {hc[1]} | {hc[2]} | "
+                  f"{', '.join(v['ters_hucre']) or '-'} | {_s(B['p'], 4)} | {_s(Y['holm'].get(k), 4)} | **{v['etiket']}** ({v['neden']}) |")
+        a("")
+    a("Dönemsel ayrılık (bilgi; n >= 30 hücreler, en yüksek - en düşük, z): " +
+      "; ".join(f"{k}: {v['donemsel']['yuksek']} - {v['donemsel']['dusuk']}, z {v['donemsel']['z']:.2f}" for k, v in Y["karar"].items() if v.get("donemsel")) + "\n")
+    a("## 5. Zorunlu ayrı satırlar (bilgi)\n")
+    a("Her satır: n; yön [%95 aralık] (kuralın etiketi); sertlik [aralık] (etiket); mutlak paylar olay / eş.\n")
+    for pp in GK2_PP:
+        b = Y["bilgi"][pp]
+        a(f"### {pp}{' — TANIMIN BULDUĞU BÖLGELERDE' if pp.startswith('ABD') else ''}\n")
+        a(f"- Mutlak (karar olayları): {_mutlak_md(b.get('mutlak', {}))}")
+        if "ufuk60" in b:
+            a(f"- 60 mum ufku (bilgi): yön {_ar(b['ufuk60']['yon'])}; sertlik {_ar(b['ufuk60']['sertlik'])}")
+        a(f"- İkinci eş (60 mum momentum beşliği x oynaklık üçlüsü): yön {_ar(b['ikinci_es']['yon'])}; sertlik {_ar(b['ikinci_es']['sertlik'])}")
+        a(f"- 1. yöntem olaylarıyla eşleşme: {b['yontem1_eslesme']}")
+        if "yil_dagilim" in b:
+            a(f"- Yıl dağılımı (karar): {b['yil_dagilim']}")
+        a("\n| alt küme | n | yön | sertlik | mutlak (olay / eş) |")
+        a("|---|---|---|---|---|")
+        a(_alt_md("eğitimde görülmüş (ana sonuçtan çıkarıldı)", b.get("egitimde_gorulmus", {})))
+        a(_alt_md("1. yöntemin olayları (alt küme; D4)", b.get("yontem1_alt_kume", {})))
+        for t in ("dip", "orta", "ust"):
+            a(_alt_md(f"TÜR {t}", b["tur"].get(t, {})))
+        dz = b.get("doz", {})
+        if "alt_yari" in dz:
+            a(_alt_md(f"DOZ alt yarı (puan <= {dz['puan_ortanca']:.6f})", dz["alt_yari"]))
+            a(_alt_md("DOZ üst yarı", dz["ust_yari"]))
+        a(_alt_md(f"DOZ neredeyse çöl (E'nin hemen altı; puan {[round(x, 6) for x in dz.get('neredeyse_puan_aralik', [])]})", dz.get("neredeyse_col", {})))
+        a(_alt_md("düşen (son 60 mumda -%20 ve altı)", b["dusen"]["dusen"]))
+        a(_alt_md("düşmeyen", b["dusen"]["dusmeyen"]))
+        if "guclu_iki_yil_haric" in b:
+            a(_alt_md(f"en güçlü iki yıl ({b['guclu_iki_yil_haric']['yillar']}) çıkınca", b["guclu_iki_yil_haric"]))
+            a(_alt_md(f"en çok katkı veren 20 hisse çıkınca (hisse {b['katki20_haric']['hisse_sayisi']})", b["katki20_haric"]))
+        if "fon29" in b:
+            a(_alt_md("BIST fon hisseleri (29 ad) çıkarılınca", b["fon29"]["haric"]))
+            a(_alt_md("yalnız 29 fon hissesi", b["fon29"]["yalniz"]))
+            for kk, vv in b["fon_pay"].items():
+                a(_alt_md(f"K25 fon payı {kk} (olay gününde bilinen son rapor)", vv))
+        if "kacinma" in b:
+            a(f"| kaçınma kapısı | - | {b['kacinma']} | - | - |")
+        a("")
+    a("## 6. Cemal'in sorusu (D4)\n")
+    c = Y["cemal"]
+    a("İleriye: karar olaylarında 250 günde +%100 gören pay (olay / eş; n) ve -%50 gören pay:\n")
+    a("| pazar periyot | +%100 olay / eş (n) | -%50 olay / eş (n) |")
+    a("|---|---|---|")
+    for pp in GK2_PP:
+        a(f"| {pp} | {_pay(c['ileri'].get(pp))} | {_pay(c['ileri_y'].get(pp))} |")
+    g = c["geriye_bist"]
+    a(f"\nGeriye (BIST hisse-yılı, 2017 - 2025; yılın ilk işlem günü açılışından sonraki 250 günlük mumda en yüksek >= 2 x açılış = "
+      f"'+%100 yapmış'; olay = tekil olay, karar günü o ilk günden önceki 60 günlük mumda): hisse-yıl {g['hisse_yil']}, +%100 yapmış {g['k2_hisse_yil']}.\n")
+    a("| olay türü | +%100 yapmışların öncesinde olay (sayı / pay) | yapmamışların öncesinde olay (sayı / pay) |")
+    a("|---|---|---|")
+    for k, ad_ in (("o1d", "günlük olay"), ("o1w", "haftalık olay"), ("oher", "günlük ya da haftalık")):
+        v = g[k]
+        a(f"| {ad_} | {v['k2_icinde_olay_onceden']} / {_s(v['k2_pay'])} | {v['k2_olmayan_icinde']} / {_s(v['k2_olmayan_pay'])} |")
+    a("\n## 7. Sınırlar\n")
+    a("- Yalnız bugün yaşayan hisseler (batanlar yok; sonuç yukarı yanlı okunur); ABD 1.411, BIST 581 hisse.")
+    a("- Eşik Cemal'in kör etiketlerinin OOF puanından (E2: 87 kör satır); makinenin eğitim etiketleri bu dönemlerden.")
+    a("- Kesik: 31.08.2026; ufku bu tarihi aşan olay o ufukta ölçülmez.")
+    a("- Fiyatlar düzeltilmiş seri (V_BIST / V_ABD); satır dosyasındaki 'giris_fiyat', 'kapanis15', 'kapanis60' bu serinin ham değerleridir.\n")
+    for bas_, key in (("KONTROL LİSTESİ", "kontrol"), ("HATA", "hata"), ("SAPMA", "sapma")):
+        a(f"## {bas_}\n")
+        for x in ek.get(key, []):
+            a(f"- {x}")
+        a("")
+    with open(GK2_RAPOR, "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+    oz = {"surum": GK_SURUM + " y2", "esik": Oj["kullanilan"], "esik_E3": T["esik"]["E3"], "esik_secim": Oj["esik_secim"],
+          "olay": Oj["olay"], "test": {k: T[k] for k in ("gecti", "kesme", "sinama")}, "levha": Lj, "goz": Y["goz"],
+          "plasebo": Pj["ozet"], "kalibrasyon": Kj["kaydir"], "sayim": Y["sayim"],
+          "karar": {k: {"etiket": v["etiket"], "neden": v["neden"], "birlesik": v["birlesik"], "hucre": v["hucre"],
+                        "ters_hucre": v["ters_hucre"], "donemsel": v["donemsel"]} for k, v in Y["karar"].items()},
+          "holm": Y["holm"], "p": Y["p_tek_yonlu"], "bilgi": Y["bilgi"], "cemal": Y["cemal"]}
+    with open(GK2_OZET, "w", encoding="utf-8") as f:
+        json.dump(oz, f, ensure_ascii=False, indent=1, default=str)
+    return {"rapor": GK2_RAPOR, "ozet": GK2_OZET}
+
+
 def _cakisma_kapisi() -> None:
     g = globals()
     if g.get("__name__") == "__main__":
@@ -1988,7 +2631,9 @@ _GK_MODUL_ISARETI = GK_SURUM
 
 GK_KOMUT = {"test": gk_cmd_test, "olay": gk_cmd_olay, "plasebo": gk_cmd_plasebo, "kalibrasyon": gk_cmd_kalibrasyon,
             "olc": gk_cmd_olc, "rapor": gk_cmd_rapor,
-            "y2_test": gk2_cmd_test, "y2_olay": gk2_cmd_olay, "y2_levha": gk2_cmd_levha}
+            "y2_test": gk2_cmd_test, "y2_olay": gk2_cmd_olay, "y2_levha": gk2_cmd_levha,
+            "y2_plasebo": gk2_cmd_plasebo, "y2_kalibrasyon": gk2_cmd_kalibrasyon, "y2_olc": gk2_cmd_olc,
+            "y2_rapor": gk2_cmd_rapor}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in GK_KOMUT:
