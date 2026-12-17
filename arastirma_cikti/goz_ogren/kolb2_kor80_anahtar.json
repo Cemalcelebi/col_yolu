@@ -1,0 +1,486 @@
+{
+ "tohum": 20261218,
+ "nufus": 7539,
+ "satirlar": [
+  {
+   "no": 1,
+   "sembol": "IEYHO",
+   "olay_gunu": "2023-06-05",
+   "L": 20
+  },
+  {
+   "no": 2,
+   "sembol": "KRDMD",
+   "olay_gunu": "2025-12-08",
+   "L": 20
+  },
+  {
+   "no": 3,
+   "sembol": "MRGYO",
+   "olay_gunu": "2023-05-23",
+   "L": 26
+  },
+  {
+   "no": 4,
+   "sembol": "MANAS",
+   "olay_gunu": "2023-06-22",
+   "L": 26
+  },
+  {
+   "no": 5,
+   "sembol": "GARFA",
+   "olay_gunu": "2020-08-13",
+   "L": 44
+  },
+  {
+   "no": 6,
+   "sembol": "LYDHO",
+   "olay_gunu": "2023-06-19",
+   "L": 44
+  },
+  {
+   "no": 7,
+   "sembol": "BIZIM",
+   "olay_gunu": "2024-07-08",
+   "L": 20
+  },
+  {
+   "no": 8,
+   "sembol": "ALBRK",
+   "olay_gunu": "2019-09-04",
+   "L": 44
+  },
+  {
+   "no": 9,
+   "sembol": "VAKFN",
+   "olay_gunu": "2018-02-01",
+   "L": 44
+  },
+  {
+   "no": 10,
+   "sembol": "NIBAS",
+   "olay_gunu": "2018-07-30",
+   "L": 44
+  },
+  {
+   "no": 11,
+   "sembol": "AYCES",
+   "olay_gunu": "2022-08-03",
+   "L": 26
+  },
+  {
+   "no": 12,
+   "sembol": "HDFGS",
+   "olay_gunu": "2019-07-29",
+   "L": 44
+  },
+  {
+   "no": 13,
+   "sembol": "YYLGD",
+   "olay_gunu": "2024-11-28",
+   "L": 44
+  },
+  {
+   "no": 14,
+   "sembol": "EUYO",
+   "olay_gunu": "2024-02-02",
+   "L": 44
+  },
+  {
+   "no": 15,
+   "sembol": "RUBNS",
+   "olay_gunu": "2025-07-10",
+   "L": 20
+  },
+  {
+   "no": 16,
+   "sembol": "SNGYO",
+   "olay_gunu": "2022-12-14",
+   "L": 20
+  },
+  {
+   "no": 17,
+   "sembol": "ORGE",
+   "olay_gunu": "2016-04-15",
+   "L": 20
+  },
+  {
+   "no": 18,
+   "sembol": "TURGG",
+   "olay_gunu": "2022-10-13",
+   "L": 20
+  },
+  {
+   "no": 19,
+   "sembol": "NUHCM",
+   "olay_gunu": "2017-05-09",
+   "L": 20
+  },
+  {
+   "no": 20,
+   "sembol": "AVOD",
+   "olay_gunu": "2019-11-18",
+   "L": 44
+  },
+  {
+   "no": 21,
+   "sembol": "QNBTR",
+   "olay_gunu": "2016-07-27",
+   "L": 44
+  },
+  {
+   "no": 22,
+   "sembol": "FMIZP",
+   "olay_gunu": "2019-07-09",
+   "L": 44
+  },
+  {
+   "no": 23,
+   "sembol": "KENT",
+   "olay_gunu": "2025-12-16",
+   "L": 20
+  },
+  {
+   "no": 24,
+   "sembol": "YESIL",
+   "olay_gunu": "2026-04-28",
+   "L": 26
+  },
+  {
+   "no": 25,
+   "sembol": "BRKO",
+   "olay_gunu": "2024-02-26",
+   "L": 44
+  },
+  {
+   "no": 26,
+   "sembol": "PAMEL",
+   "olay_gunu": "2026-04-06",
+   "L": 26
+  },
+  {
+   "no": 27,
+   "sembol": "PETUN",
+   "olay_gunu": "2020-12-30",
+   "L": 20
+  },
+  {
+   "no": 28,
+   "sembol": "DOCO",
+   "olay_gunu": "2023-10-26",
+   "L": 44
+  },
+  {
+   "no": 29,
+   "sembol": "MNDRS",
+   "olay_gunu": "2018-03-28",
+   "L": 20
+  },
+  {
+   "no": 30,
+   "sembol": "EPLAS",
+   "olay_gunu": "2026-01-16",
+   "L": 20
+  },
+  {
+   "no": 31,
+   "sembol": "TSPOR",
+   "olay_gunu": "2025-01-06",
+   "L": 44
+  },
+  {
+   "no": 32,
+   "sembol": "MERIT",
+   "olay_gunu": "2021-08-09",
+   "L": 26
+  },
+  {
+   "no": 33,
+   "sembol": "BRKO",
+   "olay_gunu": "2025-09-12",
+   "L": 44
+  },
+  {
+   "no": 34,
+   "sembol": "SANEL",
+   "olay_gunu": "2017-05-25",
+   "L": 20
+  },
+  {
+   "no": 35,
+   "sembol": "RODRG",
+   "olay_gunu": "2016-04-28",
+   "L": 20
+  },
+  {
+   "no": 36,
+   "sembol": "TMPOL",
+   "olay_gunu": "2016-05-18",
+   "L": 26
+  },
+  {
+   "no": 37,
+   "sembol": "HDFGS",
+   "olay_gunu": "2023-08-04",
+   "L": 44
+  },
+  {
+   "no": 38,
+   "sembol": "ALTNY",
+   "olay_gunu": "2025-07-17",
+   "L": 44
+  },
+  {
+   "no": 39,
+   "sembol": "OBASE",
+   "olay_gunu": "2025-07-30",
+   "L": 20
+  },
+  {
+   "no": 40,
+   "sembol": "CATES",
+   "olay_gunu": "2024-11-15",
+   "L": 20
+  },
+  {
+   "no": 41,
+   "sembol": "KONYA",
+   "olay_gunu": "2023-06-16",
+   "L": 44
+  },
+  {
+   "no": 42,
+   "sembol": "KRGYO",
+   "olay_gunu": "2024-05-16",
+   "L": 44
+  },
+  {
+   "no": 43,
+   "sembol": "KRDMB",
+   "olay_gunu": "2023-07-26",
+   "L": 44
+  },
+  {
+   "no": 44,
+   "sembol": "BASCM",
+   "olay_gunu": "2024-10-11",
+   "L": 20
+  },
+  {
+   "no": 45,
+   "sembol": "BESLR",
+   "olay_gunu": "2021-08-24",
+   "L": 26
+  },
+  {
+   "no": 46,
+   "sembol": "AKENR",
+   "olay_gunu": "2024-11-13",
+   "L": 20
+  },
+  {
+   "no": 47,
+   "sembol": "MANAS",
+   "olay_gunu": "2022-07-13",
+   "L": 20
+  },
+  {
+   "no": 48,
+   "sembol": "EKIZ",
+   "olay_gunu": "2021-04-28",
+   "L": 20
+  },
+  {
+   "no": 49,
+   "sembol": "ATEKS",
+   "olay_gunu": "2018-07-31",
+   "L": 44
+  },
+  {
+   "no": 50,
+   "sembol": "MANAS",
+   "olay_gunu": "2025-07-08",
+   "L": 20
+  },
+  {
+   "no": 51,
+   "sembol": "KAPLM",
+   "olay_gunu": "2024-03-06",
+   "L": 44
+  },
+  {
+   "no": 52,
+   "sembol": "MAALT",
+   "olay_gunu": "2016-03-07",
+   "L": 20
+  },
+  {
+   "no": 53,
+   "sembol": "VKGYO",
+   "olay_gunu": "2019-07-01",
+   "L": 26
+  },
+  {
+   "no": 54,
+   "sembol": "ZEDUR",
+   "olay_gunu": "2017-04-07",
+   "L": 44
+  },
+  {
+   "no": 55,
+   "sembol": "RTALB",
+   "olay_gunu": "2021-03-29",
+   "L": 26
+  },
+  {
+   "no": 56,
+   "sembol": "EUYO",
+   "olay_gunu": "2021-11-19",
+   "L": 44
+  },
+  {
+   "no": 57,
+   "sembol": "HUNER",
+   "olay_gunu": "2026-05-07",
+   "L": 44
+  },
+  {
+   "no": 58,
+   "sembol": "ICBCT",
+   "olay_gunu": "2019-07-05",
+   "L": 44
+  },
+  {
+   "no": 59,
+   "sembol": "TRCAS",
+   "olay_gunu": "2021-12-07",
+   "L": 44
+  },
+  {
+   "no": 60,
+   "sembol": "SELVA",
+   "olay_gunu": "2025-03-18",
+   "L": 26
+  },
+  {
+   "no": 61,
+   "sembol": "AGYO",
+   "olay_gunu": "2024-11-01",
+   "L": 20
+  },
+  {
+   "no": 62,
+   "sembol": "MNDRS",
+   "olay_gunu": "2026-05-12",
+   "L": 26
+  },
+  {
+   "no": 63,
+   "sembol": "VBTYZ",
+   "olay_gunu": "2025-07-09",
+   "L": 44
+  },
+  {
+   "no": 64,
+   "sembol": "RNPOL",
+   "olay_gunu": "2025-01-15",
+   "L": 44
+  },
+  {
+   "no": 65,
+   "sembol": "CONSE",
+   "olay_gunu": "2026-01-15",
+   "L": 20
+  },
+  {
+   "no": 66,
+   "sembol": "TKNSA",
+   "olay_gunu": "2023-06-05",
+   "L": 20
+  },
+  {
+   "no": 67,
+   "sembol": "IDGYO",
+   "olay_gunu": "2024-08-01",
+   "L": 20
+  },
+  {
+   "no": 68,
+   "sembol": "BESLR",
+   "olay_gunu": "2018-11-19",
+   "L": 44
+  },
+  {
+   "no": 69,
+   "sembol": "ULAS",
+   "olay_gunu": "2026-02-04",
+   "L": 26
+  },
+  {
+   "no": 70,
+   "sembol": "KGYO",
+   "olay_gunu": "2019-11-12",
+   "L": 20
+  },
+  {
+   "no": 71,
+   "sembol": "LIDFA",
+   "olay_gunu": "2017-02-21",
+   "L": 44
+  },
+  {
+   "no": 72,
+   "sembol": "ATSYH",
+   "olay_gunu": "2023-04-07",
+   "L": 20
+  },
+  {
+   "no": 73,
+   "sembol": "MMCAS",
+   "olay_gunu": "2022-03-23",
+   "L": 20
+  },
+  {
+   "no": 74,
+   "sembol": "PSDTC",
+   "olay_gunu": "2019-07-05",
+   "L": 20
+  },
+  {
+   "no": 75,
+   "sembol": "MAGEN",
+   "olay_gunu": "2024-03-29",
+   "L": 44
+  },
+  {
+   "no": 76,
+   "sembol": "PAPIL",
+   "olay_gunu": "2025-12-01",
+   "L": 44
+  },
+  {
+   "no": 77,
+   "sembol": "PKENT",
+   "olay_gunu": "2024-11-01",
+   "L": 44
+  },
+  {
+   "no": 78,
+   "sembol": "EUHOL",
+   "olay_gunu": "2022-10-17",
+   "L": 20
+  },
+  {
+   "no": 79,
+   "sembol": "TOASO",
+   "olay_gunu": "2025-07-29",
+   "L": 44
+  },
+  {
+   "no": 80,
+   "sembol": "TRILC",
+   "olay_gunu": "2026-03-31",
+   "L": 20
+  }
+ ]
+}
