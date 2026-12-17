@@ -606,9 +606,12 @@ def go_uzunluklar() -> Dict[str, List[int]]:
     return out
 
 
-def go_cmd_aday() -> Dict[str, Any]:
+def go_cmd_aday(P: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """P = None: tur 1 davranışı (değişmedi). P (tur 2+): 'model', 'dir', 'hisse_haric' (set), 'bolge_haric' (dict),
+    'uzunluk' (dict), 'kilitli_esik' (bölge günlük mumlarında O = H = L = C payı bu eşiği aşarsa aday değil); çıktıya 'ham' (karar değeri) eklenir."""
     t0 = time.time()
-    with open(os.path.join(GO_TMP, "model.pkl"), "rb") as f:
+    CD = P["dir"] if P else GO_TMP
+    with open(P["model"] if P else os.path.join(GO_TMP, "model.pkl"), "rb") as f:
         MP = pickle.load(f)
     M, ad = MP["model"], MP["ozellik"]
     if ad != go_ozellik_adlari():
@@ -619,7 +622,11 @@ def go_cmd_aday() -> Dict[str, Any]:
     for _, t in T.iterrows():
         ilk = pd.Timestamp(t["ilk"]) if isinstance(t["ilk"], str) and t["ilk"] else pd.Timestamp(t["son"]) - pd.Timedelta(days=120)
         tohum_bolge.setdefault((t["pazar"], t["sembol"]), []).append((ilk, pd.Timestamp(t["son"])))
-    UZ = go_uzunluklar()
+    if P:
+        tohum_hisse |= set(P["hisse_haric"])
+        for k_, v_ in P["bolge_haric"].items():
+            tohum_bolge.setdefault(k_, []).extend(v_)
+    UZ = P["uzunluk"] if P else go_uzunluklar()
     _LOG.info("aday pencere uzunlukları: %s", UZ)
     bas, son = pd.Timestamp(GO_E["aday_bas"]), pd.Timestamp(GO_E["aday_son"])
     kayit, say = [], {}
@@ -640,6 +647,9 @@ def go_cmd_aday() -> Dict[str, Any]:
                 continue
             gun = d.index
             gb = np.cumsum(go_bosluk_bayrak(d))
+            if P:
+                duz = ((d["Open"] == d["High"]) & (d["High"] == d["Low"]) & (d["Low"] == d["Close"])).to_numpy(np.int64)
+                duz_c = np.r_[0, np.cumsum(duz)]
             gidx = pd.DatetimeIndex(gun)
             for per in ("1D", "1W"):
                 A = go_hazirla(d, per)
@@ -682,6 +692,12 @@ def go_cmd_aday() -> Dict[str, Any]:
                         if any(not (bsn < x0 or bs > x1) for x0, x1 in tohum_bolge.get((pazar, sym), [])):
                             sayac(f"{pazar} {per}: tohum bölgesiyle örtüşme (hariç)")
                             continue
+                        if P:
+                            j0 = int(gidx.searchsorted(bs, side="left"))
+                            j1 = int(gidx.searchsorted(bsn, side="right"))
+                            if j1 > j0 and (duz_c[j1] - duz_c[j0]) / (j1 - j0) > P["kilitli_esik"]:
+                                sayac(f"{pazar} {per}: kilitli / tek fiyatlı mum > %20 (hariç)")
+                                continue
                         try:
                             f = go_ozellik(A, s, e)
                         except GOHata:
@@ -693,11 +709,17 @@ def go_cmd_aday() -> Dict[str, Any]:
                         sayac(f"{pazar} {per}: pencere")
                 if X_e:
                     p = M.predict_proba(np.asarray(X_e, float))[:, 1]
-                    for m_, pp in zip(meta, p):
-                        kayit.append(m_ + (float(pp),))
+                    if P:
+                        hm = M.decision_function(np.asarray(X_e, float))
+                        for m_, pp, hh in zip(meta, p, hm):
+                            kayit.append(m_ + (float(pp), float(hh)))
+                    else:
+                        for m_, pp in zip(meta, p):
+                            kayit.append(m_ + (float(pp),))
         _LOG.info("aday %s bitti (%d kayıt, %.0f sn)", pazar, len(kayit), time.time() - t0)
-    K = pd.DataFrame(kayit, columns=["pazar", "sembol", "periyot", "s", "e", "L", "ilk", "son", "boy_med", "gov_med", "puan"])
-    K.to_csv(os.path.join(GO_TMP, "aday_tum.csv.gz"), index=False)
+    K = pd.DataFrame(kayit, columns=["pazar", "sembol", "periyot", "s", "e", "L", "ilk", "son", "boy_med", "gov_med", "puan"]
+                     + (["ham"] if P else []))
+    K.to_csv(os.path.join(CD, "aday_tum.csv.gz"), index=False)
     # tekilleştirme: aynı hissede (iki periyot birlikte) tarih aralığı örtüşen pencerelerden en yüksek puanlı tek pencere
     K = K.sort_values("puan", ascending=False, kind="mergesort").reset_index(drop=True)
     tut = np.zeros(len(K), bool)
@@ -710,13 +732,13 @@ def go_cmd_aday() -> Dict[str, Any]:
             lst.append((ilk[i], sn[i]))
             tut[i] = True
     U = K[tut].reset_index(drop=True)
-    U.to_csv(os.path.join(GO_TMP, "aday_tekil.csv.gz"), index=False)
+    U.to_csv(os.path.join(CD, "aday_tekil.csv.gz"), index=False)
     sonuc = {"uzunluklar": UZ, "sayac": say, "pencere_tum": int(len(K)), "tekil": int(len(U)),
              "tekil_pazar_periyot": U.groupby(["pazar", "periyot"]).size().to_dict(),
              "puan_dagilim_tekil": {str(q): round(float(U["puan"].quantile(q)), 3) for q in (0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99)},
              "tekil_hisse": int(U[["pazar", "sembol"]].drop_duplicates().shape[0]), "sure_sn": round(time.time() - t0, 1)}
     sonuc["tekil_pazar_periyot"] = {f"{k[0]} {k[1]}": int(v) for k, v in sonuc["tekil_pazar_periyot"].items()}
-    _yaz_json(os.path.join(GO_TMP, "sonuc_aday.json"), sonuc)
+    _yaz_json(os.path.join(CD, "sonuc_aday.json"), sonuc)
     return sonuc
 
 
@@ -960,6 +982,368 @@ _GO_MODUL_ISARETI = GO_SURUM
 
 GO_KOMUT = {"test": go_cmd_test, "ozellik": go_cmd_ozellik, "egit": go_cmd_egit, "aday": go_cmd_aday, "tur1": go_cmd_tur1,
             "rapor": go_rapor}
+
+# ============================================================ 9) TUR 2 (Cemal'in tur 1 işaretleri eğitime girer)
+GO_T2_DIR = os.path.join(GO_TMP, "tur2")
+GO_T2_ISARET = os.path.join(GO_KOK, "cemal_tur1_isaret_2026-12-17.json")
+GO_T2_PDF = os.path.join(GO_KOK, "GOZ_OGREN_TUR2_2026-12-17.pdf")
+GO_T2_ANAHTAR = os.path.join(GO_KOK, "goz_ogren_tur2_anahtar.json")
+GO_T2_RAPOR = os.path.join(GO_KOK, "GOZ_OGREN_TUR2_RAPOR.md")
+GO_T2_E: Dict[str, Any] = {"tur": {"emin": 40, "kararsiz": 30, "rastgele": 10}, "ay_pazar_max": 4, "kilitli_esik": 0.20}
+
+
+def go_kaynak_seti(k: Any) -> str:
+    """Tohumun kaynak SETİ: ilk kaynak dosyası; kucuk_mum_ornekler.json'da '#set' adıyla birlikte."""
+    if not isinstance(k, str) or not k:
+        return "bilinmiyor"
+    ilk = k.split(";")[0]
+    dosya, _, parca = ilk.partition("#")
+    ad = os.path.basename(dosya)
+    if ad == "kucuk_mum_ornekler.json":
+        ad += "#" + parca.split("/")[0]
+    return ad
+
+
+def _duz_pay(d: pd.DataFrame, bas: str, son: str) -> float:
+    w = d.loc[pd.Timestamp(bas):pd.Timestamp(son)]
+    if w.empty:
+        return np.nan
+    return float(((w["Open"] == w["High"]) & (w["High"] == w["Low"]) & (w["Low"] == w["Close"])).mean())
+
+
+def _cv_oof_gen(X: np.ndarray, y: np.ndarray, grup: np.ndarray, yap) -> np.ndarray:
+    from sklearn.model_selection import StratifiedGroupKFold
+    oof = np.full(len(y), np.nan)
+    kf = StratifiedGroupKFold(n_splits=GO_E["cv_kat"], shuffle=True, random_state=GO_E["tohum"])
+    for tr, te in kf.split(X, y, grup):
+        oof[te] = yap().fit(X[tr], y[tr]).predict_proba(X[te])[:, 1]
+    return oof
+
+
+def go_t2_egitim_seti(veri: Dict[str, Dict[str, pd.DataFrame]]) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    ad = go_ozellik_adlari()
+    T = pd.read_csv(GO_TOHUM, dtype={"ilk": str, "son": str})
+    Ft = pd.read_csv(os.path.join(GO_TMP, "tohum_ozellik.csv"))
+    Ft = Ft.merge(T[["kimlik", "kaynak"]], on="kimlik", how="left")
+    Ft["kaynak_seti"] = Ft["kaynak"].map(go_kaynak_seti)
+    Ft["tur1_eski_puan"] = np.nan
+    isr = _oku_json(GO_T2_ISARET)["isaret"]
+    K = _oku_json(GO_ANAHTAR)["sayfa"]
+    if set(isr) != set(K):
+        raise GOHata(f"işaret sayfaları anahtarla aynı değil ({len(isr)} / {len(K)})")
+    U1 = pd.read_csv(os.path.join(GO_TMP, "aday_tekil.csv.gz"))
+    with open(os.path.join(GO_TMP, "model.pkl"), "rb") as f:
+        M0 = pickle.load(f)["model"]
+    satir, fark_puan = [], []
+    for sy, k in K.items():
+        if isr[sy] not in ("✓", "✗"):
+            raise GOHata(f"tur1 sayfa {sy}: işaret okunamadı ({isr[sy]})")
+        r = U1[(U1["pazar"] == k["pazar"]) & (U1["sembol"] == k["sembol"]) & (U1["periyot"] == k["periyot"]) &
+               (U1["ilk"] == k["ilk"]) & (U1["son"] == k["son"])]
+        if len(r) != 1:
+            raise GOHata(f"tur1 sayfa {sy}: aday tablosunda {len(r)} satır")
+        r = r.iloc[0]
+        A = go_hazirla(veri[k["pazar"]][k["sembol"]], k["periyot"])
+        f = go_ozellik(A, int(r["s"]), int(r["e"]))
+        p_yeni = float(M0.predict_proba(np.array([[f[c] for c in ad]]))[0, 1])
+        fark_puan.append(abs(p_yeni - float(r["puan"])))
+        f.update({"kimlik": f"TUR1_s{int(sy):02d}", "pazar": k["pazar"], "sembol": k["sembol"], "periyot": k["periyot"],
+                  "etiket": int(isr[sy] == "✓"), "kor": 1, "uzunluk_kaynagi": "tur1", "uzunluk_varsayilan": 0,
+                  "s_tarih": k["ilk"], "e_tarih": k["son"], "kaynak": "tur1", "kaynak_seti": "tur1", "kol": k["kol"],
+                  "tur1_eski_puan": float(r["puan"])})
+        satir.append(f)
+    F = pd.concat([Ft, pd.DataFrame(satir)], ignore_index=True)
+    F["kilitli_pay"] = [_duz_pay(veri[p_][s_], a_, b_) for p_, s_, a_, b_ in zip(F["pazar"], F["sembol"], F["s_tarih"], F["e_tarih"])]
+    F["kilitli"] = (F["kilitli_pay"] > GO_T2_E["kilitli_esik"]).astype(int)
+    T1 = F[F["kaynak_seti"] == "tur1"]
+    y1, p1 = T1["etiket"].to_numpy(int), T1["tur1_eski_puan"].to_numpy(float)
+    ust = (T1["kol"] == "ust").to_numpy()
+    ileri = {"n": int(len(T1)), "n_isaret": {"✓": int(y1.sum()), "✗": int(len(y1) - y1.sum())},
+             "auc_80": _auc(y1, p1), "auc_ust": _auc(y1[ust], p1[ust]), "n_ust": int(ust.sum()),
+             "auc_diger": _auc(y1[~ust], p1[~ust]), "n_diger": int((~ust).sum()),
+             "kol_isaret": {k_: {"n": int(len(g)), "✓": int(g["etiket"].sum())} for k_, g in T1.groupby("kol")},
+             "pazar_periyot_isaret": {f"{a_} {b_}": {"n": int(len(g)), "✓": int(g["etiket"].sum())} for (a_, b_), g in T1.groupby(["pazar", "periyot"])},
+             "puan_yeniden_hesap_max_fark": float(max(fark_puan)),
+             "kilitli_tur1": int(T1["kilitli"].sum())}
+    return F, ileri
+
+
+def go_t2_egit(F: pd.DataFrame) -> Dict[str, Any]:
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from sklearn.inspection import permutation_importance
+    from sklearn.model_selection import StratifiedGroupKFold
+    ad = go_ozellik_adlari()
+    X, y = F[ad].to_numpy(float), F["etiket"].to_numpy(int)
+    grup = (F["pazar"] + "/" + F["sembol"]).to_numpy()
+    T = GO_E["tohum"]
+    kor = F["kor"].fillna(-1).astype(int).to_numpy() == 1
+    oof = _cv_oof(X, y, grup, T)
+    F = F.copy()
+    F["oof"] = oof
+    R: Dict[str, Any] = {"n": int(len(y)), "n_olumlu": int(y.sum()), "n_grup": int(len(set(grup))), "n_kor": int(kor.sum()),
+                         "auc_hepsi": _auc(y, oof), "auc_kor": _auc(y[kor], oof[kor]), "auc_kor_degil": _auc(y[~kor], oof[~kor]),
+                         "auc_tur1_satirlari_cv": _auc(y[F["kaynak_seti"].to_numpy() == "tur1"], oof[F["kaynak_seti"].to_numpy() == "tur1"])}
+    kir = []
+    for (p_, per), g in F.groupby(["pazar", "periyot"]):
+        gk = g[g["kor"].fillna(-1).astype(int) == 1]
+        kir.append({"pazar": p_, "periyot": per, "n": len(g), "olumlu": int(g["etiket"].sum()),
+                    "auc": _auc(g["etiket"].to_numpy(), g["oof"].to_numpy()), "n_kor": len(gk),
+                    "auc_kor": _auc(gk["etiket"].to_numpy(), gk["oof"].to_numpy()) if len(gk) else None})
+    R["kirilim"] = kir
+    rng = np.random.default_rng(T)
+    R["plasebo"] = []
+    for i in range(GO_E["plasebo_n"]):
+        yk = rng.permutation(y)
+        o = _cv_oof(X, yk, grup, T + i + 1)
+        R["plasebo"].append({"auc_hepsi": _auc(yk, o), "auc_kor": _auc(yk[kor], o[kor])})
+    tb = {}
+    for nm, c in (("yalniz_uzunluk", "e_uzunluk"), ("yalniz_mum_boyu", "a_boy_med")):
+        o = _cv_oof(F[[c]].to_numpy(float), y, grup, T)
+        tb[nm] = {"ozellik": c, "auc_hepsi": _auc(y, o), "auc_kor": _auc(y[kor], o[kor])}
+    kod = pd.Categorical(F["kaynak_seti"]).codes.reshape(-1, 1).astype(float)
+    o = _cv_oof_gen(kod, y, grup, lambda: HistGradientBoostingClassifier(random_state=T, categorical_features=[0], max_iter=100))
+    tb["yalniz_kaynak"] = {"ozellik": "kaynak_seti", "auc_hepsi": _auc(y, o), "auc_kor": _auc(y[kor], o[kor])}
+    R["taban"] = tb
+    ki, top_n, top_a = [], 0, 0.0
+    for k_, g in F.groupby("kaynak_seti"):
+        a_ = _auc(g["etiket"].to_numpy(), g["oof"].to_numpy())
+        ki.append({"kaynak_seti": k_, "n": int(len(g)), "olumlu": int(g["etiket"].sum()), "auc": a_})
+        if a_ is not None:
+            top_n += len(g)
+            top_a += a_ * len(g)
+    R["kaynak_ici"] = {"agirlikli_auc": round(top_a / top_n, 3) if top_n else None, "n_kapsanan": int(top_n), "set": ki}
+    kf = StratifiedGroupKFold(n_splits=GO_E["cv_kat"], shuffle=True, random_state=T)
+    imp = np.zeros(len(ad))
+    for tr, te in kf.split(X, y, grup):
+        m = _model(T).fit(X[tr], y[tr])
+        imp += permutation_importance(m, X[te], y[te], scoring="roc_auc", n_repeats=GO_E["perm_tekrar"], random_state=T).importances_mean / GO_E["cv_kat"]
+    R["onem15"] = [{"ozellik": ad[i], "auc_dusus": round(float(imp[i]), 4)} for i in np.argsort(-imp)[:15]]
+    aile: Dict[str, float] = {}
+    for i, c in enumerate(ad):
+        aile[c.split("_")[0]] = aile.get(c.split("_")[0], 0.0) + float(imp[i])
+    R["onem_aile"] = {k_: round(v, 4) for k_, v in sorted(aile.items())}
+    M = _model(T).fit(X, y)
+    with open(os.path.join(GO_T2_DIR, "model.pkl"), "wb") as f:
+        pickle.dump({"model": M, "ozellik": ad, "surum": GO_SURUM + " tur2"}, f)
+    R["sentetik"] = go_sentetik_puan(M, ad)
+    F[["kimlik", "pazar", "sembol", "periyot", "etiket", "kor", "kaynak_seti", "kilitli", "oof"]].to_csv(
+        os.path.join(GO_T2_DIR, "egitim_oof.csv"), index=False)
+    return R
+
+
+def go_t2_uzunluk(F: pd.DataFrame) -> Tuple[Dict[str, List[int]], Dict[str, Any]]:
+    G = F[F["uzunluk_varsayilan"] == 0]
+    out, bilgi = {}, {}
+    for per in ("1D", "1W"):
+        u = G.loc[G["periyot"] == per, "e_uzunluk"].to_numpy(float)
+        q = {k: int(round(np.percentile(u, k))) for k in (25, 50, 75, 90)}
+        sec = [q[50], q[75], q[90]] if (per == "1W" and q[25] == q[50]) else [q[25], q[50], q[75]]
+        out[per] = sorted(set(sec))
+        bilgi[per] = {"yuzdelik": q, "secilen": out[per], "n": int(len(u))}
+    return out, bilgi
+
+
+def go_t2_sec(U: pd.DataFrame, w_pay: float) -> pd.DataFrame:
+    rng = np.random.default_rng(GO_E["tohum"] + 2)
+    kullan: Dict[Tuple[str, str], int] = {}
+    hucre: Dict[Tuple[str, str], int] = {}
+    secili: List[int] = []
+    U = U.copy()
+    U["kararsizlik"] = U["ham"].abs()
+    U["ay"] = U["son"].str.slice(0, 7)
+
+    def al(kol: str, n_kol: int, sirala, hucre_max: Optional[int] = None) -> None:
+        for (pz, per), n in _paylar(n_kol, w_pay).items():
+            havuz = sirala(U[(U["pazar"] == pz) & (U["periyot"] == per) & (~U.index.isin(secili))])
+            k = 0
+            for i, r in havuz.iterrows():
+                if k >= n:
+                    break
+                if kullan.get((pz, r["sembol"]), 0) >= GO_E["ayni_hisse_max"]:
+                    continue
+                if hucre_max is not None and hucre.get((pz, r["ay"]), 0) >= hucre_max:
+                    continue
+                kullan[(pz, r["sembol"])] = kullan.get((pz, r["sembol"]), 0) + 1
+                if hucre_max is not None:
+                    hucre[(pz, r["ay"])] = hucre.get((pz, r["ay"]), 0) + 1
+                secili.append(i)
+                U.loc[i, "kol"] = kol
+                k += 1
+            if k < n:
+                raise GOHata(f"tur2: {kol} {pz} {per} için yeterli aday yok ({k}/{n})")
+
+    E = GO_T2_E["tur"]
+    al("emin", E["emin"], lambda h: h.sort_values("ham", ascending=False, kind="mergesort"), GO_T2_E["ay_pazar_max"])
+    al("kararsiz", E["kararsiz"], lambda h: h.sort_values("kararsizlik", ascending=True, kind="mergesort"))
+    al("rastgele", E["rastgele"], lambda h: h.iloc[rng.permutation(len(h))])
+    S = U.loc[secili].copy()
+    S = S.iloc[np.random.default_rng(GO_E["tohum"] + 3).permutation(len(S))].reset_index(drop=True)
+    S["sayfa"] = np.arange(1, len(S) + 1)
+    return S
+
+
+def go_t2_cizimler(S: pd.DataFrame, veri: Dict[str, Dict[str, pd.DataFrame]]) -> List[str]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+    from PIL import Image
+    seri = {}
+    for _, r in S.iterrows():
+        k = (r["pazar"], r["sembol"], r["periyot"])
+        if k not in seri:
+            seri[k] = go_hazirla(veri[r["pazar"]][r["sembol"]], r["periyot"])
+        if str(pd.Timestamp(seri[k]["son_gun"][int(r["e"])]).date()) != r["son"]:
+            raise GOHata(f"tur2: sayfa {r['sayfa']} uç tarihi tutmuyor")
+    with PdfPages(GO_T2_PDF) as pdf:
+        fig = plt.figure(figsize=(7.5, 13.3))
+        fig.text(0.5, 0.62, "GÖZ ÖĞREN · TUR 2", ha="center", fontsize=26, fontweight="bold")
+        fig.text(0.5, 0.52, "✓ = çöl, ✗ = değil; işaret turuncu kutu içindir;\nbaşka bir yeri beğenirsen daire içine al",
+                 ha="center", fontsize=15, linespacing=1.6)
+        pdf.savefig(fig)
+        plt.close(fig)
+        for _, r in S.iterrows():
+            A = seri[(r["pazar"], r["sembol"], r["periyot"])]
+            fig = go_ciz(plt, A, int(r["s"]), int(r["e"]), r["periyot"], f"Sayfa {int(r['sayfa'])} · {GO_ADLAR[r['periyot']]}",
+                         f"bölge mumu (ortanca): boy %{100 * r['boy_med']:.1f} · gövde %{100 * r['gov_med']:.1f}", (7.5, 13.3))
+            pdf.savefig(fig)
+            plt.close(fig)
+    levha = []
+    hucre = os.path.join(GO_T2_DIR, "_hucre.png")
+    W, Hh = 2000, 2500
+    cw, ch = W // 4, Hh // 5
+    for li in range(4):
+        lv = Image.new("RGB", (W, Hh), "white")
+        for j in range(20):
+            r = S.iloc[li * 20 + j]
+            A = seri[(r["pazar"], r["sembol"], r["periyot"])]
+            fig = go_ciz(plt, A, int(r["s"]), int(r["e"]), r["periyot"], f"{int(r['sayfa'])} · {GO_ADLAR[r['periyot']]}",
+                         f"boy %{100 * r['boy_med']:.1f} · gövde %{100 * r['gov_med']:.1f}", (5.0, 5.0), onay=False)
+            fig.savefig(hucre, dpi=100)
+            plt.close(fig)
+            lv.paste(Image.open(hucre).convert("RGB").resize((cw - 6, ch - 6)), ((j % 4) * cw + 3, (j // 4) * ch + 3))
+        yol = os.path.join(GO_KOK, f"goz_ogren_tur2_levha_{li + 1}.png")
+        lv.save(yol)
+        levha.append(os.path.relpath(yol, GO_REPO))
+    return levha
+
+
+def go_cmd_tur2() -> Dict[str, Any]:
+    t0 = time.time()
+    os.makedirs(GO_T2_DIR, exist_ok=True)
+    veri = {p: go_veri_yukle(p) for p in GO_PAZAR_DOSYA}
+    R: Dict[str, Any] = {}
+    R["test"] = go_cmd_test()
+    F, R["ileri"] = go_t2_egitim_seti(veri)
+    if R["ileri"]["puan_yeniden_hesap_max_fark"] > 1e-9:
+        raise GOHata(f"tur1 puanı yeniden hesapta tutmuyor ({R['ileri']['puan_yeniden_hesap_max_fark']})")
+    F.to_csv(os.path.join(GO_T2_DIR, "egitim_ozellik.csv"), index=False)
+    R["egitim_kilitli"] = {f"etiket {k}": int(v) for k, v in F.groupby("etiket")["kilitli"].sum().items()}
+    R["kesme"] = go_kesme_testi(veri)
+    if R["kesme"]["fark"] != 0:
+        raise GOHata("kesme testi farkı var")
+    R["egit"] = go_t2_egit(F)
+    _yaz_json(os.path.join(GO_T2_DIR, "sonuc_egit.json"), R)
+    UZ, R["uzunluk"] = go_t2_uzunluk(F)
+    hisse = set(zip(F["pazar"], F["sembol"]))
+    bolge: Dict[Tuple[str, str], List[Tuple[pd.Timestamp, pd.Timestamp]]] = {}
+    for _, r in F[F["kaynak_seti"] == "tur1"].iterrows():
+        bolge.setdefault((r["pazar"], r["sembol"]), []).append((pd.Timestamp(r["s_tarih"]), pd.Timestamp(r["e_tarih"])))
+    del veri
+    R["aday"] = go_cmd_aday({"model": os.path.join(GO_T2_DIR, "model.pkl"), "dir": GO_T2_DIR, "hisse_haric": hisse,
+                             "bolge_haric": bolge, "uzunluk": UZ, "kilitli_esik": GO_T2_E["kilitli_esik"]})
+    U = pd.read_csv(os.path.join(GO_T2_DIR, "aday_tekil.csv.gz"))
+    if set(zip(U["pazar"], U["sembol"])) & hisse:
+        raise GOHata("tur2: aday havuzunda eğitim hissesi var")
+    w_pay = float((F["periyot"] == "1W").mean())
+    S = go_t2_sec(U, w_pay)
+    veri = {p: go_veri_yukle(p) for p in GO_PAZAR_DOSYA}
+    levha = go_t2_cizimler(S, veri)
+    _yaz_json(GO_T2_ANAHTAR, {"surum": GO_SURUM + " tur2", "pdf": os.path.relpath(GO_T2_PDF, GO_REPO),
+                              "not": "anahtar: Cemal'in işaretleri commit edilmeden kol bilgisiyle sonuç okunmaz",
+                              "sayfa": {str(int(r["sayfa"])): {"sembol": r["sembol"], "pazar": r["pazar"], "periyot": r["periyot"],
+                                                               "ilk": r["ilk"], "son": r["son"], "uzunluk": int(r["L"]), "kol": r["kol"],
+                                                               "puan": round(float(r["puan"]), 6), "ham": round(float(r["ham"]), 4),
+                                                               "kacinma_notu": "bilgi yok (Kol A'da aranmadı)" if r["pazar"] == "ABD" else None}
+                                        for _, r in S.iterrows()}})
+    S["ay"] = S["son"].str.slice(0, 7)
+    R["tur2"] = {"sayfa": int(len(S)), "w_pay_egitim": round(w_pay, 3),
+                 "kol_pazar_periyot": {f"{a} {b} {c}": int(v) for (a, b, c), v in S.groupby(["kol", "pazar", "periyot"]).size().items()},
+                 "en_cok_ayni_hisse": int(S.groupby(["pazar", "sembol"]).size().max()),
+                 "emin_en_cok_ay_pazar": int(S[S["kol"] == "emin"].groupby(["pazar", "ay"]).size().max()),
+                 "emin_ay_pazar_hucre": int(S[S["kol"] == "emin"].groupby(["pazar", "ay"]).ngroups),
+                 "puan_kol": {k: [round(float(g["puan"].min()), 4), round(float(g["puan"].max()), 4)] for k, g in S.groupby("kol")},
+                 "ham_kol": {k: [round(float(g["ham"].min()), 3), round(float(g["ham"].max()), 3)] for k, g in S.groupby("kol")},
+                 "levha": levha}
+    R["sure_sn"] = round(time.time() - t0, 1)
+    _yaz_json(os.path.join(GO_T2_DIR, "sonuc_tur2.json"), R)
+    go_t2_rapor()
+    return {"ileri": R["ileri"], "auc": R["egit"]["auc_hepsi"]}
+
+
+def go_t2_rapor() -> None:
+    R = _oku_json(os.path.join(GO_T2_DIR, "sonuc_tur2.json"))
+    i, g, a, t, k = R["ileri"], R["egit"], R["aday"], R["tur2"], R["kesme"]
+    L = [f"# GÖZ ÖĞREN — Kol A, TUR 2 raporu ({GO_SURUM} tur2)", "",
+         "Yalnız sayılar. Etiket = Cemal'in ✓ / ✗ (tohum + tur 1, 80 kör sayfa); sonrası / getiri hiçbir aşamada hesaplanmadı.",
+         "Kod: arastirma_cikti/goz_ogren/goz_ogren.py tur2. Ara dosyalar /tmp/goz_ogren/tur2 (repoya girmez).", "",
+         "## 1. Tur 1 işaretleri ve İLERİYE DÖNÜK TUTMA (tur 1'den önceki model; yeniden eğitim yok)", "",
+         f"- Cemal tur 1: ✓ {i['n_isaret']['✓']}, ✗ {i['n_isaret']['✗']} (80 kör sayfa)", "",
+         "| kol | n | ✓ |", "|---|---|---|"] + [f"| {k_} | {v['n']} | {v['✓']} |" for k_, v in i["kol_isaret"].items()]
+    L += ["", "| pazar periyot | n | ✓ |", "|---|---|---|"] + [f"| {k_} | {v['n']} | {v['✓']} |" for k_, v in i["pazar_periyot_isaret"].items()]
+    L += ["", "| eski model puanı ile Cemal'in işareti | n | AUC |", "|---|---|---|",
+          f"| bütün 80 sayfa | {i['n']} | **{i['auc_80']}** |", f"| yalnız 'ust' kolu içinde | {i['n_ust']} | **{i['auc_ust']}** |",
+          f"| yalnız rastgele + kararsız + alt | {i['n_diger']} | **{i['auc_diger']}** |", "",
+          f"- Denetim: 80 sayfanın özellikleri ham fiyattan yeniden hesaplandı, eski model puanı en çok {i['puan_yeniden_hesap_max_fark']:.2e} farkla tuttu.",
+          f"- Tur 1 sayfalarından kilitli / tek fiyatlı mum payı > %20 olan: {i['kilitli_tur1']}", "",
+          "## 2. Kesme testi", "", f"- {k['karar']} karar; fark **{k['fark']}**", "",
+          "## 3. Yeniden eğitim (tohum + tur 1; hisseye göre gruplanmış 5 kat CV)", "",
+          f"- n {g['n']} (✓ {g['n_olumlu']}), hisse {g['n_grup']}, kör {g['n_kor']}; eğitim satırlarında kilitli işaretli (atılmadı): {R['egitim_kilitli']}", "",
+          "| ölçü | AUC |", "|---|---|", f"| bütün satırlar | {g['auc_hepsi']} |", f"| yalnız kör | {g['auc_kor']} |",
+          f"| kör olmayan + boş | {g['auc_kor_degil']} |", f"| yalnız tur 1 satırları (CV içinde) | {g['auc_tur1_satirlari_cv']} |"]
+    L += [f"| plasebo {j} (hepsi / kör) | {p['auc_hepsi']} / {p['auc_kor']} |" for j, p in enumerate(g["plasebo"], 1)]
+    L += [f"| taban: {k_} (hepsi / kör) | {v['auc_hepsi']} / {v['auc_kor']} |" for k_, v in g["taban"].items()]
+    L += [f"| kaynak içi AUC (örnek ağırlıklı; iki sınıflı setler, n {g['kaynak_ici']['n_kapsanan']}) | {g['kaynak_ici']['agirlikli_auc']} |", "",
+          "| pazar | periyot | n | ✓ | AUC | n kör | AUC kör |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {r['pazar']} | {r['periyot']} | {r['n']} | {r['olumlu']} | {r['auc']} | {r['n_kor']} | {r['auc_kor']} |" for r in g["kirilim"]]
+    L += ["", "| kaynak seti | n | ✓ | AUC (set içi) |", "|---|---|---|---|"]
+    L += [f"| {r['kaynak_seti']} | {r['n']} | {r['olumlu']} | {r['auc'] if r['auc'] is not None else '-'} |" for r in g["kaynak_ici"]["set"]]
+    L += ["", "| en etkili 15 özellik | AUC düşüşü |", "|---|---|"] + [f"| {r['ozellik']} | {r['auc_dusus']} |" for r in g["onem15"]]
+    L += ["", "| aile | toplam |", "|---|---|"] + [f"| {k_} | {v} |" for k_, v in g["onem_aile"].items()]
+    sn = g["sentetik"]
+    L += ["", f"Yapay seri: düz şerit {sn['duz_serit_ortanca']}, rastgele yürüyüş {sn['rastgele_yuruyus_ortanca']}; beklenti {'TUTTU' if sn['beklenti_tuttu'] else 'TUTMADI'}", "",
+          "## 4. Aday üretimi", "",
+          "| periyot | 25 / 50 / 75 / 90. yüzdelik | seçilen uzunluk | n |", "|---|---|---|---|"]
+    L += [f"| {p_} | {v['yuzdelik']} | {v['secilen']} | {v['n']} |" for p_, v in R["uzunluk"].items()]
+    L += ["", f"- Puanlanan pencere {a['pencere_tum']}; tekil {a['tekil']} ({a['tekil_hisse']} hisse)", "", "| sayaç | n |", "|---|---|"]
+    L += [f"| {k_} | {v} |" for k_, v in sorted(a["sayac"].items())]
+    kil = sum(v for k_, v in a["sayac"].items() if "kilitli" in k_)
+    L += ["", f"- Kilitli / tek fiyatlı mum süzgeciyle elenen pencere: **{kil}**", "", "| tekil | n |", "|---|---|"]
+    L += [f"| {k_} | {v} |" for k_, v in a["tekil_pazar_periyot"].items()]
+    L += ["", "Puan dağılımı: " + ", ".join(f"{k_}: {v}" for k_, v in a["puan_dagilim_tekil"].items()), "",
+          "## 5. Tur 2", "", f"- {t['sayfa']} sayfa; eğitim setindeki haftalık payı {t['w_pay_egitim']}; aynı hisse en çok {t['en_cok_ayni_hisse']}; 'emin' kolu {t['emin_ay_pazar_hucre']} ay-pazar hücresine dağıldı, hücre başına en çok {t['emin_en_cok_ay_pazar']}", "",
+          "| kol | pazar | periyot | n |", "|---|---|---|---|"]
+    L += [f"| {k_.split()[0]} | {k_.split()[1]} | {k_.split()[2]} | {v} |" for k_, v in t["kol_pazar_periyot"].items()]
+    L += ["", "| kol | puan aralığı | karar değeri (ham) aralığı |", "|---|---|---|"]
+    L += [f"| {k_} | {v[0]} .. {v[1]} | {t['ham_kol'][k_][0]} .. {t['ham_kol'][k_][1]} |" for k_, v in t["puan_kol"].items()]
+    L += ["", f"- PDF {os.path.relpath(GO_T2_PDF, GO_REPO)}; anahtar {os.path.relpath(GO_T2_ANAHTAR, GO_REPO)}; levhalar {', '.join(t['levha'])}",
+          "- Kararsız kol: model karar değerinin (ham log-odds) mutlak değeri en küçük olanlar (sürekli; yuvarlama yok).", "",
+          "## KONTROL LİSTESİ", "",
+          f"- Geleceğe bakma yok: özellik işlevi değişmedi (diziler [:e+1] ile kesilir); kesme testi {k['karar']} kararda fark {k['fark']}; kilitli mum payı yalnız bölge mumlarından (karar gününe kadar); grafikler karar mumunda biter; seçimde sonrası / getiri yok.",
+          "- Kontrol grubu: tur 2'de 10 rastgele pencere (aynı tekil havuz, aynı pazar / periyot payı); plasebo 3; üç taban model (uzunluk, mum boyu, kaynak seti); kaynak içi AUC.",
+          "- Tekilleştirme: aynı hissede tarih aralığı örtüşen pencerelerden en yüksek puanlı tek pencere; tohum + tur 1 hisseleri adaydan tamamen hariç (havuzda eğitim hissesi yok: denetlendi); aynı hisse en çok 2; 'emin' kolunda ay-pazar hücresi en çok 4.",
+          "- Gruplu CV (grup = pazar/sembol); ileriye dönük AUC, tur 1 işaretleri gelmeden eğitilmiş modelin kayıtlı puanıyla.",
+          f"- tur1 komutu yeniden koşuldu: anahtar {R.get('tur1_ayni', 'denetim bekliyor')}.",
+          "- Defter dosyaları, CLAUDE.md, .claude/ değiştirilmedi; commit / push yok.", "", "## HATA", ""]
+    hy = os.path.join(GO_T2_DIR, "hata.json")
+    h = _oku_json(hy) if os.path.exists(hy) else []
+    L += [f"- {x}" for x in h] if h else ["- (yok)"]
+    with open(GO_T2_RAPOR, "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+    _LOG.info("tur2 raporu yazıldı: %s", GO_T2_RAPOR)
+
+
+GO_KOMUT.update({"tur2": go_cmd_tur2, "tur2_rapor": go_t2_rapor})
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in GO_KOMUT:
