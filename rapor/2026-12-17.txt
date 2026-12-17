@@ -1,16 +1,12 @@
-COL GUNLUK RAPOR — 2026-12-17 02:14 (TR)
+COL GUNLUK RAPOR — 2026-12-17 23:45 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
 Onbellek: sarildi (586 hisse)
-Veri: 586 hisse | son bar 2026-12-16
-Ozet: aday 13 | pozisyon 5 | kapanan 21 | sure 66 sn
-UYARI: bugunun bari yok (son bar 2026-12-16). Yahoo gecikmis olabilir.
+Veri: 587 hisse | son bar 2026-12-17
+Ozet: aday 13 | pozisyon 5 | kapanan 21 | sure 31 sn
 ============================================================
 
-== 2026-12-16  CDS 0.84 -> 1.5x
+== 2026-12-17  CDS 0.84 -> 1.5x
 aday 13 | poz 5 | kapanan 21
-
-AL  (hisse  pozisyon%  borc  doji  fitil  dar)
-  ANGEN  %nan  0.84 OZ-  1  0.161  0.138  serbest
 
 TUT  (hisse  kar%  durum  tabana%)
   KNFRT   +14%  115g  taban -44%  stop=maliyet
