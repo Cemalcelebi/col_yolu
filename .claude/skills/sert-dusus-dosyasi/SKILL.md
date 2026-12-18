@@ -9,6 +9,16 @@ Kural tarihi: 18 Aralık 2026. Cemal'in sözü (birebir): "bir Amerikan hissesi 
 
 CLAUDE.md'deki bütün kurallar yürürlüktedir (dürüstlük, öneri dili yok, kaçınma kapısı, sermaye yapısı kontrolü, web araştırması standardı). Çelişkide en son tarihli Cemal kuralı geçerlidir.
 
+## STRATEJİ: ÇÖL VAR DEYİP ATLANMAZ (Cemal, 18 Aralık 2026: "bütün bunlar oluşturacağımız bir strateji olmalı; main'de olsun; ileride çöl var deyip atlamayacağız, bunlar göz önünde bulundurulmalı")
+Bir ABD adı ancak şu sıradan geçince Cemal'in önüne "bakılacak" diye gelir; sıra atlanmaz:
+1. ÇÖL: makine + göz (beş işaret). Çöl tek başına yön vermez (ölçüldü).
+2. KAÇINMA KAPISI: ters bölünme, geç bildirim, 50 M$ altı piyasa değeri; sermaye yapısı.
+3. NE BOZULDU: düşüşün tarihi ve nedeni; piyasa mı şirket mi (sayıyla, adım 1b).
+4. DÜZELDİ Mİ: aynı ölçü son bilançoda; güçlü dönüş nedeni var mı. Temel verisinin tarihi ve satış yönü denetlenir.
+5. DÖNÜŞ BAŞLADI MI: fiyat 50 günlük ortalamanın üstünde ve tutunuyor; dirençler (200 günlük, haftalık) yazılır.
+6. CEMAL'İN GÖZÜ: grafik ✓ / ✗. Karar ve boyut Cemal'in.
+Sonuç sınıfı DÜZELDİ / ERKEN / SÜRÜYOR. Tez ölçülmedi: her sınıfın adları ileri izlenir.
+
 ## 0. Bu skill ne değildir
 - ÖLÇÜLMÜŞ İZ DEĞİLDİR. "Bozulan şey düzelmiş hisse döner" Cemal'in tezidir; sonrası ölçülmedi. Her çıktıda bir satırla yazılır.
 - Eldeki ölçümler (bilgi): çöl görüntüsü tek başına yön vermiyor (Kol B, B4); temeli kötü olmayıp yarıya inen çöllerin %57'sinde yolda tek günlük sert düşüş vardı ve yarısı bilanço günüydü (18 Aralık).
