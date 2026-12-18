@@ -1,0 +1,65 @@
+---
+name: sert-dusus-dosyasi
+description: SERT DÜŞÜŞ DOSYASI (ABD) - sert ve keskin düşmüş bir Amerikan hissesinde "ne bozuldu, düzeldi mi, dönüşü taşıyacak güçlü bir neden var mı" sorusunu birincil kaynaktan yanıtlar ve adı DÜZELDİ / ERKEN / SÜRÜYOR diye sınıflar. Cemal bir ABD hissesinin grafiğini gönderip "neden düştü", "temel sıkıntısı ne", "düzelen bir şey var mı", "bunu incele", "çukurdan çıkar mı" dediğinde; çöl / zemin / küçük mum taramasından çıkan her ABD adı Cemal'e gitmeden önce; "çöl + dönüş" listesi hazırlanırken MUTLAKA bu skill'i kullan. Öneri ya da yön ölçümü DEĞİLDİR; dosya bilgisidir.
+---
+
+# Sert düşüş dosyası (ABD)
+
+Kural tarihi: 18 Aralık 2026. Cemal'in sözü (birebir): "bir Amerikan hissesi düşüş yaşadıysa ters giden bir şey var, yoksa piyasa gereği bu denli sert düşüş olmaz. Piyasa gereği uzun aşağı düşüş yaptırır, belki çok az da olsa, ama bu denli sert keskin olmaz; bu varsa bir yerde temel tarafı bozulmuş, kötü giden haber var. Bu haberin çok güçlü dönüşü olmalı: hani şu öğrenci alımı gösterimi yanlışlığı gibi bir şey olmalı, ya da çok büyük yatırım ve yatırım kâra geçmeli, büyümeli, ya da çok büyük bir ilaç geliştirme veya malzeme geliştirme varsa o hisse döner; yoksa [dönmez]. Amerika hisseleri BIST gibi spekülatif [değil]; az, küçük şirketler [öyle]; onları zaten sen tanırsın."
+
+CLAUDE.md'deki bütün kurallar yürürlüktedir (dürüstlük, öneri dili yok, kaçınma kapısı, sermaye yapısı kontrolü, web araştırması standardı). Çelişkide en son tarihli Cemal kuralı geçerlidir.
+
+## 0. Bu skill ne değildir
+- ÖLÇÜLMÜŞ İZ DEĞİLDİR. "Bozulan şey düzelmiş hisse döner" Cemal'in tezidir; sonrası ölçülmedi. Her çıktıda bir satırla yazılır.
+- Eldeki ölçümler (bilgi): çöl görüntüsü tek başına yön vermiyor (Kol B, B4); temeli kötü olmayıp yarıya inen çöllerin %57'sinde yolda tek günlük sert düşüş vardı ve yarısı bilanço günüydü (18 Aralık).
+- Cemal'in sözündeki "bu denli sert" sayı değildir; eşik koda sabit yazılmaz (14 Aralık kuralı).
+
+## 1. Cemal'in kuralı (dört madde)
+1. ABD'de sert, keskin düşüşün arkasında bozulan bir şey vardır (temel / haber). Piyasa tek başına bu sertlikte düşürmez; yavaş ve uzun düşürür.
+2. Hisse ancak GÜÇLÜ bir dönüş nedeni varsa döner. Üç tür:
+   - (a) bozulan şeyin kendisi düzelmiş ya da yanlış anlaşılmış çıkmış (örnek: LINC, yeni öğrenci sayısı);
+   - (b) çok büyük yatırım yapılmış ve yatırım kâra / büyümeye dönmüş;
+   - (c) çok büyük bir ürün geliştirme (ilaç, malzeme) sonuç vermiş.
+3. Bunlardan biri yoksa grafik ne kadar düzleşirse düzleşsin ad "düzelmedi"dir.
+4. İstisna: küçük, spekülatif şirketler haberden bağımsız oynar; ana model bunları ayrıca işaretler (kaçınma kapısı + piyasa değeri + işlem değeri).
+
+## 2. Adımlar (her ad için, sırayla)
+1. DÜŞÜŞÜ SAYIYA DÖK (fiyat verisinden; ekrandan değil): tepe tarihi ve fiyatı, bugünkü fiyat, tepeden yüzde; yoldaki tek günlük sert düşüş günleri (tarih + yüzde). Veri yoksa haberdeki tarih ve yüzde kullanılır, "fiyat verisiyle doğrulanmadı" yazılır.
+2. HER DARBENİN NEDENİ: her sert düşüş günü için o günün haberi; önce SEC belgesi (8-K, bülten), sonra haber. Haberin tarihi düşüşten önce mi sonra mı bakılır. Tek kaynaklı bilgi "tek kaynak" diye işaretlenir.
+3. BOZULAN ÖLÇÜYÜ ADLANDIR: tek cümle, tek ölçü (ör. "yeni öğrenci artışı %19,5'ten %1'e indi"; "satış çeyrekten çeyreğe geriledi"; "yıldız notu 4,0'dan 3,5'e indi"). Ad konamıyorsa "düşüş nedeni bulunamadı" yazılır; ad ERKEN'den iyi sınıflanamaz.
+4. DÜZELDİ Mİ: aynı ölçünün SON bilançodaki değeri (SEC bülteninden). Üç sonuç: düzeldi / sürüyor / henüz veri yok. Şirketin kendi gelecek beklentisi (hedef) ayrıca yazılır: şirket "kötü çeyrek geliyor" diyorsa bu "sürüyor"dur.
+5. GÜÇLÜ DÖNÜŞ NEDENİ: bölüm 1'deki (a) / (b) / (c)'den hangisi var; yoksa "yok" yazılır. Yönetimin "geçici" sözü neden sayılmaz.
+6. HÂLÂ AÇIK OLANLAR: dava, soruşturma, hedef indirimi, içeriden satış (Form 4), mali tabloların yeniden düzenlenmesi, denetçi değişikliği.
+7. SERMAYE YAPISI + KAÇINMA KAPISI: işletme sürekliliği uyarısı, değişken fiyatlı tahvil, raf / ATM, pay artışı; K1 ters bölünme (500 gün), K2 geç bildirim (250 gün), K3 piyasa değeri 50 M$ altı. Kodla bakılamadıysa "kodla bakılmadı, haberde görülmedi" yazılır.
+8. İKİ TEMEL DENETİMİ (hata defterinden):
+   - temel etiketi hangi çeyreğin verisiyle; karar gününden 100 günden eskiyse "eski veri" (ALHC hatası, 18 Aralık);
+   - satış büyüyor mu: nakit üretip satışı çift haneli düşen şirket "temeli sağlam" sayılmaz (SMPL, 18 Aralık).
+9. GRAFİK (Cemal'in gözüyle aynı dilde): fiyat 50 günlük ortalamanın üstünde mi ve ortalama dönmüş mü; 200 günlük (ve haftalıkta 200 haftalık) ortalamaya göre yeri; rafın dibi; üst Bollinger bandı. Cemal dönüş başlamadan çöle girmez ("sabreden değilim").
+10. SIRADAKİ SINAV: bozulan ölçünün yeniden açıklanacağı tarih (bilanço, karar, üye sayısı).
+
+## 3. Sınıf (tek sözcük)
+- DÜZELDİ: bozulan ölçü son bilançoda düzelmiş VE güçlü dönüş nedeni adlandırılmış. Açık kalanlar yanında yazılır.
+- ERKEN: şirket sağlam ama bozulan ölçünün yanıtı henüz gelmemiş, ya da fiyat dirençlerin altında.
+- SÜRÜYOR: bozulan ölçü düzelmemiş ya da şirket kötüleşme bekliyor. Listeye girmez; tabloda nedeniyle kalır.
+Sınıf alım-satım çağrısı değildir. Cemal'e koşullu çerçeve verilir: hangi kapanış "dönüş başladı", hangi kapanış "raf bozuldu" sayılır; karar Cemal'in.
+
+## 4. Çıktı (Cemal mobilde; kısa)
+- İlk satır hüküm: ne bozuldu, düzeldi mi.
+- Tablo: tarih / ne oldu / hisse yüzde.
+- Düzelen, hâlâ açık olan, grafikle bağı, sıradaki sınav tarihi.
+- Birden çok adda yan yana tablo: bozulan şey / düzeldi mi / grafikte dönüş.
+- "Yön izi değil, dosya bilgisi" satırı; hedefe katkı; Cemal'den tek şey.
+
+## 5. Örnekler (18 Aralık 2026; tek kaynak arastirma_cikti/goz_ogren/canli_2026-12-16/)
+| Ad | Bozulan şey | Son bilanço | Sınıf |
+|---|---|---|---|
+| LINC | Yeni öğrenci artışı %19,5 -> %1 (10 Ağustos, -%25) + dava | %14,2'ye döndü, gelir hedefi yükseldi | DÜZELDİ (Cemal ✓); dava açık |
+| MRCY | Sipariş var, kâr ve nakit yetişmiyor (Ağustos) | Zarardan kâra, hedef yükseldi; nakit doğrulanmadı | ERKEN / yakın |
+| RSI | Gelir ve kullanıcı çeyrekten çeyreğe geriledi | Yanıt Şubat'ta; kârlı, borçsuz | ERKEN (Cemal: SMA50 direnci) |
+| ALHC | Muhasebe iddiası, sağlık gideri, yıldız 3,5, hedef indirimi | Zarara döndü | SÜRÜYOR (Cemal ✗) |
+| SMPL | Satış her çeyrek düşüyor (Atkins raf kaybı) | Şirket %13 - 17 düşüş bekliyor | SÜRÜYOR (Cemal ✗) |
+| AAON | Neden net bulunamadı; 1Ç ve 2Ç tabloları yeniden düzenlendi | Satış rekor | ERKEN; kırmızı bayrak |
+
+## 6. Kayıt
+- Her dosya turu IK_GOREV'e bir satır; Cemal'in ✓ / ✗'i json olarak ilgili klasöre; DÜZELDİ sınıfındaki adlar ileri izlemeye (60 ve 250 mum; yanında ERKEN ve SÜRÜYOR adları: tezin kendi karnesi).
+- Limit: Cemal limitinin az olduğunu söylediyse dosya yalnız Cemal'in grafikten seçtiği adlar için açılır.
