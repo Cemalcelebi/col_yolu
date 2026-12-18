@@ -1,0 +1,27 @@
+{
+ "sembol_toplam": 1410,
+ "karar_gunu_mumu_olan": 1392,
+ "250_mum_ve_ustu": 1392,
+ "islem_degeri_1M_ve_ustu": 1387,
+ "devralma_cikan": 20,
+ "evren_disi_cikan": 0,
+ "pd_yok_cikan": 155,
+ "pd_50M_alti_cikan": 29,
+ "evren": 1183,
+ "dusmus": 876,
+ "sinif_B": 500,
+ "sinif_ARA": 301,
+ "sinif_A": 75,
+ "temel_SAGLAM": 482,
+ "COL": 90,
+ "DONUS": 124,
+ "A_LISTESI": 1,
+ "A_COL_DONUS": 1,
+ "A_yalniz_DONUS": 0,
+ "A_yalniz_COL": 0,
+ "A_ve_SAGLAM": 40,
+ "levha_secim": "liste tam",
+ "levhalar": [
+  "ayolu_lv1.png"
+ ]
+}
