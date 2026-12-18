@@ -1,26 +1,31 @@
-COL GUNLUK RAPOR — 2026-12-17 23:45 (TR)
+COL GUNLUK RAPOR — 2026-12-18 23:46 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
-Onbellek: sarildi (586 hisse)
-Veri: 587 hisse | son bar 2026-12-17
-Ozet: aday 13 | pozisyon 5 | kapanan 21 | sure 31 sn
+Onbellek: hazir (587 hisse)
+Veri: 587 hisse | son bar 2026-12-18
+Ozet: aday 12 | pozisyon 4 | kapanan 23 | sure 47 sn
 ============================================================
 
-== 2026-12-17  CDS 0.84 -> 1.5x
-aday 13 | poz 5 | kapanan 21
+== 2026-12-18  CDS 0.84 -> 1.5x
+aday 12 | poz 4 | kapanan 23
+
+AL  (hisse  pozisyon%  borc  doji  fitil  dar)
+  EFOR   %nan  0.84 OZ-  1  0.095  0.141  serbest
+
+SAT  (hisse  kar%  endeks%)
+  KNFRT  +0%  3.2  maliyet
+  ANGEN  +0%  ?  maliyet
 
 TUT  (hisse  kar%  durum  tabana%)
-  KNFRT   +14%  115g  taban -44%  stop=maliyet
-  POLHO   +13%  116g  taban -43%
-  HKTM     +3%  104g  taban -32%
-  ANGEN    +0%  120g  taban -27%
-  ALCAR    -2%  119g  taban -22%
+  POLHO    +5%  113g  taban -38%  stop=maliyet
+  HKTM     +3%  101g  taban -33%
+  EFOR     +0%  120g  taban -38%
+  ALCAR    -1%  116g  taban -23%
 
-BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 13]
-  EFOR     +0%   %8.2   0.095  0.141    +0  
-  IMASM    -0%   %12.0   0.25  0.201    -0  
-  CMENT    -5%   %9.4   0.089  0.289    +1  
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 12]
+  IMASM    -3%   %12.0   0.25  0.201    +0  
+  CMENT    -6%   %9.4   0.089  0.289    +3  
 
-KAPANAN 21: kazanan %5  ort -18.5% | acilis->acilis ort -19.0% (n=21) | endeks ort +2.1%
+KAPANAN 23: kazanan %4  ort -16.9% | acilis->acilis ort -19.0% (n=21) | endeks ort +2.7%
 
-=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-28.0
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XULAS %-20
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-27.6
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XULAS %-19
