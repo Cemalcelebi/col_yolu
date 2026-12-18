@@ -1,0 +1,57 @@
+{
+ "evren_bagimsiz": 1183,
+ "denetlenen": [
+  "NEXT",
+  "VSAT"
+ ],
+ "sonuc": {
+  "NEXT": {
+   "yeni": {
+    "tepe_gunu": "2026-05-15",
+    "toplam_ln": -0.4930747067797829,
+    "PAY_PIYASA": 0.22455650521644036,
+    "EN_KOTU_OZEL": -0.11997486421223325,
+    "EN_KOTU_OZEL_TARIH": "2026-07-24",
+    "evren_aralik_getiri": -0.0653439171156136,
+    "aralik_sira": 0.16243654822335024,
+    "beta": 0.048227389447234134,
+    "BETA_ARTIK": -0.38610299293980266
+   },
+   "fark_ya_da_esit": {
+    "tepe_gunu": true,
+    "toplam_ln": 0.0,
+    "PAY_PIYASA": -5.551115123125783e-17,
+    "EN_KOTU_OZEL": 4.163336342344337e-17,
+    "EN_KOTU_OZEL_TARIH": true,
+    "evren_aralik_getiri": 0.0,
+    "aralik_sira": -2.7755575615628914e-17,
+    "beta": -3.3306690738754696e-16,
+    "BETA_ARTIK": 5.551115123125783e-17
+   }
+  },
+  "VSAT": {
+   "yeni": {
+    "tepe_gunu": "2026-06-30",
+    "toplam_ln": -0.34335477874056636,
+    "PAY_PIYASA": 0.3896374241173408,
+    "EN_KOTU_OZEL": -0.11230724598825559,
+    "EN_KOTU_OZEL_TARIH": "2026-11-04",
+    "evren_aralik_getiri": -0.10639404733906344,
+    "aralik_sira": 0.2622673434856176,
+    "beta": 2.652231420135968,
+    "BETA_ARTIK": -0.008431873067574758
+   },
+   "fark_ya_da_esit": {
+    "tepe_gunu": true,
+    "toplam_ln": 5.551115123125783e-17,
+    "PAY_PIYASA": 0.0,
+    "EN_KOTU_OZEL": 8.326672684688674e-17,
+    "EN_KOTU_OZEL_TARIH": true,
+    "evren_aralik_getiri": 4.163336342344337e-17,
+    "aralik_sira": 0.0,
+    "beta": 0.0,
+    "BETA_ARTIK": 5.724587470723463e-17
+   }
+  }
+ }
+}
