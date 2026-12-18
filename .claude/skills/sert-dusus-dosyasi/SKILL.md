@@ -25,6 +25,7 @@ CLAUDE.md'deki bütün kurallar yürürlüktedir (dürüstlük, öneri dili yok,
 
 ## 2. Adımlar (her ad için, sırayla)
 1. DÜŞÜŞÜ SAYIYA DÖK (fiyat verisinden; ekrandan değil): tepe tarihi ve fiyatı, bugünkü fiyat, tepeden yüzde; yoldaki tek günlük sert düşüş günleri (tarih + yüzde). Veri yoksa haberdeki tarih ve yüzde kullanılır, "fiyat verisiyle doğrulanmadı" yazılır.
+1b. PİYASA MI ŞİRKET Mİ (sayıyla; Cemal, 18 Aralık 2026, MRCY: 'grafik sert keskin değilse piyasa / sektör tarafıdır' okuması sınanır): her sert gün ve her düşüş bacağı için aynı günlerde bütün evrenin ortanca getirisi ve hissenin evren içindeki sırası yazılır. Evren düz ya da artıdayken hisse düşüyorsa neden ŞİRKETTİR; evrenle birlikte düşüyorsa PİYASADIR. Haftalık mum sert günü gizleyebilir (MRCY: haftalıkta yayvan görünen düşüşün içinde 18 - 20 Ağustos'ta üç günde -%17 vardı; evren o günlerde düzdü): günlük veriye bakılmadan 'piyasa gereği' yazılmaz.
 2. HER DARBENİN NEDENİ: her sert düşüş günü için o günün haberi; önce SEC belgesi (8-K, bülten), sonra haber. Haberin tarihi düşüşten önce mi sonra mı bakılır. Tek kaynaklı bilgi "tek kaynak" diye işaretlenir.
 3. BOZULAN ÖLÇÜYÜ ADLANDIR: tek cümle, tek ölçü (ör. "yeni öğrenci artışı %19,5'ten %1'e indi"; "satış çeyrekten çeyreğe geriledi"; "yıldız notu 4,0'dan 3,5'e indi"). Ad konamıyorsa "düşüş nedeni bulunamadı" yazılır; ad ERKEN'den iyi sınıflanamaz.
 4. DÜZELDİ Mİ: aynı ölçünün SON bilançodaki değeri (SEC bülteninden). Üç sonuç: düzeldi / sürüyor / henüz veri yok. Şirketin kendi gelecek beklentisi (hedef) ayrıca yazılır: şirket "kötü çeyrek geliyor" diyorsa bu "sürüyor"dur.
@@ -58,6 +59,7 @@ Sınıf alım-satım çağrısı değildir. Cemal'e koşullu çerçeve verilir: 
 | RSI | Gelir ve kullanıcı çeyrekten çeyreğe geriledi | Yanıt Şubat'ta; kârlı, borçsuz | ERKEN (Cemal: SMA50 direnci) |
 | ALHC | Muhasebe iddiası, sağlık gideri, yıldız 3,5, hedef indirimi | Zarara döndü | SÜRÜYOR (Cemal ✗) |
 | SMPL | Satış her çeyrek düşüyor (Atkins raf kaybı) | Şirket %13 - 17 düşüş bekliyor | SÜRÜYOR (Cemal ✗) |
+| MRCY (piyasa / şirket) | Tepe 2 Temmuz 126 $; 10 - 31 Ağustos -%20 (evren -%1; 100 hissede 3. sıra): ŞİRKET | 9 Kasım'dan beri +%7 (evren -%8; 89. sıra) | Cemal'in 'piyasa gereği' okuması ilk bacakta tutmadı; Eylül - Kasım bacağı kısmen piyasa (-%9 / -%3) |
 | AAON | Neden net bulunamadı; 1Ç ve 2Ç tabloları yeniden düzenlendi | Satış rekor | ERKEN; kırmızı bayrak |
 
 ## 6. Kayıt
