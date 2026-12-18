@@ -19,6 +19,14 @@ Bir ABD adı ancak şu sıradan geçince Cemal'in önüne "bakılacak" diye geli
 6. CEMAL'İN GÖZÜ: grafik ✓ / ✗. Karar ve boyut Cemal'in.
 Sonuç sınıfı DÜZELDİ / ERKEN / SÜRÜYOR. Tez ölçülmedi: her sınıfın adları ileri izlenir.
 
+## AMAÇ: KUYUDAN SERT ÇIKAN HİSSE; İKİ YOL (Cemal, 18 Aralık 2026: "Çöl de o kuyudan sert çıkanı arıyorsak, ki tek derdimiz o kuyudan sert çıkan hisseyi bulmak, onun için asıl hisse piyasada düştü olmalı ki piyasa düzelir ve bizim çöldeki kuyudaki hissenin de sağlam temeli ve çok büyük bir yeni hikâye yazmalı; ya da kendi özelinde sert düşüş, bu nedeni tam 90 derece etkileyecek ki bu da zor; genelde daha önce dediğim gibi büyük bir buluş yapmalı, ilaç gibi; o zaman onun kuyudan sert çıkacağı düşünülür")
+Tek dert kuyudan (çölden) SERT çıkacak hisseyi bulmaktır. Cemal'in sözüyle iki yol vardır; her dosyada adın hangi yolda olduğu yazılır:
+- YOL A (asıl aranan): hisse PİYASAYLA birlikte düşmüş (şirkete özgü bozulma yok). Şartlar: temeli sağlam (satış ve kâr sürüyor) VE önünde çok büyük, yeni bir hikâye var. Piyasa düzelince sert çıkması beklenen budur.
+- YOL B (zor): hisse KENDİ haberiyle sert düşmüş. Çıkış için düşüş nedeninin tam tersine dönmesi gerekir ("90 derece"); bu seyrektir ve çoğu zaman büyük bir buluş ister (ilaç, malzeme). Neden yalnızca "biraz düzeldi" ise sert çıkış beklenmez.
+Ayrım adım 1b ile sayıyla yapılır (düşüş bacaklarında hisse / evren). Karışık adlar (ilk bacak şirket, sonraki piyasa) iki satırla yazılır.
+Ana modelin notu (Cemal'in sözü değil): bu bir tezdir, ölçülmedi; YOL A ve YOL B adları ayrı ayrı ileri izlenir. "Büyük yeni hikâye" kodla ölçülemez; dosyada birincil kaynaktan adı konur (sözleşme, ürün, onay, yatırımın devreye girişi) ya da "hikâye yok" yazılır.
+Bugünkü adlar: LINC = YOL B, neden düzeldi (tam ters dönüş: öğrenci artışı %1 -> %14); MRCY = ilk bacak YOL B, düzelmeye başladı; RSI = YOL B, yanıt Şubat'ta; ALHC ve SMPL = YOL B, neden sürüyor. YOL A adı henüz yok: taramada "piyasayla düşmüş + temeli sağlam" süzgeci ayrıca koşulacak.
+
 ## 0. Bu skill ne değildir
 - ÖLÇÜLMÜŞ İZ DEĞİLDİR. "Bozulan şey düzelmiş hisse döner" Cemal'in tezidir; sonrası ölçülmedi. Her çıktıda bir satırla yazılır.
 - Eldeki ölçümler (bilgi): çöl görüntüsü tek başına yön vermiyor (Kol B, B4); temeli kötü olmayıp yarıya inen çöllerin %57'sinde yolda tek günlük sert düşüş vardı ve yarısı bilanço günüydü (18 Aralık).
