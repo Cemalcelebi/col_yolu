@@ -1,23 +1,26 @@
-COL GUNLUK RAPOR — 2026-12-12 11:24 (TR)
+COL GUNLUK RAPOR — 2026-12-17 23:45 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
 Onbellek: sarildi (586 hisse)
-Veri: 586 hisse | son bar 2026-12-11
-Ozet: aday 9 | pozisyon 4 | kapanan 20 | sure 42 sn
+Veri: 587 hisse | son bar 2026-12-17
+Ozet: aday 13 | pozisyon 5 | kapanan 21 | sure 31 sn
 ============================================================
 
-== 2026-12-11  CDS 0.84 -> 1.5x
-aday 9 | poz 4 | kapanan 20
+== 2026-12-17  CDS 0.84 -> 1.5x
+aday 13 | poz 5 | kapanan 21
 
 TUT  (hisse  kar%  durum  tabana%)
-  KNFRT   +16%  118g  taban -45%  stop=maliyet
-  BIGEN    +9%  TRAIL sat:-36%  taban -82%  stop=maliyet
-  HKTM     +2%  107g  taban -32%
-  POLHO    -8%  119g  taban -30%
+  KNFRT   +14%  115g  taban -44%  stop=maliyet
+  POLHO   +13%  116g  taban -43%
+  HKTM     +3%  104g  taban -32%
+  ANGEN    +0%  120g  taban -27%
+  ALCAR    -2%  119g  taban -22%
 
-BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 9]
-  ALCAR    +0%   %7.7   0.069  0.107    -1  (serbest)
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 13]
+  EFOR     +0%   %8.2   0.095  0.141    +0  
+  IMASM    -0%   %12.0   0.25  0.201    -0  
+  CMENT    -5%   %9.4   0.089  0.289    +1  
 
-KAPANAN 20: kazanan %5  ort -19.4% | acilis->acilis ort -19.8% (n=20)
+KAPANAN 21: kazanan %5  ort -18.5% | acilis->acilis ort -19.0% (n=21) | endeks ort +2.1%
 
-=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-34.2
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XBANK %-24, XULAS %-25, XFINK %-28, XSGRT %-29
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-28.0
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XULAS %-20
