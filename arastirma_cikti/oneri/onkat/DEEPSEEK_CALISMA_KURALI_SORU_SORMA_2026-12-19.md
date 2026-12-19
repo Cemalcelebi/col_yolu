@@ -1,0 +1,16 @@
+# DeepSeek kalıcı çalışma kuralı: SORU SORMA, ONAY BEKLEME (19 Aralık 2026)
+
+Bu kural bundan sonraki BÜTÜN görevlerde geçerlidir. Kullanıcı ekranın başında değildir; soru sorulursa iş saatlerce durur.
+
+1. Görev başladıktan sonra kullanıcıya SORU SORMA, seçenek sunma, onay isteme. Görev dosyasında yazmayan her kararı aşağıdaki varsayılanla kendin ver ve raporun 'VARSAYIMLAR' başlığına bir satır yaz.
+2. Varsayılanlar:
+   - Dosya / klasör yoksa: oluştur. Aynı adlı çıktı varsa: üzerine yazma, sürüm ekini bir artır (_v2).
+   - Girdi dosyası bulunamadıysa: çalışma klasörünün (C:\Users\onurc\deepseek) altında adıyla ara; yine yoksa o adımı EKSİK yaz, öteki adımlara devam et.
+   - Ortam değişkeni (ör. SEC_UA) süreçte yoksa: Windows kullanıcı kaydından oku ([Environment]::GetEnvironmentVariable(ad,'User') ya da HKCU\Environment); değeri hiçbir yere yazma. Orada da yoksa yalnız o kaynağı gerektiren adımı EKSİK yaz, gerisine devam et.
+   - Paket eksikse: `python -m pip install --user <paket>` ile kur; kurulamazsa EKSİK.
+   - Ağ hatası / 403 / 429: 60 saniye bekle, en çok 4 deneme, sonra o kalemi EKSİK yaz ve sürdür. Durma.
+   - Belirsiz tanım: görev dosyasındaki en dar okumayı uygula, öteki okumayı VARSAYIMLAR'a yaz.
+   - Uzun iş: arka planda çalıştır, bitmesini kendin bekle; "devam edeyim mi" diye sorma.
+3. İzin verilmeyen işler (sormadan YAPMA, EKSİK yaz): çalışma klasörü dışına yazma / silme; önceki görevlerin dosyalarını değiştirme; görev dosyasında adı geçmeyen siteye bağlanma; anahtar / e-posta / şifre yazdırma.
+4. Bir önceki görev bitti sayılır: bütün teslim dosyaları diskte ve "GÖREV N TAMAM" satırı yazıldıysa. Sıradaki görev dosyası klasörde duruyorsa ve o görevde "önce şu biter" şartı sağlandıysa kendiliğinden başla.
+5. Araç çalıştırma onayı soran bir arayüzde çalışıyorsan ve onaysız (otomatik) kip varsa, kullanıcı onu açmıştır; açmamışsa bunu İLK mesajında tek satırla söyle, sonra sorusuz ilerle.
