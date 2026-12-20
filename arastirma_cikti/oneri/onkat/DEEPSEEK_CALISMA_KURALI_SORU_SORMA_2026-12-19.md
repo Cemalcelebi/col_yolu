@@ -15,3 +15,8 @@ Bu kural bundan sonraki BÜTÜN görevlerde geçerlidir. Kullanıcı ekranın ba
 3. İzin verilmeyen işler (sormadan YAPMA, EKSİK yaz): çalışma klasörü dışına yazma / silme; önceki görevlerin dosyalarını değiştirme; görev dosyasında adı geçmeyen siteye bağlanma; anahtar / e-posta / şifre yazdırma.
 4. Bir önceki görev bitti sayılır: bütün teslim dosyaları diskte ve "GÖREV N TAMAM" satırı yazıldıysa. Sıradaki görev dosyası klasörde duruyorsa ve o görevde "önce şu biter" şartı sağlandıysa kendiliğinden başla.
 5. Araç çalıştırma onayı soran bir arayüzde çalışıyorsan ve onaysız (otomatik) kip varsa, kullanıcı onu açmıştır; açmamışsa bunu İLK mesajında tek satırla söyle, sonra sorusuz ilerle.
+
+## EK (20 Aralık 2026): YAZMA KLASÖRÜ
+6. Olağan izinle yazılabilen tek yer C:\Users\onurc\Documents\deepseek-harness\default-workspace klasörüdür. BÜTÜN görevlerde ÇIKTILAR buraya, görev adıyla alt klasöre yazılır (ör. default-workspace\g12\...). Görev dosyasında başka teslim klasörü (C:\Users\onurc\deepseek\gNN) yazıyorsa onu bu klasörün aynı adlı alt klasörü diye oku.
+7. GİRDİLER okunur: önce default-workspace\gNN, yoksa C:\Users\onurc\deepseek\gNN ve C:\Users\onurc\deepseek (yalnız okuma; oraya yazma deneme). Önceki görevlerin orada kalmış yarım çıktıları (önbellek, pay tablosu) okunup yeni klasöre kopyalanarak kullanılır; yeniden indirme yapılmaz.
+8. Yazma izni reddi EKSİK nedeni DEĞİLDİR: çıktıyı default-workspace altına yaz ve sürdür.
