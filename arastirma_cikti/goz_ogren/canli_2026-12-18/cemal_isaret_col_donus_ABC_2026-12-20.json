@@ -1,0 +1,8 @@
+{"tarih":"2026-12-20","kaynak":"COL_DONUS_ABD_2026-12-18_CEMAL_ABC.pdf (Cemal harf yazdı: 'ABC yazdım, onları esas al'); önceki cemal_isaret_col_donus_2026-12-20.json GEÇERSİZ (✓ / ✗ okuması karışmıştı)",
+ "anlam":{"A":"çöl ve alım","B":"çöl ama al değil","C":"çöl değil"},
+ "not":"Ad ve tarih görünür; kör etiket değil. Görüntü etiketi; alım kararı değil.",
+ "isaret":{"AAON":{"H":"B","G":"B","kesinlik":"haftalıkta harf yok, 2025 düz bölgesi daire içinde; B Cemal'in sözünden"},
+  "BRBR":{"H":"A","G":"B","kesinlik":"günlükte el yazısı 'Ama günlük B ...' okundu"},
+  "BSX":{"H":"B","G":"B"},"CELH":{"H":"A","G":"A"},"COLL":{"H":"B","G":"B"},
+  "EYE":{"H":"A","G":"B"},"LHX":{"H":"C","G":"C"},"LINC":{"H":"B","G":"B"},
+  "ROL":{"H":"C","G":"B"},"TMDX":{"H":"C","G":"C"}}}
