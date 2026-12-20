@@ -1,0 +1,29 @@
+{
+ "tohum": 20261220,
+ "ornekler": [
+  {
+   "sembol": "UGI",
+   "PAY_PIYASA": 0.4045082578705858,
+   "EN_KOTU_OZEL": -0.07841460005503953,
+   "BETA_ARTIK": -0.18680193795092861,
+   "orijinal": {
+    "PAY_PIYASA": 0.4045082578705858,
+    "EN_KOTU_OZEL": -0.07841460005503953,
+    "BETA_ARTIK": -0.18680193795092861
+   },
+   "esit": true
+  },
+  {
+   "sembol": "BKD",
+   "PAY_PIYASA": 0.2798501666791387,
+   "EN_KOTU_OZEL": -0.16651249961733927,
+   "BETA_ARTIK": -0.3495098449446587,
+   "orijinal": {
+    "PAY_PIYASA": 0.2798501666791387,
+    "EN_KOTU_OZEL": -0.16651249961733927,
+    "BETA_ARTIK": -0.3495098449446587
+   },
+   "esit": true
+  }
+ ]
+}

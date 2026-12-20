@@ -1,0 +1,66 @@
+Yazan: DeepSeek
+K: 2026-12-18
+--- g12_asama1_sayim.csv
+kalem,v2,v3
+sembol_girdi,1412,1412
+pay_end_eski,208,138
+pay_etiket_dei:EntityCommonStockSharesOutstanding,1216,1189
+pay_etiket_us-gaap:CommonStockSharesOutstanding,86,42
+pay_etiket_us-gaap:CommonStockSharesIssued,11,3
+pay_etiket_us-gaap:WeightedAverageNumberOfSharesOutstandingBasic,0,142
+pay_etiket_yok,99,36
+pay_yaklasik,,142
+fiyat_gelen,,1412
+fiyat_gelmeyen,,0
+fiyat_satir,,544353
+K,,2026-12-18
+--- g12_asama2_sayim.csv
+kalem,deger
+sembol_girdi,1412
+K,2026-12-18
+TEMEL_SAGLAM,641
+TEMEL_SATIS_DUSUYOR,177
+TEMEL_NAKIT_YAKIYOR,120
+TEMEL_SEYRELME,236
+TEMEL_SAGLAM_DEGIL,15
+TEMEL_BILINMIYOR,223
+K1_TERS_BOLUNME,16
+K2_GEC_BILDIRIM,16
+K3_PD50,9
+ESKI_VERI,3
+eksik_ocf_q,134
+eksik_ocf_ttm,144
+eksik_SATIS_ORAN,200
+eksik_PAY_ARTIS,76
+eksik_son_10q_10k_filed,133
+eksik_gelir_q,163
+eksik_gelir_q_yil_once,171
+eksik_faal_q,303
+eksik_net_q,141
+eksik_pay,36
+eksik_pay_1yil_once,76
+eksik_kapanis_K,20
+eksik_PD_M,38
+eksik_ESKI_VERI,133
+eksik_tazelik_gun,133
+--- g12_asama3_sayim.csv
+dusus_esigi,evren,dusmus,A,ARA,B,SAGLAM,COL,DONUS,kapidan_kalan,liste,col_donus_liste
+10,1366,1119,95,426,598,464,105,234,30,3,10
+15,1366,977,58,340,579,378,100,172,29,1,10
+25,1366,704,10,160,534,233,84,101,26,0,10
+VARSAYIMLAR
+pay_sinif: ayni etiket+end'de farkli frame/deger satirlari toplandi; agirlikli ortalamada son filed grubu kullanildi
+pay_1yil: ayni etiket, 330-400 gun araliginda 365'e en yakin end
+ttm: son 4 ceyrek satiri; 4'ten azsa bilinmiyor
+temel_fallback: zorunlu girdiler tam ve dort sinifin disindaysa SAGLAM_DEGIL
+fiyat: Yahoo, 2025-06-01..K, auto_adjust=False, actions=True; K fiyat dosyasindaki son gun
+evren: >=250 mum, son 20 gun islem degeri ortancasi >=1M, devralma disi; PD>=50M on elemesi yok
+K3_PD50 kapisi ve PD_M eklendi; evren_disi dosyasi kullanilmadi
+COL: abd_puan.csv.gz herhangi bir satirda puan>=0.93598
+g12_dusmus_hepsi: >=%10 dusenler tek satir (dusus_esigi=10); g12_ayolu esik basina
+K1: son 500 gun, bolunme<1; K2: son 250 gun NT 10-K/NT 10-Q; K3: PD_M<50
+EKSİK
+TEMEL_BILINMIYOR: 223
+EMPD: g10_semboller_v1.csv 1412 listesinde yok; g12_saglama'da veri yok
+HATA
+hata: 0
