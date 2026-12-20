@@ -1,0 +1,21 @@
+{
+ "fiyat_dosyasi": "g14_fiyat.csv.gz",
+ "sembol": 1412,
+ "ilk": "2014-01-02",
+ "son": "2026-12-18",
+ "satir": 3752423,
+ "en_uzun_mevcut": {
+  "dosya": "C:\\Users\\onurc\\deepseek\\gorev9\\fiyat_abd_v1.csv.gz",
+  "sembol": 1411,
+  "ilk": "2024-06-03",
+  "son": "2026-12-17"
+ },
+ "bolunme_gunu": 321,
+ "bolunme_sembol": 154,
+ "ham_aday": 5967,
+ "olay": 2791,
+ "kontrol": 13955,
+ "elenen_bolunme": 272,
+ "elenen_veri_eksik": 170,
+ "elenen_tekrar": 2734
+}

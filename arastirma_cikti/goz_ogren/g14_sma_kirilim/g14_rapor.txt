@@ -1,0 +1,35 @@
+Yazan: DeepSeek
+en_uzun_mevcut: {'dosya': 'C:\\Users\\onurc\\deepseek\\gorev9\\fiyat_abd_v1.csv.gz', 'sembol': 1411, 'ilk': '2024-06-03', 'son': '2026-12-17'}
+kullanilan_dosya: g14_fiyat.csv.gz
+fiyat_kaynagi: yfinance; periyot: 2014-01-01..2026-12-18; auto_adjust: True
+sembol: 1412
+ilk_tarih: 2014-01-02
+son_tarih: 2026-12-18
+satir: 3752423
+bolunme_gunu: 321
+bolunme_sembol: 154
+ham_aday: 5967
+olay: 2791
+kontrol: 13955
+elenen_bolunme: 272
+elenen_veri_eksik: 170
+elenen_tekrar: 2734
+EKSİK
+fiyat_eksik_sembol: 0
+veri_eksik_aday: 170
+HATA
+hata: 0
+kesme_fark_satir: 0
+kesme_fark_alan: 0
+VARSAYIMLAR
+bolunme: kapanistan kapanisa |ln| > 0.7 olan gun; sembol o gunun +-250 islem gunu boyunca olay/kontrol disi
+ILK_MI ve ALTTA_GUN: t-250..t-1 (olay oncesi 250 gun); diger pencereler t dahil
+kontrol: ayni t, dusmus+likit, kirilim degil, son 60 islem gununde olayi yok; t+60 verisi olanlardan tohum 20261220 ile 5
+kontrol bant: ait oldugu olayin banti
+G2/G3: metindeki SMA200 kosulu; haftalik cuma = ISO haftasinin son islem gunu; G2 olay haftasi cuma sonrasi, G3 ucuncu cuma sonrasi
+HSMA30 hesaba katilmadi; G2/G3 metindeki SMA200 ile hesaplandi
+G3: olay haftasi ve izleyen iki haftanin cuma kapanislari SMA200 ustu; giris ucuncu cuma sonrasi
+ONCE: ilk esik; ayni gun +20 ve -10 ise -10
+G2/G3 en dusuk: giris gununden t+60'a kadar; G1 -10: t+1..t+60 en dusuk / G1 <= 0.90
+kontrol YOL/G2/G3 bos
+kesme: rastgele 200 olay; tohum 20261220
