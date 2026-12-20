@@ -1,15 +1,52 @@
-{"tarih":"2026-12-20","kaynak":"COL_DONUS_ABD_2026-12-18_CEMAL_ISARETLI.pdf (el yazısı; 46 çizgi; sayfa sınırlarında kırpılarak okundu)",
- "okuma_kurali":"Cemal'in sözü: işaret grafiğin ALTINDAKİ kutulara (sonraki sayfanın kutuları) konmuştur; ✓ kendi kutusunda = çöl ve alım çölü; ✓ işareti ✗ kutusunun üstünde = çöl ama al değil; ✗ = çöl değil. Çapraz iki çizgi = ✗, tek çizgi = ✓ diye okundu.",
- "not":"Ad ve tarih görünür; kör etiket DEĞİL. Alım kararı değil, görüntü etiketi.",
- "isaret":{
-  "AAON":{"H":"COL_DEGIL","G":"COL_DEGIL"},
-  "BRBR":{"H":"ALIM_COLU","G":"ALIM_COLU","ek":"günlük grafiğin üstüne dalga / ok çizimleri"},
-  "BSX":{"H":"COL_AL_DEGIL","G":"COL_AL_DEGIL"},
-  "CELH":{"H":"ALIM_COLU","G":"ALIM_COLU"},
-  "COLL":{"H":"COL_AL_DEGIL","G":"ALIM_COLU"},
-  "EYE":{"H":"COL_AL_DEGIL","G":"COL_AL_DEGIL"},
-  "LHX":{"H":"COL_DEGIL","G":"COL_AL_DEGIL"},
-  "LINC":{"H":"COL_DEGIL","G":"COL_AL_DEGIL"},
-  "ROL":{"H":"COL_DEGIL","G":"COL_AL_DEGIL"},
-  "TMDX":{"H":"ALIM_COLU","G":"ALIM_COLU","ek":"son sayfada kutu olmadığı için ✓ grafiğin üstüne çizilmiş"}},
- "ana_model_goz_karsilastirma":"Ana model EVET: BSX, COLL, LINC (olgun düz taban); Cemal bunlara 'çöl ama al değil' (COLL günlük: alım). Cemal'in 'alım çölü' dedikleri (BRBR, CELH, TMDX) ana modelin HAYIR dedikleri: yukarı dönüşü belirginleşmiş, mumu büyük grafikler. İki göz 'çöl' sözcüğünü farklı yerde kullanıyor: ana model = düz taban; Cemal'in alım çölü = tabandan çıkışı başlamış."}
+{
+ "tarih": "2026-12-20",
+ "kaynak": "COL_DONUS_ABD_2026-12-18_CEMAL_ISARETLI.pdf (el yazısı; 46 çizgi; sayfa sınırlarında kırpılarak okundu)",
+ "okuma_kurali": "Cemal'in sözü: işaret grafiğin ALTINDAKİ kutulara (sonraki sayfanın kutuları) konmuştur; ✓ kendi kutusunda = çöl ve alım çölü; ✓ işareti ✗ kutusunun üstünde = çöl ama al değil; ✗ = çöl değil. Çapraz iki çizgi = ✗, tek çizgi = ✓ diye okundu.",
+ "not": "Ad ve tarih görünür; kör etiket DEĞİL. Alım kararı değil, görüntü etiketi.",
+ "isaret": {
+  "AAON": {
+   "H": "COL_AL_DEGIL",
+   "G": "COL_AL_DEGIL"
+  },
+  "BRBR": {
+   "H": "COL_AL_DEGIL",
+   "G": "COL_AL_DEGIL",
+   "ek": "günlük grafiğin üstüne dalga / ok çizimleri"
+  },
+  "BSX": {
+   "H": "COL_AL_DEGIL",
+   "G": "COL_AL_DEGIL"
+  },
+  "CELH": {
+   "H": "ALIM_COLU",
+   "G": "ALIM_COLU"
+  },
+  "COLL": {
+   "H": "COL_AL_DEGIL",
+   "G": "ALIM_COLU"
+  },
+  "EYE": {
+   "H": "COL_AL_DEGIL",
+   "G": "COL_AL_DEGIL"
+  },
+  "LHX": {
+   "H": "COL_DEGIL",
+   "G": "COL_AL_DEGIL"
+  },
+  "LINC": {
+   "H": "COL_DEGIL",
+   "G": "COL_AL_DEGIL"
+  },
+  "ROL": {
+   "H": "COL_DEGIL",
+   "G": "COL_AL_DEGIL"
+  },
+  "TMDX": {
+   "H": "ALIM_COLU",
+   "G": "ALIM_COLU",
+   "ek": "son sayfada kutu olmadığı için ✓ grafiğin üstüne çizilmiş"
+  }
+ },
+ "ana_model_goz_karsilastirma": "Ana model EVET: BSX, COLL, LINC (olgun düz taban); Cemal bunlara 'çöl ama al değil' (COLL günlük: alım). Cemal'in 'alım çölü' dedikleri (BRBR, CELH, TMDX) ana modelin HAYIR dedikleri: yukarı dönüşü belirginleşmiş, mumu büyük grafikler. İki göz 'çöl' sözcüğünü farklı yerde kullanıyor: ana model = düz taban; Cemal'in alım çölü = tabandan çıkışı başlamış.",
+ "duzeltme_2026_12_20": "Cemal (sözle): AAON ve BRBR 'çöl, alım değil'. İlk iki hissede ✗'i 'al değil' anlamında koymuş; '✓ işareti ✗ kutusunun üstünde' yazımını bu ikisinden sonra kullanmaya başlamış. Ana modelin ilk okuması (AAON çöl değil; BRBR alım çölü) YANLIŞTI."
+}
