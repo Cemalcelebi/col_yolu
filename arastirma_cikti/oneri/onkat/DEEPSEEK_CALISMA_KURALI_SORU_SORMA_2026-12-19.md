@@ -10,7 +10,8 @@ Bu kural bundan sonraki BÜTÜN görevlerde geçerlidir. Kullanıcı ekranın ba
    - Paket eksikse: `python -m pip install --user <paket>` ile kur; kurulamazsa EKSİK.
    - Ağ hatası / 403 / 429: 60 saniye bekle, en çok 4 deneme, sonra o kalemi EKSİK yaz ve sürdür. Durma.
    - Belirsiz tanım: görev dosyasındaki en dar okumayı uygula, öteki okumayı VARSAYIMLAR'a yaz.
-   - Uzun iş: arka planda çalıştır, bitmesini kendin bekle; "devam edeyim mi" diye sorma.
+   - Uzun iş: ARKA PLANDA BAŞLATMA (arka plan / tam erişim isteyen komut kullanıcıdan onay ister ve iş durur). Komutu ÖN PLANDA, olağan izinle çalıştır. Komut zaman sınırına takılacaksa işi kademeli yaz (her çağrı en çok birkaç dakika çalışıp ilerlemeyi diske yazsın) ve aynı komutu bitene kadar art arda kendin çağır; "devam edeyim mi" diye sorma.
+   - Yükseltilmiş izin (danger-full-access, yönetici, çalışma klasörü dışı) gerektiren hiçbir komut kullanma; olağan izinle yapılamayan adımı EKSİK yaz.
 3. İzin verilmeyen işler (sormadan YAPMA, EKSİK yaz): çalışma klasörü dışına yazma / silme; önceki görevlerin dosyalarını değiştirme; görev dosyasında adı geçmeyen siteye bağlanma; anahtar / e-posta / şifre yazdırma.
 4. Bir önceki görev bitti sayılır: bütün teslim dosyaları diskte ve "GÖREV N TAMAM" satırı yazıldıysa. Sıradaki görev dosyası klasörde duruyorsa ve o görevde "önce şu biter" şartı sağlandıysa kendiliğinden başla.
 5. Araç çalıştırma onayı soran bir arayüzde çalışıyorsan ve onaysız (otomatik) kip varsa, kullanıcı onu açmıştır; açmamışsa bunu İLK mesajında tek satırla söyle, sonra sorusuz ilerle.
