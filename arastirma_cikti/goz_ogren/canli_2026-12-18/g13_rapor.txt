@@ -1,0 +1,28 @@
+Yazan: DeepSeek
+sayfa_sayisi: 21
+GRAFIKLER
+AAON: haftalik 104, gunluk 190
+BRBR: haftalik 104, gunluk 190
+BSX: haftalik 104, gunluk 190
+CELH: haftalik 104, gunluk 190
+COLL: haftalik 104, gunluk 190
+EYE: haftalik 104, gunluk 190
+LHX: haftalik 104, gunluk 190
+LINC: haftalik 104, gunluk 190
+ROL: haftalik 104, gunluk 190
+TMDX: haftalik 104, gunluk 190
+EKSİK
+yok
+HATA
+0
+VARSAYIMLAR
+haftalik: W-FRI son 104 haftalik bar (acilis ilk, yuksek en yuksek, dusuk en dusuk, kapanis son, hacim toplam)
+gunluk: son 190 islem gunu
+fiyat: Yahoo, 2024-06-01..2026-12-18, auto_adjust=True; g13_fiyat.csv
+tepe_gunu: g12_col_donus.csv; gunluk 190 gun penceresi disindaki tepeler sol kenarda ok ile isaretlendi
+gunluk_tepe_disi: BRBR,BSX,CELH,COLL,EYE,LHX,ROL,TMDX
+SMA: haftalik 40 haftalik, gunluk 50/200 gunluk; Bollinger 20,2; g13 fiyatindan hesaplandi
+alt_baslik: g12_col_donus + g12_temel_v1 sayilari; satis yillik = SATIS_ORAN-1
+gunluk ek satir: son 20 gun; boy=(yuksek-dusuk)/kapanis, govde=|kapanis-acilis|/acilis
+gunluk ek satir, 14 punto tek alt baslik satirina sigmadigi icin ikinci satirda yazildi
+PDF: A4 yatay, dpi 150, kapak + 20 grafik sayfasi; eksenler dogrusal (assert)
