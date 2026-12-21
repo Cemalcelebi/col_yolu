@@ -1,0 +1,21 @@
+OKUYUCU 1 (ayrı model, Sonnet; yalnız /tmp/kor17/kartlar.txt; anahtar görülmeden) — 21 Aralık 2026
+H01 | TUTAR | güven 1 | tanidim false | Yönetici atamaları ve optik/yapay zekâ teması olumlu, ancak denetçi değişikliği 8-K'sı kırılımdan hemen önce uyarı işareti.
+H02 | BOZULUR | güven 2 | tanidim false | Geç bildirim (NT 10-K), 4/A düzeltmesi ve art arda içeriden işlem bildirimleri; kırılım gününde ön bilanço açıklanmış olsa da muhasebe belirsizliği öne çıkıyor.
+H03 | BOZULUR | güven 2 | tanidim false | Son çeyrek satışı -%64 ve faaliyet kârı neredeyse sıfıra düşmüş; kırılım zayıf temele rağmen geliyor.
+H04 | TUTAR | güven 2 | tanidim false | Bitcoin üretimi ve hash oranı hızla artıyor, yapay zekâ bulut dağıtımı başlıyor; haber akışı güçlü.
+H05 | BOZULUR | güven 2 | tanidim false | Art arda SEC yorum mektupları ve yazışmalar, açıklanmamış bir sorunu düşündürüyor.
+H06 | TUTAR | güven 3 | tanidim false | Bilanço beklentiyi %20'den fazla aştı, marj genişledi, karşılaştırılabilir satışlar pozitif; bilanço günü kırılımı.
+H07 | BOZULUR | güven 2 | tanidim false | Yoğun genel kurul oy çağrısı mücadelesi (çok sayıda DEFA14A ve PX14A6G) belirsizlik ve gürültü getiriyor.
+H08 | BOZULUR | güven 2 | tanidim false | Sürekli 144 satış niyeti bildirimleri ve art arda içeriden işlemler satış baskısı gösteriyor.
+H09 | TUTAR | güven 3 | tanidim false | Net satışlar tahminin üst ucunun üzerinde, kırılım günü olumlu ön sonuç açıklaması var.
+H10 | BOZULUR | güven 2 | tanidim false | Çeyrek zararı ağır, satışlar geriliyor, yüksek borç ve yeniden yapılanma; kırılım zayıf bir temel üzerinde.
+H11 | TUTAR | güven 1 | tanidim false | Bilanço sağlıklı (sermaye oranı artıyor, gider düşük) ve kırılım günü yönetim değişikliği haberi var, ama izahname ihraçları baskı yaratabilir.
+H12 | BOZULUR | güven 1 | tanidim false | Satın alma kapanışı olumlu, ancak kayıtsız pay satışı ve içeriden 144 satış bildirimleri seyrelme ve satış baskısı gösteriyor.
+H13 | BOZULUR | güven 2 | tanidim false | SEC yorum mektubu ve yazışma ile art arda yönetici değişiklikleri kurumsal sıkıntı sinyali.
+H14 | TUTAR | güven 1 | tanidim false | 425 birleşme belgeleri ve önemli sözleşme 8-K'sı satın alma/birleşme haberine işaret ediyor, bu da fiyatı destekleyebilir.
+H15 | BOZULUR | güven 1 | tanidim false | Gelir hafif artıyor ama faaliyet zararı sürüyor; POS AM ve RW kaydı ile içeriden satış niyeti sermaye ihtiyacını düşündürüyor.
+H16 | BOZULUR | güven 2 | tanidim false | Faaliyet zararı derinleşiyor, Düzeltilmiş EBITDA sert düşmüş; S-8 ve yeni finansal tedbirler zayıf bilançoyu gösteriyor.
+H17 | BOZULUR | güven 1 | tanidim false | Haber akışı çok az, bir 144 satış niyeti dışında katalizör yok; kırılım destek bulmaz.
+H18 | BOZULUR | güven 1 | tanidim false | SEC yorum mektubu ve yönetici değişikliği, olumlu bir katalizör olmadan belirsizlik yaratıyor.
+H19 | TUTAR | güven 2 | tanidim false | Stratejik alternatifler satışla sonuçlandı (şirket satılıyor), yeni sözleşmeler ve yoğun içeriden işlem; satın alma fiyatı çıpa olabilir.
+H20 | BOZULUR | güven 2 | tanidim false | Kısa sürede üç ayrı 144 satış niyeti bildirimi içeriden satış baskısını gösteriyor, olumlu katalizör yok.
