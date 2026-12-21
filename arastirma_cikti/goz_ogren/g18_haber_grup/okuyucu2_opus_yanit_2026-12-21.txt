@@ -1,0 +1,20 @@
+J01 | TUTAR | güven 1 | tanidim true | Kırılımdan 4 gün önce olumlu nihai faz 2 verisi, aralıkta başlayacak pivotal çalışma ve üretim yatırımı açıklandı; haber olumlu ve taze olduğu için yükseliş sürebilir, ama kırılım gününün kendisinde haber yok.
+J02 | TUTAR | güven 3 | tanidim true | Kırılım güçlü bilançoyla aynı gün geldi: satış %48 büyüdü, düzeltilmiş faaliyet kârı yıllık 381 M$'a çıktı, GAAP faaliyet zararı yaklaşık üçte bire indi; güçlü haberle gelen kırılım genelde sürer.
+J03 | BOZULUR | güven 1 | tanidim false | Kırılımı açıklayan bilanço ya da olay yok (yalnız yönetici değişikliği, içeriden bildirimler, genel kurul çağrısı); habersiz sert yükselişler çoğu kez geri verilir.
+J04 | BOZULUR | güven 2 | tanidim false | Kırılımdan önce iki içeriden satış niyeti (144) ve büyük ortağın 13D/A değişikliği var, temel haber yok; yükselişte satış baskısı beklenir.
+J05 | TUTAR | güven 1 | tanidim true | Bir gün önce Suudi sanayi grubunun yatırım yöneticisi yönetim kuruluna girdi, üç hafta önce de kapasiteyi ikiye katlama ve yeni yıl rehberi duyuruldu; olumlu ve taze haber yükselişi destekliyor, ama 31 Mart sonuçları pencerenin içinde ve risk.
+J06 | BOZULUR | güven 1 | tanidim true | Tek somut haber 28 gün önceki yönetim kurulu ataması; kırılımı açıklayan bilanço ya da olay olmadığı için geri dönme olasılığı daha yüksek.
+J07 | TUTAR | güven 1 | tanidim false | Kırılım çeyrek sonuçlarıyla aynı gün geldi, yani piyasa sonuçları olumlu okudu; ama metinde rakam yok ve geçici CEO belirsizliği var.
+J08 | TUTAR | güven 2 | tanidim true | Kırılım günü gelir rehberin üst ucunu aştı, gider alt ucun altında kaldı, temel reklam geliri büyüdü ve temettü sürdü; yıllık düşüşe rağmen beklentiyi aşan sonuç yükselişi destekliyor.
+J09 | BOZULUR | güven 1 | tanidim true | Kırılımdan önce paylarla şirket satın alımı tamamlandı ve kayıtsız pay ihracı (8-K 3.02) bildirildi; yeni pay sahiplerinin satışı baskı yapabilir, kırılım gününde haber yok.
+J10 | TUTAR | güven 2 | tanidim true | Kırılım günü yıllık üretimin rehberin üst ucunda geldiği ve yeni madende devreye almanın ilerlediği açıklandı; olumlu operasyon haberiyle gelen kırılım sürebilir.
+J11 | BOZULUR | güven 1 | tanidim false | Yalnız dört içeriden işlem bildirimi var, kırılımı açıklayan hiçbir haber yok; habersiz sert yükseliş genelde geri verilir.
+J12 | TUTAR | güven 2 | tanidim true | Kırılım günü gelir %11, düzeltilmiş FAVÖK %16 arttı ve temettü sürdü; ana ortağın tahvil sahipleriyle borç müzakeresi risk olsa da güçlü bilanço yükselişi destekliyor.
+J13 | TUTAR | güven 1 | tanidim true | Kırılımdan 3 gün önce organik büyüme, net kâr ve hızlanan borç azaltma içeren bilanço geldi; kaldıraç 4,4 kat ile yüksek olduğu için güven zayıf.
+J14 | BOZULUR | güven 1 | tanidim false | Yalnız iki içeriden işlem bildirimi var, kırılımın arkasında haber yok; habersiz yükseliş geri dönebilir.
+J15 | BOZULUR | güven 1 | tanidim true | Kırılımdan 6 gün önceki bilançoda satış yıllık %19 düştü ve faaliyet zararı 4,7 M$'dan 16,1 M$'a büyüdü; tek olumlu işaret çeyreklik %5 artış, kırılım gününde haber yok.
+J16 | BOZULUR | güven 1 | tanidim false | Yalnız yönetici değişikliği, genel kurul çağrısı ve ortaklık bildirimleri var; kırılımı taşıyacak temel haber yok.
+J17 | BOZULUR | güven 1 | tanidim true | Son bilanço 25 gün önceydi ve faaliyet kârı 205,5 M$'dan 74,5 M$'a düştü; kırılım gününde yalnız içeriden işlem bildirimi var, aktif büyük ortağın alım mı satım mı yaptığı belli değil.
+J18 | BOZULUR | güven 2 | tanidim true | Kırılımdan hemen önce yeni pay sınıfı dağıtımı, S-1/A, izahname (424B4) ve içeriden satış niyeti (144) var; pay arzı ve mevcut paydan değer aktaran dağıtım fiyata aşağı baskı yapabilir.
+J19 | TUTAR | güven 2 | tanidim true | Kırılım günü yıllık tekrarlayan gelir %22,5, hizmet geliri %20,8 arttı, hizmet brüt marjı rekor kırdı ve 48,6 M$ serbest nakit açıklandı; toplam satış düşse de güçlü abonelik verisi yükselişi destekliyor.
+J20 | TUTAR | güven 1 | tanidim true | Kırılımdan 5 gün önce pivotal faz 3 çalışmasının hasta alımı beklenenden hızlı tamamlandı ve nakit, sonuç verisi açıklanana kadar yetiyor; haberler olumlu, ama kırılım gününde haber yok.
