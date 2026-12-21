@@ -3,10 +3,11 @@ Yalnız VERİ İŞİ. Yorum, sıralama, seçim, öneri YOK. Getiri / fark / orta
 DEEPSEEK_CALISMA_KURALI_SORU_SORMA geçerli: soru sorma; belirsizlikte varsayılanla ilerle ve VARSAYIMLAR'a yaz; arka plan ya da yükseltilmiş izin isteyen komut yok.
 Çıktı YALNIZ default-workspace\g16 altına. Üç aşama; her aşama bitince "AŞAMA n TAMAM" yaz ve durmadan sonrakine geç. Kesilirse kaldığı yerden sürsün (sembol başına durum dosyası; biten sembol yeniden indirilmez).
 KARAR UFKU: 15 mum (17 Kasım kuralı). 60 gün HESAPLANMAZ.
+DÜZELTME (21 Aralık 2026, görev başlamadan): görev 10 klasörünün doğru yolu C:\Users\onurc\deepseek\g10 (önceki yazımda gorev10 yazıyordu).
 
 ## Girdiler (yalnız oku)
 - default-workspace\g14: g14_olay_v1.csv (2.791 olay), g14_kontrol_v1.csv (13.955 kontrol), g14_fiyat.csv.gz (fiyat paneli; aynen kullan), g14_kod.py (DÜŞMÜŞ, LİKİT ve KIRILIM tanımları buradan aynen alınır).
-- C:\Users\onurc\deepseek\gorev10: g10_semboller_v1.csv (sembol - CIK) ve ham\ (görev 10'un SEC önbelleği: companyfacts ve submissions JSON). Önbellekte olan dosya okunur, yeniden indirilmez; olmayan indirilir ve default-workspace\g16\ham altına yazılır.
+- C:\Users\onurc\deepseek\g10: g10_semboller_v1.csv (sembol - CIK) ve ham\ (görev 10'un SEC önbelleği: companyfacts ve submissions JSON). Önbellekte olan dosya okunur, yeniden indirilmez; olmayan indirilir ve default-workspace\g16\ham altına yazılır.
 - SEC: User-Agent YALNIZ SEC_UA ortam değişkeninden (yoksa HKCU\Environment'tan oku); değeri hiçbir dosyaya yazma; saniyede en çok 8 istek.
 
 ## Aşama 1 — SEC verisi (2013-01-01 .. 2026-12-18)
