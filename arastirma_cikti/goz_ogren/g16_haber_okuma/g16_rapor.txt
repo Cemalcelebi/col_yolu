@@ -1,0 +1,33 @@
+Yazan: DeepSeek
+1a_satir: 1695615
+1a_cik_yok: 19
+1a_eski_submissions_dosyasi: 765
+1b_satir: 201685
+1b_sembol: 1289
+2a_temel_satir: 201685
+2a_bilinme_eslenemeyen: 17
+2b_satir: 209764
+2c_es: 1069
+2c_uygun_olay: 227
+EKSİK
+cik_yok: 19
+companyfacts_yok: 2 (AYA, OZK)
+ceyrek_verisi_olmayan_sembol: 102
+bilinme_eslenemeyen: 17
+HATA
+hata: 0
+VARSAYIMLAR
+kaynak: g10/ham submissions (recent+eski) ve companyfacts; gorev10/ham yok; eski submissions g16/ham'a indirildi
+CIK eslemesi: g10_bilanco_v2 cik; 19 sembolde CIK yok
+1a: 2013-01-01..2026-12-18; form/filed/acceptanceDateTime/items/accn; 19 CIK yok
+bilinme: acceptanceDateTime UTC->ET; 16:00 oncesi filed (islem gunu), sonrasi/ tatil sonraki islem gunu
+1b: 4 kalem; SATIS etiketleri en erken filed; direct 80-100; yoksa ytd_fark; 4. ceyrek yillik-9
+1b: satir 2013+; duzeltme_var=1 sonradan farkli deger; derived etiket/accn gec dosyalanan
+2a: q0 SATIS ankrajli; q1/q0-4/q1-4 SATIS sira -1/-4/-5; q0 bilinme<=t; q0-4/q1-4 ayni seri
+2a: m1/m2/m3; payda<=0 veya deger yoksa bos; RAPOR_YASI islem gunu; IYI/OLCU m>0/bos degil
+2b: pencere ONCE20 k=-19..-1, YOL k=0..14; ayni accn tek satir; 8-K sira NEG>BULTEN>YONETIM>OBUR
+2b: RAPOR satirinda rapor bilinme anindaki q0 m1/m2; RAPOR_SINIF
+2c: g14 DUSMUS+LIKIT, KIRILIM degil, recent yok; split/future filtresi uygulanmadi; 2a IYI=OLCU=3; tohum 20261221; en cok 5
+2d: C0, O1..O16, H/L/C 1..15, VOL60 t-59..t 60 log getiri std (t-60 kapanisi gerekir)
+3: KESME bilinme<=t; 20 donusum satiri
+KARAR UFKU 15; getiri/fark/ortalama tablosu yok
