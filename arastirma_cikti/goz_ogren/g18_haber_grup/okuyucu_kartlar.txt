@@ -1,0 +1,201 @@
+Türkçe yaz. BU DOSYADAN BAŞKA HİÇBİR ŞEYE BAKMA (başka dosya, web, kod yok). Şirketleri tanımaya çalışma; tanıdığını düşündüğün bir şirket olursa yine yalnız metne göre karar ver ve o kartta "tanidim": true yaz.
+
+DURUM: Aşağıda 20 ABD hissesi için birer KART var (J01 .. J20). Her hisse: son 250 günün zirvesinden en az %30 düşmüştü, 200 günlük ortalamanın altında sürünüyordu ve GÜN 0'da ortalamanın üstüne sert bir yeşil mumla çıktı (kırılım). Kartta yalnız kırılım gününe kadar (gün -30 .. gün 0, gün 0 kapanışında bilinen) şirketin SEC bildirimleri ve bültenlerinin ilk kısmı var. Fiyat ve sonrası YOK. Şirket adı ŞİRKET, hisse kodu TICK, yıllar YYYY diye maskelendi.
+
+SORU: Her hisse için, ertesi gün açılışta alınsaydı, sonraki 15 işlem gününde fiyat ÖNCE +%5'e mi (TUTAR) yoksa ÖNCE -%5'e mi (BOZULUR) gider? Hisselerin yaklaşık yarısı TUTAR, yarısı BOZULUR. Her kart için ZORUNLU seçim yap (kararsız seçeneği yok), bir cümle neden yaz, güvenini 1 (zayıf) - 3 (güçlü) ver.
+
+ÇIKTI BİÇİMİ (yalnız bu 20 satır, başka hiçbir şey yazma):
+J01 | TUTAR veya BOZULUR | güven 1-3 | tanidim true/false | neden (tek cümle)
+...
+J20 | ...
+
+KARTLAR:
+### J01
+- gün -30: 8-K: önemli sözleşme
+- gün -4: 8-K: bilanço sonuçları
+  metin (ilk kısım): "Document Exhibit 99.1 ŞİRKET Reports Third Quarter YYYY Financial Results and Provides Business Update Including Final Data from Positive ÜRÜN-A Infant Phase 2 Dose-Finding Study Final Data from ÜRÜN-A Infant Phase 2 Dose-Finding Study Consistent with Previously Reported Positive Interim Data; Provide Additional Evidence Supporting Higher ÜRÜN-B Doses Being Evaluated in Ongoing Infant Phase 2 Study Modified ÜRÜN-B Infant Phase 2 Dose-Finding Study Advanced to Third and Final Stage Company Expects to Initiate ÜRÜN-B Adult Pivotal, Non-Inferiority Study in December YYYY with Topline Data in YYYY Company Establishing Fill-Finish Manufacturing in North Carolina as Key Element of Long-Term United"
+- gün -4: 10-Q: 10-Q
+
+### J02
+- gün -18: SC 13G/A: %5 üstü pasif ortak değişiklik bildirimi
+- gün -17: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x4
+- gün 0: 8-K: bilanço sonuçları
+  metin (ilk kısım): "afrm-q424shareholderlett 2 Shareholder Letter Fourth Fiscal Quarter YYYY Fellow ŞİRKET shareholders: We delivered excellent results in both the fourth fiscal quarter as well as full YYYY fiscal year. Just over two years ago, we set a public goal of achieving profitability on an adjusted operating income basis exiting FY’23. As our FY’23 ended, we were proud to report that we achieved this goal. Adjusted operating income in FQ4’23 was just $15 million, but it had a plus sign in front of it! One year later – now – our adjusted operating income is $381 million for the full FY’24, $150 million of it earned in the fourth fiscal quarter – thanks to continued product improvements, merchant growth, "
+- gün 0: 10-K: 10-K | çeyrek satışı geçen yılın aynı çeyreğine göre +48%; faaliyet kârı -73.5 M$ (geçen yıl -243.8 M$)
+- gün 0: S-8: çalışan pay planı kaydı
+
+### J03
+- gün -29: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x7
+- gün -28: 8-K: yönetici değişikliği / ücret
+- gün -26: 3: yeni içeriden kişi bildirimi x1
+- gün -11: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x5
+- gün -1: DEF 14A: genel kurul çağrısı
+- gün -1: DEFA14A: genel kurul ek belgesi x1
+
+### J04
+- gün -29: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -17: 144: içeriden kişinin pay SATIŞ NİYETİ bildirimi
+- gün -17: 144: içeriden kişinin pay SATIŞ NİYETİ bildirimi
+- gün -16: SCHEDULE 13D/A: SCHEDULE 13D/A
+- gün -16: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+
+### J05
+- gün -15: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "EXHIBIT 99.1 Exhibit 99.1 ŞİRKET ADVANCES CONSTRUCTION TO DOUBLE CAPACITY AND PROVIDES FY-YYYY PREVIEW AND FY-YYYY GUIDANCE February 24, YYYY. São Paulo, Brazil – ŞİRKET Corporation (TSXV/NASDAQ: TICK, BVMF: S2GM34) (“ ŞİRKET ” or the “ Company ”), a leading global lithium producer dedicated to powering the next generation of electric vehicles with carbon-neutral, socially and environmentally sustainable lithium concentrate, provides an update on its advancement of the construction of its second TESİS industrial plant to double its production capacity of lithium oxide concentrate. The Company’s Co-Chairperson and CEO, YÖNETİCİ, will present at the BMO Global Metals, Mining & Critical Min"
+- gün -1: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "EXHIBIT 99.1 Exhibit 99.1 ŞİRKET APPOINTS CIO FROM PROMINENT SAUDI ARABIAN INDUSTRIAL CONGLOMERATE AS NEW INDEPENDENT BOARD MEMBER; TO RELEASE FY-YYYY RESULTS ON MARCH 31, YYYY March 13, YYYY. São Paulo, Brazil – ŞİRKET Corporation (TSXV/NASDAQ: TICK, BVMF: S2GM34) (“ ŞİRKET ” or the “ Company ”), a leading global lithium producer dedicated to powering the next generation of electric vehicles with socially and environmentally sustainable lithium concentrate announces the appointment of Junaid Jafar, as a new independent member of the Board of Directors, effective today. He has the prominent role of Chief Investment Officer at Al Muhaidib Investment Office, which is the family office of Al Muh"
+
+### J06
+- gün -28: 8-K: yönetici değişikliği / ücret
+  metin (ilk kısım): "EXHIBIT 99.1 Exhibit 99.1 Investor Contact: Adam Hanan (615) 443-9887 Media Contact: Heidi Pearce (615) 235-4135 ŞİRKET ŞİRKET ® ELECTS JOHN GARRATT TO BOARD OF DIRECTORS LEBANON, Tenn. – Dec. 19, YYYY – ŞİRKET ŞİRKET ® (Nasdaq: TICK) today announced that John Garratt, 55, has been elected to the company's Board of Directors, effective immediately. Mr. Garratt is the former President and Chief Financial Officer of Dollar General Corporation, a leading national retail chain operating over 19,000 stores in 48 states. Mr. Garratt began his tenure with Dollar General, as Senior Vice President, Finance and Strategy and later served as Executive Vice President and Chief Finan"
+- gün -28: 3: yeni içeriden kişi bildirimi x1
+- gün -28: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -19: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -10: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -8: SC 13G/A: %5 üstü pasif ortak değişiklik bildirimi
+
+### J07
+- gün -19: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x6
+- gün -8: SC 13G/A: %5 üstü pasif ortak değişiklik bildirimi
+- gün -7: SC 13G/A: %5 üstü pasif ortak değişiklik bildirimi
+- gün -1: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x7
+- gün 0: 8-K: genel kurul oy sonuçları
+- gün 0: 8-K: bilanço sonuçları; duyuru
+  metin (ilk kısım): "q1fy24earningspresentati 1 1 First Quarter Fiscal YYYY Results M a r i o L o n g h i Interim President and CEO, ŞİRKET S e a n O ’ B r i e n Chief Financial Officer, ŞİRKET Ro b e r t F. B e a rd Chief Operations Officer, ŞİRKET 1 2 2 About This Presentation This presentation contains statements, estimates and projections that are forward-looking statements (as defined in Section 21E of the Securities Exchange Act of YYYY, as amended, and Section 27A of the Securities Act of YYYY, as amended). Such statements use forward-looking words such as “believe,” “plan,” “anticipate,” “continue,” “estimate,” “expect,” “may,” or other similar words and terms of similar meaning, although not all forward"
+
+### J08
+- gün -29: 8-K: diğer duyuru
+  metin (ilk kısım): "Exhibit 99.1 NEWS RELEASE ŞİRKET Renews CBS Network Affiliations Covering All 54 Existing Markets Agreement sets stage for continued investment in local news and community services Atlanta, Georgia – June 22, YYYY … ŞİRKET, Inc. (“ŞİRKET”) (NYSE: TICK) has entered into a new agreement with Paramount Global that renews all of ŞİRKET’s existing CBS network affiliations, encompassing seven markets acquired from Meredith Corporation and 47 legacy markets. As part of the agreement, ŞİRKET’s CBS affiliates will continue to be available locally to subscribers on Paramount+ and widely distributed across all traditional and virtual MVPD platforms. “At a time when local news is more valued than ever – and und"
+- gün -29: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -27: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -25: 11-K: çalışan planı raporu
+- gün -25: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -23: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -16: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün 0: 8-K: bilanço sonuçları
+  metin (ilk kısım): "EXHIBIT 99.1 Exhibit 99.1 NEWS RELEASE ŞİRKET Posts Core Advertising Revenue Growth In The Second Quarter Atlanta, Georgia – August 4, YYYY. . . ŞİRKET, Inc. ( “ ŞİRKET, ” “ we, ” “ us ” or “ our ” ) (NYSE: TICK) today announced strong financial results for the second quarter ended June 30, YYYY, including total revenue of $813 million, which was above the high end of our revenue guidance and total operating expenses (before depreciation, amortization and loss on disposal of assets) of $593 million, which was below the low end of our expense guidance for the quarter. ŞİRKET continued to execute across its portfolio of high-quality television stations and digital platforms as it combines its mark"
+- gün 0: 8-K: diğer duyuru
+  metin (ilk kısım): "EXHIBIT 99.1 Exhibit 99.1 ŞİRKET ANNOUNCES QUARTERLY CASH DIVIDEND OF $0.08 PER SHARE ATLANTA, August 4, YYYY -- ŞİRKET, Inc. ( “ ŞİRKET ” ) (NYSE: TICK) announced today that its Board of Directors has authorized a quarterly cash dividend of $0.08 per share of its common stock and Class A common stock. The dividend is payable on September 29, YYYY, to shareholders of record at the close of business on September 15, YYYY. About ŞİRKET: We are a multimedia company headquartered in Atlanta, Georgia. We are the nation’s largest owner of top-rated local television stations and digital assets. Our television stations serve 113 television markets that collectively reach approximately 36 percent of US t"
+- gün 0: 10-Q: 10-Q | çeyrek satışı geçen yılın aynı çeyreğine göre -6%; faaliyet kârı 119.0 M$ (geçen yıl 218.0 M$)
+
+### J09
+- gün -26: SD: maden kaynağı raporu
+- gün -8: 8-K: varlık alımı / satımı tamamlandı
+  metin (ilk kısım): "EXHIBIT 99.1 ŞİRKET Inc.: Exhibit 99.1 - Filed by newsfilecorp.com BASE RESOURCES LIMITED ABN 88 125 546 910 YYYY FINANCIAL STATEMENTS TABLE OF CONTENTS Page Consolidated Statement of Profit or Loss and Other Comprehensive Income Consolidated Statement of Financial Position Consolidated Statement of Changes in Equity Consolidated Statement of Cash Flows Notes to the Financial Statements 8 - 30 Independent Auditor's Report 31 - 32 Table of Contents │2 FINANCIAL STATEMENTS AND NOTES Consolidated financial statements for the year ended 30 June YYYY Consolidated Financial Statements | 3 Consolidated statement of profit or loss and other comprehensive income for the year ended 30 June YYYY Note U"
+- gün -7: 3: yeni içeriden kişi bildirimi x2
+- gün -7: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -5: 8-K: kayıtsız pay satışı; yönetici değişikliği / ücret
+- gün -1: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+
+### J10
+- gün -23: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "EXHIBIT 99.1 ŞİRKET Corporation: Exhibit 99.1 - Filed by newsfilecorp.com TECHNICAL REPORT ON THE MADEN-2 GOLD MINE, SAHEL REGION, BURKINA FASO Prepared For: ŞİRKET Corporation Prepared By: Mr. Francois J. Sawadogo, MAIG. Mr. Haithem Chattaoui, P.Eng. Mr. Rémi Lapointe, ing. Mr. Michel Dromacque, C.Eng. Mr. Denis Doucet, ing. Mr. Franck Napon, ing. Report Effective Date: 30 September, YYYY CERTIFICATE OF QUALIFIED PERSON I, Francois J. Sawadogo, MAIG, am employed as the Deputy Superintendent Geology with ŞİRKET MADEN-2 SA of 146, rue 13.49, quartier Zogona, 09 BP 11, Ouagadougou 09, Burkina Faso. This certificate applies to the technical report titled "Technical Report on the MADEN-2 Gold"
+- gün -21: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "EXHIBIT 99.1 ŞİRKET Corporation: Exhibit 99.1 - Filed by newsfilecorp.com TSX: TICK NYSE: TICK NEWS RELEASE ŞİRKET FILES UPDATED TECHNICAL REPORT FOR MADEN-2 GOLD MINE All monetary amounts are expressed in U.S. dollars, unless otherwise indicated. Toronto, Ontario, December 18, YYYY - ŞİRKET Corporation (NYSE:TICK, TSX:TICK) ("ŞİRKET" or the "Company") is pleased to announce the filling of a Technical Report (the "Technical Report") for the Company's MADEN-2 Gold Mine ("MADEN-2"), located in Burkina Faso. The primary objective of the Technical Report is to provide an updated Mineral Resource and Mineral Reserve ("MRMR") estimate and an accompanying updated life of mine ("LOM") plan for Es"
+- gün -21: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "EXHIBIT 99.1 ŞİRKET Corporation: Exhibit 99.1 - Filed by newsfilecorp.com TSX: TICK NYSE: TICK NEWS RELEASE ŞİRKET ANNOUNCES GOLD PREPAY ARRANGEMENTS TO DEFER GOLD DELIVERIES FROM THE FIRST QUARTER OF YYYY All monetary amounts are expressed in U.S. dollars, unless otherwise indicated. Toronto, Ontario, December 18, YYYY - ŞİRKET Corporation (NYSE:TICK, TSX:TICK) (" ŞİRKET " or the " Company ") is pleased to announce that it has entered into a forward gold sale arrangement (" YYYY Q1 Prepay Arrangement ") and a partial amendment to one of its existing gold prepay arrangements (" Deferral Prepay Arrangement ", together the " Arrangements "). The net result of these Arrangements is the effectiv"
+- gün 0: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "EXHIBIT 99.1 ŞİRKET Corporation: Exhibit 99.1 - Filed by newsfilecorp.com TSX: TICK NYSE: TICK NEWS RELEASE ŞİRKET REPORTS FOURTH QUARTER YYYY PRODUCTION RESULTS AND COMMISSIONING PROGRESS AT MADEN All monetary amounts are expressed in U.S. dollars, unless otherwise indicated. Toronto, Ontario, January 22, YYYY - ŞİRKET Corporation (NYSE:TICK, TSX:TICK) ("ŞİRKET" or the "Company") is pleased to announce preliminary full year and fourth quarter YYYY production results and progress at the MADEN Project, located in Ontario, Canada. Highlights • YYYY attributable gold production of 465,000 ounces which is at the top end of the annual production guidance of 410,000 to 470,000 ounces. • Es"
+
+### J11
+- gün -26: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -23: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -22: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -2: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+
+### J12
+- gün -12: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "​ Exhibit 99.1 ​ ​ ŞİRKET S.A. Notes ŞİRKET Group S.A. Update on Discussions with Noteholders ​ On March 11, YYYY, ŞİRKET Group S.A. (“ŞİRKET”), the controlling shareholder of ŞİRKET S.A. (the “Company” or “we,” “us” and “our”), which indirectly owns approximately 76% of the Company’s outstanding ordinary shares (the “ŞİRKET Ordinary Shares”) and all of the Company’s outstanding preferred shares (the “ŞİRKET Preferred Shares” and, together with the ŞİRKET Ordinary Shares, the “ŞİRKET Interests”), announced that it is engaging in negotiations with certain holders of its senior secured notes (the “SSNs,” these certain holders the “SSN Holders”) and certain holders of its senior unsecured notes (the "
+- gün -6: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "Exhibit 99.1 ​ ​ ​ ​ ardaghmetal packaging.com ​ ​ ​ ŞİRKET S.A. ​ 56, rue Charles Martel ​ L-2134 Luxembourg, Luxembourg ​ ​ ​ T: +352 26 25 85 - 55 ​ F: +352 26 38 94 - 44 ​ E: enquiries@ardaghgroup.com ​ ​ ​ ​ ​ April 15, YYYY ​ Dear Shareholder, You are cordially invited to attend the YYYY annual general meeting of shareholders (the “Annual General Meeting”) of ŞİRKET S.A. (the “Company”) to be held on May 27, YYYY, at 12:00 p.m. Luxembourg time, at 56, rue Charles Martel, L-2134 Luxembourg, Luxembourg. Information concerning the matters to be considered and voted upon at the Annual General Meeting is set out in the attached Convening Notice and Proxy Statement. The Board of Directors of"
+- gün 0: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "Exhibit 99.1 ​ INDEX TO THE UNAUDITED CONSOLIDATED INTERIM FINANCIAL STATEMENTS ​ ​ ​ ​ ​ ​ ​ ​ ​ ŞİRKET S.A. ​ ​ ​ Unaudited Consolidated Interim Financial Statements ​ Consolidated Interim Income Statement for the three months ended March 31, YYYY and YYYY Consolidated Interim Statement of Comprehensive Income for the three months ended March 31, YYYY and YYYY Consolidated Interim Statement of Financial Position at March 31, YYYY and December 31, YYYY Consolidated Interim Statement of Changes in Equity for the three months ended March 31, YYYY and YYYY Consolidated Interim Statement of Cash Flows for the three months ended March 31, YYYY and YYYY Notes to the Unaudited Consolidated Interim"
+- gün 0: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "Exhibit 99.1 ŞİRKET S.A. – First Quarter YYYY Results ŞİRKET S.A. (NYSE: TICK) today announced results for the first quarter ended March 31, YYYY. ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ March 31, YYYY ​ March 31, YYYY ​ Change ​ Constant Currency ​ ​ ($'m except per share data) ​ ​ ​ ​ Revenue ​ 1,268 ​ 1,141 ​ 11% ​ 13% Loss for the period ​ (5) ​ (12) ​ ​ ​ ​ Adjusted EBITDA (1) ​ ​ ​ 16% ​ 17% Loss per share ​ (0.02) ​ (0.03) ​ ​ ​ ​ Adjusted earnings per share (1) ​ 0.02 ​ 0.01 ​ ​ ​ ​ Dividend per ordinary share ​ 0.10 ​ 0.10 ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ Oliver Graham, CEO of ŞİRKET (ŞİRKET), said: “Our first quarter performance represents a strong"
+- gün 0: 6-K: yabancı şirket duyurusu
+  metin (ilk kısım): "​ Exhibit 99.1 ​ ​ ŞİRKET S.A. Declares Quarterly Dividend ​ Luxembourg (April 24, YYYY) - ŞİRKET S.A. (NYSE: TICK) announces that its board of directors has approved a quarterly cash dividend of $0.10 per ordinary share. This is payable on May 15, YYYY to shareholders of record on May 5, YYYY. ​ To view this release online and get more information about ŞİRKET please visit: https://ir.ardaghmetalpackaging.com/ ​ ​ About ŞİRKET ​ ŞİRKET (ŞİRKET) is a leading global supplier of infinitely recyclable, sustainable, metal beverage cans and ends to brand owners. A subsidiary of sustainable packaging business ŞİRKET Group, ŞİRKET is a leading industry player across Europe and the Americas with innovativ"
+
+### J13
+- gün -26: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -23: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -22: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -13: SCHEDULE 13G/A: %5 üstü pasif ortak değişiklik bildirimi
+- gün -13: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -3: 8-K: bilanço sonuçları
+  metin (ilk kısım): "EX-99.1 PRESS RELEASE DATED MAY 7, YYYY Document Exhibit 99.1 FOR IMMEDIATE RELEASE Investor Contact: Tiffany Kanaga (765) 740-0314 or tiffany.kanaga@elancoah.com Media Contact: Colleen Parr Dekker (317) 989-7011 or colleen.dekker@elancoah.com ŞİRKET Animal Health Reports First Quarter YYYY Results Accelerating Debt Paydown in YYYY • First Quarter YYYY Financial Results: ◦ Revenue of $1,193 million, a decline of 1% year-over-year; 4% organic constant currency growth ◦ Reported Net Income of $67 million, Adjusted Net Income of $184 million ◦ Adjusted EBITDA of $276 million, or 23.1% of Revenue ◦ Reported EPS of $0.13, Adjusted EPS of $0.37 ◦ Net leverage ratio of 4.4x Adjusted EBITDA • Full Y"
+- gün -3: 10-Q: 10-Q | çeyrek satışı geçen yılın aynı çeyreğine göre -1%
+- gün -3: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+
+### J14
+- gün -20: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -10: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+
+### J15
+- gün -26: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -23: DEF 14A: genel kurul çağrısı
+- gün -23: ARS: yıllık rapor (ortaklara)
+- gün -23: DEFA14A: genel kurul ek belgesi x1
+- gün -10: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x7
+- gün -8: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x3
+- gün -6: 8-K: bilanço sonuçları
+  metin (ilk kısım): "Document ŞİRKET Reports Fiscal YYYY First Quarter Financial Results First Quarter Revenue Totaled $118.0 Million First Quarter GAAP Net Loss of $25.2 Million, or GAAP EPS of ($0.25); First Quarter Non-GAAP Adjusted Net Income of $7.3 Million and Non-GAAP Adjusted EPS of $0.07 First Quarter Non-GAAP Adjusted EBITDA Totaled $14.5 Million Austin, TX – August 7, YYYY – ŞİRKET, Inc. (Nasdaq: TICK) announced financial results for the fiscal first quarter ended June 30, YYYY. Recent Financial Highlights: • Fiscal first quarter of YYYY revenue totaled $118.0 million, representing an increase of 5% quarter-over-quarter as compared to the fiscal fourth quarter of YYYY, and a decline of 19% year-over-y"
+- gün -6: 10-Q: 10-Q | çeyrek satışı geçen yılın aynı çeyreğine göre -19%; faaliyet kârı -16.1 M$ (geçen yıl -4.7 M$)
+- gün -4: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+
+### J16
+- gün -12: 8-K: yönetici değişikliği / ücret
+- gün -12: DEF 14A: genel kurul çağrısı
+- gün -12: DEFA14A: genel kurul ek belgesi x1
+- gün -11: SC 13G/A: %5 üstü pasif ortak değişiklik bildirimi
+- gün -6: 3: yeni içeriden kişi bildirimi x1
+
+### J17
+- gün -25: 8-K: bilanço sonuçları
+  metin (ilk kısım): "Document Exhibit 99.1 ŞİRKET Reports Second Quarter Results WYOMISSING, PA (August 8, YYYY) - ŞİRKET, Inc. (“TICK” or the “Company”) (Nasdaq: TICK) today reported financial results for the three and six months ended June 30, YYYY. YÖNETİCİ, Chief Executive Officer and President, said: “Our retail properties delivered solid results this quarter as our best-in-class team of operators continues to execute across our diverse portfolio of market leading assets. In our Interactive segment, top-of-funnel growth, improved risk and trading execution, and refined promotional strategies contributed to better-than-expected revenue and Adjusted EBITDA results. Healthy Retail Business Property level hi"
+- gün -24: 10-Q: 10-Q | çeyrek satışı geçen yılın aynı çeyreğine göre -1%; faaliyet kârı 74.5 M$ (geçen yıl 205.5 M$)
+- gün -7: SC 13D/A: %5 üstü aktif ortak değişiklik bildirimi
+- gün -7: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -4: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün 0: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+
+### J18
+- gün -27: 10-Q: 10-Q | çeyrek satışı geçen yılın aynı çeyreğine göre +7%; faaliyet kârı 31.9 M$ (geçen yıl 52.9 M$)
+- gün -17: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -12: 144: içeriden kişinin pay SATIŞ NİYETİ bildirimi
+- gün -11: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -7: S-1/A: S-1/A
+- gün -6: DEFA14A: genel kurul ek belgesi x1
+- gün -4: 8-K: pay sahibi hakları değişti; esas sözleşme değişikliği; genel kurul oy sonuçları; diğer duyuru
+  metin (ilk kısım): "EXHIBIT 99.1 Exhibit 99.1 ŞİRKET RESOURCES PROVIDES UPDATE REGARDING TRANSITION TO NEW DUAL-CLASS SHARE STRUCTURE LEXINGTON, KY., June 12, YYYY -- ŞİRKET Resources, Inc. (NASDAQ: TICK, “ŞİRKET” or the “Company”), a leading operator and developer of high-quality, low-cost metallurgical coal, today announced the results of voting from the Company’s Special Meeting of Stockholders (“Special Meeting”). Among other things, the meeting approved the creation and distribution of a separate class of common stock, the Class B common stock (“Distribution”). The Class B common stock will provide holders of existing common stock direct participation in the financial performance of the CORE Assets, which "
+- gün -4: CORRESP: SEC ile yazışma
+- gün -3: UPLOAD: SEC yorum mektubu
+- gün -1: 424B4: izahname (pay / borç satışı)
+- gün -1: 8-A12B/A: 8-A12B/A
+- gün -1: 8-A12B: 8-A12B
+- gün -1: CERT: CERT
+- gün -1: EFFECT: EFFECT
+
+### J19
+- gün -23: S-8: çalışan pay planı kaydı
+- gün -19: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -17: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -16: SCHEDULE 13G/A: %5 üstü pasif ortak değişiklik bildirimi
+- gün -13: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün -11: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x3
+- gün -9: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x2
+- gün 0: 8-K: bilanço sonuçları
+  metin (ilk kısım): "Document NEWS RELEASE ŞİRKET Reports Fourth Quarter and Full Year YYYY Results Annual recurring revenue (ARR) ended at $257.3 million, growing 22.5% year over year (1) Full year service revenue of $243.0 million, growing 20.8% year over year Record Q4 GAAP service gross margin of 81.2%; record non-GAAP service gross margin of 81.7% Full year free cash flow (FCF) of $48.6 million with FCF margin of 9.5% (2) Carlsbad, California – February 27, YYYY – ŞİRKET Technologies, Inc. (NYSE: ŞİRKET), a leading smart home security platform company, today reported financial results for the fourth quarter and full year ended December 31, YYYY. “ŞİRKET’s strategy is delivering outstanding results, expandin"
+- gün 0: 10-K: 10-K | çeyrek satışı geçen yılın aynı çeyreğine göre -10%; faaliyet kârı -6.0 M$ (geçen yıl -0.5 M$)
+
+### J20
+- gün -24: DEF 14A: genel kurul çağrısı
+- gün -24: DEFA14A: genel kurul ek belgesi x1
+- gün -18: 8-K: bilanço sonuçları; diğer duyuru
+  metin (ilk kısım): "Exhibit 99.1 ŞİRKET Reports First Quarter YYYY Financial Results and Highlights Recent Corporate Developments – Enrollment continues to exceed expectations in ÜRÜN ™ Phase 3 wet AMD clinical trials with over 90% of patients randomized into the LUGANO trial and over 50% into the LUCIA trial, reinforcing confidence in enrollment completion in 2H YYYY and expected first-to-market advantage – – $318 million of cash, cash equivalents and marketable securities as of March 31, YYYY, provides cash runway into YYYY, beyond topline data for both Phase 3 wet AMD trials expected in YYYY – WATERTOWN, Mass., May 7, YYYY (GLOBE NEWSWIRE) – ŞİRKET Pharmaceuticals, Inc. (Nasdaq: TICK), a company committed"
+- gün -16: 10-Q: 10-Q | çeyrek satışı geçen yılın aynı çeyreğine göre +109%; faaliyet kârı -48.8 M$ (geçen yıl -33.3 M$)
+- gün -16: DEFA14A: genel kurul ek belgesi x1
+- gün -11: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -9: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1
+- gün -5: 8-K: diğer duyuru
+  metin (ilk kısım): "Exhibit 99.1 ŞİRKET Completes Enrollment in the Pivotal Phase 3 LUGANO Trial of ÜRÜN TM for the Treatment of Wet Age-Related Macular Degeneration – Over 400 patients have been enrolled and randomized over a seven-month period, driven by strong physician and patient interest – – LUCIA pivotal Phase 3 trial continues rapid enrollment pace with 60% of patients randomized; enrollment completion expected in 3Q YYYY – – Topline 56-week data for LUGANO expected in mid-YYYY with LUCIA to follow – WATERTOWN, Mass., May 27, YYYY (GLOBE NEWSWIRE) – ŞİRKET Pharmaceuticals, Inc. (Nasdaq: TICK), a company committed to developing and commercializing innovative therapeutics to improve the lives of patien"
+- gün -4: 4: içeriden işlem bildirimi (alım / satım ayrımı yok) x1

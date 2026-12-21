@@ -1,0 +1,43 @@
+Yazan: DeepSeek
+toplam_satir: 284
+SEC_satir: 284
+BENZINGA_satir: 0
+metin_dosya: 41
+J01,PCVX,2025-11-11,SEC=5,BENZINGA=0
+J02,AFRM,2024-08-29,SEC=21,BENZINGA=0
+J03,QCOM,2023-01-23,SEC=22,BENZINGA=0
+J04,GDRX,2025-10-01,SEC=10,BENZINGA=0
+J05,SGML,2025-03-17,SEC=5,BENZINGA=0
+J06,CBRL,2024-02-01,SEC=10,BENZINGA=0
+J07,UGI,2024-02-01,SEC=20,BENZINGA=0
+J08,GTN,2023-08-04,SEC=15,BENZINGA=0
+J09,UUUU,2024-10-16,SEC=11,BENZINGA=0
+J10,IAG,2024-01-23,SEC=5,BENZINGA=0
+J11,INTC,2023-03-29,SEC=10,BENZINGA=0
+J12,AMBP,2025-04-24,SEC=5,BENZINGA=0
+J13,ELAN,2025-05-12,SEC=16,BENZINGA=0
+J14,BBIO,2023-01-24,SEC=9,BENZINGA=0
+J15,APPS,2024-08-16,SEC=36,BENZINGA=0
+J16,SONO,2023-02-07,SEC=19,BENZINGA=0
+J17,PENN,2024-09-13,SEC=6,BENZINGA=0
+J18,METC,2023-06-20,SEC=22,BENZINGA=0
+J19,ARLO,2025-02-28,SEC=27,BENZINGA=0
+J20,EYPT,2025-06-03,SEC=10,BENZINGA=0
+EKSİK
+EKSİK: medya haberi (anahtar yok)
+10Q_10K_temel_eksik: 4
+J01,10-Q,satis_q0
+J01,10-Q,satis_q0_4
+J13,10-Q,faaliyet_q0
+J13,10-Q,faaliyet_q0_4
+HATA
+hata: 0
+VARSAYIMLAR
+girdi: g10/ham submissions (recent) + companyfacts; gorev10/ham yok; eski submissions dosyasi gerekmedi
+pencere: g14_fiyat sembol işlem günleri t-30..t+15; kayıt bilinme günü pencere içindeyse alındı
+bilinme: acceptanceDateTime UTC->ET; 16:00 öncesi aynı gün, sonrası/tatil sonraki işlem günü
+SEC tüm formlar; 8-K/6-K EX-99 belgeleri (tür EX-99) indirildi; baslik form+madde+ilk EX-99 ilk satırı; ozet ilk EX-99 ilk 600
+EX-99 türü: index.json type alanı dosya simgesi (text.gif); index.htm tablosundaki EX-99 türü kullanıldı
+10-Q/10-K SATIS/FAALIYET: görev16 tanımları; etiket dönem başına en erken filed; 4. çeyrek yıllık-9 ay
+SATIS etiketleri: Revenues, RevenueFromContractWithCustomerExcludingAssessedTax, RevenueFromContractWithCustomerIncludingAssessedTax, SalesRevenueNet; FAALIYET OperatingIncomeLoss
+medya API anahtarları yok; aşama 2 atlandı
