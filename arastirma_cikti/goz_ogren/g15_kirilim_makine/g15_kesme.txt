@@ -1,0 +1,3 @@
+denenen_olay: 200
+fark_tablo: 0
+fark_dizi: 0

@@ -1,0 +1,51 @@
+Yazan: DeepSeek
+olay: 2791
+egitim: 1008
+ambargo: 359
+sinama: 1424
+ozellik_sayisi: 29
+hedef_TUTTU: 1256
+hedef_R60_POZ: 1451
+M1_C_TUTTU: {'C': 10.0, 'cv_auc': 0.591463027296016}
+M1_C_R60_POZ: {'C': 0.01, 'cv_auc': 0.557684581399932}
+M2_TUTTU: {'params': [3, 0.1, 100, 1.0], 'cv_auc': 0.6034282453987739}
+M2_R60_POZ: {'params': [2, 0.1, 200, 1.0], 'cv_auc': 0.6190279482059873}
+LSTM: UYGULANDI
+KESME: denenen_olay: 200; fark_tablo: 0; fark_dizi: 0
+SONUCLAR
+M0,TUTTU,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4529,egitim_AUC=0.6108,sinama_AUC=0.6009,CI=[0.5731,0.6324],ust_n=285,ust_TUTTU=0.6035,ust_R60_ort=0.0916,ust_R60_ortanca=-0.0241,ust_+20=0.3298,ust_-10=0.6281,ust_kontrol_fark=0.0713,alt_n=285,alt_TUTTU=0.3614,alt_R60_ort=0.0349,alt_R60_ortanca=-0.0215,alt_+20=0.3368,alt_-10=0.6175,alt_kontrol_fark=0.0178
+M1,TUTTU,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4529,egitim_AUC=0.6947,sinama_AUC=0.6118,CI=[0.5747,0.6514],ust_n=285,ust_TUTTU=0.6281,ust_R60_ort=0.0327,ust_R60_ortanca=-0.0068,ust_+20=0.3579,ust_-10=0.5649,ust_kontrol_fark=0.0151,alt_n=285,alt_TUTTU=0.3509,alt_R60_ort=0.1221,alt_R60_ortanca=-0.0025,alt_+20=0.3895,alt_-10=0.5825,alt_kontrol_fark=0.0873
+M2,TUTTU,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4529,egitim_AUC=0.9483,sinama_AUC=0.5813,CI=[0.5518,0.6108],ust_n=285,ust_TUTTU=0.5965,ust_R60_ort=0.0778,ust_R60_ortanca=0.0168,ust_+20=0.3579,ust_-10=0.5719,ust_kontrol_fark=0.0649,alt_n=285,alt_TUTTU=0.4035,alt_R60_ort=0.0647,alt_R60_ortanca=0.0018,alt_+20=0.3404,alt_-10=0.6105,alt_kontrol_fark=0.0324
+M0,R60_POZ,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4860,egitim_AUC=0.5047,sinama_AUC=0.4995,CI=[0.4693,0.5313],ust_n=285,ust_TUTTU=0.6035,ust_R60_ort=0.0916,ust_R60_ortanca=-0.0241,ust_+20=0.3298,ust_-10=0.6281,ust_kontrol_fark=0.0713,alt_n=285,alt_TUTTU=0.3614,alt_R60_ort=0.0349,alt_R60_ortanca=-0.0215,alt_+20=0.3368,alt_-10=0.6175,alt_kontrol_fark=0.0178
+M1,R60_POZ,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4860,egitim_AUC=0.7215,sinama_AUC=0.4653,CI=[0.4258,0.5035],ust_n=285,ust_TUTTU=0.4772,ust_R60_ort=0.0008,ust_R60_ortanca=-0.0489,ust_+20=0.3298,ust_-10=0.6035,ust_kontrol_fark=0.0116,alt_n=285,alt_TUTTU=0.4105,alt_R60_ort=0.1118,alt_R60_ortanca=0.0035,alt_+20=0.3649,alt_-10=0.6070,alt_kontrol_fark=0.0825
+M2,R60_POZ,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4860,egitim_AUC=0.9307,sinama_AUC=0.4666,CI=[0.4346,0.4973],ust_n=285,ust_TUTTU=0.4982,ust_R60_ort=0.0117,ust_R60_ortanca=-0.0437,ust_+20=0.3018,ust_-10=0.6316,ust_kontrol_fark=0.0038,alt_n=285,alt_TUTTU=0.3930,alt_R60_ort=0.0873,alt_R60_ortanca=0.0035,alt_+20=0.3509,alt_-10=0.6070,alt_kontrol_fark=0.0553
+M3,TUTTU,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4529,egitim_AUC=0.5981,sinama_AUC=0.4875,CI=[0.4585,0.5192],ust_n=285,ust_TUTTU=0.4561,ust_R60_ort=0.0676,ust_R60_ortanca=-0.0304,ust_+20=0.3614,ust_-10=0.5684,ust_kontrol_fark=0.0373,alt_n=285,alt_TUTTU=0.4912,alt_R60_ort=0.0788,alt_R60_ortanca=0.0242,alt_+20=0.3509,alt_-10=0.6035,alt_kontrol_fark=0.0673
+M3,R60_POZ,egitim_n=1008,sinama_n=1424,TUTTU_taban=0.4529,hedef_taban=0.4860,egitim_AUC=0.6062,sinama_AUC=0.5090,CI=[0.4782,0.5390],ust_n=285,ust_TUTTU=0.4667,ust_R60_ort=0.0392,ust_R60_ortanca=-0.0005,ust_+20=0.3719,ust_-10=0.5474,ust_kontrol_fark=-0.0035,alt_n=285,alt_TUTTU=0.4632,alt_R60_ort=0.0916,alt_R60_ortanca=-0.0215,alt_+20=0.3439,alt_-10=0.6140,alt_kontrol_fark=0.0772
+SAHTE_ETIKET
+M0,R60_POZ,n=20,ort=0.5001,ortanca=0.5005,std=0.0006,min=0.4995,max=0.5005
+M0,TUTTU,n=20,ort=0.4697,ortanca=0.3991,std=0.0987,min=0.3991,max=0.6009
+M1,R60_POZ,n=20,ort=0.4981,ortanca=0.5006,std=0.0297,min=0.4470,max=0.5407
+M1,TUTTU,n=20,ort=0.4982,ortanca=0.4970,std=0.0423,min=0.4235,max=0.5651
+M2,R60_POZ,n=20,ort=0.4898,ortanca=0.4884,std=0.0205,min=0.4532,max=0.5286
+M2,TUTTU,n=20,ort=0.4968,ortanca=0.4998,std=0.0235,min=0.4388,max=0.5471
+M3,R60_POZ,n=20,ort=0.5036,ortanca=0.5066,std=0.0126,min=0.4785,max=0.5181
+M3,TUTTU,n=20,ort=0.5045,ortanca=0.5091,std=0.0188,min=0.4729,max=0.5325
+ONEM_M2
+TUTTU,USTTE=0.0514;SMA200_USTU_PAY=0.0434;OYNAKLIK=0.0416
+R60_POZ,KIRILIM_SAYISI=0.0452;SMA200_EGIM=0.0320;PIYASA_GUN=0.0271
+EKSİK
+yok
+HATA
+0
+VARSAYIMLAR
+veri: g14_olay_v1 + g14_fiyat; yeni indirme yok
+EK ozellik: getiri 5/20/60; mum boyu (yuksek-dusuk)/kapanis son 20 / onceki 120; Bollinger(20,2) genislik=4*sd/mid ve son 250 yuzdelik; dusuk 20/60; yesil (kapanis>acilis) son 20; hacim 20/120; kapanis/SMA50; SMA50 egim 20; kapanis/60 gun en yuksek; son 10 gun SMA200 degme (yuksek>=SMA200); ham kirilim sayisi; SMA200 ustu payi ve 20 gun once; hafta gunu (Pazartesi=0)
+KIRILIM_SAYISI: g14_kod ham KIRILIM sayimi; SMA200_USTU_PAY: SMA200'i hesaplanan tum semboller
+M0: yalniz USTTE, standartlastirilmis lojistik; M1: 29 ozellik, medyan imputasyon+standartlastirma+lojistik; M2: HistGradientBoosting, max_depth<=3
+ayar: yila gore ileri yuruyen CV (2018-2021 dogrulama); M1 C [0.01,0.1,1,10]; M2 16 kombinasyon; 2022 ambargo, sinama 2023+ ayar disi
+LSTM: ham 60x5 dizi (t-59..t; t-60 kapanisina bol; hacim 60 gun medyanina bol); 1 katman 32; 20 epoch; batch 64; CPU; tohum 20261221
+ust/alt beslik: sinama puanina gore sirali ilk/son %20 (n=285); kontrol R60 farki olay R60 - ayni olay kontrollerinin ortalama R60
+bootstrap: gun kumeli 1000 tekrar, tohum 20261221
+sahte etiket: yalniz egitim etiketleri 20 kez karistirildi, ayni hiperparametre; sinama etiketleri degismedi
+M2 onem: egitim verisinde permutation importance, roc_auc, 10 tekrar
+kesme: rastgele 200 olay, t'de kesip 29 tablo ozelligi + 60x5 dizi yeniden hesaplandi; tohum 20261221
