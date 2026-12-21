@@ -1,0 +1,20 @@
+J01 | TUTAR | güven 1 | tanidim false | Olumlu faz 2 verisi ve ilerleyen pivotal çalışma planı haberi var.
+J02 | TUTAR | güven 2 | tanidim true | Metindeki dosya adından şirket anlaşıldı. Düzeltilmiş faaliyet kârı güçlü, çeyrek satışı %48 artmış.
+J03 | BOZULUR | güven 1 | tanidim false | Yalnız yönetici değişikliği ve içeriden işlem bildirimleri var, olumlu bir katalizör görünmüyor.
+J04 | BOZULUR | güven 2 | tanidim false | İçeriden kişilerin iki ayrı pay satış niyeti bildirimi (144) var.
+J05 | TUTAR | güven 1 | tanidim false | Kapasite ikiye katlama inşaatı ilerliyor ve yönetim kurulu güçleniyor.
+J06 | TUTAR | güven 1 | tanidim false | Güçlü bir yönetim kurulu üyesi atandı, içeriden işlem bildirimleri var.
+J07 | TUTAR | güven 1 | tanidim false | Kırılım günü bilanço açıklandı ve son gün 7 içeriden işlem bildirimi var, muhtemelen alım.
+J08 | TUTAR | güven 1 | tanidim false | Gelir ve gider beklentinin iyisi, ağ anlaşması yenilenmiş ve temettü açıklanmış.
+J09 | BOZULUR | güven 1 | tanidim false | Kayıtsız pay satışı var, bu seyrelme riski taşıyor.
+J10 | TUTAR | güven 1 | tanidim false | Üretim yıllık hedefin üst ucunda, altın ön ödeme düzenlemeleri nakit akışını rahatlatıyor.
+J11 | BOZULUR | güven 1 | tanidim false | Yalnız içeriden işlem bildirimleri var, belirgin bir katalizör yok.
+J12 | TUTAR | güven 1 | tanidim true | Metindeki alan adından şirket anlaşıldı. Satışlar artmış, zarar küçülmüş ve temettü sürüyor, borç müzakereleri riskine rağmen.
+J13 | TUTAR | güven 1 | tanidim true | Metindeki e-posta adresinden şirket anlaşıldı. Düzeltilmiş kâr ve nakit akışı iyi, borç azaltımı hızlanıyor.
+J14 | BOZULUR | güven 1 | tanidim false | Hiçbir katalizör yok, yalnız birkaç içeriden işlem bildirimi var.
+J15 | BOZULUR | güven 2 | tanidim false | Çeyrek satışı %19 düşmüş ve faaliyet zararı büyümüş.
+J16 | BOZULUR | güven 1 | tanidim false | Yalnız genel kurul belgeleri ve pasif ortak bildirimi var, katalizör yok.
+J17 | BOZULUR | güven 1 | tanidim false | Faaliyet kârı sert düşmüş ve satışlar geriliyor, aktif ortak bildirimi tek olumlu işaret.
+J18 | BOZULUR | güven 2 | tanidim false | İzahname (424B4), SEC yorum mektubu ve yeni çift sınıf pay yapısı var, bu satış baskısı ve seyrelme riski yaratıyor.
+J19 | TUTAR | güven 2 | tanidim false | Yıllık tekrarlayan gelir %22,5 büyümüş, serbest nakit akışı pozitif ve marjlar rekor.
+J20 | TUTAR | güven 2 | tanidim false | Faz 3 kayıtları beklentinin üstünde, nakit pisti yeterli ve 318 M$ nakit var.
