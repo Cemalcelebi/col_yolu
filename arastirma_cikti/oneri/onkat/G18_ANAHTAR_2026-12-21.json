@@ -1,0 +1,165 @@
+{
+ "not_": "ANAHTAR (ikinci kör set): DeepSeek'e ve kör okuyuculara VERİLMEZ. Seçim: görev 14 sert kırılımları 2023-01-01..2026-08-31, ilk setin sembolleri hariç, her sınıftan tohum 20261222 ile 10; kod sırası tohum 202612222.",
+ "anahtar": {
+  "J01": {
+   "sembol": "PCVX",
+   "t": "2025-11-11",
+   "olay_id": 2453,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": 0.0502
+  },
+  "J02": {
+   "sembol": "AFRM",
+   "t": "2024-08-29",
+   "olay_id": 1999,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": 0.0827
+  },
+  "J03": {
+   "sembol": "QCOM",
+   "t": "2023-01-23",
+   "olay_id": 1445,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": 0.0022
+  },
+  "J04": {
+   "sembol": "GDRX",
+   "t": "2025-10-01",
+   "olay_id": 2409,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.2445
+  },
+  "J05": {
+   "sembol": "SGML",
+   "t": "2025-03-17",
+   "olay_id": 2140,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.3533
+  },
+  "J06": {
+   "sembol": "CBRL",
+   "t": "2024-02-01",
+   "olay_id": 1858,
+   "bant": "K3",
+   "sinif": "BOZULDU",
+   "R15": -0.128
+  },
+  "J07": {
+   "sembol": "UGI",
+   "t": "2024-02-01",
+   "olay_id": 1859,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.0211
+  },
+  "J08": {
+   "sembol": "GTN",
+   "t": "2023-08-04",
+   "olay_id": 1704,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.251
+  },
+  "J09": {
+   "sembol": "UUUU",
+   "t": "2024-10-16",
+   "olay_id": 2022,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": -0.0997
+  },
+  "J10": {
+   "sembol": "IAG",
+   "t": "2024-01-23",
+   "olay_id": 1856,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.1236
+  },
+  "J11": {
+   "sembol": "INTC",
+   "t": "2023-03-29",
+   "olay_id": 1565,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": -0.0311
+  },
+  "J12": {
+   "sembol": "AMBP",
+   "t": "2025-04-24",
+   "olay_id": 2152,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": 0.0767
+  },
+  "J13": {
+   "sembol": "ELAN",
+   "t": "2025-05-12",
+   "olay_id": 2180,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": 0.0516
+  },
+  "J14": {
+   "sembol": "BBIO",
+   "t": "2023-01-24",
+   "olay_id": 1449,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": 0.2804
+  },
+  "J15": {
+   "sembol": "APPS",
+   "t": "2024-08-16",
+   "olay_id": 1991,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": -0.2195
+  },
+  "J16": {
+   "sembol": "SONO",
+   "t": "2023-02-07",
+   "olay_id": 1532,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": 0.0718
+  },
+  "J17": {
+   "sembol": "PENN",
+   "t": "2024-09-13",
+   "olay_id": 2006,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.0515
+  },
+  "J18": {
+   "sembol": "METC",
+   "t": "2023-06-20",
+   "olay_id": 1653,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.0813
+  },
+  "J19": {
+   "sembol": "ARLO",
+   "t": "2025-02-28",
+   "olay_id": 2136,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.2553
+  },
+  "J20": {
+   "sembol": "EYPT",
+   "t": "2025-06-03",
+   "olay_id": 2216,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": 0.2917
+  }
+ }
+}

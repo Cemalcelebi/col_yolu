@@ -1,0 +1,8 @@
+# Görev 18 ön kaydı: ikinci kör set (ana model; haber verisi görülmeden; DeepSeek'e ve okuyuculara verilmez)
+NEDEN: görev 17 kör okuması 15 / 20 (eşiğin tam üstü; güven isabetle uyumsuz). Tek küçük set; şans payı ancak tekrarla ayrılır.
+SEÇİM: görev 14 sert kırılımları (K3 + K4), 2023-01-01 .. 2026-08-31, görev 17'nin 20 sembolü hariç; her sınıftan (önce +%5 / önce -%5; 15 mum) tohum 20261222 ile 10; kod sırası tohum 202612222. Anahtar G18_ANAHTAR_2026-12-21.json.
+KARTLAR: görev 17'nin kart.py kuralı aynen (yalnız gün <= 0 bildirimler; ad, kod, yıl maskeli; ad listesi aşağıda, veri görülmeden yazıldı).
+MASKE ADLARI: J01 Vaxcyte; J02 Affirm; J03 Qualcomm; J04 GoodRx; J05 Sigma Lithium; J06 Cracker Barrel; J07 UGI Corporation, AmeriGas; J08 Gray Television, Gray Media; J09 Energy Fuels; J10 IAMGOLD; J11 Intel; J12 Ardagh Metal Packaging, Ardagh; J13 Elanco; J14 BridgeBio; J15 Digital Turbine; J16 Sonos; J17 PENN Entertainment, ESPN Bet; J18 Ramaco; J19 Arlo; J20 EyePoint.
+OKUYUCULAR: (1) görev 17 ile aynı model (Sonnet), aynı talimat metni; (2) ikinci model (Opus), aynı talimat; her biri yalnız kart dosyasını görür; yanıtlar anahtar açılmadan commit edilir.
+KARAR (okuyucu başına): >= 15 / 20 -> 'TEKRAR ETTİ'; 12 - 14 -> 'BELİRSİZ'; <= 11 -> 'TEKRAR ETMEDİ'. Okuyucu 1 için iki set birlikte (40'ta): >= 27 doğru (şansla %1,9) -> nedenler mekanik kurala çevrilir (ayrı ön kayıt) ve bütün kırılımlarda (görev 16 verisi) sınanır; < 27 -> 'haber okuması ipucu tekrar etmedi'.
+SINIR: yalnız SEC bildirimleri (medya anahtarı yoksa); model belleği tam dışlanamaz (büyük şirketler: QCOM, INTC, AFRM).
