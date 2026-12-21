@@ -1,0 +1,165 @@
+{
+ "not_": "ANAHTAR: DeepSeek'e ve kör okuyucuya VERİLMEZ. sinif: TUTTU = 15 mumda önce +%5 (Cemal'in %5 kâr kuralı), BOZULDU = önce -%5. Seçim: görev 14 olayları, sert mum (K3+K4), 2023-01-01..2026-08-31, her sınıftan tohum 20261221 ile 10, sembol başına bir; kod sırası tohum 202612212.",
+ "anahtar": {
+  "H01": {
+   "sembol": "LWLG",
+   "t": "2024-10-17",
+   "olay_id": 2023,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": -0.1106
+  },
+  "H02": {
+   "sembol": "EGY",
+   "t": "2023-04-03",
+   "olay_id": 1568,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.1854
+  },
+  "H03": {
+   "sembol": "MRVI",
+   "t": "2024-03-22",
+   "olay_id": 1890,
+   "bant": "K3",
+   "sinif": "BOZULDU",
+   "R15": -0.0678
+  },
+  "H04": {
+   "sembol": "BTDR",
+   "t": "2026-01-14",
+   "olay_id": 2510,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": -0.2531
+  },
+  "H05": {
+   "sembol": "LYFT",
+   "t": "2023-01-27",
+   "olay_id": 1466,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": -0.2765
+  },
+  "H06": {
+   "sembol": "SHOE",
+   "t": "2025-09-04",
+   "olay_id": 2367,
+   "bant": "K3",
+   "sinif": "BOZULDU",
+   "R15": -0.1637
+  },
+  "H07": {
+   "sembol": "TSLA",
+   "t": "2024-07-01",
+   "olay_id": 1943,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": 0.1256
+  },
+  "H08": {
+   "sembol": "VIR",
+   "t": "2025-10-28",
+   "olay_id": 2437,
+   "bant": "K3",
+   "sinif": "BOZULDU",
+   "R15": -0.1473
+  },
+  "H09": {
+   "sembol": "XRAY",
+   "t": "2023-01-11",
+   "olay_id": 1402,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": 0.1122
+  },
+  "H10": {
+   "sembol": "ADNT",
+   "t": "2025-06-10",
+   "olay_id": 2234,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": 0.2503
+  },
+  "H11": {
+   "sembol": "TFC",
+   "t": "2023-11-15",
+   "olay_id": 1744,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": 0.0689
+  },
+  "H12": {
+   "sembol": "ASPI",
+   "t": "2026-01-22",
+   "olay_id": 2521,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.369
+  },
+  "H13": {
+   "sembol": "FHN",
+   "t": "2023-12-04",
+   "olay_id": 1782,
+   "bant": "K3",
+   "sinif": "TUTTU",
+   "R15": 0.0396
+  },
+  "H14": {
+   "sembol": "NXH",
+   "t": "2026-06-23",
+   "olay_id": 2660,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": -0.1943
+  },
+  "H15": {
+   "sembol": "GDYN",
+   "t": "2026-06-01",
+   "olay_id": 2637,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.2802
+  },
+  "H16": {
+   "sembol": "BTU",
+   "t": "2026-08-27",
+   "olay_id": 2765,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.1514
+  },
+  "H17": {
+   "sembol": "WHR",
+   "t": "2024-07-11",
+   "olay_id": 1952,
+   "bant": "K4",
+   "sinif": "BOZULDU",
+   "R15": -0.0997
+  },
+  "H18": {
+   "sembol": "STGW",
+   "t": "2025-09-30",
+   "olay_id": 2407,
+   "bant": "K3",
+   "sinif": "BOZULDU",
+   "R15": -0.0287
+  },
+  "H19": {
+   "sembol": "DLTR",
+   "t": "2025-04-17",
+   "olay_id": 2149,
+   "bant": "K4",
+   "sinif": "TUTTU",
+   "R15": 0.0727
+  },
+  "H20": {
+   "sembol": "IONQ",
+   "t": "2024-09-27",
+   "olay_id": 2012,
+   "bant": "K3",
+   "sinif": "BOZULDU",
+   "R15": 0.3627
+  }
+ }
+}
