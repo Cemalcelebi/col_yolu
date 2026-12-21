@@ -40,7 +40,7 @@ Kural tarihi: 14 Aralık 2026 (Cemal: "her modelin bir üstün tarafı var; üst
 - Belge okuma işinde: kaynak yalnız SEC EDGAR birincil belgesi; her bilgi accession + belge adresi + birebir alıntı; okunan her belge bayt değiştirmeden pakete (tar.xz) + manifest (sha256). Ana model www.sec.gov'a erişemediği için paket zorunludur.
 - Rapor: yalnız sayılar, EKSİK ve HATA başlıkları; "iyi / kötü" cümlesi yok.
 - Gizli testler ayrı ANAHTAR dosyasında durur ve DeepSeek'e asla verilmez.
-- Dosya SendUserFile ile Cemal'e gönderilir (Cemal iletir); aynı anda DeepSeek'te koşan iş varsa sıra mesajda yazılır.
+- Görev DeepSeek'e NÖBET KUYRUĞUYLA verilir (21 Aralık 2026): görev dosyası default-workspace köküne, kuyruk satırı default-workspace\nobet\kuyruk\NNN_<ad>.txt (ilk satır görev dosyasının adı), ikisi de device_commit_files ile. Önce nobet\nabiz.txt saatine bakılır; bayatsa Cemal'den yalnız nöbet mesajını yeniden yapıştırması istenir. Nöbet çalışmıyorsa eski yol: dosya Cemal'e gönderilir, Cemal iletir; aynı anda DeepSeek'te koşan iş varsa sıra mesajda yazılır.
 
 ## 4. Çapraz kontrol (her teslimde, karar öncesi)
 1. Yüklenen her dosyanın sha256'sı önceki teslimlerle karşılaştırılır (eski dosya yeniden gelmiş olabilir).
