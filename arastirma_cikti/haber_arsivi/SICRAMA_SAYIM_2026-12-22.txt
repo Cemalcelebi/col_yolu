@@ -1,0 +1,42 @@
+hisse 1377 gün 2813204 yıl 10.7
+
+A) GÜN KAPANIŞI bandı: sayı, yılda, SEC bildirimi olan, açılışta zaten gelen pay (ortanca)
++%20-40 2973 278.7 33% 27%
++%40-60 305 28.6 33% 28%
++%60-80 94 8.8 41% 48%
++%80-100 40 3.8 42% 47%
++%100-900 48 4.5 35% 27%
+
+B) AÇILIŞTA boşluklu (açılışta bilinir), açılıştan al
+boşluk 10%-20% haber=True | 2013 | kapanis: ort -0.1% orta -0.5% art 47% >=10 9% <=-10 9% | c1: ort +0.0% orta -0.2% art 48% >=10 12% <=-10 13% | c5: ort +0.5% orta -0.1% art 50% >=10 17% <=-10 18% | c15: ort +2.8% orta +0.7% art 52% >=10 26% <=-10 20%
+boşluk 10%-20% haber=False | 2035 | kapanis: ort -0.5% orta -1.6% art 42% >=10 11% <=-10 13% | c1: ort +0.6% orta -1.5% art 44% >=10 18% <=-10 22% | c5: ort +1.2% orta -1.8% art 46% >=10 25% <=-10 29% | c15: ort +5.9% orta +0.0% art 50% >=10 35% <=-10 34%
+boşluk 20%-40% haber=True | 449 | kapanis: ort +0.5% orta -0.7% art 47% >=10 14% <=-10 17% | c1: ort +2.2% orta +0.3% art 51% >=10 22% <=-10 18% | c5: ort +1.9% orta +0.2% art 50% >=10 27% <=-10 25% | c15: ort +4.8% orta +2.6% art 54% >=10 36% <=-10 23%
+boşluk 20%-40% haber=False | 347 | kapanis: ort -0.8% orta -3.1% art 39% >=10 16% <=-10 27% | c1: ort -0.8% orta -4.2% art 40% >=10 19% <=-10 34% | c5: ort -2.0% orta -4.8% art 37% >=10 21% <=-10 40% | c15: ort +2.3% orta -4.4% art 46% >=10 31% <=-10 42%
+boşluk 40%-900% haber=True | 100 | kapanis: ort -4.5% orta -5.5% art 30% >=10 19% <=-10 40% | c1: ort +5.1% orta -0.2% art 50% >=10 32% <=-10 35% | c5: ort +0.8% orta -0.6% art 50% >=10 37% <=-10 38% | c15: ort +4.1% orta -4.8% art 44% >=10 37% <=-10 46%
+boşluk 40%-900% haber=False | 100 | kapanis: ort -0.3% orta -5.9% art 39% >=10 21% <=-10 46% | c1: ort -2.7% orta -9.1% art 35% >=10 23% <=-10 49% | c5: ort -5.4% orta -15.1% art 33% >=10 25% <=-10 57% | c15: ort -10.4% orta -18.0% art 32% >=10 24% <=-10 57%
+
+C) boşluk>=%20 ve haber: madde türü
+2.02 bilanço | 313 | kapanis: ort +0.2% orta -0.1% art 49% >=10 14% <=-10 16% | c1: ort +2.2% orta +0.5% art 53% >=10 21% <=-10 16% | c5: ort +3.1% orta +1.8% art 54% >=10 29% <=-10 20% | c15: ort +6.1% orta +3.2% art 56% >=10 38% <=-10 20%
+1.01 sözleşme (bilanço yok) | 64 | kapanis: ort -1.3% orta -3.6% art 38% >=10 14% <=-10 25% | c1: ort +3.9% orta -0.1% art 50% >=10 25% <=-10 30% | c5: ort -1.0% orta -4.0% art 41% >=10 22% <=-10 39% | c15: ort +4.9% orta -0.3% art 47% >=10 31% <=-10 31%
+7.01/8.01 duyuru (öteki yok) | 137 | kapanis: ort -0.1% orta -2.6% art 39% >=10 21% <=-10 28% | c1: ort +4.2% orta +0.8% art 52% >=10 31% <=-10 26% | c5: ort +1.2% orta -1.6% art 49% >=10 32% <=-10 32% | c15: ort +4.2% orta -0.8% art 48% >=10 38% <=-10 36%
+
+D) eş taban: bütün günler
+hepsi | 2813204 | kapanis: ort -0.0% orta +0.0% art 49% >=10 1% <=-10 0% | c1: ort +0.1% orta +0.0% art 51% >=10 2% <=-10 1% | c5: ort +0.3% orta +0.2% art 52% >=10 6% <=-10 5% | c15: ort +1.0% orta +0.6% art 54% >=10 14% <=-10 12%
+
+E) 2.02/1.01/8.01 bildirimi olan bütün sabahlar: boşluk dağılımı
+bilanço 41283 gün içi yüksek>=+20%: 3.45% gün içi yüksek>=+40%: 0.36% gün içi yüksek>=+60%: 0.09% gün içi yüksek>=+100%: 0.02%
+sözleşme 14172 gün içi yüksek>=+20%: 1.38% gün içi yüksek>=+40%: 0.36% gün içi yüksek>=+60%: 0.18% gün içi yüksek>=+100%: 0.06%
+duyuru 38359 gün içi yüksek>=+20%: 1.03% gün içi yüksek>=+40%: 0.33% gün içi yüksek>=+60%: 0.19% gün içi yüksek>=+100%: 0.08%
+boşluk>=20 hepsi 995 aynı gün artı 42% orta -2.4% | 15g orta -0.9%/+0.8% artı 48%/52% >=10 33%/28% <=-10 36%/23% | ort fark -1.7% [-4.6%;+1.6%]
+haberli 549 aynı gün artı 44% orta -1.6% | 15g orta +1.8%/+0.5% artı 52%/52% >=10 36%/26% <=-10 28%/22% | ort fark +1.8% [-0.9%;+4.8%]
+habersiz 446 aynı gün artı 39% orta -3.7% | 15g orta -6.7%/+1.3% artı 43%/53% >=10 30%/31% <=-10 45%/24% | ort fark -5.9% [-10.2%;-0.7%]
+bilanço 313 aynı gün artı 49% orta -0.1% | 15g orta +3.2%/+0.5% artı 56%/52% >=10 38%/24% <=-10 20%/20% | ort fark +3.7% [+1.3%;+6.7%]
+bilanço dışı bildirim 236 aynı gün artı 37% orta -3.3% | 15g orta -1.1%/+0.5% artı 46%/51% >=10 34%/28% <=-10 37%/24% | ort fark -0.7% [-6.1%;+4.8%]
+bilanço 2014-2019 59 aynı gün artı 47% orta -0.3% | 15g orta +0.3%/+0.8% artı 51%/54% >=10 34%/20% <=-10 20%/16% | ort fark +0.2% [-3.6%;+5.0%]
+bilanço 2020-2024 254 aynı gün artı 50% orta -0.0% | 15g orta +4.0%/+0.4% artı 57%/52% >=10 39%/25% <=-10 20%/21% | ort fark +4.5% [+1.8%;+8.1%]
+kapanış >=+20 gün 3460 açılıştan önce bildirimli 33% gün içi dahil 35% yıl başına 317
+0.2 3460 41% yarısı açılışta
+0.4 487 50% yarısı açılışta
+0.6 182 55% yarısı açılışta
+0.8 88 49% yarısı açılışta
+1 48 42% yarısı açılışta
