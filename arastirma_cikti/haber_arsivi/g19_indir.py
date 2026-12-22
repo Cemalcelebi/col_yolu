@@ -12,7 +12,7 @@ Durdurma: pencereyi kapatmak ya da aynı klasöre DUR_INDIR.txt koymak.
 """
 from __future__ import annotations
 
-import argparse, csv, gzip, logging, os, queue, re, shutil, sqlite3, sys, threading, time, zlib
+import argparse, csv, gzip, json, logging, os, queue, re, shutil, sqlite3, sys, threading, time, zlib
 from html import unescape
 from logging.handlers import RotatingFileHandler
 from pathlib import Path, PurePosixPath
@@ -22,7 +22,7 @@ import requests
 
 AYAR = {"kok": "https://www.sec.gov/Archives/edgar/data", "istek_sn": 8.0, "isci": 8,
         "ana_sinir": 8000, "ek_sinir": 20000, "ham_sinir": 2_000_000, "deneme": 3,
-        "en_az_bos_gb": 5.0, "surum": 2}
+        "en_az_bos_gb": 5.0, "surum": 2, "ornek_sn": 1200}
 YILLAR = (2026, 2025, 2024, 2023)
 ATLA = {"5.02", "5.03", "5.07", "9.01"}
 KLASOR = Path(__file__).resolve().parent
@@ -210,6 +210,35 @@ def ilerleme(yil: int, biten: int, toplam: int, say: Dict[str, int], hiz: float)
     print(m.replace("\n", " | "), flush=True)
 
 
+def ornek_yaz(c: sqlite3.Connection) -> None:
+    """Denetim için küçük örnek dosyası (g19_ornek.json.gz): sayımlar + metinleriyle birlikte seçilmiş bildirimler."""
+    try:
+        tablo = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        sec = {"son": "SELECT accn FROM haber2 ORDER BY rowid DESC LIMIT 60",
+               "rastgele": "SELECT accn FROM haber2 WHERE metin_durum='TAMAM' ORDER BY RANDOM() LIMIT 120",
+               "eksik": "SELECT accn FROM haber2 WHERE metin_durum='EKSIK' LIMIT 60"}
+        if "arsiv" in tablo:
+            sec["iki_kod"] = "SELECT h.accn FROM haber2 h JOIN arsiv a ON a.accn=h.accn WHERE h.metin_durum='TAMAM' LIMIT 120"
+        cikti = {"zaman": time.strftime("%Y-%m-%d %H:%M:%S"),
+                 "sayim": c.execute("SELECT substr(filed,1,4), form, metin_durum, COUNT(*), SUM(kabul_et=''), SUM(maddeler=''), SUM(sic='') "
+                                    "FROM haber2 GROUP BY 1,2,3").fetchall(),
+                 "hatalar": c.execute("SELECT hata, COUNT(*) FROM haber2 WHERE hata<>'' GROUP BY 1 ORDER BY 2 DESC LIMIT 50").fetchall(),
+                 "bildirim": {}}
+        for ad, sql in sec.items():
+            cikti["bildirim"][ad] = [
+                {"haber": c.execute("SELECT * FROM haber2 WHERE accn=?", (a,)).fetchone(),
+                 "dizin": c.execute("SELECT DISTINCT cik, sirket_adi, sembol FROM dizin WHERE accn=? LIMIT 5", (a,)).fetchall(),
+                 "metin": [[r[0], r[1], zlib.decompress(r[2]).decode("utf-8"), r[3], r[4]] for r in c.execute(
+                     "SELECT belge_turu,dosya,metin_z,uzunluk,kesildi FROM metin2 WHERE accn=? ORDER BY sira", (a,))]}
+                for (a,) in c.execute(sql).fetchall()]
+        yol = KLASOR / "g19_ornek.json.gz"; gecici = yol.with_name(yol.name + ".tmp")
+        with gzip.open(gecici, "wt", encoding="utf-8") as f:
+            json.dump(cikti, f, ensure_ascii=False)
+        os.replace(gecici, yol)
+    except (OSError, sqlite3.Error, zlib.error) as e:        # denetim örneği indirmeyi asla durdurmaz
+        log.warning("örnek yazılamadı: %s", e)
+
+
 def yil_indir(c: sqlite3.Connection, sec: Sec, yil: int, dur: threading.Event, sinir: int = 0) -> None:
     isler = c.execute(SIRALI, (str(yil), AYAR["deneme"])).fetchall()
     if sinir:
@@ -237,7 +266,7 @@ def yil_indir(c: sqlite3.Connection, sec: Sec, yil: int, dur: threading.Event, s
     ip = [threading.Thread(target=isci, daemon=True) for _ in range(AYAR["isci"])]
     for t in ip:
         t.start()
-    biten, say, t0, son = 0, {}, time.monotonic(), 0.0
+    biten, say, t0, son, son_ornek = 0, {}, time.monotonic(), 0.0, time.monotonic()
     while biten < len(isler):
         if (KLASOR / "DUR_INDIR.txt").exists():
             dur.set(); raise Durdu
@@ -264,6 +293,8 @@ def yil_indir(c: sqlite3.Connection, sec: Sec, yil: int, dur: threading.Event, s
             biten += len(grup)
         if time.monotonic() - son > 60 or biten == len(isler):
             son = time.monotonic(); ilerleme(yil, biten, len(isler), say, biten / max(1e-9, son - t0))
+        if time.monotonic() - son_ornek > AYAR["ornek_sn"]:
+            son_ornek = time.monotonic(); ornek_yaz(c)
 
 
 def kilit_al():
@@ -295,7 +326,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     dur = threading.Event(); c = sqlite3.connect(db, timeout=120)
     try:
         c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL"); c.executescript(SEMA)
-        sec = Sec(ua, HizSiniri(AYAR["istek_sn"]), dur); log.info("basladi")
+        c.execute("CREATE INDEX IF NOT EXISTS ix_dizin_accn2 ON dizin(accn)")
+        sec = Sec(ua, HizSiniri(AYAR["istek_sn"]), dur); log.info("basladi"); ornek_yaz(c)
         for yil in YILLAR:
             for _ in range(AYAR["deneme"]):
                 yil_indir(c, sec, yil, dur, a.sinir)
@@ -303,7 +335,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     break
             if not (KLASOR / f"g19_metin_{yil}_v2.csv.gz").exists():
                 disa_ver(c, yil)
-        log.info("ARSIV TAMAM"); return 0
+        ornek_yaz(c); log.info("ARSIV TAMAM"); return 0
     except (Durdu, KeyboardInterrupt):
         dur.set(); log.info("durduruldu"); return 0
     except Exception:

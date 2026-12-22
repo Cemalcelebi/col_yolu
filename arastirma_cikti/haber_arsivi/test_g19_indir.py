@@ -37,6 +37,7 @@ assert c.execute("SELECT deneme,hata FROM haber2 WHERE accn LIKE '%000007'").fet
 z = sorted(zaman); en = max(sum(1 for y in z if x <= y < x + 1) for x in z); assert en <= 9, en
 n = len(zaman); assert G.main([]) == 0 and len(zaman) == n, "ikinci koşu yeniden indirdi"
 import gzip; assert gzip.open(K / "g19_metin_2026_v2.csv.gz", "rt", encoding="utf-8").read().count("Big order") == 31
+import json; o = json.load(gzip.open(K / "g19_ornek.json.gz", "rt", encoding="utf-8")); assert len(o["bildirim"]["rastgele"]) == 31 and o["bildirim"]["eksik"][0]["haber"][9] == "baslik:404" and o["bildirim"]["rastgele"][0]["metin"][0][2].startswith("Big order") and "iki_kod" not in o["bildirim"]
 k = G.kilit_al(); assert G.main([]) == 2; k.close()
 (K / "DUR_INDIR.txt").touch(); c.execute("DELETE FROM haber2"); c.commit(); assert G.main([]) == 0
 shutil.rmtree(K); print("test_g19_indir: TAMAM", round(time.time() - t0, 1), "sn; en yoğun saniye", en)
