@@ -39,7 +39,8 @@ n = len(zaman); assert G.main([]) == 0 and len(zaman) == n, "ikinci koşu yenide
 c.execute("UPDATE haber2 SET surum=2"); c.commit(); assert G.main([]) == 0     # eski sürüm: yalnız kesik metinli 9 ve 11 yeniden iner
 assert len(zaman) == n + 6 and c.execute("SELECT COUNT(*) FROM haber2 WHERE surum=3").fetchone()[0] == 2 and c.execute("SELECT COUNT(*) FROM metin2").fetchone()[0] == 62, len(zaman) - n
 n = len(zaman); assert G.main([]) == 0 and len(zaman) == n
-import gzip; assert gzip.open(K / "g19_metin_2026_v2.csv.gz", "rt", encoding="utf-8").read().count("Big order") == 31
+import gzip; assert gzip.open(K / "g19_metin_2026_03_v3.csv.gz", "rt", encoding="utf-8").read().count("Big order") == 31
+assert (K / "g19_tamam_2026_v3.txt").read_text(encoding="utf-8") == "g19_haber_2026_v3.csv.gz: 40\ng19_metin_2026_03_v3.csv.gz: 62\n" and (K / "g19_tamam_2023_v3.txt").exists()
 import json; o = json.load(gzip.open(K / "g19_ornek.json.gz", "rt", encoding="utf-8")); assert len(o["bildirim"]["rastgele"]) == 31 and o["bildirim"]["eksik"][0]["haber"][9] == "baslik:404" and o["bildirim"]["rastgele"][0]["metin"][0][2].startswith("Big order") and "iki_kod" not in o["bildirim"]
 k = G.kilit_al(); assert G.main([]) == 2; k.close()
 (K / "DUR_INDIR.txt").touch(); c.execute("DELETE FROM haber2"); c.commit(); assert G.main([]) == 0

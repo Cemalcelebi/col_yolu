@@ -97,6 +97,7 @@ class Canli:
         self.son_yokla = 0
         self.gunluk: Dict[str, list] = {}
         self.gunluk_zaman = 0
+        self.gecmis_takip: set = set()
 
     def sembol_yukle(self) -> None:
         y = KLASOR / "company_tickers.json"
@@ -240,6 +241,15 @@ class Canli:
                     "ajans": [dict(zip(("baslik", "yayinci", "link", "yayin", "gorulme"), r)) for r in self.c.execute(
                         "SELECT baslik,yayinci,link,yayin,gorulme FROM ajans WHERE sembol=? ORDER BY yayin DESC LIMIT 12", (sem,))]}
             self.gunluk.update({s: h["gunluk"] for s, h in o["hisse"].items() if h["gunluk"]})
+            if gunluk or set(self.takip) != self.gecmis_takip:                       # geçmiş kartı: son 400 günün bütün bildirimleri
+                bas = time.strftime("%Y-%m-%d", time.gmtime(simdi() - 34_560_000)); g = {"zaman": simdi(), "hisse": {}}
+                for sem in sorted(self.takip):
+                    cik = [k for k, v in self.semboller.items() if v == sem]
+                    g["hisse"][sem] = [] if ars is None or not cik else [
+                        {"accn": r[0], "form": r[1], "saat": r[2] or r[4], "maddeler": r[3] or "", "durum": r[5],
+                         "metin": [[m[0], m[1], m[2][:6000], m[3]] for m in self._metin(ars, "metin2", r[0])]}
+                        for r in ars.execute("SELECT accn,form,kabul_et,maddeler,filed,metin_durum FROM haber2 WHERE cik=? AND filed>=? ORDER BY filed", (cik[0], bas)).fetchall()]
+                yaz(KLASOR / "takip_gecmis.json.gz", gzip.compress(json.dumps(g, ensure_ascii=False).encode("utf-8"), 6)); self.gecmis_takip = set(self.takip)
             if gunluk:
                 self.gunluk_zaman = simdi()
             yaz(KLASOR / "son_haber.json.gz", gzip.compress(json.dumps(o, ensure_ascii=False).encode("utf-8"), 6))

@@ -186,17 +186,25 @@ GROUP BY d.accn ORDER BY borsali DESC, MIN(d.filed) DESC, d.accn"""
 
 
 def disa_ver(c: sqlite3.Connection, yil: int) -> None:
-    for ad, bas, sql in (
-        ("haber", ["accn", "cik", "form", "filed", "kabul_et", "maddeler", "sic", "metin_durum"],
-         "SELECT accn,cik,form,filed,kabul_et,maddeler,sic,metin_durum FROM haber2 WHERE substr(filed,1,4)=? ORDER BY filed,accn"),
-        ("metin", ["accn", "belge_turu", "dosya", "metin", "uzunluk", "kesildi"],
-         "SELECT m.accn,m.belge_turu,m.dosya,m.metin_z,m.uzunluk,m.kesildi FROM haber2 h JOIN metin2 m ON m.accn=h.accn WHERE substr(h.filed,1,4)=? ORDER BY m.accn,m.sira")):
-        yol = KLASOR / f"g19_{ad}_{yil}_v2.csv.gz"; gecici = yol.with_name(yol.name + ".tmp")
+    """Yılın başlık tablosu tek dosya, metinleri ay ay (köprü sınırı 400 MB; 2026'nın tek dosyası 430 MB çıkmıştı). Bitiş işareti en son yazılır."""
+    say: Dict[str, int] = {}
+
+    def dok(ad: str, bas: List[str], sql: str, deger: str) -> None:
+        yol = KLASOR / f"g19_{ad}.csv.gz"; gecici = yol.with_name(yol.name + ".tmp"); n = 0
         with gzip.open(gecici, "wt", encoding="utf-8", newline="", compresslevel=6) as f:
             w = csv.writer(f); w.writerow(bas)
-            for r in c.execute(sql, (str(yil),)):
-                w.writerow([zlib.decompress(x).decode("utf-8") if isinstance(x, bytes) else x for x in r])
-        os.replace(gecici, yol)
+            for r in c.execute(sql, (deger,)):
+                w.writerow([zlib.decompress(x).decode("utf-8") if isinstance(x, bytes) else x for x in r]); n += 1
+        os.replace(gecici, yol); say[yol.name] = n
+
+    dok(f"haber_{yil}_v3", ["accn", "cik", "form", "filed", "kabul_et", "maddeler", "sic", "metin_durum"],
+        "SELECT accn,cik,form,filed,kabul_et,maddeler,sic,metin_durum FROM haber2 WHERE substr(filed,1,4)=? ORDER BY filed,accn", str(yil))
+    for (ay,) in c.execute("SELECT DISTINCT substr(filed,1,7) FROM haber2 WHERE substr(filed,1,4)=? ORDER BY 1", (str(yil),)).fetchall():
+        dok(f"metin_{ay.replace('-', '_')}_v3", ["accn", "belge_turu", "dosya", "metin", "uzunluk", "kesildi"],
+            "SELECT m.accn,m.belge_turu,m.dosya,m.metin_z,m.uzunluk,m.kesildi FROM haber2 h JOIN metin2 m ON m.accn=h.accn WHERE substr(h.filed,1,7)=? "
+            "ORDER BY m.accn,m.sira", ay)
+    isaret = KLASOR / f"g19_tamam_{yil}_v3.txt"; gecici = isaret.with_name(isaret.name + ".tmp")
+    gecici.write_text("".join(f"{k}: {v}\n" for k, v in say.items()), encoding="utf-8"); os.replace(gecici, isaret)
     log.info("YIL %s TAMAM", yil)
 
 
@@ -361,7 +369,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 yil_indir(c, sec, yil, dur, a.sinir)
                 if a.sinir:
                     break
-            if not (KLASOR / f"g19_metin_{yil}_v2.csv.gz").exists():
+            if not (KLASOR / f"g19_tamam_{yil}_v3.txt").exists():
                 disa_ver(c, yil)
         ornek_yaz(c); log.info("ARSIV TAMAM"); return 0
     except (Durdu, KeyboardInterrupt):

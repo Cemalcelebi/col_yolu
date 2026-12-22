@@ -56,6 +56,7 @@ t = (K / "takip_tepki.csv").read_text(encoding="utf-8-sig").splitlines()[1].spli
 o = json.loads(gzip.open(K / "canli_ornek.json.gz").read()); assert len(o["olay"]) == 4 and o["fiyat"][0][0] == accn(3)
 assert C.main(1) == 0
 sh = json.loads(gzip.open(K / "son_haber.json.gz").read())["hisse"]; d = sh["DGXX"]; assert [x["accn"] for x in d["sec"]] == [accn(3), "0000000011-26-000004", "0000000011-26-000003"] and d["sec"][1]["metin"][0][2] == "eski" and d["sec"][0]["metin"], d["sec"]
+gc = json.loads(gzip.open(K / "takip_gecmis.json.gz").read())["hisse"]; assert [x["accn"][-1] for x in gc["DGXX"]] == list("01234") and gc["DGXX"][0]["metin"][0][2] == "eski" and gc["LINC"] == [], gc["DGXX"]
 assert [x["baslik"] for x in d["ajans"]] == ["Digi wins order", "Old"] and sh["LINC"]["sec"] == [] and sh["LINC"]["ajans"] == [] and len(d["gunluk"]) > 100 and len(d["gunluk"][0]) == 6 and d["son"][0][1] == 12.0, d["ajans"]
 # ikinci koşu: kapalıyken çıkan 250 bildirim sayfa sayfa geri alınır, eskiler yinelenmez, 404 yeniden denenir
 AKIS["8-K"] = [(1000 + i, 12, "AAA Inc", "8-K", T - 900 - i) for i in range(250)] + AKIS["8-K"]; c.execute("UPDATE olay SET sonraki=0, fiyat_sonraki=0"); c.commit(); a0 = istek["akis"]; C.AYAR["yokla_sn"] = 25.0
