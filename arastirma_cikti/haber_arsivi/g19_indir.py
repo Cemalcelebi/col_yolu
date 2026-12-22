@@ -21,8 +21,8 @@ from typing import Dict, List, Optional, Tuple
 import requests
 
 AYAR = {"kok": "https://www.sec.gov/Archives/edgar/data", "istek_sn": 8.0, "isci": 8,
-        "ana_sinir": 8000, "ek_sinir": 20000, "ham_sinir": 2_000_000, "deneme": 3,
-        "en_az_bos_gb": 5.0, "surum": 2, "ornek_sn": 1200}
+        "ana_sinir": 60000, "ek_sinir": 40000, "ham_sinir": 2_000_000, "deneme": 3,
+        "en_az_bos_gb": 5.0, "surum": 3, "ornek_sn": 1200}
 YILLAR = (2026, 2025, 2024, 2023)
 ATLA = {"5.02", "5.03", "5.07", "9.01"}
 KLASOR = Path(__file__).resolve().parent
@@ -180,7 +180,8 @@ SELECT d.accn, MIN(d.cik), MIN(d.form), MIN(d.filed), COALESCE(MAX(h.deneme), 0)
        MAX(d.cik IN (SELECT cik FROM dizin WHERE sembol <> '' OR form IN ('25','25-NSE'))) AS borsali
 FROM dizin d LEFT JOIN haber2 h ON h.accn = d.accn
 WHERE d.form IN ('8-K','8-K/A','6-K') AND substr(d.filed,1,4) = ?
-  AND (h.accn IS NULL OR (h.metin_durum = 'EKSIK' AND h.deneme < ?))
+  AND (h.accn IS NULL OR (h.metin_durum = 'EKSIK' AND h.deneme < ?)
+       OR (h.surum < ? AND EXISTS (SELECT 1 FROM metin2 m WHERE m.accn = h.accn AND m.kesildi = 1)))
 GROUP BY d.accn ORDER BY borsali DESC, MIN(d.filed) DESC, d.accn"""
 
 
@@ -240,7 +241,7 @@ def ornek_yaz(c: sqlite3.Connection) -> None:
 
 
 def yil_indir(c: sqlite3.Connection, sec: Sec, yil: int, dur: threading.Event, sinir: int = 0) -> None:
-    isler = c.execute(SIRALI, (str(yil), AYAR["deneme"])).fetchall()
+    isler = c.execute(SIRALI, (str(yil), AYAR["deneme"], AYAR["surum"])).fetchall()
     if sinir:
         isler = isler[:sinir]
     if not isler:
@@ -297,6 +298,16 @@ def yil_indir(c: sqlite3.Connection, sec: Sec, yil: int, dur: threading.Event, s
             son_ornek = time.monotonic(); ornek_yaz(c)
 
 
+def uyanik_tut() -> None:
+    """Program açıkken Windows uykuya geçmesin; program kapanınca kendiliğinden kalkar."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
+        except (AttributeError, OSError) as e:
+            log.warning("uyanık tutma açılamadı: %s", e)
+
+
 def kilit_al():
     f = open(KLASOR / "g19_indir.lock", "a+")
     try:
@@ -327,7 +338,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL"); c.executescript(SEMA)
         c.execute("CREATE INDEX IF NOT EXISTS ix_dizin_accn2 ON dizin(accn)")
-        sec = Sec(ua, HizSiniri(AYAR["istek_sn"]), dur); log.info("basladi"); ornek_yaz(c)
+        sec = Sec(ua, HizSiniri(AYAR["istek_sn"]), dur); log.info("basladi"); uyanik_tut(); ornek_yaz(c)
         for yil in YILLAR:
             for _ in range(AYAR["deneme"]):
                 yil_indir(c, sec, yil, dur, a.sinir)

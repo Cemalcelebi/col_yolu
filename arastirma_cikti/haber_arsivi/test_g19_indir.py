@@ -16,7 +16,7 @@ class H(BaseHTTPRequestHandler):
             if n == 8 and sayac[p] == 1: return self.y(503, "")
             return self.y(200, bas(["5.02", "9.01"] if n % 5 == 0 else ["1.01", "9.01"], [("8-K", "a.htm"), ("EX-99.1", "e.htm"), ("EX-99.2", "r.pdf"), ("GRAPHIC", "x.jpg")]))
         if p.endswith("a.htm"): return self.y(200, "<html><ix:header>GIZLI</ix:header><style>x</style><p>Big&nbsp;order\n from <b>Space</b>X</p><table><tr><td>A</td><td>1</td></tr></table></html>")
-        if p.endswith("e.htm"): return self.y(200, "<p>" + "z" * (3_000_000 if n == 9 else 25000 if n == 11 else 50) + "</p>")
+        if p.endswith("e.htm"): return self.y(200, "<p>" + "z" * (3_000_000 if n == 9 else 45000 if n == 11 else 50) + "</p>")
         self.y(500, "")
     def y(self, k, t):
         b = t.encode(); self.send_response(k); self.send_header("Content-Length", str(len(b))); self.end_headers()
@@ -31,11 +31,14 @@ c.commit(); t0 = time.time(); assert G.main([]) == 0
 d = dict(c.execute("SELECT metin_durum, COUNT(*) FROM haber2 GROUP BY 1")); assert d == {"TAMAM": 31, "ATLANDI": 8, "EKSIK": 1}, d
 g = lambda i, n=0: c.execute("SELECT metin_z,uzunluk,kesildi FROM metin2 WHERE accn=? AND sira=?", (f"0000000001-26-{i:06d}", n)).fetchone()
 assert zlib.decompress(g(1)[0]).decode() == "Big order from SpaceX\nA 1", zlib.decompress(g(1)[0])
-assert g(11, 1)[1:] == (25000, 1) and len(zlib.decompress(g(11, 1)[0])) == 20000 and g(9, 1)[2] == 1 and g(1, 1)[2] == 0
+assert g(11, 1)[1:] == (45000, 1) and len(zlib.decompress(g(11, 1)[0])) == 40000 and g(9, 1)[2] == 1 and g(1, 1)[2] == 0
 r = c.execute("SELECT kabul_et,maddeler,sic,eyalet FROM haber2 WHERE accn LIKE '%000001'").fetchone(); assert r == ("2026-03-16 16:02:09", "1.01,9.01", "3080", "NV"), r
 assert c.execute("SELECT deneme,hata FROM haber2 WHERE accn LIKE '%000007'").fetchone() == (3, "baslik:404")
 z = sorted(zaman); en = max(sum(1 for y in z if x <= y < x + 1) for x in z); assert en <= 9, en
 n = len(zaman); assert G.main([]) == 0 and len(zaman) == n, "ikinci koşu yeniden indirdi"
+c.execute("UPDATE haber2 SET surum=2"); c.commit(); assert G.main([]) == 0     # eski sürüm: yalnız kesik metinli 9 ve 11 yeniden iner
+assert len(zaman) == n + 6 and c.execute("SELECT COUNT(*) FROM haber2 WHERE surum=3").fetchone()[0] == 2 and c.execute("SELECT COUNT(*) FROM metin2").fetchone()[0] == 62, len(zaman) - n
+n = len(zaman); assert G.main([]) == 0 and len(zaman) == n
 import gzip; assert gzip.open(K / "g19_metin_2026_v2.csv.gz", "rt", encoding="utf-8").read().count("Big order") == 31
 import json; o = json.load(gzip.open(K / "g19_ornek.json.gz", "rt", encoding="utf-8")); assert len(o["bildirim"]["rastgele"]) == 31 and o["bildirim"]["eksik"][0]["haber"][9] == "baslik:404" and o["bildirim"]["rastgele"][0]["metin"][0][2].startswith("Big order") and "iki_kod" not in o["bildirim"]
 k = G.kilit_al(); assert G.main([]) == 2; k.close()
