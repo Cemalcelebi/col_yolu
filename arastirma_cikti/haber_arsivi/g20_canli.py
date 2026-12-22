@@ -29,6 +29,8 @@ import g19_indir as G                                             # noqa: E402  
 AYAR = {"akis": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={tur}&company=&dateb=&owner=include&start={bas}&count=100&output=atom",
         "sembol": "https://www.sec.gov/files/company_tickers.json",
         "yahoo": "https://query1.finance.yahoo.com/v8/finance/chart/{s}?period1={a}&period2={b}&interval=1m&includePrePost=true",
+        "ajans": "https://query1.finance.yahoo.com/v1/finance/search?q={s}&quotesCount=0&newsCount=20&enableFuzzyQuery=false",
+        "ajans_ara": 300, "son_kac": 3, "arsiv": "g19_arsiv.db",
         "turler": ("8-K", "6-K"), "yokla_sn": 45.0, "istek_sn": 1.5, "en_cok_sayfa": 20, "metin_deneme": 6,
         "canli_sn": 600, "fiyat_once": 250_000, "fiyat_sonra": 345_600, "fiyat_ara": 1.0, "fiyat_deneme": 4,
         "takip_ilk": 3900, "takip_ara": 3600, "ornek_sn": 1200, "sembol_gun": 7}
@@ -44,6 +46,8 @@ CREATE TABLE IF NOT EXISTS olay (accn TEXT PRIMARY KEY, cik TEXT, sembol TEXT, s
 CREATE TABLE IF NOT EXISTS metin (accn TEXT, sira INTEGER, belge_turu TEXT, dosya TEXT, metin_z BLOB,
   uzunluk INTEGER, kesildi INTEGER, PRIMARY KEY (accn, sira));
 CREATE TABLE IF NOT EXISTS fiyat (accn TEXT PRIMARY KEY, alinma INTEGER, mum_z BLOB, mum_sayisi INTEGER);
+CREATE TABLE IF NOT EXISTS ajans (sembol TEXT, kimlik TEXT, baslik TEXT, yayinci TEXT, link TEXT, yayin INTEGER, gorulme INTEGER,
+  ilgili TEXT, PRIMARY KEY (sembol, kimlik));
 CREATE INDEX IF NOT EXISTS ix_olay_metin ON olay(metin_durum, sonraki);
 CREATE INDEX IF NOT EXISTS ix_olay_fiyat ON olay(fiyat_durum, fiyat_sonraki);
 """
@@ -180,6 +184,67 @@ class Canli:
             m = self.mum_al(sem, simdi() - 345_600, simdi())
             log.info("fiyat sınaması %s: %s mum%s", sem, len(m or []), f", son {datetime.fromtimestamp(m[-1][0], timezone.utc):%Y-%m-%d %H:%M} UTC, kapanış {m[-1][4]}" if m else "")
 
+    def ajans_al(self) -> int:
+        """Takip listesinin haber ajansı başlıkları (Yahoo Finance akışı: PR Newswire, GlobeNewswire, Benzinga, Reuters ...)."""
+        yeni = 0
+        for sem in sorted(self.takip):
+            if self.dur.is_set() or simdi() < self.yahoo_bekle:
+                break
+            try:
+                y = self.yahoo.get(AYAR["ajans"].format(s=sem), timeout=(15, 60))
+                if y.status_code == 429:
+                    self.yahoo_bekle = simdi() + 900; log.warning("Yahoo 429: 15 dakika bekleniyor"); break
+                if y.status_code != 200:
+                    log.warning("ajans %s: HTTP %s", sem, y.status_code); continue
+                liste = y.json().get("news") or []
+            except (requests.RequestException, ValueError, AttributeError) as e:
+                log.warning("ajans alınamadı %s: %s", sem, type(e).__name__); continue
+            ilk = not self.c.execute("SELECT 1 FROM ajans WHERE sembol=? LIMIT 1", (sem,)).fetchone()
+            with self.c:
+                for h in liste:
+                    ilgili = [str(x).upper() for x in h.get("relatedTickers") or []]
+                    if not h.get("uuid") or not h.get("title") or (ilgili and sem not in ilgili):
+                        continue                                        # başka hissenin haberi
+                    n = self.c.execute("INSERT OR IGNORE INTO ajans VALUES (?,?,?,?,?,?,?,?)",
+                                       (sem, h["uuid"], h["title"], h.get("publisher") or "", h.get("link") or "",
+                                        int(h.get("providerPublishTime") or 0), simdi(), ",".join(ilgili))).rowcount
+                    yeni += n
+                    if n and not ilk:
+                        log.info("★ TAKİP %s haber: %s (%s)", sem, h["title"], h.get("publisher") or "-")
+            self.dur.wait(AYAR["fiyat_ara"])
+        return yeni
+
+    def son_haber(self) -> None:
+        """Takip listesindeki her hisse için son üç SEC bildirimi (canlı kayıt + arşiv) ve son ajans başlıkları: son_haber.json.gz."""
+        o = {"zaman": simdi(), "hisse": {}}; n = AYAR["son_kac"]
+        ars = None
+        try:
+            y = KLASOR.parent / "g19" / AYAR["arsiv"]
+            if y.is_file():
+                ars = sqlite3.connect(y.as_uri() + "?mode=ro", uri=True, timeout=30)
+            for sem in sorted(self.takip):
+                cik = [k for k, v in self.semboller.items() if v == sem]; sec: Dict[str, dict] = {}
+                for r in self.c.execute("SELECT accn,form,kabul_et,maddeler,metin_durum,kabul FROM olay WHERE sembol=? ORDER BY kabul DESC LIMIT ?", (sem, n)).fetchall():
+                    sec[r[0]] = {"form": r[1], "saat": r[2] or "", "maddeler": r[3] or "", "durum": r[4], "kaynak": "canli", "metin": self._metin(self.c, "metin", r[0])}
+                if ars is not None and cik:
+                    for r in ars.execute("SELECT accn,form,kabul_et,maddeler,metin_durum FROM haber2 WHERE cik=? ORDER BY kabul_et DESC LIMIT ?", (cik[0], n)).fetchall():
+                        sec.setdefault(r[0], {"form": r[1], "saat": r[2] or "", "maddeler": r[3] or "", "durum": r[4], "kaynak": "arsiv", "metin": self._metin(ars, "metin2", r[0])})
+                o["hisse"][sem] = {
+                    "sec": sorted(({"accn": a, **v} for a, v in sec.items()), key=lambda x: x["saat"], reverse=True)[:n],
+                    "ajans": [dict(zip(("baslik", "yayinci", "link", "yayin", "gorulme"), r)) for r in self.c.execute(
+                        "SELECT baslik,yayinci,link,yayin,gorulme FROM ajans WHERE sembol=? ORDER BY yayin DESC LIMIT 12", (sem,))]}
+            yaz(KLASOR / "son_haber.json.gz", gzip.compress(json.dumps(o, ensure_ascii=False).encode("utf-8"), 6))
+        except (OSError, sqlite3.Error, ValueError, zlib.error) as e:
+            log.warning("son haber dosyası yazılamadı: %s", e)
+        finally:
+            if ars is not None:
+                ars.close()
+
+    @staticmethod
+    def _metin(c: sqlite3.Connection, tablo: str, accn: str) -> List[list]:
+        return [[r[0], r[1], zlib.decompress(r[2]).decode("utf-8")[:20000], r[3]] for r in c.execute(
+            f"SELECT belge_turu,dosya,metin_z,uzunluk FROM {tablo} WHERE accn=? ORDER BY sira LIMIT 3", (accn,))]
+
     def fiyat_al(self) -> bool:
         s = simdi()
         if s < self.yahoo_bekle:
@@ -245,7 +310,7 @@ class Canli:
 
     def kos(self, tur_sayisi: int = 0) -> None:
         self.takip = takip_oku(); self.sembol_yukle(); self.oz_sinama()
-        son_sembol, son_rapor, son_durum, i = time.monotonic(), 0.0, 0.0, 0
+        son_sembol, son_rapor, son_durum, son_ajans, i = time.monotonic(), 0.0, 0.0, 0.0, 0
         while not self.dur.is_set():
             bas = time.monotonic(); i += 1
             if (KLASOR / "DUR_CANLI.txt").exists():
@@ -253,6 +318,9 @@ class Canli:
             if bas - son_sembol > 86400:
                 son_sembol = bas; self.sembol_yukle()
             self.yokla()
+            if not son_ajans or bas - son_ajans > AYAR["ajans_ara"]:
+                son_ajans = bas; self.ajans_al()
+                self.son_haber()
             while time.monotonic() - bas < AYAR["yokla_sn"] and (self.metin_al() or self.fiyat_al()):
                 pass
             if not son_rapor or time.monotonic() - son_rapor > AYAR["ornek_sn"]:
@@ -296,7 +364,7 @@ def main(tur_sayisi: int = 0) -> int:
     dur = threading.Event(); c = sqlite3.connect(KLASOR / "g20_canli.db", timeout=120)
     try:
         c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL"); c.executescript(SEMA)
-        G.uyanik_tut(); log.info("basladi")
+        G.pencere_donmasin(); G.uyanik_tut(); log.info("basladi")
         Canli(c, G.Sec(ua, G.HizSiniri(AYAR["istek_sn"]), dur), dur).kos(tur_sayisi)
         return 0
     except (G.Durdu, KeyboardInterrupt):

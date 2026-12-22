@@ -308,6 +308,23 @@ def uyanik_tut() -> None:
             log.warning("uyanık tutma açılamadı: %s", e)
 
 
+def pencere_donmasin() -> None:
+    """Windows komut penceresinde fareyle yazı seçilince program bekler (QuickEdit); bu pencere için kapatılır."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            k = ctypes.windll.kernel32; k.GetStdHandle.restype = wintypes.HANDLE
+            k.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]; k.SetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+            h, m = k.GetStdHandle(wintypes.DWORD(-10)), wintypes.DWORD()
+            if k.GetConsoleMode(h, ctypes.byref(m)) and k.SetConsoleMode(h, (m.value & ~0x0040) | 0x0080):
+                log.info("pencere seçimi kapatıldı")
+            else:
+                log.warning("pencere seçimi kapatılamadı")
+        except (AttributeError, OSError, ValueError) as e:
+            log.warning("pencere seçimi kapatılamadı: %s", e)
+
+
 def kilit_al():
     f = open(KLASOR / "g19_indir.lock", "a+")
     try:
@@ -338,7 +355,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL"); c.executescript(SEMA)
         c.execute("CREATE INDEX IF NOT EXISTS ix_dizin_accn2 ON dizin(accn)")
-        sec = Sec(ua, HizSiniri(AYAR["istek_sn"]), dur); log.info("basladi"); uyanik_tut(); ornek_yaz(c)
+        sec = Sec(ua, HizSiniri(AYAR["istek_sn"]), dur); log.info("basladi"); pencere_donmasin(); uyanik_tut(); ornek_yaz(c)
         for yil in YILLAR:
             for _ in range(AYAR["deneme"]):
                 yil_indir(c, sec, yil, dur, a.sinir)
