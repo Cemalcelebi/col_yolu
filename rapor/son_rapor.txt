@@ -1,25 +1,31 @@
-COL GUNLUK RAPOR — 2026-12-22 02:14 (TR)
+COL GUNLUK RAPOR — 2026-12-23 00:39 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
 Onbellek: sarildi (587 hisse)
-Veri: 587 hisse | son bar 2026-12-21
-Ozet: aday 13 | pozisyon 4 | kapanan 23 | sure 70 sn
-UYARI: bugunun bari yok (son bar 2026-12-21). Yahoo gecikmis olabilir.
+Veri: 587 hisse | son bar 2026-12-22
+Ozet: aday 14 | pozisyon 3 | kapanan 24 | sure 53 sn
+UYARI: bugunun bari yok (son bar 2026-12-22). Yahoo gecikmis olabilir.
 ============================================================
 
-== 2026-12-21  CDS 0.84 -> 1.5x
-aday 13 | poz 4 | kapanan 23
+== 2026-12-22  CDS 0.84 -> 1.5x
+aday 14 | poz 3 | kapanan 24
+
+SAT  (hisse  kar%  endeks%)
+  POLHO  +0%  ?  maliyet
 
 TUT  (hisse  kar%  durum  tabana%)
-  POLHO    +5%  113g  taban -38%  stop=maliyet
-  HKTM     +3%  101g  taban -33%
-  EFOR     +0%  120g  taban -38%
-  ALCAR    -1%  116g  taban -23%
+  ALCAR    -1%  115g  taban -23%
+  HKTM     -1%  100g  taban -30%
+  EFOR     -4%  119g  taban -35%
 
-BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 13]
-  IMASM    -3%   %12.0   0.25  0.201    +0  
-  CMENT    -6%   %9.4   0.089  0.289    +3  
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 14]
+  SELEC    -0%   %12.0   0.15  0.109    +1  
+  IMASM    -3%   %12.0   0.25  0.201    -0  
+  ALTNY    -3%   %8.2   0.139  0.133     ?  
+  ANGEN    -4%   %9.0   0.143  0.202    +4  
+  LOGO     -6%   %9.4   0.188  0.153    -6  (serbest)
+  CMENT    -7%   %9.4   0.089  0.289    +3  
 
-KAPANAN 23: kazanan %4  ort -16.9% | acilis->acilis ort -19.0% (n=21) | endeks ort +2.7%
+KAPANAN 24: kazanan %4  ort -16.2% | acilis->acilis ort -17.8% (n=23) | endeks ort +2.7%
 
-=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-27.6
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XULAS %-19
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-28.3
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XULAS %-19, XVARLIK %-22
