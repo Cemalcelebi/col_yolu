@@ -94,6 +94,7 @@
    "Sözleşmeli kapasite 16,8 megavata ulaştı."
   ],
   "eksi": [
+   "Son çeyrek raporunda 'şirket ayakta kalabilir mi' şüphesi yazıyor; toplam borç ve yükümlülük 368,8 milyon $.",
    "Esas işten 3. çeyrekte 41,6 milyon $ zarar etti.",
    "Kasada 21,9 milyon $ var, dönüştürülebilir tahvil 32,0 milyon $.",
    "Piyasa değeri 5 Aralık'ta 70 milyon $'dı. 50 milyon $'ın altı ölçümde riskli bölge.",
@@ -455,6 +456,50 @@
     "369,0",
     "-11,8",
     "45,4"
+   ]
+  ]
+ },
+ "GCT": {
+  "is": "Mobilya gibi büyük ürünler için toptan satış pazaryeri işletiyor.",
+  "arti": [
+   "Bugün para kazanıyor: son 12 ayda 170 milyon $ net kâr.",
+   "Kasada 418 milyon $, banka borcu yok.",
+   "Kendi payını geri alıyor: pay sayısı bir yılda %4,7 azaldı."
+  ],
+  "eksi": [
+   "Kâr artışının yaklaşık %39'u navlun farkından geliyor; navlun ucuzlarsa kâr düşer.",
+   "İlk 9 ayda işten gelen nakit %34 azaldı.",
+   "Kurucu 2026'da yaklaşık 45 milyon $'lık hissesini nakde çevirdi.",
+   "Fiyat bir yılda yaklaşık iki katına çıktı, ucuz değil."
+  ],
+  "takvim": [
+   "1 Ocak 2027: mobilya gümrük vergisi %25'ten %30'a çıkıyor. Ertelenip ertelenmediğini doğrulayamadım.",
+   "Yıl sonu bilançosu geçen yıl 26 Şubat'ta gelmişti."
+  ],
+  "tablo": [
+   [
+    "Eylül 2026",
+    "423,6",
+    "59,0",
+    "56,4"
+   ],
+   [
+    "Haziran 2026",
+    "411,6",
+    "47,5",
+    "48,4"
+   ],
+   [
+    "Mart 2026",
+    "359,5",
+    "42,5",
+    "-21,7"
+   ],
+   [
+    "Eylül 2025",
+    "332,6",
+    "40,5",
+    "78,3"
    ]
   ]
  }

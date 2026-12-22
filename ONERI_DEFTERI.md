@@ -93,6 +93,7 @@ Sonraki karne: 13 Aralık 2026 civarı (komut: arastirma_cikti/oneri_karne/karne
 | İsim | Dönem | Sonuç | Ders |
 |---|---|---|---|
 | QMLS (yarısı) | Tem - 6 Kas 2026 | ≈83 adet ≈3,10 $'dan satıldı; QMLS toplam zararı ≈ -650 $ (≈33 bin TL) | Düşen hisseye üç ayda yedi alım; boyut ve olaysız ekleme |
+| QMLS (kalanın yarısı; adet Cemal'den teyit bekliyor, kayıtta 83 adet vardı) | 22 Aralık 2026'da bildirdi | 1,70 $'dan satıldı (15 Aralık kapanışı 1,70; o günün dibi 1,56); 22 Aralık 2,23 $ | Yazılı kural 'en geç 8 Ocak kararı' idi; satış olaysız, dipte geldi. Yerine GCT alındı |
 
 ## 19 Aralık 2026 — Açık pozisyon durum sayfaları (Cemal: 'hepsi zarar'; 'başla'; 'sen en mantıklı yolu bul')
 - Cemal'in bildirdiği durum: QMLS -%59, YEOTK -%15, DGXX başa baş. Öneri / satış çağrısı yok; aşağıdakiler ana modelin ÖNERDİĞİ yazılı kurallardır, Cemal 'olur' derse kural olur.
@@ -108,3 +109,8 @@ Cemal (20 Aralık): haftalıkta "çöl ve alım" görüntüsü, ama "kalıcı ü
 4. EKLEME: üç cuma üst üste 200 günlük ortalamanın üstünde kapanırsa ikinci parça; zarardaki parçaya ekleme yok.
 5. Şubat 2027 bilançosundan önce tetik gelmezse şart bilançodan sonra yeniden yazılır.
 Beklenti (ölçülmüş): bu tür kırılımların yarısı 20 günde bozuluyor; üçte ikisi yolda -%10'u görüyor. Sonuç buraya yazılacak.
+
+## 22 Aralık 2026 — GCT: gerçek alım (Cemal bildirdi; öneri değil)
+- Cemal QMLS'in yarısını 1,70 $'dan satıp yerine GCT aldı; %0,3 ekside (22 Aralık 69,09 $; maliyet yaklaşık 69,3 $; adet ve tarih bilinmiyor).
+- Dosya (11 Aralık; ONKAT): sekiz kapıdan geçti, 10 kat sığmıyor, 'aday değil'. Kârlı (12 ay net kâr 170 M$), nakit 418 M$, banka borcu yok; kâr artışının ~%39'u navlun farkından, 9 aylık işletme nakdi -%34, kurucu 2026'da ~45 M$ nakde çevirdi, 1 Ocak 2027 mobilya vergisi artışı.
+- Yazılı çıkış kuralı YOK: Cemal'e tek soru olarak soruldu (öneri: 50 günlük ortalama ~63,5 $ altında kapanış ya da navlun / tarife kaynaklı beklenti düşüşü). Cemal 'olur' demeden kural değildir.

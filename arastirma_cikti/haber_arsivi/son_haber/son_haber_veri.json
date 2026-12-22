@@ -1,5 +1,5 @@
 {
- "guncel": "22 Aralık 2026, 23:12",
+ "guncel": "22 Aralık 2026, 23:33",
  "hisse": [
   {
    "s": "DGXX",
@@ -79,6 +79,41 @@
     }
    ],
    "sorun": "Atlanta sahası gecikti, hizmet 2027'nin 2. çeyreğine kaldı. Dönüştürülebilir tahvil borcu sürüyor."
+  },
+  {
+   "s": "GCT",
+   "ad": "GigaCloud Technology",
+   "elde": true,
+   "haber": [
+    {
+     "tarih": "4 Aralık 2026",
+     "ton": "notr",
+     "baslik": "Şirketin başkanı 3.000 hisse sattı",
+     "metin": "Satış fiyatı 72,08 $. 2026'da içeridekiler hep sattı, borsadan alan olmadı.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001857816&type=4",
+     "bilanco": false
+    },
+    {
+     "tarih": "13 Kasım 2026, 16:59",
+     "ton": "notr",
+     "baslik": "Yönetici ya da kurul üyesi değişikliği bildirimi",
+     "metin": "İçeriğini okumadım.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1857816/000162828026073593/0001628280-26-073593-index.htm",
+     "bilanco": false
+    },
+    {
+     "tarih": "5 Kasım 2026, 14:05",
+     "ton": "iyi",
+     "baslik": "3. çeyrek: satış %27 arttı, 423,6 milyon $",
+     "metin": "Hisse başı kâr 1,41 $. Kasada 418 milyon $ var, banka borcu yok.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1857816/000162828026070471/0001628280-26-070471-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": "Fiyat yılın tepesine çok yakın. Kâr artışının bir kısmı pahalı navlundan geliyor ve şirket bunun ne kadar süreceğini öngöremediğini söylüyor."
   },
   {
    "s": "ALHC",
