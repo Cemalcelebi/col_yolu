@@ -28,9 +28,9 @@ import g19_indir as G                                             # noqa: E402  
 
 AYAR = {"akis": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={tur}&company=&dateb=&owner=include&start={bas}&count=100&output=atom",
         "sembol": "https://www.sec.gov/files/company_tickers.json",
-        "yahoo": "https://query1.finance.yahoo.com/v8/finance/chart/{s}?period1={a}&period2={b}&interval=1m&includePrePost=true",
+        "yahoo": "https://query1.finance.yahoo.com/v8/finance/chart/{s}?period1={a}&period2={b}&interval={i}&includePrePost={o}",
         "ajans": "https://query1.finance.yahoo.com/v1/finance/search?q={s}&quotesCount=0&newsCount=20&enableFuzzyQuery=false",
-        "ajans_ara": 300, "son_kac": 3, "arsiv": "g19_arsiv.db",
+        "ajans_ara": 300, "gunluk_ara": 10_800, "son_kac": 3, "arsiv": "g19_arsiv.db",
         "turler": ("8-K", "6-K"), "yokla_sn": 45.0, "istek_sn": 1.5, "en_cok_sayfa": 20, "metin_deneme": 6,
         "canli_sn": 600, "fiyat_once": 250_000, "fiyat_sonra": 345_600, "fiyat_ara": 1.0, "fiyat_deneme": 4,
         "takip_ilk": 3900, "takip_ara": 3600, "ornek_sn": 1200, "sembol_gun": 7}
@@ -95,6 +95,8 @@ class Canli:
         self.yahoo = requests.Session(); self.yahoo.headers["User-Agent"] = "Mozilla/5.0"
         self.yahoo_bekle = 0
         self.son_yokla = 0
+        self.gunluk: Dict[str, list] = {}
+        self.gunluk_zaman = 0
 
     def sembol_yukle(self) -> None:
         y = KLASOR / "company_tickers.json"
@@ -163,10 +165,10 @@ class Canli:
             log.info("★ TAKİP %s metin alındı; maddeler: %s", r[6], h[5] or "-")
         return True
 
-    def mum_al(self, sem: str, a: int, b: int) -> Optional[List[list]]:
-        """Yahoo'dan 1 dakikalık mumlar [damga, açılış, en yüksek, en düşük, kapanış, hacim]; veri yoksa [], 429'da None."""
+    def mum_al(self, sem: str, a: int, b: int, aralik: str = "1m") -> Optional[List[list]]:
+        """Yahoo'dan 1 dakikalık (seans dışı dahil) ya da günlük mumlar [damga, açılış, en yüksek, en düşük, kapanış, hacim]; veri yoksa [], 429'da None."""
         try:
-            y = self.yahoo.get(AYAR["yahoo"].format(s=sem, a=a, b=b), timeout=(15, 60))
+            y = self.yahoo.get(AYAR["yahoo"].format(s=sem, a=a, b=b, i=aralik, o="true" if aralik == "1m" else "false"), timeout=(15, 60))
             if y.status_code == 429:
                 self.yahoo_bekle = simdi() + 900; log.warning("Yahoo 429: 15 dakika bekleniyor"); return None
             if y.status_code != 200:
@@ -217,6 +219,7 @@ class Canli:
     def son_haber(self) -> None:
         """Takip listesindeki her hisse için son üç SEC bildirimi (canlı kayıt + arşiv) ve son ajans başlıkları: son_haber.json.gz."""
         o = {"zaman": simdi(), "hisse": {}}; n = AYAR["son_kac"]
+        gunluk = simdi() - self.gunluk_zaman > AYAR["gunluk_ara"]
         ars = None
         try:
             y = KLASOR.parent / "g19" / AYAR["arsiv"]
@@ -230,9 +233,13 @@ class Canli:
                     for r in ars.execute("SELECT accn,form,kabul_et,maddeler,metin_durum FROM haber2 WHERE cik=? ORDER BY kabul_et DESC LIMIT ?", (cik[0], n)).fetchall():
                         sec.setdefault(r[0], {"form": r[1], "saat": r[2] or "", "maddeler": r[3] or "", "durum": r[4], "kaynak": "arsiv", "metin": self._metin(ars, "metin2", r[0])})
                 o["hisse"][sem] = {
+                    "gunluk": [[m[0], round(m[4], 4), m[5]] for m in self.mum_al(sem, simdi() - 34_560_000, simdi(), "1d") or []] if gunluk else self.gunluk.get(sem, []),
+                    "son": [[m[0], m[4]] for m in (self.mum_al(sem, simdi() - 345_600, simdi()) or [])[-1:]],
                     "sec": sorted(({"accn": a, **v} for a, v in sec.items()), key=lambda x: x["saat"], reverse=True)[:n],
                     "ajans": [dict(zip(("baslik", "yayinci", "link", "yayin", "gorulme"), r)) for r in self.c.execute(
                         "SELECT baslik,yayinci,link,yayin,gorulme FROM ajans WHERE sembol=? ORDER BY yayin DESC LIMIT 12", (sem,))]}
+            if gunluk:
+                self.gunluk.update({s: h["gunluk"] for s, h in o["hisse"].items() if h["gunluk"]}); self.gunluk_zaman = simdi()
             yaz(KLASOR / "son_haber.json.gz", gzip.compress(json.dumps(o, ensure_ascii=False).encode("utf-8"), 6))
         except (OSError, sqlite3.Error, ValueError, zlib.error) as e:
             log.warning("son haber dosyası yazılamadı: %s", e)

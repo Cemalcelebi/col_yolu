@@ -31,7 +31,7 @@ class H(BaseHTTPRequestHandler):
         if p.startswith("/yahoo"):
             s = p.split("/")[2].split("?")[0]; q = dict(x.split("=") for x in p.split("?")[1].split("&")); a, b = int(q["a"]), int(q["b"])
             if s == "AAA": return self.y(404, "{}")
-            ts = [x for x in range(a - a % 60, b, 60)]; k0 = [r for r in AKIS["8-K"] if r[1] == 11][0][4]
+            ts = [x for x in range(a - a % 60, b, 86400 if q['i'] == '1d' else 60)]; k0 = [r for r in AKIS["8-K"] if r[1] == 11][0][4]
             c = [None if i == 5 else 10.0 if t + 60 <= k0 else 11.0 if t < k0 + 600 else 12.0 for i, t in enumerate(ts)]
             return self.y(200, json.dumps({"chart": {"result": [{"timestamp": ts, "indicators": {"quote": [{"open": c, "high": c, "low": c, "close": c, "volume": [1] * len(ts)}]}}]}}))
         if p.endswith("headers.html"):
@@ -41,7 +41,7 @@ class H(BaseHTTPRequestHandler):
         self.y(200, "<p>Item 1.01 Big order</p>")
 s = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=s.serve_forever, daemon=True).start(); u = f"http://127.0.0.1:{s.server_port}"
 os.environ.update(SEC_UA="test", NO_PROXY="127.0.0.1"); KK = Path(tempfile.mkdtemp()); K = KK / "canli"; K.mkdir(); (KK / "g19").mkdir(); C.KLASOR = K
-G.AYAR["kok"] = u + "/data"; C.AYAR.update(akis=u + "/akis?type={tur}&start={bas}", sembol=u + "/tick", yahoo=u + "/yahoo/{s}?a={a}&b={b}", ajans=u + "/ajans?q={s}", yokla_sn=4.0, istek_sn=200.0, fiyat_ara=0.0)
+G.AYAR["kok"] = u + "/data"; C.AYAR.update(akis=u + "/akis?type={tur}&start={bas}", sembol=u + "/tick", yahoo=u + "/yahoo/{s}?a={a}&b={b}&i={i}&o={o}", ajans=u + "/ajans?q={s}", yokla_sn=15.0, istek_sn=200.0, fiyat_ara=0.0)
 AKIS["8-K"] = [(3, 11, "Digi (US) Corp", "8-K", T - 4000), (4, 12, "AAA Inc", "8-K12B", T - 4100), (5, 12, "AAA Inc", "8-K/A", T - 30), (6, 13, "Ölü A.S.", "8-K", T - 400000)]
 AKIS["6-K"] = [(500, 12, "AAA Inc", "6-K", T - 400000)]
 ar = sqlite3.connect(KK / "g19" / "g19_arsiv.db"); ar.executescript(G.SEMA)
@@ -56,7 +56,7 @@ t = (K / "takip_tepki.csv").read_text(encoding="utf-8-sig").splitlines()[1].spli
 o = json.loads(gzip.open(K / "canli_ornek.json.gz").read()); assert len(o["olay"]) == 4 and o["fiyat"][0][0] == accn(3)
 assert C.main(1) == 0
 sh = json.loads(gzip.open(K / "son_haber.json.gz").read())["hisse"]; d = sh["DGXX"]; assert [x["accn"] for x in d["sec"]] == [accn(3), "0000000011-26-000004", "0000000011-26-000003"] and d["sec"][1]["metin"][0][2] == "eski" and d["sec"][0]["metin"], d["sec"]
-assert [x["baslik"] for x in d["ajans"]] == ["Digi wins order", "Old"] and sh["LINC"] == {"sec": [], "ajans": []}, d["ajans"]
+assert [x["baslik"] for x in d["ajans"]] == ["Digi wins order", "Old"] and sh["LINC"]["sec"] == [] and sh["LINC"]["ajans"] == [] and len(d["gunluk"]) > 100 and d["son"][0][1] == 12.0, d["ajans"]
 # ikinci koşu: kapalıyken çıkan 250 bildirim sayfa sayfa geri alınır, eskiler yinelenmez, 404 yeniden denenir
 AKIS["8-K"] = [(1000 + i, 12, "AAA Inc", "8-K", T - 900 - i) for i in range(250)] + AKIS["8-K"]; c.execute("UPDATE olay SET sonraki=0, fiyat_sonraki=0"); c.commit(); a0 = istek["akis"]; C.AYAR["yokla_sn"] = 25.0
 assert C.main(1) == 0; assert istek["akis"] - a0 == 4, istek["akis"] - a0
