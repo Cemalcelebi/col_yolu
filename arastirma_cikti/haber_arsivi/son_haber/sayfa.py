@@ -40,8 +40,8 @@ def fiyat_satiri(h: dict, M: list) -> str:
         return ""
     once, son = M[i - 1][4], M[-1][4]
     if i >= len(M):
-        return f'<p class=f>Haberden önce {sayi(once)} $. Borsa henüz açılmadı.</p>'
-    return (f'<p class=f>O gün {yuzde(M[i][4] / once - 1)}<br>Haberden önce {sayi(once)} $, şimdi {sayi(son)} $ '
+        return f'<p class=f>Haberden önce {sayi(once)} $. Günün kapanışı bekleniyor.</p>'
+    return (f'<p class=f>O gün {yuzde(M[i][4] / once - 1)}<br>Haberden önce {sayi(once)} $, son kapanış {sayi(son)} $ '
             f'({yuzde(son / once - 1)})</p>')
 
 
@@ -57,13 +57,33 @@ def durum(M: list) -> str:
     return "".join(f"<li>{x}</li>" for x in r)
 
 
-def arastirma(a: dict) -> str:
+def anlik(s: str, M: list) -> tuple:
+    """Son kapanıştan sonraki anlık fiyat: (zaman, fiyat) ya da None."""
+    for t, f in F.get(s, {}).get("son", []):
+        z = datetime.fromtimestamp(t, TR)
+        if z.astimezone(NY).date().isoformat() > M[-1][0]:
+            return f"{z.day} {AY[z.month - 1]} {z:%H:%M}", f
+    return ()
+
+
+def gecmis(a: dict, M: list) -> str:
+    if not a.get("gecmis"):
+        return ""
+    r = ""
+    for t, ton, metin in a["gecmis"]:
+        i = haber_gunu(t, M); once = M[i - 1][4]
+        r += (f'<li class={ton}><p class=z><b>{e(t.split(" 2026")[0])}</b> <span>o gün {yuzde(M[i][4] / once - 1)}</span></p><p>{e(metin)}</p>'
+              f'<p class=f>Önce {sayi(once)} $, son kapanış {sayi(M[-1][4])} $</p></li>' if 0 < i < len(M) else "")
+    return f'<h2>Yılın önemli haberleri</h2><p>{e(a["yorum"])}</p><ol>{r}</ol>'
+
+
+def arastirma(a: dict, M: list) -> str:
     liste = lambda ad, x: f"<h2>{ad}</h2><ul>{''.join(f'<li>{e(y)}</li>' for y in x)}</ul>" if x else ""
     tab = "".join(f"<tr><th scope=row>{e(r[0])}</th>" + "".join(f"<td>{e(x)}</td>" for x in r[1:]) + "</tr>" for r in a["tablo"])
     return ((f'<p class=sn>{e(a["sinif"])}</p>' if a.get("sinif") else "") + f'<p>{e(a["is"])}</p>'
             + liste("Güçlü yanı", a["arti"]) + liste("Zayıf yanı", a["eksi"]) + liste("Beklenen tarihler", a["takvim"])
             + (f'<p class=s><b>{e(a["kural"].split(":")[0])}:</b>{e(a["kural"].split(":", 1)[1])}</p>' if a.get("kural") else "")
-            + f'<h2>Bilanço, milyon $</h2><table><tr><th scope=col>Çeyrek<th scope=col>Satış<th scope=col>Esas kâr<th scope=col>Nakit akışı</tr>{tab}</table>')
+            + f'<h2>Bilanço, milyon $</h2><table><tr><th scope=col>Çeyrek<th scope=col>Satış<th scope=col>Esas kâr<th scope=col>Nakit akışı</tr>{tab}</table>' + gecmis(a, M))
 
 
 def hisse(v: dict, veri: dict) -> str:
@@ -71,7 +91,7 @@ def hisse(v: dict, veri: dict) -> str:
     goster = son + bil[:1]
     veri[s] = {"m": [[m[0], *m[1:]] for m in M], "h": [[min(haber_gunu(h["tarih"], M), len(M) - 1), h["ton"], n + 1] for n, h in enumerate(goster)]}
     return (f'<details id="h-{s}" data-s="{s}"><summary><b>{s}</b><strong>{sayi(M[-1][4])} $</strong><span>{e(v["ad"])}{" · elinde" if v.get("elde") else ""}</span>'
-            f'<em>{yuzde(d)}</em><i class={son[0]["ton"]}>{e(son[0]["tarih"].split(" 2026")[0])}: {e(son[0]["baslik"])}</i></summary><div class=ic>'
+            f'<em>{yuzde(d)}</em><i class={son[0]["ton"]}>{e(son[0]["tarih"].split(" 2026")[0])}: {e(son[0]["baslik"])}</i></summary><div class=ic>' + (f'<p class=f>{an[0]}: {sayi(an[1])} $ ({yuzde(an[1] / M[-1][4] - 1)})</p>' if (an := anlik(s, M)) else "") +
             f'<div class=sek role=tablist>' + "".join(f'<button role=tab aria-selected={"true" if i == 0 else "false"} data-p={p}>{t}</button>' for i, (p, t) in enumerate((("haber", "Haber"), ("grafik", "Grafik"), ("bilgi", "Araştırma")))) + "</div>"
             f'<section data-p=haber><ol>{"".join(haber(h, M, n + 1) for n, h in enumerate(son))}</ol>'
             + (f'<h2>Son bilanço</h2><ol>{haber(bil[0], M, 4)}</ol>' if bil else "")
@@ -79,7 +99,7 @@ def hisse(v: dict, veri: dict) -> str:
             f'<section data-p=grafik hidden><div class=dn role=group aria-label="Süre"><button data-n=63>3 ay</button><button data-n=126 aria-pressed=true>6 ay</button><button data-n=252>1 yıl</button></div>'
             f'<p class=oku aria-live=polite></p><div class=gr></div><p class=lj><span class=bb>Bollinger bandı</span><span class=s50>50 gün</span><span class=s200>200 gün</span></p>'
             f'<p>Grafikteki numaralar Haber bölümündeki numaralarla aynı.</p><ul>{durum(M)}</ul></section>'
-            f'<section data-p=bilgi hidden>{arastirma(A[s])}</section>'
+            f'<section data-p=bilgi hidden>{arastirma(A[s], M)}</section>'
             f'<button class=cik data-s="{s}">{s} hissesini listeden çıkar</button></div></details>')
 
 
