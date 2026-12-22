@@ -233,13 +233,15 @@ class Canli:
                     for r in ars.execute("SELECT accn,form,kabul_et,maddeler,metin_durum FROM haber2 WHERE cik=? ORDER BY kabul_et DESC LIMIT ?", (cik[0], n)).fetchall():
                         sec.setdefault(r[0], {"form": r[1], "saat": r[2] or "", "maddeler": r[3] or "", "durum": r[4], "kaynak": "arsiv", "metin": self._metin(ars, "metin2", r[0])})
                 o["hisse"][sem] = {
-                    "gunluk": [[m[0], round(m[4], 4), m[5]] for m in self.mum_al(sem, simdi() - 34_560_000, simdi(), "1d") or []] if gunluk else self.gunluk.get(sem, []),
+                    "gunluk": [[m[0], *(None if x is None else round(x, 4) for x in m[1:5]), m[5]] for m in self.mum_al(sem, simdi() - 34_560_000, simdi(), "1d") or []]
+                    if gunluk or sem not in self.gunluk else self.gunluk[sem],
                     "son": [[m[0], m[4]] for m in (self.mum_al(sem, simdi() - 345_600, simdi()) or [])[-1:]],
                     "sec": sorted(({"accn": a, **v} for a, v in sec.items()), key=lambda x: x["saat"], reverse=True)[:n],
                     "ajans": [dict(zip(("baslik", "yayinci", "link", "yayin", "gorulme"), r)) for r in self.c.execute(
                         "SELECT baslik,yayinci,link,yayin,gorulme FROM ajans WHERE sembol=? ORDER BY yayin DESC LIMIT 12", (sem,))]}
+            self.gunluk.update({s: h["gunluk"] for s, h in o["hisse"].items() if h["gunluk"]})
             if gunluk:
-                self.gunluk.update({s: h["gunluk"] for s, h in o["hisse"].items() if h["gunluk"]}); self.gunluk_zaman = simdi()
+                self.gunluk_zaman = simdi()
             yaz(KLASOR / "son_haber.json.gz", gzip.compress(json.dumps(o, ensure_ascii=False).encode("utf-8"), 6))
         except (OSError, sqlite3.Error, ValueError, zlib.error) as e:
             log.warning("son haber dosyası yazılamadı: %s", e)
