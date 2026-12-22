@@ -13,7 +13,7 @@ TON = {"iyi": "İyi haber", "kotu": "Kötü haber", "notr": "Etkisi belirsiz"}
 AY = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 TR, NY = ZoneInfo("Europe/Istanbul"), ZoneInfo("America/New_York")
 sayi = lambda x: f"{x:,.2f}".translate(str.maketrans(",.", ".,"))
-yuzde = lambda x: ("+" if x >= 0 else "-") + "%" + f"{abs(x) * 100:.1f}".replace(".", ",")
+yuzde = lambda x: ("+" if x >= 0 else "-") + "\u2060%" + f"{abs(x) * 100:.1f}".replace(".", ",")
 
 
 def mumlar(s: str) -> list:
