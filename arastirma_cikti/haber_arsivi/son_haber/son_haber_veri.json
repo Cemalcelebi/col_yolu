@@ -1,0 +1,374 @@
+{
+ "guncel": "22 Aralık 2026, 14:37",
+ "hisse": [
+  {
+   "s": "DGXX",
+   "ad": "Digi Power X",
+   "elde": true,
+   "haber": [
+    {
+     "tarih": "18 Aralık 2026, 15:00",
+     "ton": "iyi",
+     "baslik": "5 yıllık, 171,6 milyon $'lık yapay zekâ sözleşmesi",
+     "metin": "Yılda ortalama 34,3 milyon $. Hizmetin Haziran 2027'de başlaması hedefleniyor. Müşteri 45 milyon $ depozito verecek; şirket bunun yapay zekâ çiplerinin maliyetinin yarısından fazlasını karşılamasını bekliyor.",
+     "kaynak": "Şirket bülteni",
+     "link": "https://finance.yahoo.com/technology/ai/articles/digi-power-x-announces-171-120000224.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "15 Aralık 2026, 15:00",
+     "ton": "iyi",
+     "baslik": "Alabama veri merkezinde kiracıya erken erişim verildi",
+     "metin": "İlk bölüm 15 megavat. Kiracı sunucularını kuracak, sonra test başlayacak. Şirketin 13 Kasım bildirimine göre ilk faturanın Ocak 2027'de kesilmesi bekleniyor.",
+     "kaynak": "Şirket bülteni",
+     "link": "https://finance.yahoo.com/technology/ai/articles/digi-power-x-achieves-key-120000518.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "13 Kasım 2026, 15:45",
+     "ton": "iyi",
+     "baslik": "3. çeyrek: gelir 12,25 milyon $, geçen yıldan %50 fazla",
+     "metin": "Net kâr 1,0 milyon $, ama büyük kısmı dijital para ve varant değerlemesinden. Nakit ve dijital para 119,6 milyon $, borç yok.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1854368/000121390026119211/0001213900-26-119211-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": "Müşterinin adı açıklanmadı. 18 Aralık'a kadarki SEC listesinde bu sözleşmenin bildirimi yok. 200 milyon $'lık kredi henüz kapanmadı; hedef Aralık 2026."
+  },
+  {
+   "s": "QMLS",
+   "ad": "QumulusAI",
+   "elde": true,
+   "haber": [
+    {
+     "tarih": "17 Aralık 2026, 15:30",
+     "ton": "iyi",
+     "baslik": "0,5 megavat daha kiraladı, toplam 16,8 megavat oldu",
+     "metin": "Bunun 8,2'si çalışıyor ve faturalanıyor, 8,6'sı henüz faturalanmıyor. Yeni alan 2027 başında hizmete girecek.",
+     "kaynak": "Şirket bülteni",
+     "link": "https://finance.yahoo.com/technology/ai/articles/qumulusai-contracts-additional-0-5-123000028.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "9 Aralık 2026, 15:34",
+     "ton": "iyi",
+     "baslik": "0,5 megavat ekledi, toplam 16,3 megavat",
+     "metin": "Bir önceki kapasite artışı.",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/technology/ai/articles/qumulusai-adds-0-5-mw-123400797.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "24 Kasım 2026, 15:30",
+     "ton": "iyi",
+     "baslik": "2 megavatlık sunucu alanı kiraladı",
+     "metin": "Başlığa göre yıl sonuna kadar hizmete hazır olacak.",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/technology/ai/articles/qumulusai-secures-2-mw-colocation-123000176.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "11 Kasım 2026, 00:06",
+     "ton": "kotu",
+     "baslik": "3. çeyrek: gelir 14,8 milyon $, esas faaliyet zararı 41,6 milyon $",
+     "metin": "Gelir geçen yılın 4,8 katı. Net zarar 14,4 milyon $; 32,3 milyon $'lık nakit dışı kazanç olmasa daha büyük olurdu. Kasada 21,9 milyon $ var.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/2084026/000208402626000009/0002084026-26-000009-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": "Atlanta sahası gecikti, hizmet 2027'nin 2. çeyreğine kaldı. Dönüştürülebilir tahvil borcu sürüyor."
+  },
+  {
+   "s": "ALHC",
+   "ad": "Alignment Healthcare",
+   "haber": [
+    {
+     "tarih": "21 Aralık 2026, 16:00",
+     "ton": "iyi",
+     "baslik": "Weight Watchers ile iki ortak sağlık planı",
+     "metin": "2027 için, Los Angeles ve Teksas'ın Bexar bölgesinde. Üyelere ek ücret yok.",
+     "kaynak": "Şirket bülteni",
+     "link": "https://finance.yahoo.com/healthcare/articles/alignment-health-launches-first-medicare-130000535.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "8 Aralık 2026, 16:08",
+     "ton": "kotu",
+     "baslik": "BofA hedef fiyatı 8,50 $'dan 8 $'a indirdi",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/bofa-securities-adjusts-alignment-healthcare-130849761.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "29 Ekim 2026, 23:01",
+     "ton": "kotu",
+     "baslik": "3. çeyrek: gelir %37 arttı ama yıl beklentisi düşürüldü",
+     "metin": "Gelir 1,36 milyar $. Sağlık giderleri beklenenden yüksek çıktı, esas faaliyet 3,8 milyon $ zarar yazdı.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326006971/0001171843-26-006971-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": "Üyelerinin yaklaşık %75'inin bulunduğu planın devlet puanı 4 yıldızdan 3,5'e indi (8 Ekim bildirimi)."
+  },
+  {
+   "s": "LINC",
+   "ad": "Lincoln Educational",
+   "haber": [
+    {
+     "tarih": "10 Kasım 2026, 15:54",
+     "ton": "notr",
+     "baslik": "B. Riley hedef fiyatı 52 $'dan 50 $'a indirdi, 'al' dedi",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/b-riley-adjusts-price-target-125439736.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "9 Kasım 2026",
+     "ton": "iyi",
+     "baslik": "3. çeyrek: yeni öğrenci %14, gelir %12,6 arttı",
+     "metin": "Gelir 159,2 milyon $, net kâr 4,7 milyon $. Yıl gelir beklentisi yükseltildi.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1286613/000114036126042792/0001140361-26-042792-index.htm",
+     "bilanco": true
+    },
+    {
+     "tarih": "10 Ağustos 2026",
+     "ton": "iyi",
+     "baslik": "2. çeyrek: gelir %22 arttı, 142,6 milyon $",
+     "metin": "Yeni öğrenci artışı yalnız %1 oldu. Yıl beklentisi korundu.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1286613/000114036126031997/0001140361-26-031997-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": "10 Kasım'dan beri ciddi haber yok; sonrakiler tören ve tanıtım haberi."
+  },
+  {
+   "s": "MRCY",
+   "ad": "Mercury Systems",
+   "haber": [
+    {
+     "tarih": "17 Aralık 2026, 01:09",
+     "ton": "notr",
+     "baslik": "Bir yönetici 1,28 milyon $'lık hisse sattı",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/mercury-systems-insider-sold-shares-220940453.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "9 Aralık 2026, 16:00",
+     "ton": "iyi",
+     "baslik": "L3Harris'ten birden çok üretim siparişi",
+     "metin": "ABD ordusu için GPS güdüm parçası. Silah programı siparişleri bu yıl 245 milyon $'a ulaştı.",
+     "kaynak": "Şirket bülteni",
+     "link": "https://finance.yahoo.com/technology/articles/mercury-receives-large-orders-produce-130000654.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "11 Kasım 2026, 00:01",
+     "ton": "iyi",
+     "baslik": "1. mali çeyrek: rekor sipariş 370 milyon $, beklenti yükseltildi",
+     "metin": "Gelir 253 milyon $ (%12,4 artış), net kâr 13 milyon $. Esas işten 14 milyon $ nakit çıkışı var.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1049521/000104952126000096/0001049521-26-000096-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": ""
+  },
+  {
+   "s": "RSI",
+   "ad": "Rush Street Interactive",
+   "haber": [
+    {
+     "tarih": "7 Aralık 2026, 12:17",
+     "ton": "notr",
+     "baslik": "Bir yönetici 276 bin $'lık hisse sattı",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/rush-street-interactive-insider-sold-091726460.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "3 Aralık 2026, 20:37",
+     "ton": "iyi",
+     "baslik": "Kolombiya'daki yasa değişikliği olumlu karşılandı",
+     "metin": "Habere göre hisse o gün 16 ayın en iyi gününe gidiyordu.",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/rsi-stock-heads-best-day-173738932.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "3 Aralık 2026, 18:29",
+     "ton": "iyi",
+     "baslik": "JPMorgan notu yükseltti, hedef 18 $",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/jpmorgan-upgrades-rush-street-interactive-152947437.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "28 Ekim 2026, 23:36",
+     "ton": "iyi",
+     "baslik": "3. çeyrek: gelir %39, net kâr %93 arttı",
+     "metin": "Gelir 385,9 milyon $, net kâr 28,7 milyon $. Yıl beklentisi korundu.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1793659/000179365926000050/0001793659-26-000050-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": ""
+  },
+  {
+   "s": "EYE",
+   "ad": "National Vision",
+   "haber": [
+    {
+     "tarih": "19 Aralık 2026, 09:12",
+     "ton": "iyi",
+     "baslik": "2027'de 55 yeni mağaza hedefi",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/small-business/articles/national-vision-speeds-store-growth-061210159.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "15 Aralık 2026, 14:30",
+     "ton": "iyi",
+     "baslik": "Mağaza ve internet satışını birleştirme planı",
+     "metin": "2026 beklentisi korundu.",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/national-vision-holdings-eye-stock-120826740.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "12 Kasım 2026, 14:05",
+     "ton": "iyi",
+     "baslik": "3. çeyrek: düzeltilmiş hisse başı kâr iki kattan fazla",
+     "metin": "Gelir 510,5 milyon $ (%4,8 artış), net kâr 19,2 milyon $.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1710155/000171015526000006/0001710155-26-000006-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": ""
+  },
+  {
+   "s": "LMB",
+   "ad": "Limbach",
+   "haber": [
+    {
+     "tarih": "11 Aralık 2026, 00:09",
+     "ton": "notr",
+     "baslik": "Satıştan sorumlu başkan yardımcısı emekli oluyor",
+     "metin": "Jay Sharp 31 Aralık'ta görevi bırakıyor, danışman olarak kalacak.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1606163/000162828026078399/0001628280-26-078399-index.htm",
+     "bilanco": false
+    },
+    {
+     "tarih": "17 Kasım 2026, 00:31",
+     "ton": "notr",
+     "baslik": "Yeni yatırımcı sunumu yayımladı",
+     "metin": "",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1606163/000162828026074211/0001628280-26-074211-index.htm",
+     "bilanco": false
+    },
+    {
+     "tarih": "4 Kasım 2026, 00:33",
+     "ton": "iyi",
+     "baslik": "3. çeyrek: rekor gelir 230,5 milyon $",
+     "metin": "Geçen yıldan %24,9 fazla. Net kâr 9,5 milyon $. Yıl beklentisinin üst ucuna yakın bitirmeyi bekliyor.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1606163/000162828026069582/0001628280-26-069582-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": ""
+  },
+  {
+   "s": "DCTH",
+   "ad": "Delcath Systems",
+   "haber": [
+    {
+     "tarih": "9 Kasım 2026, 16:02",
+     "ton": "iyi",
+     "baslik": "3. çeyrek: gelir 35,1 milyon $, geçen yıl 20,6",
+     "metin": "Net kâr 7,0 milyon $. Kasada 104,3 milyon $, borç yok. Yıl beklentisi yükseltildi.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/872912/000162828026071894/0001628280-26-071894-index.htm",
+     "bilanco": true
+    },
+    {
+     "tarih": "14 Ağustos 2026, 15:09",
+     "ton": "notr",
+     "baslik": "Şirket tüzüğünde değişiklik",
+     "metin": "İçeriğini okumadım.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/872912/000119312526350536/0001193125-26-350536-index.htm",
+     "bilanco": false
+    },
+    {
+     "tarih": "6 Ağustos 2026, 15:10",
+     "ton": "iyi",
+     "baslik": "2. çeyrek: gelir 29,1 milyon $, geçen yıl 24,2",
+     "metin": "Yıl beklentisi o zaman da yükseltilmişti.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/872912/000162828026053902/0001628280-26-053902-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": "9 Kasım'dan beri şirketten yeni haber yok; sonrakiler yalnız yorum yazısı."
+  },
+  {
+   "s": "SMPL",
+   "ad": "Simply Good Foods",
+   "haber": [
+    {
+     "tarih": "17 Aralık 2026, 15:00",
+     "ton": "notr",
+     "baslik": "Yeni bilanço 7 Ocak 2027'de",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/simply-good-foods-report-first-120000819.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "16 Aralık 2026, 13:54",
+     "ton": "kotu",
+     "baslik": "BMO 'endeksin altında' notuyla başladı, hedef 8 $",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/bmo-capital-initiates-simply-good-105401559.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "3 Aralık 2026, 17:51",
+     "ton": "notr",
+     "baslik": "UBS hedefi 11 $'dan 14 $'a çıkardı, not nötr",
+     "metin": "",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/ubs-adjusts-pt-simply-good-145133363.html",
+     "bilanco": false
+    },
+    {
+     "tarih": "27 Ekim 2026, 14:02",
+     "ton": "kotu",
+     "baslik": "4. mali çeyrek: satış 369 milyon $'dan 333 milyon $'a düştü",
+     "metin": "Şirket 2027'de satışın %13-17 daha düşmesini bekliyor. Çeyrek net kârı 30,5 milyon $.",
+     "kaynak": "SEC bildirimi",
+     "link": "https://www.sec.gov/Archives/edgar/data/1702744/000170274426000028/0001702744-26-000028-index.htm",
+     "bilanco": true
+    }
+   ],
+   "sorun": "Satış düşüşü sürüyor."
+  }
+ ]
+}
