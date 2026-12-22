@@ -1,5 +1,5 @@
 {
- "guncel": "22 Aralık 2026, 14:37",
+ "guncel": "22 Aralık 2026, 16:39",
  "hisse": [
   {
    "s": "DGXX",
@@ -186,6 +186,15 @@
    "s": "RSI",
    "ad": "Rush Street Interactive",
    "haber": [
+    {
+     "tarih": "22 Aralık 2026, 16:08",
+     "ton": "notr",
+     "baslik": "Wells Fargo'nun en iyi bahis hissesi seçimi haberi",
+     "metin": "Haber RSI akışında çıktı ve %54 yükseliş payından söz ediyor. Başlıkta şirketin adı yok; RSI olduğunu doğrulayamadım.",
+     "kaynak": "Haber ajansı, yalnız başlık okundu",
+     "link": "https://finance.yahoo.com/markets/stocks/articles/wells-fargo-best-pick-lone-130854546.html",
+     "bilanco": false
+    },
     {
      "tarih": "7 Aralık 2026, 12:17",
      "ton": "notr",
