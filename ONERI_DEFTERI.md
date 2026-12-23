@@ -123,3 +123,10 @@ Beklenti (ölçülmüş): bu tür kırılımların yarısı 20 günde bozuluyor;
 - 22 Aralık haberi: Yarız'ın 28 Ekim tarihli ek ifadesi (tek kaynak, Sözcü; iddia); savcılığın SPK'dan rapor / suç duyurusu istediği (doğrulanamadı).
 - DERS (Cemal, 23 Aralık): "dip savunmasına güvendim; kırılınca çıkmalıydım". Giriş nedeni dip savunmasıysa çıkış o savunmanın kırılmasıdır; çizgi alırken yazılır.
 - Yazılı çıkış kuralı TASLAK (Cemal onaylamadı): 21,10 altında kapanış; SPK suç duyurusu / tedbir / fondaki 67 mn payın toplu satışı -> beklemeden çık; zararda ekleme yok.
+
+## 24 Aralık 2026 — DGXX: pozisyon güncellemesi (Cemal'in ekranı ve teyidi; öneri değil)
+- Yeni durum: 386,35 adet, ortalama maliyet 2,27 $ (toplam yaklaşık 877 $); 23 Aralık kapanışı 2,16 $ (yaklaşık -%4,8); ABD hesabındaki payı %88,5. Eski kayıt 175 adet / 2,01 $ idi: Cemal ekleme yaptığını teyit etti ("öyle"); eklenen yaklaşık 211 adet, ortalama yaklaşık 2,49 $ (hesap; tarihleri bilinmiyor).
+- 2 KAT KURALI YENİ SEVİYE: 4,54 $'da yaklaşık 193 adet sat (anapara). Eski satır (4,02 $'da 88 adet) kayıt olarak kalır, uygulanmaz.
+- Öteki kurallar aynen: teslim kayarsa / kötü bilanço beklemeden sat; ekleme yalnız olayla.
+- YOĞUNLAŞMA NOTU: tek isim hesabın %88'i; kredi kapanışı (hedef ay sonu / Ocak başı) ve teslim haberleri bütün hesabı birlikte etkiler. Cemal'e yazıldı; karar onun.
+
