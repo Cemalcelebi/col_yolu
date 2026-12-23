@@ -3070,7 +3070,7 @@ IK_GOREV: List[Dict[str, str]] = [
      "sonuc": "Kural yürürlükte: yön sorusunda sıra = piyasayı süren neden, takvim, koşullu okuma, en sonda teknik; geçmiş benzer hisse tablosu yön tahmini diye sunulmaz.",
      "durum": "TAMAM (18 - 22 Aralık'ın öteki işleri main'de değil)"},
     {"tarih": "2026-12-23", "istek": "Sabah kontrolü (zamanlanmış): haber arşivi, canlı kayıt, Takip listem sayfası; QMLS / DGXX / GCT için yeni kuralla (olay ve beklenti önce) okuma.",
-     "yapilan": "Bilgisayara köprüden dört kez denendi, bağlantı yok (08:41 - 08:50 TR); arşiv ve canlı dosyalar okunamadı. Sayfanın liste kaydı okundu: boş (ekleme / çıkarma yok). Web: haftanın takvimi ve çip ihracat yasası teyit edildi. Okuma 22 Aralık 'KISA VADE YÖN SORUSU' sırasıyla yazıldı: süren neden, takvim, koşullu okuma, en sonda seviyeler.",
+     "yapilan": "Bilgisayara köprüden dört kez denendi, bağlantı yok (08:41 - 08:50 TR); 10:13 TR'de iki kez daha denendi, yine bağlantı yok; arşiv ve canlı dosyalar okunamadı. Sayfanın liste kaydı okundu: boş (ekleme / çıkarma yok). Web: haftanın takvimi ve çip ihracat yasası teyit edildi. Okuma 22 Aralık 'KISA VADE YÖN SORUSU' sırasıyla yazıldı: süren neden, takvim, koşullu okuma, en sonda seviyeler.",
      "sonuc": "Arşiv / canlı denetim YAPILAMADI (bilgisayara ulaşılamadı). Okuma (karne için; 30 Aralık kapanışında bakılacak): PCE çekirdek aylık beklenti %0,2 (yıllık %3,3 - 3,4); yüksek gelirse DGXX ve QMLS aleyhine, yumuşak gelirse lehine; GCT için faizden çok 1 Ocak mobilya tarifesi. Ölçülmüş sinyal değil.",
      "durum": "AÇIK: bilgisayar bağlanınca 2026 aylık dosyalar, 2025 ilerlemesi, canlı gecikme, sayfa yenileme."},
 ]
