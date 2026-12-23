@@ -114,3 +114,11 @@ Beklenti (ölçülmüş): bu tür kırılımların yarısı 20 günde bozuluyor;
 - Cemal QMLS'in yarısını 1,70 $'dan satıp yerine GCT aldı; %0,3 ekside (22 Aralık 69,09 $; maliyet yaklaşık 69,3 $; adet ve tarih bilinmiyor).
 - Dosya (11 Aralık; ONKAT): sekiz kapıdan geçti, 10 kat sığmıyor, 'aday değil'. Kârlı (12 ay net kâr 170 M$), nakit 418 M$, banka borcu yok; kâr artışının ~%39'u navlun farkından, 9 aylık işletme nakdi -%34, kurucu 2026'da ~45 M$ nakde çevirdi, 1 Ocak 2027 mobilya vergisi artışı.
 - Yazılı çıkış kuralı YOK: Cemal'e tek soru olarak soruldu (öneri: 50 günlük ortalama ~63,5 $ altında kapanış ya da navlun / tarife kaynaklı beklenti düşüşü). Cemal 'olur' demeden kural değildir.
+- ÇIKIŞ KURALI YAZILDI (Cemal, 23 Aralık 2026 11:56: "yaz"): (1) günlük kapanış 63,50 $ altında (22 Aralık'taki 50 günlük ortalama; çizgi sabit, ortalama oynasa da değişmez; gün içi sarkma sayılmaz) -> çık; (2) şirket satış / kâr beklentisini navlun ya da tarife nedeniyle düşürürse -> beklemeden çık; (3) zararda ekleme yok. Maliyete (yaklaşık 69,3 $) göre çizgi yaklaşık -%8.
+
+## 23 Aralık 2026 — PASEU: açık pozisyon (Cemal bildirdi; öneri değil)
+- 175 adet, ortalama maliyet 24,82 TL; 23 Aralık 11:48'de 20,84 TL (yaklaşık -%16); hesaptaki payı %53,9; hisse 'Tedbirli'; bir ayda -%34,67.
+- Alış nedeni (Cemal'in sözü): grafikteki dip savunması (yaklaşık on gün düz, küçük mumlu bölge). Bölge dört mum önce aşağı kırıldı; eski dip 21,10'un altında.
+- 22 Aralık haberi: Yarız'ın 28 Ekim tarihli ek ifadesi (tek kaynak, Sözcü; iddia); savcılığın SPK'dan rapor / suç duyurusu istediği (doğrulanamadı).
+- DERS (Cemal, 23 Aralık): "dip savunmasına güvendim; kırılınca çıkmalıydım". Giriş nedeni dip savunmasıysa çıkış o savunmanın kırılmasıdır; çizgi alırken yazılır.
+- Yazılı çıkış kuralı TASLAK (Cemal onaylamadı): 21,10 altında kapanış; SPK suç duyurusu / tedbir / fondaki 67 mn payın toplu satışı -> beklemeden çık; zararda ekleme yok.
