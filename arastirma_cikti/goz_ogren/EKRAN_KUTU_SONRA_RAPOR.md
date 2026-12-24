@@ -135,3 +135,15 @@ Toplam puana göre: 0 - 3 (27 kutu) ortalama -%8,1, ortanca -%14,1, -%20 altı %
 Ölçüt ölçüt (bilgi; birincil değil): DİP SAVUNMASI puanı 0 / 1 / 2: ortalama -%22,4 / +%2,3 / +%12,7; ortanca -%20,7 / -%1,6 / +%6,8 (n 12 / 37 / 29); sıra ilişkisi +0,26. BOLLINGER SIKIŞMASI 0 / 1 / 2: +%13,3 / +%5,7 / -%7,8 (ters; -0,14). KÜÇÜK MUM +0,07; YUKARI YUVARLANMA +0,10 (ayırmıyor).
 Dip savunması puanı ayrıntı (bilgi; dört ölçütten biri, çoklu sınama düzeltmesinden geçmez): sıra ilişkisi +0,26 [+0,02; +0,46]; 2 puan eksi 0 puan ortalama farkı +35 puan [+10; +61]; -%20 altı payı %58 / %32 / %17; +%20 üstü payı %0 / %24 / %31. Kodun dip savunması yazımı aynı kutularda zayıf ayırıyor (var +%5,5 / yok -%1,3) ve Cemal'in puanıyla uyumu düşük (0,35); küçük mumda kod - göz uyumu yok (-0,11), yuvarlanmada 0,15.
 SIRADAKİ: ikinci set (yeni 80 kutu); birincil = DİP SAVUNMASI puanı (2 eksi 0; sıra ilişkisi); bu setle aynı yönde çıkarsa EMARE -> ADAY yolu açılır.
+
+## EK 9: GÖZ PUANI SINAVI 2, dip savunması (ön kayıt EKRAN_KUTU_GOZ_PUANI2_ON_KAYIT_2026-12-25.md; puanlar 10c17e0 ile anahtardan önce commit)
+79 kutu puanlandı (49 boş); 0 / 1 / 2 puan: 27 / 21 / 31 kutu (ilk sette 12 / 37 / 29).
+| | sonuç | %90 aralık | etiket |
+|---|---|---|---|
+| D1 puan - 15 haftalık getiri sıra ilişkisi | +0,07 | [-0,13; +0,25] | tutmadı |
+| D2 2 puan eksi 0 puan, ortalama | -13 puan | [-66; +36] | tutmadı |
+Etiket (ön kayıtlı): DOĞRULANMADI; ilk setteki ayrım şansa bağlanır.
+Puan 0 / 1 / 2: ortalama +%44 / +%3 / +%31; ortanca +%3,5 / +%0,3 / +%10,6; -%20 altı %19 / %24 / %13; +%50 üstü %22 / %5 / %16; yukarı dev mum 3 / 1 / 3 kutu. 0 puanlı kutuların ortalamasını birkaç büyük kazanan taşıyor (en büyük 2 çıkınca fark -8 puan).
+İKİ SET BİRLİKTE (157 kutu; bilgi): puan 0 / 1 / 2: ortanca -%1,7 / -%0,1 / +%10,0; -%20 altı %31 / %29 / %15; +%20 üstü %23 / %26 / %37; +%50 üstü %15 / %5 / %13; ortalama +%24 / +%3 / +%22. Sıra ilişkisi +0,14 [%90: +0,01; +0,28]; 2 eksi 0 ortalama -1,5 puan.
+Not (ana modelin; IK_HATA): ikinci set mesajında Cemal'e '0 vermekten çekinme' denildi; 0 puanlı kutu payı %15'ten %34'e çıktı. Ölçeği değiştirmiş olabilir; iki set bu yüzden tam aynı gözle puanlanmış sayılmaz.
+HÜKÜM: dip savunması puanı tipik sonucu ve düşüş payını iyileştiriyor görünüyor (iki sette aynı yön: ortanca, -%20 payı), ama ortalama getiriyi ayırmıyor: büyük kazananlar 0 puanlı kutulardan da çıkıyor. İz değil.
