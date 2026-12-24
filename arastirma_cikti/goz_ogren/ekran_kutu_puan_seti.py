@@ -4,7 +4,7 @@ import sys, os, json, pickle, importlib.util
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib.backends.backend_pdf import PdfPages; from matplotlib.patches import Rectangle
 _d = os.path.dirname(os.path.abspath(__file__)); _s = importlib.util.spec_from_file_location("ek", os.path.join(_d, "ekran_kutu.py")); ek = importlib.util.module_from_spec(_s); _s.loader.exec_module(ek)
-TOHUM, ADET = 20261228, 80; OLCUT = ["KÜÇÜK MUM", "DİP SAVUNMASI", "YUKARI YUVARLANMA", "BOLLINGER SIKIŞMASI"]
+TOHUM, ADET = int(os.environ.get("PUAN_TOHUM", "20261228")), 80; OLCUT = os.environ.get("PUAN_OLCUT", "KÜÇÜK MUM|DİP SAVUNMASI|YUKARI YUVARLANMA|BOLLINGER SIKIŞMASI").split("|")
 
 def main(vpkl, xfile, cik, *anahtarlar):
     os.makedirs(cik, exist_ok=True); V = pickle.load(open(vpkl, "rb")); X = pd.read_csv(xfile); gor = set()
@@ -25,9 +25,9 @@ def main(vpkl, xfile, cik, *anahtarlar):
     fig, axs = plt.subplots(4, 5, figsize=(22, 16))
     for ax, e in zip(axs.ravel(), sec[:20]): ciz(ax, e); ax.set_title(str(e["no"]), fontsize=20, loc="left")
     fig.tight_layout(); fig.savefig(os.path.join(cik, "levha20.png"), dpi=50); plt.close(fig)
-    with PdfPages(os.path.join(cik, "Goz puani sinavi.pdf")) as pdf:
+    with PdfPages(os.path.join(cik, os.environ.get("PUAN_AD", "Goz puani sinavi.pdf"))) as pdf:
         fig = plt.figure(figsize=(8.27, 11.69)); fig.text(0.07, 0.88, "Göz puanı sınavı", fontsize=28, weight="bold"); y = 0.80
-        for sat in ["80 kutu. Hepsi en az 13 haftalık.", "Midas 1Y gibi; gri alan Bollinger bandı.", "Turuncu çerçeve = kutu.", "", "SONRASI YOK. Büyük mum da gösterilmiyor;", "çünkü sınadığımız şey: sonrasını görmeden", "verdiğin puan sonrasını ayırıyor mu.", "", "Her kutuda dört ölçüt, her birine puan:", "   0 = yok    1 = biraz    2 = net", "", "İlgili kutucuğu işaretle ya da", "yanına rakamı yaz. Hızlı ver; ilk izlenim.", "", "Parça parça yapabilirsin; yarım da gönderebilirsin."]:
+        for sat in ["80 kutu. Hepsi en az 13 haftalık.", "Midas 1Y gibi; gri alan Bollinger bandı.", "Turuncu çerçeve = kutu.", "", "SONRASI YOK. Büyük mum da gösterilmiyor;", "çünkü sınadığımız şey: sonrasını görmeden", "verdiğin puan sonrasını ayırıyor mu.", "", ("Her kutuda dört ölçüt, her birine puan:" if len(OLCUT) > 1 else "Her kutuda TEK puan: " + OLCUT[0]), "   0 = yok    1 = biraz    2 = net", "", "İlgili kutucuğu işaretle ya da", "yanına rakamı yaz. Hızlı ver; ilk izlenim.", "", "Parça parça yapabilirsin; yarım da gönderebilirsin."]:
             fig.text(0.07, y, sat, fontsize=18); y -= 0.043
         pdf.savefig(fig); plt.close(fig)
         for e in sec:
