@@ -1,0 +1,6 @@
+{"kaynak": "Ekran kutusu calisma 3.pdf (v4; 24 sayfa); Cemal 24 Aralık 2026 18:08; sayfa görüntüsünden okundu",
+ "tur": "çalışma etiketi (adsız, sonrasız; kutunun bittiği hafta)",
+ "soz": "Burada birkaç mum küçük, sonrası devam etmiyorsa bu küçük bölgelere kesinlikle kutu demek gerçekten zor; ikisini de işaretlediklerim bana net bir kutu var demeyi netleştirmedi",
+ "isaret": {"1": "✗", "2": "✗", "3": "✗", "4": "✗", "5": "✓", "6": "✓", "7": "✓", "8": "✗", "9": "✓", "10": "ARASI", "11": "✓", "12": "✗", "13": "✓", "14": "✓", "15": "✓", "16": "✗", "17": "ARASI", "18": "ARASI", "19": "✓", "20": "ARASI", "21": "✓", "22": "✗", "23": "ARASI", "24": "ARASI"},
+ "notlar": {"10": "iki kutu da işaretli; 'Ara'", "16": "mum büyük", "17": "az mum", "18": "az mum", "20": "az mum", "22": "mum", "23": "eğim", "24": "iki kutu da işaretli, not yok"},
+ "ana_model_evet": [2, 5, 6, 7, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 21, 22, 24]}
