@@ -59,3 +59,13 @@ Yer (bilgi): dip kutuları (447) +0,13 [-0,06; +0,32], risk %22; orta / üst kut
 Mum küçüklüğü beşte birleri (bilgi): +0,29 / +0,18 / +0,20 / +0,35 / -0,05; düzgün doz yok.
 Aşağı çıkışın aynası (bilgi): -0,12 KB.
 Not: giriş çıkış mumundan SONRA olduğu için risk kutunun boyundan büyük (kutu + çıkış mumu); 'ince kutu = küçük risk' yalnız orta / üst kutularda görülüyor.
+
+## EK 3: dinlenme kutusu, Avrupa temiz sınavı (ön kayıt EKRAN_KUTU_DINLENME_ON_KAYIT_2026-12-24.md; koşudan önce commit; özet ekran_kutu_kb_avrupa_ozet.json)
+Avrupa (579 hisse; 2017 - Ekim 2026), aynı kod, aynı eşikler. Dinlenme kutusundan yukarı çıkış 157 işlem.
+| | n | ortalama (KB) | aralık | hedef / stop / süre | 1 KB = % |
+|---|---|---|---|---|---|
+| Dinlenme kutusu (D1) | 157 | +0,14 | [-0,08; +0,37] | %26 / %45 / %30 | %5,9 |
+| Aynı hafta kutusuz kırılım, aynı kural | | +0,14 | | %9 / %25 / %66 | %13,9 |
+| Fark (D2) | 157 | +0,00 | [-0,24; +0,24] | | |
+Etiket: D1 alt uç > 0 değil, üst uç +0,37: ÖLÇÜLEMEDİ (n küçük); fark tam sıfır. Ortanca -0,29 KB; en büyük 5 işlem hariç +0,08. Dönemler +0,17 / +0,14 / +0,01. Avrupa'da bütün yukarı çıkışlar (282): +0,09 [-0,07; +0,25]; kontrol +0,12.
+HÜKÜM: ABD'de sonuca bakılarak ayrılan '+0,32' Avrupa'da doğrulanmadı; kutu, sıradan kırılımın üstüne bir şey eklemiyor. Tek farkı riskin dar olması (%6; sıradan kırılımda %14): aynı ortalama, daha dar stop.
