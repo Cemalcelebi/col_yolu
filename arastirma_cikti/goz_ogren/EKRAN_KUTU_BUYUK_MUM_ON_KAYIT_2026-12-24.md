@@ -16,3 +16,7 @@ Etiket: n < 300 ise alt sınır 100 (uzun kutu az); alt uç > 0 ADAY; üst uç <
 Uzun sıraların kaçında 3 haftada büyük mum geldi; yukarı / aşağı payı; büyük mumun yüzdesi; mutlak: önce %10 devam / önce %10 geri dönüş, 15 hafta getiri ortancası (eşle yan yana); kutu birimi işlemi (stop kutunun öbür kenarı; hedef 2 KB); büyük mum gelmeyen uzun sıralarda sonraki 15 hafta.
 ## Gösterim
 Cemal'e 24 sayfa: 20 'sıra + büyük mum' (çerçeve büyük mum haftasında biter; büyük mum görünür; sonrası yok) + 4 'uzun sıra, büyük mum yok' (3 hafta sonrası görünür); kurayla, hisse başına bir, adsız. Ölçüt: 'sıra + büyük mum' sayfalarında ✓ >= %80.
+
+## DÜZELTME 1 (aynı gün; ilk set Cemal'e GÖNDERİLMEDİ)
+İlk yazımda (mum boyu > gövde bandı) uzun sıraların %36'sında 'büyük mum' çıktı; ana model levhaya baktı: 20 sayfanın yaklaşık 6'sında mum göze büyük. ADI KONAN KUSUR: mum, kutunun yalnız GÖVDE bandıyla ve fitilleriyle kıyaslandı; göz kapanıştan kapanışa hareketi kutunun BÜTÜN yüksekliğiyle (fitiller dahil) kıyaslıyor. İkinci kusur: tek dev fitilli bozuk veri haftaları (2 sayfa).
+TEK DÜZELTME: BÜYÜK MUM = haftalık kapanıştan kapanışa hareket, kutunun bütün yüksekliğinden (kutudaki en yüksek - en düşük) büyük ve kapanış kutunun dışında. Veri kapısı: çerçevede, boyu ekranın %50'sinden büyük olup gövdesi ekranın %10'undan küçük bir hafta varsa olay atılır. İlk yazımın sonuçları (M1 -0,057 [-0,110; -0,006]; M2 +0,025) kayıtta kalır; düzeltilmiş yazımın sonucu ikinci yöntem diye yazılır.
