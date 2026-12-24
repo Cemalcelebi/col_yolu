@@ -69,3 +69,18 @@ Avrupa (579 hisse; 2017 - Ekim 2026), aynı kod, aynı eşikler. Dinlenme kutusu
 | Fark (D2) | 157 | +0,00 | [-0,24; +0,24] | | |
 Etiket: D1 alt uç > 0 değil, üst uç +0,37: ÖLÇÜLEMEDİ (n küçük); fark tam sıfır. Ortanca -0,29 KB; en büyük 5 işlem hariç +0,08. Dönemler +0,17 / +0,14 / +0,01. Avrupa'da bütün yukarı çıkışlar (282): +0,09 [-0,07; +0,25]; kontrol +0,12.
 HÜKÜM: ABD'de sonuca bakılarak ayrılan '+0,32' Avrupa'da doğrulanmadı; kutu, sıradan kırılımın üstüne bir şey eklemiyor. Tek farkı riskin dar olması (%6; sıradan kırılımda %14): aynı ortalama, daha dar stop.
+
+## EK 4: kutu = çöl tespiti; eski çöl ölçüleri yönü ayırıyor mu (ön kayıt EKRAN_KUTU_COL_OLCULERI_ON_KAYIT_2026-12-24.md; mühür a6654f4 sınamadan önce; kod ekran_kutu_olcu.py)
+KEŞİF (ABD 2017 - 2021; 526 kutu; yön sırasıyla sıra ilişkisi, ay kümeli %95):
+- Sıfırdan ayrılan dört ölçü: ekrandaki yer +0,11 [+0,02; +0,19]; düşüş derinliği +0,12 [+0,02; +0,20] (az düşmüş daha iyi); 40 haftalık ortalamaya göre yer +0,13 [+0,03; +0,21]; gövde bandı kalınlığı -0,16 [-0,25; -0,06] (ince bant daha iyi).
+- Ayırmayanlar: dip savunması -0,05; alt fitil payı +0,01; Bollinger darlığı -0,08; hacim +0,02; yeşil mum payı +0,05; kutu içi eğim +0,05; son mum -0,02; uzunluk -0,05; mum küçüklüğü -0,01; önceki 13 hafta +0,04; 10 haftalık ortalama +0,08; ortalamanın eğimi +0,07 (hepsinin aralığı sıfırı içeriyor).
+MÜHÜR: bileşik puan = dört ölçü (yer, az düşüş, ortalamanın üstü, ince bant).
+SINAMA (bir kez):
+| | n | puan - yön ilişkisi | üst üçte bir yön sırası | alt üçte bir yön sırası |
+|---|---|---|---|---|
+| ABD 2022 - Ekim 2026 | 668 | +0,11 [+0,01; +0,21] | +0,06 [+0,00; +0,13] (n 75) | -0,05 [-0,10; -0,01] (n 414) |
+| Avrupa 2017 - Ekim 2026 | 476 | +0,02 [-0,08; +0,11] | +0,03 [-0,01; +0,07] (n 229) | +0,02 [-0,05; +0,09] (n 82) |
+Etiket: tek pazarda tuttu: ÖLÇÜLEMEDİ / TEK PAZAR (aday değil).
+Mutlak (ABD 2022-26): alt üçte bir (derin dipteki kalın kutu): 15 hafta getiri ortancası -%5,5 (eş +%2,0); üst üçte bir: önce -%10 gören %19 (eş %38), önce +%10 gören %52 (eş %52): üst kutular daha çok yükselmiyor, daha az düşüyor.
+Sınamada tek tek ölçüler: dip savunması +0,05 / +0,01; alt fitil -0,07 / -0,01; Bollinger -0,04 / -0,07; hacim -0,03 / -0,02 (ABD / Avrupa): yön bilgisi yok.
+HÜKÜM: eski çöl ölçülerinden dip savunması, kısa alt fitil, dar Bollinger ve hacim, kutu bir kez bulunduktan sonra YÖN hakkında bir şey söylemiyor (iki pazarda). Yönle ilgisi görünen tek şey kutunun YERİ: ABD'de derin dipteki kutu benzerinden kötü, ortalamasının üstündeki kutu daha az düşüyor; Avrupa'da görülmedi.
