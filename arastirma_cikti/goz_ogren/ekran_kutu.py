@@ -17,7 +17,9 @@ def kutular(w):
     bh, bl = np.maximum(w.Open, w.Close), np.minimum(w.Open, w.Close); hl = w.High - w.Low
     n = pd.Series(0, index=w.index)
     for k in range(NMIN, NMAX + 1):
-        ok = ((bh.rolling(k).max() - bl.rolling(k).min()) <= BANT * R) & (hl.rolling(k).median() <= BOY * R)
+        u = max(2, k // 3); boy = hl.rolling(k).median()
+        kay = (w.Close.rolling(u).median() - w.Close.rolling(u).median().shift(k - u)).abs()     # v2: son üçte bir - ilk üçte bir
+        ok = ((bh.rolling(k).max() - bl.rolling(k).min()) <= BANT * R) & (boy <= BOY * R) & (kay <= boy)
         n[ok.fillna(False)] = k
     dolu = w.Close.rolling(CERCEVE).count() >= 50
     return n.where(dolu & (w.Close >= 2), 0), R
@@ -72,7 +74,7 @@ def main(vpkl, cikti):
     with PdfPages(os.path.join(cikti, "EKRAN_KUTU_CALISMA_2026-12-24.pdf")) as pdf:
         fig = plt.figure(figsize=(8.27, 11.69)); fig.text(0.08, 0.86, "Ekran kutusu: aynı şeyi görüyor muyuz?", fontsize=24, weight="bold")
         y = 0.78
-        for sat in ["28 sayfa. Her sayfa Midas 1Y ekranı gibi:", "haftalık mum, bir yıl, düz eksen.", "", "Turuncu çerçeve = sorduğum bölge.", "Sence KUTU mu (küçük mum sırası)?", "", "Kutuysa  ✓   Değilse  ✗", "", "Ad yok, tarih yok, sonrası yok.", "Aralara rastgele bölgeler de karışık.", "", "✗ dediğin sayfada istersen tek kelime:", "mum / dizi / yer", "", "Bu bir ölçüm değil; getiri yok."]:
+        for sat in ["%d sayfa. Her sayfa Midas 1Y ekranı gibi:" % len(sec), "haftalık mum, bir yıl, düz eksen.", "", "Turuncu çerçeve = sorduğum bölge.", "Sence KUTU mu (küçük mum sırası)?", "", "Kutuysa  ✓   Değilse  ✗", "", "Ad yok, tarih yok, sonrası yok.", "Aralara rastgele bölgeler de karışık.", "", "✗ dediğin sayfada istersen tek kelime:", "mum / dizi / yer", "", "Bu bir ölçüm değil; getiri yok."]:
             fig.text(0.08, y, sat, fontsize=19); y -= 0.045
         pdf.savefig(fig); plt.close(fig)
         for e in sec:
