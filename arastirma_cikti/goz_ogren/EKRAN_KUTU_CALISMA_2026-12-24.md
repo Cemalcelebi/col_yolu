@@ -1,0 +1,17 @@
+# EKRAN KUTUSU v1: çalışma tanımı (24 Aralık 2026; örnek üretilmeden önce yazıldı)
+Cemal (24 Aralık 2026): "Midas'ta net, TradingView'da net değil; sen de çöl ararken bu ekran ölçeklerini sıkıştır; tam ne görüyorsun; aynı şeyleri görünce bu bölgeleri teste sokalım."
+AMAÇ: ölçüm DEĞİL. Kodun Midas 1 yıllık ekran cetveliyle bulduğu kutular Cemal'in gözünün kutusu mu (✓ / ✗). Sonrası ölçülmez, yazılmaz.
+
+## Çerçeve (Midas 1Y ekranı gibi)
+Haftalık mum (Cuma kapanışlı), son 52 hafta, doğrusal fiyat ekseni; EKRAN ARALIĞI R = 52 haftanın en yükseği - en düşüğü. Her karar yalnız o haftaya kadarki veriyle.
+
+## Kutu (IONS'un iki dairesi fiyat verisiyle sayıya döküldü; tek örnekten: eşikler ÇALIŞMA değeridir, kural değildir)
+IONS 1. daire (13 Mar - 19 Haz 2026, 15 hafta): gövdelerin bandı 70,99 - 76,50 = ekranın yaklaşık %10'u; haftalık mum boyu ortancası ekranın yaklaşık %8'i. 2. daire (25 Eyl 2026'dan; veride 5 hafta): gövde bandı ekranın %6'sı; mum boyu %7.
+- n = sondan geriye, gövdeleri (açılış - kapanış) ekranın en çok %12'si yüksekliğindeki banda sığan en uzun hafta dizisi; n >= 6.
+- o n haftanın mum boyu (en yüksek - en düşük) ortancası ekranın en çok %10'u.
+- Veri kapısı: 52 haftanın en az 50'sinde işlem; son kapanış >= 2 $.
+Kutu = şartın art arda tuttuğu haftalar; gösterim kutunun SON tuttuğu haftada kesik (olgun hal; hangi haftanın son olduğu sonradan bilinir, bu yüzden sayfa çalışma sayfasıdır, kör onay seti değildir).
+
+## Gösterim
+ABD (V_ABD.pkl; 2021 - Ekim 2026). Tohumlu rastgele 20 kutu (hisse başına en çok bir) + IONS'un iki kutusu + 6 rastgele pencere (kutu şartı tutmayan hafta; son 10 haftaya aynı çerçeve çizilir) = 28 sayfa, karışık, adsız, tarihsiz, sonrası yok. Her sayfa Midas gibi: 52 haftalık mum, doğrusal, göstergesiz; turuncu çerçeve = sorulan bölge. Ana model önce bakar, sayfa sayfa EVET / HAYIR yazar ve anahtardan önce commit eder; ana modelin etiketi sayfada yazmaz.
+Ölçüt (önceden): kod kutularında Cemal'in ✓'si >= %80 ise cetvel tutuyor, sonrası ayrı ön kayıtla (çıkış mumu dahil, yönsüz) ölçülür; değilse ✗ sayfalarında hangi madde tutmadı sorulur (mum / dizi / yer).
