@@ -15,3 +15,10 @@ Veri: /tmp/km2 uzun sıraları (931; bozuk veri kapısından geçmiş), 2017 - E
 - T2: TAM UYAN'da +%50 ve üstü kazanan payı - ötekiler > 0.
 Etiket: ikisi de tutarsa ADAY (tek pazar, açık veri); biri tutarsa EMARE; hiçbiri TUTMADI / ÖLÇÜLEMEDİ (TAM UYAN n < 100 ise ÖLÇÜLEMEDİ).
 Bilgi: ortanca; -%20 ve -%50 payları; 3 haftada büyük mum gelme payı ve yönü; ölçüt sayısına göre doz (0 .. 4); her ölçüt tek başına; en büyük 5 kazanan hariç ortalama; 5. sayfanın (Cemal'in örneği) ölçütleri.
+
+## EK: DOZ, AVRUPA SINAVI (ABD sonucu görüldükten sonra; Avrupa koşusundan ÖNCE)
+ABD'de (bilgi satırı; birincil değildi): tutan ölçüt sayısı arttıkça sonuç düzgün iyileşti; 3 - 4 ölçüt (296) eksi 0 - 1 ölçüt (337) ortalama 15 hafta farkı +11,3 puan [+2,1; +20,6]; sıra ilişkisi +0,11 [+0,04; +0,17]; üç dönemde aynı işaret.
+AVRUPA (V_AVR; uzun sıralar aynı kodla; ölçütler aynı; 'küçük mum' ortancası Avrupa'nın kendi uzun sıralarından): 
+- A1: 3 - 4 ölçüt eksi 0 - 1 ölçüt, ortalama 15 haftalık getiri farkı > 0 (ay kümeli %95 alt uç > 0).
+- A2: ölçüt sayısı ile 15 haftalık getiri sıra ilişkisi > 0.
+Etiket: A1 ve A2 tutarsa ADAY (iki pazar); biri tutarsa EMARE; hiçbiri: ABD sonucu TEK PAZAR / doğrulanmadı. Her grup n < 60 ise ÖLÇÜLEMEDİ.
