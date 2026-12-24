@@ -44,14 +44,14 @@ def hazirla(V):
     return H
 
 def olc(H, Q, tam=True):
-    P = {k: pd.DataFrame({s: d[k] for s, d in H.items()}) for k in ("C", "O", "S", "n", "lr")}
+    P = {k: pd.DataFrame({s: d[k] for s, d in H.items()}) for k in ("C", "O", "S", "n", "lr", "konum")}
     idx = P["C"].index; C, O, S = P["C"].values, P["O"].values, P["S"].values; sem = list(P["C"].columns); T = len(idx)
     Cf = np.full_like(C, np.nan); Cf[:T - UFUK] = C[UFUK:]; Z = np.log(Cf / C) / (S * np.sqrt(UFUK))                      # A: kapanıştan 15 hafta
     On = np.full_like(C, np.nan); On[:T - 1] = O[1:]; Zb = np.log(Cf / On) / (S * np.sqrt(UFUK))                            # e haftası için: O[e+1] -> C[e+15]
     nn = np.nan_to_num(P["n"].values); kutulu = pd.DataFrame(nn > 0).rolling(10, min_periods=1).max().values > 0          # son 10 haftada kutu
     uc = pd.DataFrame(S).rank(axis=1, pct=True).values; uc = np.where(np.isfinite(uc), np.minimum((uc * 3).astype(int), 2), -1)
     mz = np.abs(P["lr"].values) / np.roll(S, 1, axis=0); mz[0] = np.nan; yonh = np.sign(P["lr"].values)
-    rs = np.random.RandomState(TOHUM); A = []; Bv = []; cik = []
+    KON = P["konum"].values; rs = np.random.RandomState(TOHUM); A = []; Bv = []; cik = []
     for j, s in enumerate(sem):
         d = H[s]; N = len(d); pos = idx.get_indexer(d.index); olgun = (d.n.values >= ek.NMIN) & (d.puan.values <= Q) & (d.C.values >= 2); sonA = sonB = -99
         for i in np.where(olgun)[0]:
@@ -79,14 +79,16 @@ def olc(H, Q, tam=True):
                     if e + UFUK < N and e + 1 < N and np.isfinite(hz):
                         m = (~kutulu[ge]) & (yonh[ge] == y) & (mz[ge] >= hz * 2 / 3) & (mz[ge] <= hz * 1.5) & np.isfinite(Zb[ge]); m[j] = False; es = Zb[ge][m]
                         if len(es) >= 5:
-                            zb = Zb[ge, j]; g0 = d.O.values[e + 1]; hh, ll = d.Hh.values[e + 1:e + 1 + UFUK], d.L.values[e + 1:e + 1 + UFUK]
-                            Bv.append(dict(sembol=s, hafta=d.index[e], yon=y, hz=hz, konum=d.konum.values[i], devam=sira(y * zb, y * es), r15y=y * (d.C.values[e + UFUK] / g0 - 1), o10=once(hh, ll, g0, 0.10, y), o20=once(hh, ll, g0, 0.20, y), es_r15y=float(np.median(y * (np.exp(es * S[ge][m] * np.sqrt(UFUK)) - 1))), nes=int(len(es))))
+                            zb = Zb[ge, j]; g0 = d.O.values[e + 1]; kb = int(min(2, max(0, np.floor(d.konum.values[e] * 3)))) if np.isfinite(d.konum.values[e]) else -1
+                            m2 = m & (np.floor(np.clip(KON[ge], 0, 0.999) * 3) == kb); es2 = Zb[ge][m2]                       # EK (ön kayıtsız): eş aynı ekran konumunda (düşmüş eş); hh, ll = d.Hh.values[e + 1:e + 1 + UFUK], d.L.values[e + 1:e + 1 + UFUK]
+                            Bv.append(dict(sembol=s, hafta=d.index[e], yon=y, hz=hz, konum=d.konum.values[i], devam=sira(y * zb, y * es), devam_konum=sira(y * zb, y * es2), nes2=int(len(es2)), kb=kb, r15y=y * (d.C.values[e + UFUK] / g0 - 1), o10=once(hh, ll, g0, 0.10, y), o20=once(hh, ll, g0, 0.20, y), es_r15y=float(np.median(y * (np.exp(es * S[ge][m] * np.sqrt(UFUK)) - 1))), nes=int(len(es))))
     A, Bv, cik = pd.DataFrame(A), pd.DataFrame(Bv), pd.DataFrame(cik)
     for X in (A, Bv, cik):
         X["ay"] = X.hafta.dt.strftime("%Y-%m"); X["donem"] = np.where(X.hafta < "2021-01-01", "2017-20", np.where(X.hafta < "2024-01-01", "2021-23", "2024-26"))
     by, ba = Bv[Bv.yon == 1], Bv[Bv.yon == -1]
     R = dict(Q=Q, olayA=int(len(A)), olayB=int(len(Bv)), cikis=int(len(cik)), E1_sert=boot(A.sert, A.ay), E2_yon=boot(A.yon, A.ay), E3_yukari_devam=boot(by.devam, by.ay), E4_asagi_devam=boot(ba.devam, ba.ay))
     R["etiket"] = {k: etiket(R[k]) for k in ("E1_sert", "E2_yon", "E3_yukari_devam", "E4_asagi_devam")}
+    R["EK_ayni_konum_esi"] = dict(yukari=boot(by.devam_konum, by.ay), asagi=boot(ba.devam_konum, ba.ay), asagi_dip=boot(ba.devam_konum[ba.kb == 0], ba.ay[ba.kb == 0]), asagi_dip_n=int((ba.kb == 0).sum()), asagi_dip_degil=boot(ba.devam[ba.kb != 0], ba.ay[ba.kb != 0]))
     if not tam: return R, A, Bv, cik
     R["saglama"] = dict(sert=round(float(A.plasebo_s.mean()), 4), yon=round(float(A.plasebo_y.mean()), 4))
     def payA(X): return dict(n=int(len(X)), r15_med=round(float(X.r15.median()), 4), es_r15_med=round(float(X.es_r.median()), 4), absr15_med=round(float(X.r15.abs().median()), 4), es_absr15_med=round(float(X.es_absr.median()), 4), once_art10=round(float((X.o10 == 1).mean()), 3), once_eksi10=round(float((X.o10 == -1).mean()), 3), es_art10=round(float(X.es_o10y.mean()), 3), es_eksi10=round(float(X.es_o10a.mean()), 3),

@@ -1,0 +1,36 @@
+# Ekran kutusu sonrası: rapor (ABD haftalık; 24 Aralık 2026)
+Ön kayıt EKRAN_KUTU_SONRA_ON_KAYIT_2026-12-24.md (d6500de + Q düzeltmesi; koşudan önce). Kod ekran_kutu_sonra.py; özet ekran_kutu_sonra_ozet.json. ABD 1.411 yaşayan hisse, 2017 - Ekim 2026, haftalık mum, ufuk 15 hafta.
+Tespit: ekran kutusu v3, sıralamanın başı; çalışma seti 2'de Cemal 18'in 15'ine ✓ dedi (tek set; çalışma etiketi).
+
+## Sayım
+Kutunun ilk görüldüğü hafta (olay A) 1.194; kutudan çıkış 1.447 (yukarı %48, aşağı %52); çıkıştan sonra ölçülen (olay B) 1.333. Kutuların %73'ü ekranın alt üçte birinde (yılın dibinde).
+
+## Çıkış mumunun kendisi (bilgi; mekanik)
+Çıkış haftasının hareketi ortanca %8,3 (kutusuz sıradan hafta %2,9); %10 ve üstü %42 (sıradan %10); %20 ve üstü %14. Yukarı çıkış ortanca +%7,9, aşağı -%8,7.
+
+## Birinciller
+| Sınama | n | ortalama | aralık | etiket |
+|---|---|---|---|---|
+| E1 kutuyu görünce içeride bekle: hareket sert mi (yönsüz) | 1.194 | +0,014 | [-0,004; +0,031] | TUTMADI |
+| E2 kutudan sonra yön yukarı mı | 1.194 | -0,021 | [-0,046; +0,002] | TUTMADI |
+| E3 yukarı çıkıştan sonra devam | 652 | -0,020 | [-0,050; +0,006] | TUTMADI |
+| E4 aşağı çıkıştan sonra devam | 678 | +0,057 | [+0,028; +0,087] | ADAY |
+Sağlama (tek çekim; ön kayıtta 200 yazılıydı, sapma): sertlik -0,001; yön -0,011 (tek çekimin gürültüsü ±0,016 içinde).
+Duyarlılık (Q 0,006 / 0,010): E4 +0,093 / +0,042 (ikisinde de alt uç > 0); E1 +0,011 / +0,007. Dönemler E4: 2017-20 +0,063; 2021-23 +0,071; 2024-26 +0,029 [-0,033; +0,091].
+
+## Yer (olay A)
+Dipteki kutular (868): sertlik +0,043 [+0,023; +0,064], yön -0,036 [-0,066; -0,008]; 15 haftada mutlak hareket ortancası %25 (eş %20); önce +%20 gören %50, önce -%20 gören %41 (eş %46 / %36); getiri ortancası -%1,5 (eş +%2,1).
+Üstteki kutular (178): sertlik -0,087 [-0,131; -0,044] (eşinden SAKİN); mutlak hareket %8 (eş %10).
+(Alt küme: ön kayıtta bilgi satırı; hüküm değil.)
+
+## E4'ün çürütme kolları (ön kayıtsız)
+- Eş aynı ekran konumundan (düşmüş eş): +0,050 [+0,019; +0,078]; yalnız dipteki aşağı çıkışlar (579): +0,059 [+0,030; +0,091]; dip dışı (101): -0,005.
+- Hisse başına tek satır: +0,030.
+- Mutlak: aşağı çıkıştan sonra 15 haftada önce %10 daha düşen %47, önce %10 yükselen %45; önce -%20 %43, önce +%20 %45. Getiri ortancası 0 (benzer düşenlerde +%3 - 4 toparlanma); ORTALAMA +%8 yükseliş (birkaç büyük dönüş). İki kuyruk birlikte.
+
+## Hüküm
+- Kutudan çıkış mumu gerçekten sert (normal haftanın üç katı); yönü yazı tura.
+- Kutuyu görüp içeride beklemek: genelde eşinden sert değil; DİPTEKİ kutuda biraz sert ve hafif aşağı eğimli.
+- Yukarı çıkıştan sonra almak: üstünlük yok.
+- Aşağı çıkıştan sonra: hisse, aynı hafta aynı büyüklükte düşen benzerlerinden geride kalıyor (ADAY; küçük; dipte; ortalama getiride görünmüyor). Kaçınma türü bilgi: 'taban kırılınca çık' sözünü zayıfça destekliyor; açığa satış kuralı değil.
+- Yükseliş tarafında kullanılabilir iz yok.
