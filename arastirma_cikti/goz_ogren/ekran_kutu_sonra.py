@@ -39,7 +39,13 @@ def hazirla(V):
             Rv = R.values; puan = np.where(nv > 0, (tav - tab) / Rv / np.maximum(nv, 1), np.nan)
             lo52 = w.Low.rolling(ek.CERCEVE).min().values; konum = (w.Close.values - lo52) / Rv
             lr = np.log(w.Close).diff(); S = lr.rolling(104, min_periods=52).std().values
-            H[s] = pd.DataFrame(dict(O=w.Open.values, Hh=w.High.values, L=w.Low.values, C=w.Close.values, n=nv, puan=puan, tav=tav, tab=tab, S=S, lr=lr.values, konum=konum), index=w.index)
+            boyp = ((w.High - w.Low) / w.Close).values; govp = ((w.Close - w.Open).abs() / w.Open).values; ks = np.full(N, np.nan); gs = np.full(N, np.nan); boyR = np.full(N, np.nan)
+            for i in np.where(nv > 0)[0]:
+                a = i - nv[i] + 1; ks[i] = np.median(boyp[a:i + 1]) / S[i]; gs[i] = np.median(govp[a:i + 1]) / S[i]; boyR[i] = np.median((w.High.values - w.Low.values)[a:i + 1]) / Rv[i]
+            alr = np.abs(lr.values); maks8 = np.full(N, np.nan)
+            for i in np.where(nv > 0)[0]:
+                if i + 8 < N: maks8[i] = np.nanmax(alr[i + 1:i + 9]) / S[i]
+            H[s] = pd.DataFrame(dict(KS=ks, GS=gs, boyR=boyR, maks8=maks8, bantS=(tav - tab) / w.Close.values / S, O=w.Open.values, Hh=w.High.values, L=w.Low.values, C=w.Close.values, n=nv, puan=puan, tav=tav, tab=tab, S=S, lr=lr.values, konum=konum), index=w.index)
         except Exception as ex: log.warning("HATA %s: %s", s, ex)
     return H
 
@@ -68,14 +74,14 @@ def olc(H, Q, tam=True):
                             dq = H[sem[q]]; pi = dq.index.get_indexer([idx[g]])[0]
                             if pi >= 0 and pi + UFUK < len(dq): eo.append((once(dq.Hh.values[pi + 1:pi + 1 + UFUK], dq.L.values[pi + 1:pi + 1 + UFUK], dq.C.values[pi], 0.10), once(dq.Hh.values[pi + 1:pi + 1 + UFUK], dq.L.values[pi + 1:pi + 1 + UFUK], dq.C.values[pi], 0.20), dq.C.values[pi + UFUK] / dq.C.values[pi] - 1))
                         eo = np.array(eo) if eo else np.zeros((0, 3))
-                        A.append(dict(sembol=s, hafta=d.index[i], n=int(d.n.values[i]), puan=d.puan.values[i], konum=d.konum.values[i], z=z, sert=sira(abs(z), np.abs(es)), yon=sira(z, es), plasebo_s=sira(abs(es[rs.randint(len(es))]), np.abs(es)), plasebo_y=sira(es[rs.randint(len(es))], es),
+                        A.append(dict(KS=d.KS.values[i], GS=d.GS.values[i], boyR=d.boyR.values[i], bantS=d.bantS.values[i], maks8=d.maks8.values[i], sembol=s, hafta=d.index[i], n=int(d.n.values[i]), puan=d.puan.values[i], konum=d.konum.values[i], z=z, sert=sira(abs(z), np.abs(es)), yon=sira(z, es), plasebo_s=sira(abs(es[rs.randint(len(es))]), np.abs(es)), plasebo_y=sira(es[rs.randint(len(es))], es),
                                       r15=d.C.values[i + UFUK] / c0 - 1, o10=once(hh, ll, c0, 0.10), o20=once(hh, ll, c0, 0.20), es_absr=float(np.median(np.abs(np.exp(es * S[g][m] * np.sqrt(UFUK)) - 1))), es_r=float(np.median(np.exp(es * S[g][m] * np.sqrt(UFUK)) - 1)),
                                       es_o10y=float((eo[:, 0] == 1).mean()) if len(eo) else np.nan, es_o10a=float((eo[:, 0] == -1).mean()) if len(eo) else np.nan, es_o20y=float((eo[:, 1] == 1).mean()) if len(eo) else np.nan, es_o20a=float((eo[:, 1] == -1).mean()) if len(eo) else np.nan))
             e = i + 1                                                                                                       # OLAY B: çıkış haftası e
             if e < N and i - sonB >= TEKIL:
                 ce = d.C.values[e]; y = 1 if ce > d.tav.values[i] else (-1 if ce < d.tab.values[i] else 0)
                 if y != 0:
-                    sonB = i; ge = pos[e]; hz = abs(np.log(ce / d.C.values[i])) / d.S.values[i]; cik.append(dict(sembol=s, hafta=d.index[e], yon=y, hz=hz, hr=ce / d.C.values[i] - 1, konum=d.konum.values[i], n=int(d.n.values[i])))
+                    sonB = i; ge = pos[e]; hz = abs(np.log(ce / d.C.values[i])) / d.S.values[i]; cik.append(dict(KS=d.KS.values[i], GS=d.GS.values[i], boyR=d.boyR.values[i], bantS=d.bantS.values[i], maks8=d.maks8.values[i], sembol=s, hafta=d.index[e], yon=y, hz=hz, hr=ce / d.C.values[i] - 1, konum=d.konum.values[i], n=int(d.n.values[i])))
                     if e + UFUK < N and e + 1 < N and np.isfinite(hz):
                         m = (~kutulu[ge]) & (yonh[ge] == y) & (mz[ge] >= hz * 2 / 3) & (mz[ge] <= hz * 1.5) & np.isfinite(Zb[ge]); m[j] = False; es = Zb[ge][m]
                         if len(es) >= 5:
@@ -105,7 +111,8 @@ def olc(H, Q, tam=True):
 
 def main(vpkl, cikti):
     os.makedirs(cikti, exist_ok=True); H = hazirla(pickle.load(open(vpkl, "rb"))); log.info("hisse %d", len(H))
-    R, A, Bv, cik = olc(H, 0.0082); R["duyarlilik"] = {str(q): {k: v for k, v in olc(H, q, tam=False)[0].items() if k != "Q"} for q in (0.006, 0.010)}
+    R, A, Bv, cik = olc(H, 0.0082)
+    if len(sys.argv) < 4: R["duyarlilik"] = {str(q): {k: v for k, v in olc(H, q, tam=False)[0].items() if k != "Q"} for q in (0.006, 0.010)}
     A.to_csv(os.path.join(cikti, "eks_A.csv.gz"), index=False); Bv.to_csv(os.path.join(cikti, "eks_B.csv.gz"), index=False); cik.to_csv(os.path.join(cikti, "eks_cikis.csv.gz"), index=False)
     json.dump(R, open(os.path.join(cikti, "eks_ozet.json"), "w"), ensure_ascii=False, indent=1, default=str); log.info(json.dumps(R, ensure_ascii=False, indent=1, default=str))
 

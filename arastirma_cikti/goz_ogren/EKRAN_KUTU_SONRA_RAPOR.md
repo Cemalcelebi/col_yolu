@@ -34,3 +34,15 @@ Dipteki kutular (868): sertlik +0,043 [+0,023; +0,064], yön -0,036 [-0,066; -0,
 - Yukarı çıkıştan sonra almak: üstünlük yok.
 - Aşağı çıkıştan sonra: hisse, aynı hafta aynı büyüklükte düşen benzerlerinden geride kalıyor (ADAY; küçük; dipte; ortalama getiride görünmüyor). Kaçınma türü bilgi: 'taban kırılınca çık' sözünü zayıfça destekliyor; açığa satış kuralı değil.
 - Yükseliş tarafında kullanılabilir iz yok.
+
+## EK: mumlar ne kadar küçükse çıkış o kadar sert mi (ön kayıt EKRAN_KUTU_KUCUKLUK_ON_KAYIT_2026-12-24.md; koşudan önce commit)
+Küçüklük KS = kutu mumlarının boyu / hissenin kendi 104 haftalık oynaklığı. 1.437 çıkış, 1.194 kutu.
+| Sınama | sonuç | aralık | etiket |
+|---|---|---|---|
+| K1 küçüklük ile çıkış mumu (sıra ilişkisi; beklenen eksi) | +0,35 | [+0,29; +0,41] | TUTMADI (TERS) |
+| K2 küçüklük ile sonraki 8 haftanın en büyük haftası | +0,40 | [+0,33; +0,47] | TUTMADI (TERS) |
+| K3 en küçük mumlu beşte birin 15 haftalık sertliği - ötekiler | -0,141 | [-0,175; -0,099] | TUTMADI (TERS) |
+Beşte birler (mumu en küçükten en büyüğe): çıkış mumu ortancası %5,4 / %7,3 / %8,3 / %9,4 / %11,1; %10 üstü çıkış payı %25 / %37 / %43 / %48 / %57; sonraki 8 haftanın en büyük haftası (oynaklık birimi) 0,99 / 1,54 / 1,64 / 1,79 / 2,20; 15 haftalık sertlik sırası (eşe göre) -0,10 / -0,02 / +0,02 / +0,06 / +0,11; yukarı çıkış payı %58 / %48 / %47 / %46 / %43.
+Bant kalınlığı sabit tutulunca da aynı yön (her bant üçte birinde mum büyüdükçe çıkış büyüyor). Gövdeyle ölçünce aynı (+0,32). Ekrana göre mum boyu ile ilişki yok (-0,05). Kutu uzunluğu ile zayıf (+0,14; sonraki 8 hafta +0,04).
+Çıkış mumu / kutu mumu oranı beşte birlerde yaklaşık sabit (0,8 - 0,95): çıkış mumu, kutunun kendi mumlarının hep benzer bir katı.
+HÜKÜM: mumlar hissenin normaline göre ne kadar küçükse çıkış ve sonrası o kadar SAKİN (sakinlik sürüyor). Çıkış mumu kutu mumlarına göre büyük görünür, çünkü oran sabit; mutlak olarak küçük mumlu kutunun çıkışı da küçük.
