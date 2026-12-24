@@ -1,0 +1,242 @@
+[
+ {
+  "kol": "mumlu",
+  "sembol": "RIVN",
+  "t": 84,
+  "n": 15,
+  "bit": 86,
+  "yon": 1,
+  "son": "2023-06-23",
+  "no": 1
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "TRLV",
+  "t": 256,
+  "n": 15,
+  "bit": 257,
+  "yon": 1,
+  "son": "2023-08-25",
+  "no": 2
+ },
+ {
+  "kol": "mumsuz",
+  "sembol": "FMCC",
+  "t": 275,
+  "n": 16,
+  "bit": 278,
+  "yon": 0,
+  "son": "2020-09-11",
+  "no": 3
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "RDW",
+  "t": 108,
+  "n": 21,
+  "bit": 109,
+  "yon": 1,
+  "son": "2023-02-10",
+  "no": 4
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "MARA",
+  "t": 128,
+  "n": 21,
+  "bit": 129,
+  "yon": 1,
+  "son": "2017-11-17",
+  "no": 5
+ },
+ {
+  "kol": "mumsuz",
+  "sembol": "FWDI",
+  "t": 239,
+  "n": 14,
+  "bit": 242,
+  "yon": 0,
+  "son": "2020-01-03",
+  "no": 6
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "AEHL",
+  "t": 354,
+  "n": 24,
+  "bit": 357,
+  "yon": 1,
+  "son": "2024-06-21",
+  "no": 7
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "ZWS",
+  "t": 556,
+  "n": 21,
+  "bit": 557,
+  "yon": 1,
+  "son": "2026-01-30",
+  "no": 8
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "XHR",
+  "t": 283,
+  "n": 20,
+  "bit": 284,
+  "yon": 1,
+  "son": "2020-11-06",
+  "no": 9
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "EVC",
+  "t": 454,
+  "n": 15,
+  "bit": 457,
+  "yon": -1,
+  "son": "2024-02-16",
+  "no": 10
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "ARKO",
+  "t": 70,
+  "n": 18,
+  "bit": 71,
+  "yon": -1,
+  "son": "2020-12-04",
+  "no": 11
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "VNO",
+  "t": 281,
+  "n": 15,
+  "bit": 284,
+  "yon": 1,
+  "son": "2020-10-23",
+  "no": 12
+ },
+ {
+  "kol": "mumsuz",
+  "sembol": "NEO",
+  "t": 383,
+  "n": 15,
+  "bit": 386,
+  "yon": 0,
+  "son": "2022-10-07",
+  "no": 13
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "RUM",
+  "t": 71,
+  "n": 13,
+  "bit": 72,
+  "yon": 1,
+  "son": "2022-08-26",
+  "no": 14
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "IREN",
+  "t": 63,
+  "n": 13,
+  "bit": 65,
+  "yon": 1,
+  "son": "2023-02-03",
+  "no": 15
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "WVE",
+  "t": 250,
+  "n": 15,
+  "bit": 253,
+  "yon": 1,
+  "son": "2020-08-28",
+  "no": 16
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "BHVN",
+  "t": 162,
+  "n": 24,
+  "bit": 163,
+  "yon": -1,
+  "son": "2025-10-31",
+  "no": 17
+ },
+ {
+  "kol": "mumsuz",
+  "sembol": "NVAX",
+  "t": 107,
+  "n": 14,
+  "bit": 110,
+  "yon": 0,
+  "son": "2017-06-23",
+  "no": 18
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "FRSH",
+  "t": 162,
+  "n": 13,
+  "bit": 163,
+  "yon": 1,
+  "son": "2024-11-01",
+  "no": 19
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "BCRX",
+  "t": 247,
+  "n": 13,
+  "bit": 249,
+  "yon": -1,
+  "son": "2020-02-28",
+  "no": 20
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "TNON",
+  "t": 121,
+  "n": 13,
+  "bit": 124,
+  "yon": 1,
+  "son": "2024-08-23",
+  "no": 21
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "TTEK",
+  "t": 243,
+  "n": 16,
+  "bit": 244,
+  "yon": 1,
+  "son": "2020-01-31",
+  "no": 22
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "VERA",
+  "t": 106,
+  "n": 13,
+  "bit": 109,
+  "yon": 1,
+  "son": "2023-05-26",
+  "no": 23
+ },
+ {
+  "kol": "mumlu",
+  "sembol": "STLN",
+  "t": 73,
+  "n": 19,
+  "bit": 74,
+  "yon": 1,
+  "son": "2021-11-05",
+  "no": 24
+ }
+]

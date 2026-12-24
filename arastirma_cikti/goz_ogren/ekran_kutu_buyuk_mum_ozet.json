@@ -1,0 +1,88 @@
+{
+ "uzun_sira": 931,
+ "buyuk_mum_gelen": 73,
+ "pay": 0.078,
+ "yukari_n": 49,
+ "asagi_n": 24,
+ "gecikme": {
+  "1.0": 40,
+  "3.0": 18,
+  "2.0": 15
+ },
+ "M1_yukari_devam": {
+  "n": 33,
+  "ort": -0.1366,
+  "med": -0.1429,
+  "alt": -0.2432,
+  "ust": -0.037
+ },
+ "M2_asagi_devam": {
+  "n": 14,
+  "ort": 0.0853,
+  "med": 0.15,
+  "alt": -0.0342,
+  "ust": 0.2071
+ },
+ "yukari": {
+  "n": 49,
+  "olculen": 33,
+  "mum_getiri_med": 0.4126,
+  "mum_boy_med": 0.47,
+  "mum_kat_med": 1.24,
+  "r15y_med": -0.0339,
+  "r15y_ort": 0.0565,
+  "es_r15y_med": 0.0604,
+  "once_devam10": 0.367,
+  "once_ters10": 0.367,
+  "once_devam20": 0.429,
+  "once_ters20": 0.388,
+  "kb2": {
+   "n": 48,
+   "ort": 0.1371,
+   "med": -0.0615,
+   "alt": -0.3039,
+   "ust": 0.4904
+  },
+  "hedef": 0.102,
+  "stop": 0.224,
+  "risk_med": 0.403,
+  "n_med": 15.0,
+  "konum_med": 0.12
+ },
+ "asagi": {
+  "n": 24,
+  "olculen": 14,
+  "mum_getiri_med": -0.3354,
+  "mum_boy_med": 0.3455,
+  "mum_kat_med": 1.35,
+  "r15y_med": -0.0274,
+  "r15y_ort": -0.1849,
+  "es_r15y_med": -0.1207,
+  "once_devam10": 0.625,
+  "once_ters10": 0.25,
+  "once_devam20": 0.458,
+  "once_ters20": 0.375,
+  "kb2": {
+   "n": 24,
+   "ort": 0.0656,
+   "med": -0.0802,
+   "alt": -0.3042,
+   "ust": 0.5144
+  },
+  "hedef": 0.125,
+  "stop": 0.25,
+  "risk_med": 0.498,
+  "n_med": 15.0,
+  "konum_med": 0.2
+ },
+ "gelmeyen": {
+  "n": 858,
+  "c15_med": 0.0069,
+  "c15_abs_med": 0.2327,
+  "art20": 0.267,
+  "eksi20": 0.272
+ },
+ "gelen_c15": {
+  "c15_abs_med": 0.4095
+ }
+}
