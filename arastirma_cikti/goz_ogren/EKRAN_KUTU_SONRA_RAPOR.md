@@ -123,3 +123,13 @@ Farklar (ay kümeli %95): dördü de - ötekiler +4,0 puan [-26,8; +39,7] (göz)
 Avrupa 233 uzun kutu: göze küçük dörtlü 0 kutu; yüzdeyle: dördü de (25) -%0,1, üçü (48) +%4,3, 0 - 2 (160) +%10,2; 3 - 4 - 0 - 2 farkı -7,4 puan [-14,3; -0,1] (TERS).
 5. sayfa (mum +%328): göze küçük mum VAR, dip savunması VAR, Bollinger sıkışması YOK (bant genişliği kendi geçmişinin %43'ünde), yuvarlanma YOK (kodun yazımıyla): 2 / 4.
 HÜKÜM: dörtlü birlikte, bu kodlamayla, güvenilir bir fark göstermiyor (ABD'de artı yönlü ama aralık çok geniş; Avrupa'da ters). Dördü de tutan kutu az (30 - 68 / 842).
+
+## EK 8: GÖZ PUANI SINAVI (ön kayıt EKRAN_KUTU_GOZ_PUANI_ON_KAYIT_2026-12-24.md; puanlar 8066008 ile anahtardan önce commit)
+Cemal 80 kutunun 78'ini puanladı (8 ve 16 boş); puanlar işaretli sayfa ile boş sayfa farkından kodla okundu (ilk 20 sayfa gözle doğrulandı). Toplam puan ortancası 4 (1 .. 8).
+| | sonuç | aralık | etiket |
+|---|---|---|---|
+| P1 toplam puan - 15 haftalık getiri sıra ilişkisi | +0,12 | [-0,11; +0,33] | tutmadı |
+| P2 yüksek puanlı yarı (36) - düşük puanlı yarı (42), ortalama | -3,6 puan | [-23,1; +13,9] | tutmadı |
+Etiket (ön kayıtlı): GÖZ PUANI SONRASI AYIRMIYOR (bu sette; n 78).
+Toplam puana göre: 0 - 3 (27 kutu) ortalama -%8,1, ortanca -%14,1, -%20 altı %44; 4 - 5 (27) +%18,6, +%5,4, %22; 6 - 8 (24) -%4,1, +%2,8, %25 (+%50 üstü yok). Düşük puan kötü kutuyu ayırıyor; en yüksek puan en iyi değil.
+Ölçüt ölçüt (bilgi; birincil değil): DİP SAVUNMASI puanı 0 / 1 / 2: ortalama -%22,4 / +%2,3 / +%12,7; ortanca -%20,7 / -%1,6 / +%6,8 (n 12 / 37 / 29); sıra ilişkisi +0,26. BOLLINGER SIKIŞMASI 0 / 1 / 2: +%13,3 / +%5,7 / -%7,8 (ters; -0,14). KÜÇÜK MUM +0,07; YUKARI YUVARLANMA +0,10 (ayırmıyor).
