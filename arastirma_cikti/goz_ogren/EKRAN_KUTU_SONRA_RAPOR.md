@@ -147,3 +147,14 @@ Puan 0 / 1 / 2: ortalama +%44 / +%3 / +%31; ortanca +%3,5 / +%0,3 / +%10,6; -%20
 İKİ SET BİRLİKTE (157 kutu; bilgi): puan 0 / 1 / 2: ortanca -%1,7 / -%0,1 / +%10,0; -%20 altı %31 / %29 / %15; +%20 üstü %23 / %26 / %37; +%50 üstü %15 / %5 / %13; ortalama +%24 / +%3 / +%22. Sıra ilişkisi +0,14 [%90: +0,01; +0,28]; 2 eksi 0 ortalama -1,5 puan.
 Not (ana modelin; IK_HATA): ikinci set mesajında Cemal'e '0 vermekten çekinme' denildi; 0 puanlı kutu payı %15'ten %34'e çıktı. Ölçeği değiştirmiş olabilir; iki set bu yüzden tam aynı gözle puanlanmış sayılmaz.
 HÜKÜM: dip savunması puanı tipik sonucu ve düşüş payını iyileştiriyor görünüyor (iki sette aynı yön: ortanca, -%20 payı), ama ortalama getiriyi ayırmıyor: büyük kazananlar 0 puanlı kutulardan da çıkıyor. İz değil.
+
+## EK 10: GÖZ PUANI SINAVI 3, BÜTÜN OLARAK (ön kayıt EKRAN_KUTU_GOZ_PUANI3_ON_KAYIT_2026-12-25.md; puanlar 9907682 ile anahtardan önce commit)
+80 kutu puanlandı; 0 / 1 / 2: 16 / 35 / 29.
+| | sonuç | %90 aralık | etiket |
+|---|---|---|---|
+| B1 yükseliş: 2 eksi 0 puan, ortalama 15 haftalık getiri | +9,2 puan | [-8,3; +28,1] | tutmadı (yön doğru, aralık sıfırı içeriyor) |
+| B2 korunma: 0 puanlılarda -%20 altı payı eksi 2 puanlılarda | +7,1 puan | [-16,3; +30,9] | tutmadı (yön doğru) |
+Etiket (ön kayıtlı): 'bütün izlenim de ayırmıyor'. Güç notu: 16'ya 29 kutu ile 10 puanlık fark yakalanamaz; etiket ÖLÇÜLEMEDİ'ye yakın okunur, İZ DEĞİL hükmü değildir.
+Puan 0 / 1 / 2: ortalama -%0,9 / +%0,4 / +%8,4; ortanca -%8,8 / -%10,4 / +%2,5; -%20 altı %31 / %34 / %24; +%20 üstü %19 / %26 / %31; +%50 üstü %6 / %14 / %14. En iyi iki kutu (+%176, +%102) 2 puanlı; en kötü beş kutu da 2 puanlı (-%41 .. -%65). 42. sayfa 1 okunursa B1 +11,8 [-6,0; +31,1], B2 +9,8 [-13,9; +33,4]: hüküm aynı.
+ÜÇ SET BİRLİKTE (237 puan; ilk iki sette dip savunması puanı, üçüncüde bütün; bilgi, ön kayıtsız): 0 / 2 puan: ortanca -%3,2 / +%3,4; -%20 altı %31 / %18 (fark 12,9 puan [%90: +0,9; +25,4]); +%20 üstü %22 / %35; +%50 üstü %13 / %13; ortalama +%16,5 / +%17,6 (fark +1,1 [-25,7; +24,6]).
+HÜKÜM: üç sette yön aynı (2 puan: daha az sert düşüş, daha iyi tipik sonuç), hiçbir tek sette anlamlı değil; büyük kazanan payı (+%50 üstü) puandan bağımsız. DURMA KURALI işledi: grafik göz puanı ailesinde yeni set açılmaz.
