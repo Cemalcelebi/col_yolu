@@ -18,3 +18,10 @@ ABD (V_ABD.pkl; 2021 - Ekim 2026). Tohumlu rastgele 20 kutu (hisse başına en �
 
 ## v2 (aynı gün; v1 Cemal'e GÖNDERİLMEDİ)
 v1'de ana modelin gözü 20 kod kutusunun 7'sine EVET dedi (rastgele 6'nın 0'ı; IONS kutusu bulundu: 13 Mar - 19 Haz 2026, 15 hafta). ADI KONAN KUSUR: tek yöne kayan kısa dizi kutu sayılıyor (HAYIR'ların 6'sı). TEK düzeltme, Cemal'in kendi kuralı (6 Aralık 'azar azar yukarı ya da aşağı giderse olmuyor'): kutunun son üçte birinin kapanış ortancası ile ilk üçte birininki arasındaki fark, kutunun bir normal mumundan (boy ortancası) büyük olamaz. Uzunluk şartı (>= 10) EKLENMEDİ: Cemal'in IONS'taki ikinci dairesi 6 - 7 mum. Başka eşik değişmedi. v2 de yarının altında kalırsa üçüncü yazım denenmez; sayfalar sayısıyla birlikte Cemal'e gider (amaç iki gözü karşılaştırmak).
+
+## v3 (24 Aralık 2026; Cemal'in v2 işaretlerinden sonra; örnek üretilmeden önce)
+Cemal (v2 işaretleri + "kod da seninle aynı şeyi görürse biz o izi buluruz; sadece bununla ilgili çalışalım"): tek iş, kodun gözle aynı kutuyu görmesi.
+ADI KONAN KUSUR (v2; Cemal'in 12. ve 20. sayfadaki çizimi): kutu, şartın son tuttuğu haftada çizildiği için uzun tabanın yalnız son (kayan) parçasını gösterdi. Eşik DEĞİŞMEDİ (az etiket: 7 ✓); iki şey değişti:
+1. BÜTÜN BÖLGE: her kutu döneminde gösterilen hafta, dizinin EN UZUN olduğu haftadır (eşitlikte en son); kutu o haftadaki bütün dizidir.
+2. EŞİKSİZ SIRALAMA: puan = gövde bandının ekran payı / hafta sayısı (küçük = ince ve uzun). Set: puanı en iyi onda birden kurayla 18 kutu (hisse başına bir) + en kötü yarıdan 4 kutu + 4 rastgele pencere + IONS = 27 sayfa, karışık, adsız, sonrasız.
+Ölçüt (önceden): ana model önce bakar; en iyi onda birde EVET yarının altındaysa set gönderilmez. Cemal'de: en iyi onda birde ✓ >= %80 ise kutu tanımı = 'ekran cetveli + bütün bölge + sıralamanın başı'; sonrası ayrı ön kayıtla.

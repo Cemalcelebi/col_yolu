@@ -43,21 +43,31 @@ def main(vpkl, cikti):
             if r is None: continue
             n, R = r; W[s] = (w, n); say["hisse"] += 1; m = n.index >= "2021-01-01"; say["hafta"] += int(m.sum()); say["aktif"] += int((n[m] > 0).sum())
             akt = (n > 0).values
-            for i in np.where(akt & m)[0]:
-                if i + 1 < len(n) and not akt[i + 1]: K.append((s, i, int(n.iloc[i])))      # kutunun son tuttuğu hafta
+            nv = n.values; i = 0
+            while i < len(nv):                                                   # v3: dönem içinde dizinin en uzun olduğu hafta (eşitlikte en son)
+                if not akt[i]: i += 1; continue
+                j = i
+                while j + 1 < len(nv) and akt[j + 1]: j += 1
+                if j + 1 < len(nv) and m[j]:
+                    seg = nv[i:j + 1]; t = i + int(len(seg) - 1 - np.argmax(seg[::-1])); f = w.iloc[t - CERCEVE + 1:t + 1]; kk = f.iloc[-int(nv[t]):]
+                    bp = float((np.maximum(kk.Open, kk.Close).max() - np.minimum(kk.Open, kk.Close).min()) / (f.High.max() - f.Low.min()))
+                    K.append((s, t, int(nv[t]), bp / nv[t]))
+                i = j + 1
         except Exception as ex: log.warning("HATA %s: %s", s, ex)
     say["kutu"] = len(K); say["n_ortanca"] = float(np.median([k[2] for k in K])); log.info(json.dumps(say))
-    ix = rs.permutation(len(K)); sec = []; gor = {"IONS"}
-    for j in ix:
-        s, i, n = K[j]
-        if s in gor: continue
-        gor.add(s); sec.append(dict(kol="kod", sembol=s, i=int(i), n=n))
-        if len(sec) == 20: break
-    ions = [k for k in K if k[0] == "IONS" and W["IONS"][0].index[k[1]] >= pd.Timestamp("2026-06-01")]
+    pu = np.array([k[3] for k in K]); q10, q50 = np.quantile(pu, 0.10), np.quantile(pu, 0.50); say["puan_q10"] = float(q10); sec = []; gor = {"IONS"}
+    for kol, adet, sec_m in (("bas", 18, pu <= q10), ("son", 4, pu > q50)):
+        a = 0
+        for j in rs.permutation(np.where(sec_m)[0]):
+            s, i, n, _p = K[j]
+            if s in gor: continue
+            gor.add(s); sec.append(dict(kol=kol, sembol=s, i=int(i), n=n)); a += 1
+            if a == adet: break
+    ions = [k for k in K if k[0] == "IONS" and W["IONS"][0].index[k[1]] >= pd.Timestamp("2026-03-01")]
     w, n = W["IONS"]; sec += [dict(kol="ornek", sembol="IONS", i=int(k[1]), n=k[2]) for k in ions]
     if n.iloc[-1] > 0: sec.append(dict(kol="ornek", sembol="IONS", i=len(n) - 1, n=int(n.iloc[-1])))
     sl = sorted(set(W) - gor); t = 0
-    while t < 6:
+    while t < 4:
         s = sl[rs.randint(len(sl))]; w, n = W[s]; i = rs.randint(CERCEVE + 10, len(w))
         if w.index[i] < pd.Timestamp("2021-01-01") or (n.iloc[max(0, i - 10):i + 1] > 0).any() or w.Close.iloc[i] < 2 or s in gor: continue
         gor.add(s); sec.append(dict(kol="rastgele", sembol=s, i=int(i), n=10)); t += 1
