@@ -1,0 +1,7 @@
+{"kaynak": "Ekran kutusu calisma.pdf (v2; 27 sayfa); Cemal 24 Aralık 2026 15:40; sayfa görüntüsünden okundu",
+ "tur": "çalışma etiketi (adsız, sonrasız; olgun kutu; kör onay seti değil)",
+ "isaret": {"1": "✓", "2": "✗", "3": "✗", "4": "✗", "5": "✗", "6": "✗", "7": "✗", "8": "✗", "9": "✗", "10": "✗", "11": "✗", "12": "✓", "13": "✗", "14": "✓", "15": "✗", "16": "✗", "17": "✗", "18": "✗", "19": "✗", "20": "✗", "21": "✓", "22": "✓", "23": "✗", "24": "✓", "25": "✓", "26": "✗", "27": "✗"},
+ "notlar": {"12": "✓ + 'Tamam' yazısı; Cemal kodun çerçevesinden ÖNCEKİ uzun düz tabanı (sert düşüş sonrası, yaklaşık 20+ küçük mum) kendi çizdi; ✓'nin kodun çerçevesi için mi kendi çizdiği taban için mi olduğu belirsiz (soruldu)",
+            "14": "✓ + 'iyi değil' yazısı: kutu ama zayıf",
+            "20": "✗; Cemal kodun çerçevesinden önceki uzun tabanı (düşüş sonrası, yaklaşık 30 mum) iki çizgiyle kendi çizdi ve ok koydu: kutu orası"},
+ "ana_model_evet": [1, 4, 10, 11, 21, 22, 24, 25]}
