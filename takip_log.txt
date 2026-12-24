@@ -123,3 +123,9 @@
 2026-12-18 20:47 INFO SAT ANGEN @7.06 +0.0% maliyet bar=2
 2026-12-18 20:47 INFO gun 2026-12-18 aday 12 poz 4 kapanan 23 cds_pct 0.84
 2026-12-21 23:15 INFO gun 2026-12-21 aday 13 poz 4 kapanan 23 cds_pct 0.84
+2026-12-22 21:40 INFO SAT POLHO @19.30 +0.0% maliyet bar=8
+2026-12-22 21:40 INFO gun 2026-12-22 aday 14 poz 3 kapanan 24 cds_pct 0.84
+2026-12-23 21:32 INFO COL BOZULDU aday ASUZU @33.66 taban 34.5
+2026-12-23 21:32 INFO AL ANGEN @7.72 poz%9.0 carpan={'cds': 1.5, 'borc': 1.0, 'doji': 1.0, 'fitil': 1.0, 'dar': 1.0, 'kural': 1.0, 'likit': 1.0}
+2026-12-23 21:32 INFO gun 2026-12-22 aday 15 poz 4 kapanan 24 cds_pct 0.84
+2026-12-24 21:29 INFO gun 2026-12-23 aday 15 poz 4 kapanan 24 cds_pct 0.84

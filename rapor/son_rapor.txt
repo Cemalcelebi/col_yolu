@@ -1,25 +1,27 @@
-COL GUNLUK RAPOR — 2026-12-22 02:14 (TR)
+COL GUNLUK RAPOR — 2026-12-25 00:28 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
 Onbellek: sarildi (587 hisse)
-Veri: 587 hisse | son bar 2026-12-21
-Ozet: aday 13 | pozisyon 4 | kapanan 23 | sure 70 sn
-UYARI: bugunun bari yok (son bar 2026-12-21). Yahoo gecikmis olabilir.
+Veri: 587 hisse | son bar 2026-12-23
+Ozet: aday 15 | pozisyon 4 | kapanan 24 | sure 64 sn
+UYARI: bugunun bari yok (son bar 2026-12-23). Yahoo gecikmis olabilir.
 ============================================================
 
-== 2026-12-21  CDS 0.84 -> 1.5x
-aday 13 | poz 4 | kapanan 23
+== 2026-12-23  CDS 0.84 -> 1.5x
+aday 15 | poz 4 | kapanan 24
 
 TUT  (hisse  kar%  durum  tabana%)
-  POLHO    +5%  113g  taban -38%  stop=maliyet
-  HKTM     +3%  101g  taban -33%
-  EFOR     +0%  120g  taban -38%
-  ALCAR    -1%  116g  taban -23%
+  ANGEN   +10%  119g  taban -39%
+  ALCAR    +1%  113g  taban -24%
+  HKTM     -5%  98g  taban -27%
+  EFOR     -7%  117g  taban -33%
 
-BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 13]
-  IMASM    -3%   %12.0   0.25  0.201    +0  
-  CMENT    -6%   %9.4   0.089  0.289    +3  
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 15]
+  IMASM    -1%   %12.0   0.25  0.201    -1  
+  BIMAS    -2%   %5.0   0.105  0.154    +2  
+  EYGYO    -7%   %12.0   0.15  0.076    +7  (serbest)
+  ALTNY    -7%   %8.2   0.139  0.133     ?  
 
-KAPANAN 23: kazanan %4  ort -16.9% | acilis->acilis ort -19.0% (n=21) | endeks ort +2.7%
+KAPANAN 24: kazanan %4  ort -16.2% | acilis->acilis ort -16.7% (n=24) | endeks ort +2.7%
 
-=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-27.6
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XULAS %-19
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-25.9
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XULAS %-17, XVARLIK %-20
