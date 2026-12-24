@@ -84,3 +84,14 @@ Etiket: tek pazarda tuttu: ÖLÇÜLEMEDİ / TEK PAZAR (aday değil).
 Mutlak (ABD 2022-26): alt üçte bir (derin dipteki kalın kutu): 15 hafta getiri ortancası -%5,5 (eş +%2,0); üst üçte bir: önce -%10 gören %19 (eş %38), önce +%10 gören %52 (eş %52): üst kutular daha çok yükselmiyor, daha az düşüyor.
 Sınamada tek tek ölçüler: dip savunması +0,05 / +0,01; alt fitil -0,07 / -0,01; Bollinger -0,04 / -0,07; hacim -0,03 / -0,02 (ABD / Avrupa): yön bilgisi yok.
 HÜKÜM: eski çöl ölçülerinden dip savunması, kısa alt fitil, dar Bollinger ve hacim, kutu bir kez bulunduktan sonra YÖN hakkında bir şey söylemiyor (iki pazarda). Yönle ilgisi görünen tek şey kutunun YERİ: ABD'de derin dipteki kutu benzerinden kötü, ortalamasının üstündeki kutu daha az düşüyor; Avrupa'da görülmedi.
+
+## EK 5: tarife birebir uyan kutu / pek uymayan kutu (ön kayıt EKRAN_KUTU_UYUM_ON_KAYIT_2026-12-24.md; koşudan önce commit; özet ekran_kutu_uyum_ozet.json)
+Uyum = beş işaretin (küçük mum, dar Bollinger, dip savunması, kısa alt fitil, yukarı yuvarlanma) + 'dipte' maddesinin birlikte tutma derecesi; TAM UYAN = en yüksek beşte bir, PEK UYMAYAN = en düşük beşte bir.
+| | ABD (1.194) | Avrupa (476) | birleşik |
+|---|---|---|---|
+| U1 yön, altı madde (dip dahil) | +0,034 [-0,027; +0,090] | +0,034 [-0,044; +0,123] | +0,034 [-0,014; +0,081] |
+| U1 yön, beş işaret (dip hariç; bilgi) | +0,050 [-0,010; +0,108] | +0,052 [-0,045; +0,153] | +0,051 [-0,000; +0,102] |
+| U2 sertlik, beş işaret | -0,083 [-0,149; -0,019] | -0,055 [-0,151; +0,040] | -0,075 [-0,127; -0,024] |
+Etiket (ön kayıtlı U1, altı madde): alt uç > 0 değil, iki pazarda: TUTMADI / ÖLÇÜLEMEDİ (üst uç +0,09 .. +0,12).
+Bilgi (beş işaret; iki pazar birlikte; ön kayıtlı birincil değil): tam uyanlarda 15 haftada önce -%20 gören %23, pek uymayanlarda %36 (fark -12,8 puan [-19,5; -5,8]); önce -%10 %33 / %41; önce +%10 %53 / %53 (aynı); getiri ortancası +%5,0 / -%1,1. Beş işaretin beşi birden ortancanın doğru tarafında olan kutu az: ABD 52, Avrupa 19.
+HÜKÜM: tarife tam uyan kutu daha çok YÜKSELMİYOR; daha az DÜŞÜYOR ve sonrası daha sakin. Yön farkı iki pazarda aynı işaretli ve aynı boyda (+0,05) ama sınırın hemen altında. 'Dipte' maddesi eklenince fark kayboluyor.
