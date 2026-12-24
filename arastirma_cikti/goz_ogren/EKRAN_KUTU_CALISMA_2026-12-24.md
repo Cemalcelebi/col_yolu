@@ -25,3 +25,11 @@ ADI KONAN KUSUR (v2; Cemal'in 12. ve 20. sayfadaki çizimi): kutu, şartın son 
 1. BÜTÜN BÖLGE: her kutu döneminde gösterilen hafta, dizinin EN UZUN olduğu haftadır (eşitlikte en son); kutu o haftadaki bütün dizidir.
 2. EŞİKSİZ SIRALAMA: puan = gövde bandının ekran payı / hafta sayısı (küçük = ince ve uzun). Set: puanı en iyi onda birden kurayla 18 kutu (hisse başına bir) + en kötü yarıdan 4 kutu + 4 rastgele pencere + IONS = 27 sayfa, karışık, adsız, sonrasız.
 Ölçüt (önceden): ana model önce bakar; en iyi onda birde EVET yarının altındaysa set gönderilmez. Cemal'de: en iyi onda birde ✓ >= %80 ise kutu tanımı = 'ekran cetveli + bütün bölge + sıralamanın başı'; sonrası ayrı ön kayıtla.
+
+## v4 çalışma (24 Aralık 2026; Cemal'in 'rastgele 100' sözünden sonra; örnek üretilmeden önce)
+Cemal (rastgele 100'e bakıp): "kutuların mumları, öncesi ve kutu sonrası arasında hiçbir fark yok; kutu sonrası kutunun devamı, bölgeye eklenmesi gereken mumlar var; bölge genelde doğru ama bu hisselerin mumlarıyla bölgenin neredeyse hiç farkı yok."
+İKİ ADI KONAN KUSUR (ikisi de Cemal'in eski kuralı; kodda yoktu):
+1. KONTRAST yok: kutu mumları, kutudan ÖNCEKİ mumlardan bariz küçük olmalı (7 Aralık: 'her yerde aynı boy mum varsa bölge yoktur').
+2. Kutu erken kesiliyor: ilk görüldüğü haftada değil, BİTTİĞİ haftada (çıkıştan önceki son hafta) bütün olarak alınmalı.
+DÜZELTME (eşik yok; az etiket): KONTRAST = kutu mumlarının boy ortancası / kutunun başından önceki 26 haftanın boy ortancası (küçük = bariz). Kutu = çıkıştan önceki son haftadaki bütün dizi. Örnek IONS'un yeri ölçülüp yazılır (kapı yapılmaz).
+SET: ABD'de çıkışla biten olgun kutular (1.437); kontrastı en iyi üçte birden kurayla 16 (hisse başına bir) + en kötü üçte birden 4 + 4 rastgele pencere = 24 sayfa, karışık, adsız, sonrasız, Midas 1Y ölçeği. Ana model önce bakar (yarının altındaysa gönderilmez). Ölçüt: en iyi üçte birde Cemal'in ✓'si >= %80.
