@@ -108,3 +108,18 @@ ABD, 13+ haftalık 891 ekran kutusu, sıranın sonundan 15 hafta. Ölçütler: k
 Birinciller (dördü de tutan - ötekiler): ortalama +8,6 puan [-5,9; +26,6]; +%50 payı -1,6 puan: n 74 < 100, ÖLÇÜLEMEDİ. Bilgi: 3 - 4 ölçüt eksi 0 - 1 ölçüt +11,3 puan [+2,1; +20,6]; sıra ilişkisi +0,11 [+0,04; +0,17]; üç dönemde aynı işaret (2017-20 +%28 / +%22; 2021-23 +%1 / -%4; 2024-26 +%24 / +%10).
 AVRUPA SINAVI (237 uzun sıra; ön kayıt Avrupa koşusundan önce): 3 - 4 ölçüt (93) eksi 0 - 1 ölçüt (80) -3,4 puan [-12,3; +5,4]; sıra ilişkisi -0,03 [-0,16; +0,11]: DOĞRULANMADI. Etiket: ABD sonucu TEK PAZAR.
 Cemal'in 5. sayfa örneği (mum +%328) kodun ölçüsüyle 4 ölçütün 2'sini tutuyor (dip savunması, eğim); kodun 'küçük mum' (hissenin kendi oynaklığına göre) ve 'yuvarlanma' yazımı Cemal'in gözüyle aynı olmayabilir.
+
+## EK 7: Cemal'in dörtlüsü birlikte (küçük mum + dip savunması + Bollinger sıkışması + yukarı yuvarlanma; ön kayıt EK 2, koşudan önce; bugün bu ailede üçüncü kodlama: BİLGİ)
+ABD 842 uzun kutu, 15 hafta:
+| küçük mum cetveli | grup | n | ortalama | ortanca | -%20 altı | +%50 üstü | yukarı dev mum |
+|---|---|---|---|---|---|---|---|
+| göze küçük | dördü de | 30 | +%15,2 | +%2,8 | %37 | %13 | %10 |
+| göze küçük | üçü | 151 | +%17,5 | +%2,7 | %29 | %16 | %9 |
+| göze küçük | 0 - 2 | 661 | +%9,7 | +%0,8 | %28 | %14 | %5 |
+| yüzdeyle küçük | dördü de | 68 | +%11,7 | +%2,3 | %24 | %12 | %10 |
+| yüzdeyle küçük | üçü | 212 | +%16,2 | +%7,4 | %24 | %13 | %6 |
+| yüzdeyle küçük | 0 - 2 | 562 | +%9,4 | -%1,9 | %31 | %15 | %5 |
+Farklar (ay kümeli %95): dördü de - ötekiler +4,0 puan [-26,8; +39,7] (göz) / +0,4 [-14,7; +18,9] (yüzde); 3 - 4 ölçüt - 0 - 2 ölçüt +7,4 [-4,1; +21,4] / +5,7 [-4,8; +16,2]: hiçbiri sıfırdan ayrılmıyor.
+Avrupa 233 uzun kutu: göze küçük dörtlü 0 kutu; yüzdeyle: dördü de (25) -%0,1, üçü (48) +%4,3, 0 - 2 (160) +%10,2; 3 - 4 - 0 - 2 farkı -7,4 puan [-14,3; -0,1] (TERS).
+5. sayfa (mum +%328): göze küçük mum VAR, dip savunması VAR, Bollinger sıkışması YOK (bant genişliği kendi geçmişinin %43'ünde), yuvarlanma YOK (kodun yazımıyla): 2 / 4.
+HÜKÜM: dörtlü birlikte, bu kodlamayla, güvenilir bir fark göstermiyor (ABD'de artı yönlü ama aralık çok geniş; Avrupa'da ters). Dördü de tutan kutu az (30 - 68 / 842).
