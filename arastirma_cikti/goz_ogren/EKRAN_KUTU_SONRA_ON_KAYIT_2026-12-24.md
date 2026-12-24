@@ -30,3 +30,6 @@ Etiket: n < 300 ÖLÇÜLEMEDİ; alt uç > 0 ADAY; üst uç < 0,05 TUTMADI; aras�
 
 ## Kontrol listesi
 K1 eş aynı hafta, aynı oynaklık / aynı hareket: EVET. K2 her bilgi karar haftasına kadar; Q sabiti için duyarlılık kolu: EVET. K3 haftada işlem var; fiyat >= 2 $: EVET. K4 15 hafta tekilleştirme: EVET. K5 giriş A kapanış (kutu hafta kapanışında bilinir; alım o kapanışta varsayılır; bilgi kolu: ertesi hafta açılışı), B ertesi açılış: EVET. K6 düzeltilmiş fiyat, yalnız oran: EVET. K7 yalnız yaşayan: yazılır. K8 n >= 300, üç dönem: EVET. K9 commit koşudan önce: EVET. K10 UYGULANMAZ. K11 iki olay elle: EVET. K12 en fazla ADAY: EVET. K13 EVET. K14 UYGULANMAZ.
+
+## DÜZELTME (koşudan önce; sonuç görülmedi)
+Q yanlış yazıldı: v3 setinde 'sıralamanın başı' sınırı anahtar dosyasında 0,00819. Q = 0,0082 (sabit). Duyarlılık kolları 0,006 ve 0,010. Q bütün 2021 - 2026 dönemlerinden hesaplandığı için küçük geleceğe bakma taşır; bu yüzden duyarlılık kolları zorunlu.
