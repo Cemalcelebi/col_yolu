@@ -22,3 +22,9 @@ AVRUPA (V_AVR; uzun sıralar aynı kodla; ölçütler aynı; 'küçük mum' orta
 - A1: 3 - 4 ölçüt eksi 0 - 1 ölçüt, ortalama 15 haftalık getiri farkı > 0 (ay kümeli %95 alt uç > 0).
 - A2: ölçüt sayısı ile 15 haftalık getiri sıra ilişkisi > 0.
 Etiket: A1 ve A2 tutarsa ADAY (iki pazar); biri tutarsa EMARE; hiçbiri: ABD sonucu TEK PAZAR / doğrulanmadı. Her grup n < 60 ise ÖLÇÜLEMEDİ.
+
+## EK 2: Cemal'in kendi dörtlüsü (koşudan ÖNCE; bugün bu ailede üçüncü kodlama: sonuç BİLGİ, hüküm ancak yeni veriyle)
+Cemal (24 Aralık 2026 19:44): "yalnız küçük mum kriterine bakmak yanıltıcı; küçük mum VE dip savunması, Bollinger bandının sıkışması, yukarı yuvarlama bir arada anlamlı olur."
+Dörtlü (sıranın son haftasında): 1 küçük mum; 2 dip savunması (ikinci yarının dibi ilk yarının dibinin %1'den fazla altında değil); 3 Bollinger sıkışması (20 haftalık bant genişliği, son 104 haftanın en dar çeyreğinde; 7 Aralık ders kitabı sabiti); 4 yukarı yuvarlanma (çanak + son üçte bir ortadan yüksek).
+Küçük mum iki cetvelle YAN YANA (ikisi de önceden yazılı): G = göze küçük (kutu mumu, fiyat birimiyle, önceki 26 haftanın mumunun yarısından küçük); Y = yüzdeyle küçük (uzun sıraların ortancasından küçük).
+Okunacaklar (ABD 891 ve Avrupa 237 uzun sıra; 15 hafta): dördü de tutan / 3 tutan / 0 - 2 tutan grupların ortalama ve ortanca getirisi, +%50 üstü, -%20 altı, yukarı büyük mum payı; 'dördü de' eksi 'ötekiler' ortalama farkı (ay kümeli %95). n < 60 grup için yalnız sayı yazılır, hüküm yazılmaz.
