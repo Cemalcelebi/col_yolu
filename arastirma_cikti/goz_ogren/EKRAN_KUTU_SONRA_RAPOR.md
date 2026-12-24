@@ -46,3 +46,16 @@ Beşte birler (mumu en küçükten en büyüğe): çıkış mumu ortancası %5,4
 Bant kalınlığı sabit tutulunca da aynı yön (her bant üçte birinde mum büyüdükçe çıkış büyüyor). Gövdeyle ölçünce aynı (+0,32). Ekrana göre mum boyu ile ilişki yok (-0,05). Kutu uzunluğu ile zayıf (+0,14; sonraki 8 hafta +0,04).
 Çıkış mumu / kutu mumu oranı beşte birlerde yaklaşık sabit (0,8 - 0,95): çıkış mumu, kutunun kendi mumlarının hep benzer bir katı.
 HÜKÜM: mumlar hissenin normaline göre ne kadar küçükse çıkış ve sonrası o kadar SAKİN (sakinlik sürüyor). Çıkış mumu kutu mumlarına göre büyük görünür, çünkü oran sabit; mutlak olarak küçük mumlu kutunun çıkışı da küçük.
+
+## EK 2: gözün birimiyle (kutu birimi, KB) işlem ölçümü (ön kayıt EKRAN_KUTU_GOZ_BIRIMI_ON_KAYIT_2026-12-24.md; koşudan önce commit; kod ekran_kutu_kb.py; özet ekran_kutu_kb_ozet.json)
+Kural: kutudan yukarı çıkış haftasından sonraki açılışta al; stop kutunun gövde tabanı (risk = 1 KB); hedef +2 KB; en çok 15 hafta; maliyet %0,2.
+| | n | ortalama (KB) | aralık | hedef / stop / süre | 1 KB = % |
+|---|---|---|---|---|---|
+| Ekran kutusu, yukarı çıkış | 667 | +0,19 | [+0,03; +0,36] | %29 / %43 / %28 | %16 (ortanca) |
+| Kontrol: aynı hafta kutusuz 10 haftalık kırılım, aynı kural | | +0,12 | | %10 / %27 / %63 | %20 |
+| Fark (G2) | 667 | +0,07 | [-0,05; +0,19] | | |
+Etiket: G1 tuttu, G2 tutmadı: KAZANIYOR AMA KUTUYA ÖZGÜ DEĞİL. İşlemlerin ortancası -0,30 KB (çoğu işlem kaybeder; kazanç az sayıda hedeften). Dönemler: 2017-20 +0,33; 2021-23 +0,03; 2024-26 +0,25 (alt uç -0,01). Hedef 1 KB +0,08; hedef 3 KB +0,21.
+Yer (bilgi): dip kutuları (447) +0,13 [-0,06; +0,32], risk %22; orta / üst kutular (220) +0,32 [+0,12; +0,51], risk %7 (kontrol +0,19; fark +0,13 [-0,07; +0,33]).
+Mum küçüklüğü beşte birleri (bilgi): +0,29 / +0,18 / +0,20 / +0,35 / -0,05; düzgün doz yok.
+Aşağı çıkışın aynası (bilgi): -0,12 KB.
+Not: giriş çıkış mumundan SONRA olduğu için risk kutunun boyundan büyük (kutu + çıkış mumu); 'ince kutu = küçük risk' yalnız orta / üst kutularda görülüyor.
