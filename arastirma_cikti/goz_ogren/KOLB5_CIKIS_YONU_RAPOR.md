@@ -35,3 +35,14 @@ Yön Cemal'in gözünün lehine, sayı hüküm için çok az.
 - 'Çıkış mumuyla al': çölden yukarı çıkış, sıradan kırılımdan iyi değil (biraz kötü). TUTMADI.
 - 'Aşağı kırılımda çık': ortalamada aşağı kırılımdan sonra önce +%5 geri dönüş (%50) önce -%5 devamdan (%44) sık; kırılım eşine göre sınırda fark, düzeltmeden geçmiyor. Kural ortalama getiriyi korumuyor; kuyruk (PASEU türü) ayrı sorudur.
 - İz değil. Açık kalan: Cemal'in gözünün seçtiği bölgelerde çıkış sonrası (✓ / X farkı lehte, n yetersiz).
+
+## EK 2 (24 Aralık 2026; Cemal: 'kutu ve çölü ayrı kılan ne; ayrı ölçüm neye göre'; ön kayıtsız bilgi)
+Tanımlar: ÇÖL = örnekten öğrenen makinenin (Cemal'in 413 işaretiyle eğitildi) işaretlediği bölge; KUTU = hangi hisse olursa olsun son L (20 / 26 / 44) mumun gövdelerinin en üstü ile en altı; kırılım = kapanışın bu aralığın dışına çıkması. Çöl olayında da aynı cetvel kullanıldı (bölgenin son L mumu).
+KUSUR (ana modelin; IK_HATA): kutu, Cemal'in kutu kurallarıyla (yükseklik gövdeden ve DAR; bölgenin bütünü) karşılaştırılmadan sabit L mumla yazıldı. Makine bölgelerinde kutu yüksekliği (tavan / taban - 1) ortancası %21; %30'unda %30'dan yüksek (alt / üst çeyrek %12 / %33). Yani 'çıkış' çoğu bölgede Cemal'in dar kutusunun kırılması değil, 20 - 44 mumluk geniş aralığın kırılmasıydı.
+Yüksekliğe göre üçte birler (bilgi; eşik seçimi değil):
+| kutu | yükseklik ortancası | n | yukarı çıkışta önce +%5 / önce -%5 (çölsüz eş) | aşağı çıkışta önce -%5 / önce +%5 |
+|---|---|---|---|---|
+| dar | %10 | 2.339 | %59 / %37 (%54 / %39) | %48 / %44 |
+| orta | %20 | 2.338 | %54 / %41 (%55 / %40) | %43 / %52 |
+| yüksek | %38 | 2.339 | %55 / %39 (%56 / %39) | %40 / %56 |
+Okuma (sınanmadı; hüküm değil): dar kutuda yukarı çıkış eşinden biraz iyi görünüyor ve aşağı kırılım daha sık devam ediyor; yüksek kutuda aşağı kırılım çoğu zaman geri dönüyor. Bu ayrım sonuç görüldükten sonra yapıldı; ayrı ön kayıtla, Cemal'in dar kutu tanımıyla yeniden ölçülmeden sonuç sayılmaz.
