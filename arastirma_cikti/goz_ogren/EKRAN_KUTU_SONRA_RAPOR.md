@@ -95,3 +95,16 @@ Uyum = beş işaretin (küçük mum, dar Bollinger, dip savunması, kısa alt fi
 Etiket (ön kayıtlı U1, altı madde): alt uç > 0 değil, iki pazarda: TUTMADI / ÖLÇÜLEMEDİ (üst uç +0,09 .. +0,12).
 Bilgi (beş işaret; iki pazar birlikte; ön kayıtlı birincil değil): tam uyanlarda 15 haftada önce -%20 gören %23, pek uymayanlarda %36 (fark -12,8 puan [-19,5; -5,8]); önce -%10 %33 / %41; önce +%10 %53 / %53 (aynı); getiri ortancası +%5,0 / -%1,1. Beş işaretin beşi birden ortancanın doğru tarafında olan kutu az: ABD 52, Avrupa 19.
 HÜKÜM: tarife tam uyan kutu daha çok YÜKSELMİYOR; daha az DÜŞÜYOR ve sonrası daha sakin. Yön farkı iki pazarda aynı işaretli ve aynı boyda (+0,05) ama sınırın hemen altında. 'Dipte' maddesi eklenince fark kayboluyor.
+
+## EK 6: uzun kutuda dört ölçüt (ön kayıt EKRAN_KUTU_DORT_OLCUT_ON_KAYIT_2026-12-24.md + EK; her koşudan önce commit)
+ABD, 13+ haftalık 891 ekran kutusu, sıranın sonundan 15 hafta. Ölçütler: küçük mum, dip savunması, eğim yukarı, yukarı yuvarlanma.
+| tutan ölçüt | n | ortalama | ortanca | +%20 üstü | -%20 altı | +%50 üstü |
+|---|---|---|---|---|---|---|
+| 0 | 113 | -%2,8 | -%10,5 | %21 | %35 | %10 |
+| 1 | 224 | +%10,1 | -%1,4 | %30 | %32 | %15 |
+| 2 | 258 | +%9,5 | 0 | %30 | %29 | %13 |
+| 3 | 222 | +%16,6 | +%3,8 | %32 | %24 | %16 |
+| 4 | 74 | +%18,5 | +%6,7 | %32 | %19 | %12 |
+Birinciller (dördü de tutan - ötekiler): ortalama +8,6 puan [-5,9; +26,6]; +%50 payı -1,6 puan: n 74 < 100, ÖLÇÜLEMEDİ. Bilgi: 3 - 4 ölçüt eksi 0 - 1 ölçüt +11,3 puan [+2,1; +20,6]; sıra ilişkisi +0,11 [+0,04; +0,17]; üç dönemde aynı işaret (2017-20 +%28 / +%22; 2021-23 +%1 / -%4; 2024-26 +%24 / +%10).
+AVRUPA SINAVI (237 uzun sıra; ön kayıt Avrupa koşusundan önce): 3 - 4 ölçüt (93) eksi 0 - 1 ölçüt (80) -3,4 puan [-12,3; +5,4]; sıra ilişkisi -0,03 [-0,16; +0,11]: DOĞRULANMADI. Etiket: ABD sonucu TEK PAZAR.
+Cemal'in 5. sayfa örneği (mum +%328) kodun ölçüsüyle 4 ölçütün 2'sini tutuyor (dip savunması, eğim); kodun 'küçük mum' (hissenin kendi oynaklığına göre) ve 'yuvarlanma' yazımı Cemal'in gözüyle aynı olmayabilir.
