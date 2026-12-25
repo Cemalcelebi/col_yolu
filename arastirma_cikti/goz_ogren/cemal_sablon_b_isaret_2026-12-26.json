@@ -1,0 +1,49 @@
+{
+ "kaynak": "B sablonuna benzeyenler.pdf; Cemal 26 Aralık 2026 00:58; işaretler iki levhadan ve PDF notlarından okundu",
+ "isaret": {
+  "1": "✓",
+  "5": "✓",
+  "6": "✓",
+  "8": "✓",
+  "10": "✓",
+  "12": "✓",
+  "13": "✓",
+  "14": "✓",
+  "15": "✓",
+  "19": "✓",
+  "21": "✓",
+  "22": "✓",
+  "24": "✓",
+  "25": "✓",
+  "26": "✓",
+  "27": "✓",
+  "28": "✓",
+  "29": "✓",
+  "30": "✓",
+  "3": "KISMEN",
+  "7": "KISMEN",
+  "2": "✗",
+  "4": "✗",
+  "9": "✗",
+  "11": "✗",
+  "16": "✗",
+  "17": "✗",
+  "18": "✗",
+  "20": "✗",
+  "23": "✗"
+ },
+ "notlar": {
+  "3": "benziyor ama biraz daha yukarı yuvarlama olsaydı net (Cemal'in notu; ✓ kutusunda not)",
+  "7": "biraz o da aşağı bakıyor (Cemal'in notu)",
+  "4": "net rastgele bir bölge (Cemal'in notu)",
+  "18": "mum büyük (el yazısı)",
+  "22": "bariz küçük mumlar (el yazısı; taban daire içinde)",
+  "23": "taban üstünde aşağı oklar çizili",
+  "2": "✓ çizilip üstü çizilmiş, ✗ işaretli"
+ },
+ "kesinlik": {
+  "3": "orta (not ✓ kutusunda; KISMEN okundu)",
+  "7": "orta (aynı)",
+  "22": "orta (yazı iki kutunun üstünde; olumlu söz, ✓ okundu)"
+ }
+}
