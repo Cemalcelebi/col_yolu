@@ -191,3 +191,10 @@ OKUMA (ana modelin): dönen hisse iki uç arasında bir ara profildir (daha az d
 Karar gününden önce üç grup benzer: nakit pisti ortanca 3,4 / 4,0 / 4,1 çeyrek; önceki yıl pay artışı ortanca +%6 / +%4 / +%4.
 OKUMA (ana modelin; hüküm değil): (1) uçan hissenin işi sonraki yılda DÜZELMEDİ: nakit akışı artıya dönen pay uçanlarda en düşük (%18; ortada %34, sert düşende %20). Uçuş, temelin düzeleceğinin habercisi değil. (2) Uçandan sonra gelen şey pay satışı: beşte birinde pay sayısı yarıdan fazla arttı, beşte birinde kasa iki katına çıktı (şirket yükselişi nakde çevirdi). (3) Sert düşenlerde de iş düzelmedi ve beşte birinde kasa yarının altına indi. (4) Temeli sonradan en çok düzelenler ne uçan ne düşen ORTA grup. (5) Uçanlar belirgin biçimde daha KÜÇÜK (az işlem gören) hisseler.
 Sınır: yaşayan hisseler; nakit akışı tek ölçü; 'düzelme' bir yıl içinde ölçüldü.
+
+## EK 14: AZ DOLAŞAN PAY (DEVİR HIZI VEKİLİ) VE UÇUŞ (ön kayıt EKRAN_KUTU_DEVIR_ON_KAYIT_2026-12-25.md; ABD, ay sonları 2022-01 .. 2026-06; 15 hafta)
+Dolaşımdaki pay oranı verisi yok; vekil = günlük hacim / toplam pay (60 günlük ortanca). Temeli KÖTÜ hisselerde düşük / orta / yüksek devir (günlük %0,5 / %1,1 / %5,1): +%50 üstü %14,7 / %12,2 / %16,7; -%20 altı %24 / %26 / %29; ortanca +%0,7 / 0 / -%1,3.
+BİRİNCİL: düşük eksi yüksek devir, +%50 üstü payı -2,1 puan [%90: -3,9; -0,4]: TUTMADI (ters yönde küçük). -%20 altı payı -5,7 puan [-8,3; -3,2] (az dönen daha az düşüyor).
+Büyüklük içinde (+%50 payı / -%20 payı): KÜÇÜK hisselerde devir fark etmiyor (%18 / %16 / %20; %26 - 28). ORTA ve BÜYÜK hisselerde yüksek devir iki ucu birlikte büyütüyor (orta: %3 -> %17; büyük: %5 -> %14; düşüş %14 -> %40).
+Son 20 günde hacim canlanması: ayırmıyor (%15 / %13 / %16).
+OKUMA (ana modelin): bu vekille 'pay az dolaşıyor, o yüzden uçuyor' görülmedi; uçma payını belirleyen hissenin küçüklüğü; büyük hissede uçuş çok el değiştiren (ilgi görmüş) hissede. SINIR (ağır): vekil bloke payı ölçmez; pay serisinde 4.523 '> %40 düşüş' ters bölünme sayıldı (veri gürültüsü olabilir); gerçek sınama dolaşımdaki pay verisi ister (IK_YAPILMADI).
