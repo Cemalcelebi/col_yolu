@@ -1,0 +1,8 @@
+{"kaynak": "Cemal'in 25 Aralık 2026 YEOTK ekran görüntüleri (altı görüntü; aynı gün)", "gorunumler": [
+ {"ad": "midas_1Y", "mum": "haftalık", "ekranda_mum": 52, "ekran_en_boy": "0.96 x 0.65 (dik)", "eksen": "doğrusal", "ek": "yok (ABD sayfasında hacim var)"},
+ {"ad": "midas_6A", "mum": "günlük", "ekranda_mum": 125, "ekran_en_boy": "0.96 x 0.65", "eksen": "doğrusal", "ek": "yok"},
+ {"ad": "tradingview_5y", "mum": "haftalık", "ekranda_mum": 250, "ekran_en_boy": "1.9 x 0.69 (geniş, basık)", "eksen": "doğrusal (log kapalı)", "ek": "hacim"},
+ {"ad": "tradingview_yakin", "mum": "haftalık", "ekranda_mum": 105, "ekran_en_boy": "1.9 x 0.69; sağda boşluk", "eksen": "doğrusal", "ek": "hacim"},
+ {"ad": "beyaz_1W", "mum": "haftalık", "ekranda_mum": 55, "ekran_en_boy": "0.97 x 1.3 (çok dik)", "eksen": "doğrusal", "ek": "Bollinger(20,2) gölgeli, iki ortalama, RSI 14, MACD 12/26/9"},
+ {"ad": "beyaz_1D", "mum": "günlük (ince çubuk)", "ekranda_mum": 80, "ekran_en_boy": "0.86 x 1.3", "eksen": "doğrusal", "ek": "aynı"}],
+ "not": "beyaz uygulamanın adı 'ne10' diye okundu; Cemal'in teyidi bekleniyor. Mum sayıları görüntüden sayıldı (yaklaşık)."}
