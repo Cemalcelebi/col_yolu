@@ -1,0 +1,8 @@
+# Kutu + temel (ABD haftalık; 25 Aralık 2026; ölçümden ÖNCE)
+Cemal (25 Aralık 2026 07:53): "temele bak, veri elinde ise; temeli iyi olanı hem 0, 1 ve 2 puan alan için; bir de temeli iyi olup kutu yapmayan, aynı dönem getirilerine bak."
+Veri: uzun kutular /tmp/km2/dort_olcut.csv.gz (ABD, en az 13 hafta, kutu sonu); temel /tmp/veri2/k31_fin.pkl (SEC; bildirim günü 'filed'). Dönem: kutu sonu 2022-01-01 ve sonrası (temel verisi 2021'de başlıyor; pay artışı bir yıl ister), 15 haftası veride olanlar.
+TEMEL SINIFI (18 Aralık Kol B4 tanımı, DEĞİŞMEDEN; yeni eşik yok): kutu sonundan önceki 200 gün içinde bildirilmiş son rapor; İYİ = çeyreklik işletme nakit akışı artı VE yıllık pay artışı <= %5; KÖTÜ = nakit akışı eksi VE (pay artışı > %20 ya da nakit pisti < 8); ARA = kalan; YOK = rapor yok.
+Getiri: haftalık kapanışla 15 hafta (kutu sonu kapanışından); KARAR UFKU 15 mum.
+BİRİNCİL (tek): temeli İYİ kutuların ortalama getirisi eksi aynı hafta temeli İYİ olup o hafta kutuda OLMAYAN hisselerin ortalaması (kutuda = hissenin herhangi bir uzun kutusunun başı ile sonu arasında); ay kümeli yeniden örnekleme, %90 alt uç > 0 ise 'temeli iyi hissede kutu ek getiri taşıyor' (EMARE; açık veri, tek pazar).
+BİLGİ: (a) puanlı kutular (üç set; ilk ikisinde dip savunması puanı, üçüncüde bütün) puan 0 / 1 / 2 x temel İYİ / İYİ DEĞİL: n, ortalama, ortanca, -%20 altı, +%20 ve +%50 üstü payı; hücreler küçük olacak, hüküm çıkmaz; (b) bütün uzun kutular temel sınıfına göre; (c) kutusuz hisseler temel sınıfına göre (temelin kendi etkisi); (d) ortanca ve kuyruk payları her satırda.
+Sınır: yalnız yaşayan hisseler; temel tanımı kaba (nakit akışı + seyrelme; satış büyümesi, kâr yok).
