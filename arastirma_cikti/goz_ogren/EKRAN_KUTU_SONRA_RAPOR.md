@@ -198,3 +198,10 @@ BİRİNCİL: düşük eksi yüksek devir, +%50 üstü payı -2,1 puan [%90: -3,9
 Büyüklük içinde (+%50 payı / -%20 payı): KÜÇÜK hisselerde devir fark etmiyor (%18 / %16 / %20; %26 - 28). ORTA ve BÜYÜK hisselerde yüksek devir iki ucu birlikte büyütüyor (orta: %3 -> %17; büyük: %5 -> %14; düşüş %14 -> %40).
 Son 20 günde hacim canlanması: ayırmıyor (%15 / %13 / %16).
 OKUMA (ana modelin): bu vekille 'pay az dolaşıyor, o yüzden uçuyor' görülmedi; uçma payını belirleyen hissenin küçüklüğü; büyük hissede uçuş çok el değiştiren (ilgi görmüş) hissede. SINIR (ağır): vekil bloke payı ölçmez; pay serisinde 4.523 '> %40 düşüş' ters bölünme sayıldı (veri gürültüsü olabilir); gerçek sınama dolaşımdaki pay verisi ister (IK_YAPILMADI).
+
+## EK 15: HACİM DEĞİŞİMİ, CEMAL'İN PENCERELERİYLE (ön kayıt EKRAN_KUTU_HACIM_DEGISIM_ON_KAYIT_2026-12-25.md; ABD, ay sonları 2022-01 .. 2026-06; 15 hafta)
+H1 = son 20 gün / son 60 gün; H2 = son 20 hafta / önceki 40 hafta; H3 = son 10 hafta / önceki 10 hafta. Üçte birler: azalan / aynı / artan.
+TEMELİ KÖTÜ (+%50 üstü / -%20 altı): H1 %14,8 / %12,7 / %16,2 ve %26 / %25 / %28; H2 %15,3 / %12,3 / %15,9 ve %25 / %23 / %30; H3 %14,9 / %12,1 / %16,5 ve %26 / %25 / %28.
+BÜTÜN HİSSELER: H2 %6,7 / %4,2 / %8,2 ve %15 / %13 / %19. UZUN KUTUDA (n 1.785 hisse-ay): H2 %11,0 / %8,6 / %13,0 ve %27 / %26 / %32.
+BİRİNCİL (H2, temeli kötü, artan eksi azalan, +%50 üstü payı): +0,6 puan [%90: -0,6; +1,8]: TUTMADI. -%20 altı payı +4,3 puan [+2,5; +6,1]: hacmi artan hisse daha sık sert düşüyor.
+ŞEKİL (üç pencerede ve üç nüfusta aynı): hacmi DEĞİŞMEYEN hisse en sakin (en az uçan, en az düşen); hacmi artan da azalan da iki ucu birlikte büyütüyor. Hacim değişiminin YÖNÜ uçanı ayırmıyor; değişimin kendisi oynaklık işareti.
