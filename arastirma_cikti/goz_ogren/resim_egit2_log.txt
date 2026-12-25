@@ -1,0 +1,10 @@
+M2 tohum 0 tur 0 ayar ilişkisi 0.0451 süre 269s
+M2 tohum 0 tur 1 ayar ilişkisi 0.0437 süre 265s
+M2 tohum 1 tur 0 ayar ilişkisi 0.0205 süre 225s
+M2 tohum 1 tur 1 ayar ilişkisi 0.0412 süre 254s
+M2 BİTTİ
+M12 tohum 0 tur 0 ayar ilişkisi 0.0711 süre 500s
+M12 tohum 0 tur 1 ayar ilişkisi 0.0688 süre 505s
+M12 tohum 1 tur 0 ayar ilişkisi 0.0706 süre 558s
+M12 tohum 1 tur 1 ayar ilişkisi 0.0657 süre 529s
+M12 BİTTİ

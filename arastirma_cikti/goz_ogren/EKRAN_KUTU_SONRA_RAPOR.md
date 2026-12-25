@@ -242,3 +242,17 @@ OKUMA (ana modelin): resim de aynı şeyi gördü: düşecek olanı bir ölçüd
 ## EK 18: İKİ PLATFORMDA DA GÖRÜNEN KUTU, küçük deneme (ön kayıt IKI_PLATFORM_ON_KAYIT_2026-12-25.md; BİLGİ; ABD 2017 .. 2026-06; 15 hafta; taban uçan %5, sert düşen %15)
 Midas 1Y ekranında uzun kutunun ilk görüldüğü 1.385 hafta. Aynı gün günlük mumlu 120'lik ekranda da en az 20 günlük kutu: 195 olay: uçan %6,7, sert düşen %25,6, ortanca -%0,2. Yalnız Midas'ta: 1.190 olay: %5,0, %21,2, +%0,7. 250'lik günlük ekranla: %5,0 / %22,7 karşı %5,7 / %20,3. Dönem dönem (120'lik): <= 2021 %6,6 / %26,4 karşı %4,3 / %20,0; 2022+ %6,4 / %23,4 karşı %5,5 / %21,4.
 OKUMA: iki görünümde de görünen kutuda uçan payı biraz yüksek (195 olayda 13 hisse; şans payı içinde), sert düşen payı da yüksek: belirgin fark yok. SINIR: kural kutusu (Cemal'in gözü değil); TradingView ekranının mum sayısı ve süresi varsayım (Cemal'in gerçek ekran görüntüsüyle ayarlanmalı).
+
+## EK 19: İKİ GÖRÜNÜM BİRLİKTE, perspektif küçük denemesi (ön kayıt RESIM_OKUMA_EK1_IKI_GORUNUM_2026-12-25.md; kod resim_veri2.py, resim_egit2.py, resim_sonuc2.py)
+M1 = Midas 1Y (haftalık 52 mum); M2 = Midas 6A (günlük 125 mum); M12 = iki resmi birlikte gören iki dallı ağ (2 tohum, 2 tur). Sınama ABD 2022-01 .. 2026-06 (77.834), Avrupa (32.828). En yüksek eksi en düşük onda bir, ortalama 15 haftalık getiri [%90]:
+| | ABD | AVRUPA |
+|---|---|---|
+| M1 (1Y) | +0,3 [-1,9; +2,9] | +2,2 [+0,5; +3,8] |
+| M2 (6A) | -1,3 [-3,3; +1,1] | +1,7 [+0,5; +3,1] |
+| M12 (birlikte) | +0,5 [-2,0; +2,9] | +2,4 [+0,3; +4,3] |
+| BİRLİKTE GÖRMENİN EKLEDİĞİ (M12'den M1 ve M2 çıkarılınca kalan) | +3,0 [+1,3; +4,9] | +1,2 [-0,0; +2,3] |
+| M12'nin dört sayıya eklediği | +0,2 [-1,0; +1,6] | +0,5 [-0,8; +1,8] |
+BİRİNCİL: ABD TUTTU, AVRUPA sınırda TUTMADI (alt uç -0,02) -> ön kayıtlı etiket EMARE (tek pazar).
+Uçan / sert düşen (taban %5 / %15), 'eklediği' sırasının üst ve alt onda biri: ABD %5,3 / %14,9 ve %4,2 / %17,6; Avrupa %5,0 / %11,7 ve %5,8 / %18,7. Uçan payı yine ayrılmıyor.
+ÇEKİNCELER (ana modelin): (1) M12'nin kendi üst - alt farkı ABD'de sıfır (+0,5) ve dört sayıya eklediği sıfır; anlamlı çıkan yalnız 'M1 ve M2 çıkarıldıktan sonra kalan' sırası: bu, ayrı eğitilmiş iki ağın gürültüsünü de taşıyabilir. KONTROL EKSİK: aynı tek görünümü iki kez gören iki dallı ağın aynı ölçüsü (yalnız fazladan ağ kapasitesi / tohum etkisi) ölçülmedi; o kontrol olmadan 'ölçek farkı ekliyor' denemez. (2) 2 tohum, 2 tur, küçük ağ. (3) 5 yıllık görünüm yok.
+SIRADAKİ (tam sınama; DeepSeek): altı görünüm (PLATFORM_GORUNUMLERI_2026-12-25.json), uzun fiyat geçmişi, büyük ağ, en az 5 tohum; zorunlu kontrol kolu 'aynı görünüm iki kez'; birincil = çok görünümün, kontrolün üstüne eklediği.
