@@ -1,0 +1,5 @@
+# İki platformda da görünen kutu (küçük deneme; ABD; 25 Aralık 2026; ölçümden ÖNCE)
+Cemal (25 Aralık 2026 14:37): "asıl Midas ve ne10 diye bir platformda görürüm ama aynı hissenin TradingView'daki resmine de bakarım; orada da gördüklerimi destekleyen yakın görüntü varsa alırım; platform farkının ölçek farkından olduğunu çoktandır biliyordum."
+CEMAL'İN KARAR YOLU: Midas'ta (haftalık, basık ekran) gördüğünü TradingView'da (günlük mum) da görürse alır. KÜÇÜK DENEME (kural kutusuyla; resim modeliyle değil): 
+Olay = Midas 1Y ekranında uzun kutunun ilk görüldüğü hafta (EK 16'nın 'haftalık 52' olayları; /tmp/ol/abd.csv.gz; 2017 .. 2026-06). İKİNCİ GÖRÜNÜM = aynı gün günlük mumlu ekranda (ekranda 120 günlük mum; TradingView telefon görünümüne yakın; Cemal'in ekranındaki mum sayısı bilinmiyor, 250 mumluk ekran da bilgi satırı) aynı kutu tanımıyla en az 20 günlük kutu var mı. 
+Tablo: iki görünümde de kutu / yalnız Midas'ta kutu: n, uçan payı (taban %5), sert düşen payı (taban %15), ortanca getiri, 15 hafta. BİLGİ sayımıdır (ön kayıtlı karar eşiği yok; dönem bugün görüldü); fark belirginse ayrı ön kayıtla, resim modeliyle ve DeepSeek'te sınanır.
