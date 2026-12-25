@@ -158,3 +158,19 @@ Etiket (ön kayıtlı): 'bütün izlenim de ayırmıyor'. Güç notu: 16'ya 29 k
 Puan 0 / 1 / 2: ortalama -%0,9 / +%0,4 / +%8,4; ortanca -%8,8 / -%10,4 / +%2,5; -%20 altı %31 / %34 / %24; +%20 üstü %19 / %26 / %31; +%50 üstü %6 / %14 / %14. En iyi iki kutu (+%176, +%102) 2 puanlı; en kötü beş kutu da 2 puanlı (-%41 .. -%65). 42. sayfa 1 okunursa B1 +11,8 [-6,0; +31,1], B2 +9,8 [-13,9; +33,4]: hüküm aynı.
 ÜÇ SET BİRLİKTE (237 puan; ilk iki sette dip savunması puanı, üçüncüde bütün; bilgi, ön kayıtsız): 0 / 2 puan: ortanca -%3,2 / +%3,4; -%20 altı %31 / %18 (fark 12,9 puan [%90: +0,9; +25,4]); +%20 üstü %22 / %35; +%50 üstü %13 / %13; ortalama +%16,5 / +%17,6 (fark +1,1 [-25,7; +24,6]).
 HÜKÜM: üç sette yön aynı (2 puan: daha az sert düşüş, daha iyi tipik sonuç), hiçbir tek sette anlamlı değil; büyük kazanan payı (+%50 üstü) puandan bağımsız. DURMA KURALI işledi: grafik göz puanı ailesinde yeni set açılmaz.
+
+## EK 11: KUTU + TEMEL (ön kayıt EKRAN_KUTU_TEMEL_ON_KAYIT_2026-12-25.md; ABD, kutu sonu 2022 - Temmuz 2026; 527 uzun kutu)
+Temel sınıfı (18 Aralık tanımı): İYİ = çeyreklik işletme nakit akışı artı ve pay artışı <= %5.
+Kutuların temel dağılımı: KÖTÜ 254, İYİ 111, ARA 107, veri yok 55 (kutusuz hisse-haftalarda KÖTÜ payı %19, kutularda %48: uzun kutu çoğunlukla temeli kötü hissede oluşuyor).
+| 15 hafta | n | ortalama | ortanca | -%20 altı | +%20 üstü | +%50 üstü |
+|---|---|---|---|---|---|---|
+| kutu, temel İYİ | 111 | -%0,1 | -%2,6 | %22 | %20 | %6 |
+| kutusuz, temel İYİ (aynı haftalar) | 122.376 | +%3,7 | +%1,6 | %11 | %17 | %3 |
+| kutu, temel ARA | 107 | +%5,9 | +%0,1 | %30 | %29 | %9 |
+| kutusuz, temel ARA | 53.305 | +%4,6 | +%0,7 | %16 | %20 | %6 |
+| kutu, temel KÖTÜ | 254 | +%14,3 | -%5,4 | %35 | %31 | %17 |
+| kutusuz, temel KÖTÜ | 41.376 | +%12,6 | 0,0 | %26 | %28 | %14 |
+BİRİNCİL: temeli İYİ kutu eksi aynı hafta temeli İYİ kutusuz hisse: -1,9 puan [%90: -5,8; +2,2] (n 111; 42 ay); eşler içinde sıra %46; en büyük 5 çıkınca -4,9. TUTMADI: temeli iyi hissede kutu ek getiri taşımıyor.
+BİLGİ, puanlı kutular (2022+ ve temeli bilinen 120 kutu; hücreler küçük, hüküm çıkmaz): temel İYİ, puan 0 / 1 / 2: n 4 / 25 / 10, ortalama -%24 / +%4 / 0, -%20 altı %75 / %24 / %20. Temel İYİ DEĞİL, puan 0 / 1 / 2: n 20 / 30 / 31, ortalama +%32 / -%5 / +%24, ortanca -%14 / -%11 / +%2, -%20 altı %35 / %40 / %19, +%50 üstü %20 / %7 / %13.
+OKUMA (ana modelin): (1) +%50 üstü pay temel kötüleştikçe artıyor (kutulu %6 / %9 / %17; kutusuz %3 / %6 / %14) ve -%20 altı payı da onunla artıyor: büyük kazananlar temeli KÖTÜ hisselerden, kayıplarla birlikte çıkıyor (Ç387P ile aynı: gerçek 10 katlayanların çoğu başlangıçta zarardaydı). (2) Kutu, her temel sınıfında kutusuz hisseye göre iki kuyruğu birlikte büyütüyor; ortalamayı anlamlı değiştirmiyor. (3) Göz puanının korunması temel sınıfından bağımsız görünüyor (2 puanlılarda -%20 altı %19 - 20), n küçük.
+Sınır: yaşayan hisseler (temeli kötü hissede batanlar yok: gerçek zarar payı daha yüksek); temel tanımı kaba; açık veri.
