@@ -181,3 +181,13 @@ B) DÖNÜŞ. DÖNEN (son çeyrek nakit akışı artı, önceki üçün en az iki
 BİRİNCİL: DÖNEN eksi SÜREN KÖTÜ ortalama -6,0 puan [%90: -8,8; -3,3]: TUTMADI (ters). +%50 üstü payı -7,0 puan [-8,4; -5,7]; -%20 altı payı -11,2 puan [-12,5; -9,9]; ortanca +2,5 [+0,8; +3,9]. Şirket başına tek satırda (429 / 472) ortalama fark +6,6, +%50 payı +1,9, -%20 payı -15,9: ortalama ve kazanan tarafı kola göre işaret değiştiriyor; kaybeden tarafı iki kolda aynı.
 DÖNEN + o hafta uzun kutuda (n 54): ortalama +%2,3, -%20 altı %24, +%50 üstü %11 (kutusuz dönen: +%7,2; %16; %7,7): hüküm çıkmaz.
 OKUMA (ana modelin): dönen hisse iki uç arasında bir ara profildir (daha az düşer, daha az uçar); uçanı ayırmaz. Uçma payını büyüten iki şey küçüklük ve kötü temeldir, ikisi de düşme payını birlikte büyütür. SINIR: yaşayan hisseler; küçük + temeli kötü grubun ortalaması batanlar olmadığı için olduğundan iyi görünür.
+
+## EK 13: TEMELİ KÖTÜ OLUP UÇAN / SERT DÜŞEN HİSSENİN SONRAKİ TEMELİ (ön kayıt EKRAN_KUTU_TEMEL_SONRA_ON_KAYIT_2026-12-25.md; GERİYE BAKIŞ, betimleme; ABD, karar günü 2022-01 .. 2025-03; şirket başına grupta ilk satır; sonraki 4 çeyrek rapor)
+| karar gününde temeli KÖTÜ; 15 haftada | şirket | günlük işlem değeri (ortanca) | sonraki 4 çeyrekte en az 1 artı nakit akışı | 4. çeyrekte artı | zararı yarıdan fazla küçülen | pay sayısı > %20 artan | > %50 artan | nakdi 2 katından fazla | nakdi yarıdan aza inen |
+|---|---|---|---|---|---|---|---|---|---|
+| UÇAN (+%50 ve üstü) | 258 | 3,8 M$ | %28 | %18 | %31 | %35 | %20 | %22 | %10 |
+| ORTA | 517 | 14,4 M$ | %51 | %34 | %47 | %21 | %11 | %15 | %16 |
+| SERT DÜŞEN (-%20 ve altı) | 351 | 10,6 M$ | %34 | %20 | %35 | %26 | %13 | %14 | %20 |
+Karar gününden önce üç grup benzer: nakit pisti ortanca 3,4 / 4,0 / 4,1 çeyrek; önceki yıl pay artışı ortanca +%6 / +%4 / +%4.
+OKUMA (ana modelin; hüküm değil): (1) uçan hissenin işi sonraki yılda DÜZELMEDİ: nakit akışı artıya dönen pay uçanlarda en düşük (%18; ortada %34, sert düşende %20). Uçuş, temelin düzeleceğinin habercisi değil. (2) Uçandan sonra gelen şey pay satışı: beşte birinde pay sayısı yarıdan fazla arttı, beşte birinde kasa iki katına çıktı (şirket yükselişi nakde çevirdi). (3) Sert düşenlerde de iş düzelmedi ve beşte birinde kasa yarının altına indi. (4) Temeli sonradan en çok düzelenler ne uçan ne düşen ORTA grup. (5) Uçanlar belirgin biçimde daha KÜÇÜK (az işlem gören) hisseler.
+Sınır: yaşayan hisseler; nakit akışı tek ölçü; 'düzelme' bir yıl içinde ölçüldü.
