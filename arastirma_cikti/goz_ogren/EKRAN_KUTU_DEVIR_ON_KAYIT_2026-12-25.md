@@ -1,0 +1,6 @@
+# Az dolaşan pay -> uçuş -> pay satışı zinciri (ABD; 25 Aralık 2026; ölçümden ÖNCE)
+Cemal (25 Aralık 2026 08:19 - 08:21): "demek ki uçan hissede para paylarda bloke ediliyor" ve "biri diğerine neden oluyor zaten" (uçmadan önce az pay dolaşıyor; uçunca şirket pay satıyor; alıcının parası içeride kalıyor).
+Dolaşımdaki pay oranı (float) verisi YOK (Yahoo erişimi kapalı). VEKİL: DEVİR HIZI = son 60 günün ortanca günlük hacmi / toplam pay sayısı (k31_fin son rapor; sonraki ters bölünmeler pay serisindeki > %40 düşüşlerden bulunup birim düzeltilir). Düşük devir = payın küçük kısmı el değiştiriyor. Vekil 'bloke pay'ı doğrudan ölçmez (ilgisizlik de düşük devir verir); sonuç böyle sınırlı okunur.
+Nüfus: /tmp/tm/don.csv.gz (ay sonu karar günleri 2022-01 .. 2026-06; 15 hafta). Devir hızı her karar gününde üçte birlere bölünür (düşük / orta / yüksek), ayrıca temeli KÖTÜ hisseler içinde yeniden.
+BİRİNCİL (tek): temeli KÖTÜ hisselerde düşük devir eksi yüksek devir, +%50 üstü payı; ay kümeli %90 alt uç > 0 ise 'az dolaşan pay uçma payını artırıyor' (EMARE). Zorunlu yan satır: aynı farkın -%20 altı payı, ortanca; işlem değeri (büyüklük) üçte biri İÇİNDE aynı fark (büyüklükten ayrışıyor mu).
+BİLGİ: bütün hisselerde aynı tablo; devir hızının SON 20 günde sıçraması (20 gün / 250 gün oranı) üçte birleri (uçuştan önce hacim canlanıyor mu).
