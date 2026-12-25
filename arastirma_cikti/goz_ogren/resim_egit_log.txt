@@ -1,0 +1,14 @@
+öğrenme 47242 ayar 9968 sınama ABD 77924 AVR 32869
+tohum 0 tur 0 ayar ilişkisi 0.0368 süre 273s
+tohum 0 tur 1 ayar ilişkisi 0.0642 süre 254s
+tohum 0 tur 2 ayar ilişkisi 0.0612 süre 260s
+tohum 0 tur 3 ayar ilişkisi 0.0534 süre 271s
+tohum 1 tur 0 ayar ilişkisi 0.0672 süre 255s
+tohum 1 tur 1 ayar ilişkisi 0.0655 süre 259s
+tohum 1 tur 2 ayar ilişkisi 0.0554 süre 230s
+tohum 1 tur 3 ayar ilişkisi 0.0453 süre 212s
+tohum 2 tur 0 ayar ilişkisi 0.0727 süre 224s
+tohum 2 tur 1 ayar ilişkisi 0.0360 süre 215s
+tohum 2 tur 2 ayar ilişkisi 0.0493 süre 200s
+tohum 2 tur 3 ayar ilişkisi 0.0495 süre 200s
+BİTTİ

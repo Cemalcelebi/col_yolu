@@ -223,3 +223,18 @@ Aynı kutu tanımı, 9 ekran ölçeği; olay = uzun kutunun (13 mum) ilk görül
 | haftalık 52, yalnız bu ölçekte kutu | 182 | 6,6 | 29,7 |
 SEÇİLEN ADAY YOK (şart: n >= 200, uçan >= %6,5, sert düşen <= %15). Ön kayıt gereği sınama dönemi (ABD 2022+, Avrupa) AÇILMADI. En yakın: günlük 60 (uçan %6,4 ama sert düşen %16,7).
 OKUMA (ana modelin): oynaklık etkisi çıkarılınca kutu hiçbir ölçekte uçma payını belirgin artırmıyor; kısa ekranlarda (az mumlu ölçek) iki uç birlikte büyüyor. Not: bu ölçümde olay kutunun İLK görüldüğü an; gözün puanladığı olgun, bütün kutu değil.
+
+## EK 17: KOD EKRANI RESİM OLARAK OKUDU (ön kayıt RESIM_OKUMA_ON_KAYIT_2026-12-25.md; kod resim_veri.py, resim_egit.py, resim_sonuc.py)
+Cemal'in onayladığı Midas 1Y haftalık görünüşü (52 mum + hacim) piksele indirildi; küçük evrişimli ağ, 3 tohum; öğrenme ABD <= 2020-09 (47.242 resim), ayar 2021, SINAMA ABD 2022-01 .. 2026-06 (77.834 resim, 59 hafta) ve AVRUPA (32.828 resim; model hiç görmedi). Etiket: sonraki 15 haftanın aynı hafta / aynı oynaklık üçte biri içindeki sırası.
+| sınama | model | en yüksek eksi en düşük onda bir, ortalama getiri [%90] | üst onda bir: uçan / sert düşen (taban %5 / %15) | alt onda bir: uçan / sert düşen |
+|---|---|---|---|---|
+| ABD | RESİM | +0,3 puan [-1,8; +2,6] | %5,5 / %13,5 | %5,9 / %19,8 |
+| ABD | 4 sayı (taban) | -1,4 [-4,5; +1,8] | %5,2 / %14,3 | %5,2 / %20,0 |
+| ABD | resmin eklediği | +0,6 [-0,6; +1,9] | %4,8 / %14,1 | %5,5 / %17,6 |
+| AVRUPA | RESİM | +2,2 [+0,6; +3,9] | %6,1 / %12,9 | %6,0 / %17,6 |
+| AVRUPA | 4 sayı (taban) | +1,6 [-0,2; +3,5] | %5,9 / %13,6 | %6,6 / %20,3 |
+| AVRUPA | resmin eklediği | +0,4 [-0,9; +1,8] | %5,4 / %13,5 | %5,7 / %14,5 |
+BİRİNCİL: ABD TUTMADI, AVRUPA TUTTU -> ön kayıtlı etiket EMARE (tek pazar). Yıl yıl (resim, üst - alt): ABD +6,8 / +0,2 / -0,5 / -5,8 / +2,6; Avrupa -2,3 / +0,5 / +2,5 / +9,3 / -0,8: istikrarsız.
+Resmin puanı dört sayılık tabanla 0,6 ilişkili; resmin tabana EKLEDİĞİ iki pazarda da sıfırdan ayrılmıyor.
+DEĞİŞMEYEN: uçan payı iki uçta aynı (%5 - 6); sert düşen payı modelin beğenmediği onda birde %18 - 20, beğendiğinde %13 (iki pazar, resim ve taban).
+OKUMA (ana modelin): resim de aynı şeyi gördü: düşecek olanı bir ölçüde ayırıyor, uçacak olanı ayırmıyor; gördüğünün çoğu dört basit sayıda (momentum, konum, oynaklık) zaten var. Sınır: küçük ağ, GPU yok, 47 bin resim; tek görünüm (1Y haftalık); Cemal'in 'perspektif' tezi (yakın + uzak görüntü birlikte) henüz sınanmadı.
