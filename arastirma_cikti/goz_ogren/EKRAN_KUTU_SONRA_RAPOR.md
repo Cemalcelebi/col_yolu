@@ -238,3 +238,7 @@ BİRİNCİL: ABD TUTMADI, AVRUPA TUTTU -> ön kayıtlı etiket EMARE (tek pazar)
 Resmin puanı dört sayılık tabanla 0,6 ilişkili; resmin tabana EKLEDİĞİ iki pazarda da sıfırdan ayrılmıyor.
 DEĞİŞMEYEN: uçan payı iki uçta aynı (%5 - 6); sert düşen payı modelin beğenmediği onda birde %18 - 20, beğendiğinde %13 (iki pazar, resim ve taban).
 OKUMA (ana modelin): resim de aynı şeyi gördü: düşecek olanı bir ölçüde ayırıyor, uçacak olanı ayırmıyor; gördüğünün çoğu dört basit sayıda (momentum, konum, oynaklık) zaten var. Sınır: küçük ağ, GPU yok, 47 bin resim; tek görünüm (1Y haftalık); Cemal'in 'perspektif' tezi (yakın + uzak görüntü birlikte) henüz sınanmadı.
+
+## EK 18: İKİ PLATFORMDA DA GÖRÜNEN KUTU, küçük deneme (ön kayıt IKI_PLATFORM_ON_KAYIT_2026-12-25.md; BİLGİ; ABD 2017 .. 2026-06; 15 hafta; taban uçan %5, sert düşen %15)
+Midas 1Y ekranında uzun kutunun ilk görüldüğü 1.385 hafta. Aynı gün günlük mumlu 120'lik ekranda da en az 20 günlük kutu: 195 olay: uçan %6,7, sert düşen %25,6, ortanca -%0,2. Yalnız Midas'ta: 1.190 olay: %5,0, %21,2, +%0,7. 250'lik günlük ekranla: %5,0 / %22,7 karşı %5,7 / %20,3. Dönem dönem (120'lik): <= 2021 %6,6 / %26,4 karşı %4,3 / %20,0; 2022+ %6,4 / %23,4 karşı %5,5 / %21,4.
+OKUMA: iki görünümde de görünen kutuda uçan payı biraz yüksek (195 olayda 13 hisse; şans payı içinde), sert düşen payı da yüksek: belirgin fark yok. SINIR: kural kutusu (Cemal'in gözü değil); TradingView ekranının mum sayısı ve süresi varsayım (Cemal'in gerçek ekran görüntüsüyle ayarlanmalı).
