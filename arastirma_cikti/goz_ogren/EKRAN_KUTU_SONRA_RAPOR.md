@@ -205,3 +205,21 @@ TEMELİ KÖTÜ (+%50 üstü / -%20 altı): H1 %14,8 / %12,7 / %16,2 ve %26 / %25
 BÜTÜN HİSSELER: H2 %6,7 / %4,2 / %8,2 ve %15 / %13 / %19. UZUN KUTUDA (n 1.785 hisse-ay): H2 %11,0 / %8,6 / %13,0 ve %27 / %26 / %32.
 BİRİNCİL (H2, temeli kötü, artan eksi azalan, +%50 üstü payı): +0,6 puan [%90: -0,6; +1,8]: TUTMADI. -%20 altı payı +4,3 puan [+2,5; +6,1]: hacmi artan hisse daha sık sert düşüyor.
 ŞEKİL (üç pencerede ve üç nüfusta aynı): hacmi DEĞİŞMEYEN hisse en sakin (en az uçan, en az düşen); hacmi artan da azalan da iki ucu birlikte büyütüyor. Hacim değişiminin YÖNÜ uçanı ayırmıyor; değişimin kendisi oynaklık işareti.
+
+## EK 16: ÖLÇEK TARAMASI (ön kayıt EKRAN_KUTU_OLCEK_ON_KAYIT_2026-12-25.md; kod /tmp/ol/olcek.py -> arastirma_cikti/goz_ogren/ekran_kutu_olcek.py)
+Aynı kutu tanımı, 9 ekran ölçeği; olay = uzun kutunun (13 mum) ilk görüldüğü mum; sonraki 15 mum; taban (aynı gün, aynı oynaklık üçte biri) uçan %5, sert düşen %15. KEŞİF, ABD, olay <= 2021-12:
+| ölçek | n | uçan % | sert düşen % |
+|---|---|---|---|
+| günlük, ekranda 60 | 5.255 | 6,4 | 16,7 |
+| günlük 120 | 19.243 | 5,9 | 15,4 |
+| günlük 250 | 40.049 | 5,3 | 15,0 |
+| haftalık 26 | 111 | 6,3 | 29,7 |
+| haftalık 52 | 619 | 4,8 | 22,0 |
+| haftalık 104 | 1.810 | 4,8 | 18,4 |
+| haftalık 156 | 2.079 | 4,7 | 15,7 |
+| aylık 24 | 38 | 7,9 | 36,8 |
+| aylık 36 | 67 | 10,4 | 26,9 |
+| haftalık 52 + iki uzun ölçekte de kutu | 359 | 3,6 | 17,5 |
+| haftalık 52, yalnız bu ölçekte kutu | 182 | 6,6 | 29,7 |
+SEÇİLEN ADAY YOK (şart: n >= 200, uçan >= %6,5, sert düşen <= %15). Ön kayıt gereği sınama dönemi (ABD 2022+, Avrupa) AÇILMADI. En yakın: günlük 60 (uçan %6,4 ama sert düşen %16,7).
+OKUMA (ana modelin): oynaklık etkisi çıkarılınca kutu hiçbir ölçekte uçma payını belirgin artırmıyor; kısa ekranlarda (az mumlu ölçek) iki uç birlikte büyüyor. Not: bu ölçümde olay kutunun İLK görüldüğü an; gözün puanladığı olgun, bütün kutu değil.
