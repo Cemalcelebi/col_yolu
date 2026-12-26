@@ -1,0 +1,32 @@
+COL GUNLUK RAPOR — 2026-12-26 00:33 (TR)
+Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
+Onbellek: sarildi (587 hisse)
+Veri: 587 hisse | son bar 2026-12-25
+Ozet: aday 16 | pozisyon 5 | kapanan 24 | sure 37 sn
+============================================================
+
+== 2026-12-25  CDS 0.84 -> 1.5x
+aday 16 | poz 5 | kapanan 24
+
+AL  (hisse  pozisyon%  borc  doji  fitil  dar)
+  IMASM  %nan  0.84 OZ-  1  0.25  0.201  serbest
+
+TUT  (hisse  kar%  durum  tabana%)
+  ANGEN   +21%  TRAIL sat:-30%  taban -45%  stop=maliyet
+  ALCAR    +1%  112g  taban -24%
+  IMASM    +0%  120g  taban -25%
+  EFOR     -2%  116g  taban -36%
+  HKTM     -4%  97g  taban -27%
+
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 16]
+  ASELS    +0%   %8.2   0.125  0.188     ?  
+  BIMAS    -1%   %5.0   0.105  0.154    +3  
+  SELEC    -2%   %12.0   0.15  0.109    +2  
+  ALTNY    -3%   %8.2   0.139  0.133     ?  
+  EYGYO    -5%   %12.0   0.15  0.076    +7  (serbest)
+  ATATP    -6%   %12.0   0.0  0.135    -6  
+
+KAPANAN 24: kazanan %4  ort -16.2% | acilis->acilis ort -16.7% (n=24) | endeks ort +2.7%
+
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-22.5
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XFINK %-13, XVARLIK %-16

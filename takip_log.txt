@@ -129,3 +129,5 @@
 2026-12-23 21:32 INFO AL ANGEN @7.72 poz%9.0 carpan={'cds': 1.5, 'borc': 1.0, 'doji': 1.0, 'fitil': 1.0, 'dar': 1.0, 'kural': 1.0, 'likit': 1.0}
 2026-12-23 21:32 INFO gun 2026-12-22 aday 15 poz 4 kapanan 24 cds_pct 0.84
 2026-12-24 21:29 INFO gun 2026-12-23 aday 15 poz 4 kapanan 24 cds_pct 0.84
+2026-12-25 21:33 INFO AL IMASM @1.55 poz%12.0 carpan={'cds': 1.5, 'borc': 1.0, 'doji': 1.5, 'fitil': 1.0, 'dar': 1.3, 'kural': 1.0, 'likit': 1.0}
+2026-12-25 21:33 INFO gun 2026-12-25 aday 16 poz 5 kapanan 24 cds_pct 0.84
