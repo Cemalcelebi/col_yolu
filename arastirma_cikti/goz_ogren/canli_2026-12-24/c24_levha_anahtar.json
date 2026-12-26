@@ -1,0 +1,132 @@
+{
+ "1": {
+  "sembol": "RSI",
+  "kol": "col_donus_yok",
+  "levha": "lv1.png"
+ },
+ "2": {
+  "sembol": "OLMA",
+  "kol": "col_donus_yok",
+  "levha": "lv1.png"
+ },
+ "3": {
+  "sembol": "ROL",
+  "kol": "col_donus",
+  "levha": "lv1.png"
+ },
+ "4": {
+  "sembol": "SBH",
+  "kol": "rastgele",
+  "levha": "lv1.png"
+ },
+ "5": {
+  "sembol": "ORIC",
+  "kol": "col_donus_yok",
+  "levha": "lv1.png"
+ },
+ "6": {
+  "sembol": "ACMR",
+  "kol": "col_donus_yok",
+  "levha": "lv1.png"
+ },
+ "7": {
+  "sembol": "SEDG",
+  "kol": "col_donus_yok",
+  "levha": "lv2.png"
+ },
+ "8": {
+  "sembol": "GPK",
+  "kol": "col_donus",
+  "levha": "lv2.png"
+ },
+ "9": {
+  "sembol": "TMDX",
+  "kol": "col_donus",
+  "levha": "lv2.png"
+ },
+ "10": {
+  "sembol": "ASM",
+  "kol": "col_donus_yok",
+  "levha": "lv2.png"
+ },
+ "11": {
+  "sembol": "EYE",
+  "kol": "col_donus",
+  "levha": "lv2.png"
+ },
+ "12": {
+  "sembol": "MTDR",
+  "kol": "rastgele",
+  "levha": "lv2.png"
+ },
+ "13": {
+  "sembol": "BSX",
+  "kol": "col_donus",
+  "levha": "lv3.png"
+ },
+ "14": {
+  "sembol": "OPFI",
+  "kol": "col_donus_yok",
+  "levha": "lv3.png"
+ },
+ "15": {
+  "sembol": "LINC",
+  "kol": "col_donus",
+  "levha": "lv3.png"
+ },
+ "16": {
+  "sembol": "COLL",
+  "kol": "col_donus",
+  "levha": "lv3.png"
+ },
+ "17": {
+  "sembol": "ALHC",
+  "kol": "col_donus_yok",
+  "levha": "lv3.png"
+ },
+ "18": {
+  "sembol": "CELH",
+  "kol": "col_donus",
+  "levha": "lv3.png"
+ },
+ "19": {
+  "sembol": "RUN",
+  "kol": "col_donus",
+  "levha": "lv4.png"
+ },
+ "20": {
+  "sembol": "REXR",
+  "kol": "rastgele",
+  "levha": "lv4.png"
+ },
+ "21": {
+  "sembol": "UNM",
+  "kol": "rastgele",
+  "levha": "lv4.png"
+ },
+ "22": {
+  "sembol": "CCCC",
+  "kol": "rastgele",
+  "levha": "lv4.png"
+ },
+ "23": {
+  "sembol": "QXO",
+  "kol": "col_donus_yok",
+  "levha": "lv4.png"
+ },
+ "24": {
+  "sembol": "SATL",
+  "kol": "col_donus_yok",
+  "levha": "lv4.png"
+ },
+ "25": {
+  "sembol": "GRND",
+  "kol": "rastgele",
+  "levha": "lv5.png"
+ },
+ "26": {
+  "sembol": "AAON",
+  "kol": "col_donus",
+  "levha": "lv5.png"
+ }
+}
