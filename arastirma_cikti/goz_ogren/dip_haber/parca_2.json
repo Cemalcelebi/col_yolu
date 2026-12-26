@@ -1,0 +1,234 @@
+[
+ {
+  "no": 11,
+  "s": "SVC",
+  "sirket": "Service Properties Trust",
+  "haberler": [
+   {
+    "tarih": "2025-05-07",
+    "url": "https://ng.investing.com/news/transcripts/earnings-call-transcript-service-properties-trust-reports-q1-2025-loss-stock-dips-93CH-1905578",
+    "ozet": "2025 1. çeyrek: hisse başı -0,70 $ (beklenti -0,43 $), gelir 435,2 M$ (beklenti 427,4 M$).",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2025-05-07",
+    "url": "https://ng.investing.com/news/transcripts/earnings-call-transcript-service-properties-trust-reports-q1-2025-loss-stock-dips-93CH-1905578",
+    "ozet": "Aynı çağrıda: 2025'te yaklaşık 1,1 milyar $ otel satışı planı sürüyor (114 Sonesta oteli dört alıcıya), gelir borç ödemesinde kullanılacak.",
+    "sinif": "C"
+   }
+  ],
+  "siniflar": [
+   "C",
+   "G"
+  ],
+  "ana": "C",
+  "not": "Ana sınıf seçimi takdire bağlı (beklenti altı zarar ile satış ilerlemesi aynı gün). 2025-04-09 temettü duyurusu pencere dışında."
+ },
+ {
+  "no": 12,
+  "s": "BGS",
+  "sirket": "B&G Foods, Inc.",
+  "haberler": [
+   {
+    "tarih": "2023-10-04",
+    "url": "https://www.fool.com/investing/2023/10/04/why-bg-foods-stock-plunged-today/",
+    "ozet": "Piper Sandler notu Underweight'e indirdi, hedef fiyatı 14 $'dan 8 $'a çekti (zayıf perakende satış, yüksek faiz gideri).",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G"
+  ],
+  "ana": "G",
+  "not": "3. çeyrek sonuçları, beklenti revizyonu ve Green Giant satışı 2023-11-08'de; pencere bitişinden (11-03) sonra olduğu için sayılmadı."
+ },
+ {
+  "no": 13,
+  "s": "LWLG",
+  "sirket": "Lightwave Logic, Inc.",
+  "haberler": [
+   {
+    "tarih": "2023-05-25",
+    "url": "https://prnewswire.com/news-releases/lightwave-logic-begins-commercialization-of-its-electro-optic-polymer-materials-301834385.html",
+    "ozet": "Perkinamine malzemeleri için ilk ticari malzeme tedarik ve lisans anlaşması duyuruldu.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "2023-05-04 kriyojenik modülatör duyurusu pencereden bir gün önce; sayılmadı."
+ },
+ {
+  "no": 14,
+  "s": "OLLI",
+  "sirket": "Ollie's Bargain Outlet Holdings, Inc.",
+  "haberler": [
+   {
+    "tarih": "2022-03-23",
+    "url": "https://www.benzinga.com/news/earnings/22/03/26267311/ollies-bargain-outlet-down-after-q4-results-miss-revenue-estimate-weak-margins-provides-fy22-guidan",
+    "ozet": "4. çeyrek satışı 501,1 M$ (beklenti 513,1 M$), düzeltilmiş HBK 0,69 $ (beklenti 0,66 $); 2022 HBK rehberi 2,15-2,22 $ (konsensüs 2,33 $) altında.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2022-03-23",
+    "url": "https://investors.ollies.us/news-releases/news-release-details/ollies-bargain-outlet-holdings-inc-reports-fourth-quarter-and-1",
+    "ozet": "Şirket 4. çeyrekte 20 M$'lık geri alım yaptığını açıkladı (434.474 pay).",
+    "sinif": "E"
+   },
+   {
+    "tarih": "2022-04-04",
+    "url": "https://www.fool.com/investing/2022/04/04/why-ollies-bargain-outlet-stock-jumped-higher-toda",
+    "ozet": "Wells Fargo analisti Edward Kelly hedef fiyatı 65 $'a yükseltti.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "G",
+   "E",
+   "A"
+  ],
+  "ana": "G",
+  "not": "A etiketi analist hedef yükseltmesi için kullanıldı."
+ },
+ {
+  "no": 15,
+  "s": "PCOR",
+  "sirket": "Procore Technologies, Inc.",
+  "haberler": [],
+  "siniflar": [
+   "H"
+  ],
+  "ana": "H",
+  "not": "Pencerede yalnız rutin yönetici Form 4 'sell to cover' satışları görüldü (ör. 2022-05-25 dosyalanan, https://portfoliosavvy.com/report/000120919122031876-courtemanche-craig-f-jr-2022-05-23); haber sayılmadı. 2022-05-04 bilançosu ve 05-07 analist derlemesi pencereden önce. Sektör haberi ayrıca aranmadı."
+ },
+ {
+  "no": 16,
+  "s": "TTD",
+  "sirket": "The Trade Desk, Inc.",
+  "haberler": [
+   {
+    "tarih": "2025-04-09",
+    "url": "https://ng.investing.com/news/analyst-ratings/keybanc-cuts-the-trade-desk-stock-price-target-to-67-93CH-1858636",
+    "ozet": "KeyBanc hedef fiyatı 74 $'dan 67 $'a indirdi (makro, Amazon rekabeti).",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2025-04-14",
+    "url": "https://www.boerse-express.com/news/articles/trade-desk-aktie-juristischer-aerger-768686",
+    "ozet": "Hukuk büroları Kokai platformuna ilişkin toplu menkul kıymet davasını duyurdu.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2025-04-17",
+    "url": "https://ng.investing.com/news/analyst-ratings/truist-cuts-the-trade-desk-stock-target-to-95-maintains-buy-93CH-1871282",
+    "ozet": "Truist hedef fiyatı 130 $'dan 95 $'a indirdi, Al notunu korudu.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2025-04-17",
+    "url": "https://finviz.com/news/28576/the-trade-desk-and-pubmatic-shares-are-soaring-what-you-need-to-know",
+    "ozet": "Federal yargıç Google'ın reklam teknolojisinde tekel olduğuna hükmetti; bağımsız reklam teknolojisi şirketleri için olumlu sektör haberi.",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "G",
+   "F"
+  ],
+  "ana": "G",
+  "not": "Morgan Stanley hedef indirimi (132 -> 60 $) de görüldü ama yayım tarihi doğrulanamadı (sayfada yalnız son güncelleme 2025-04-17): https://www.tipranks.com/news/the-fly/trade-desk-price-target-lowered-to-60-from-132-at-morgan-stanley"
+ },
+ {
+  "no": 17,
+  "s": "REPL",
+  "sirket": "Replimune Group, Inc.",
+  "haberler": [
+   {
+    "tarih": "2023-12-05",
+    "url": "https://ir.replimune.com/news-releases/news-release-details/replimune-shares-initial-primary-analysis-results-cerpass",
+    "ozet": "CERPASS çalışması iki birincil sonlanım noktasını da karşılamadı.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2023-12-05",
+    "url": "https://www.benzinga.com/general/biotech/23/12/36088337/whats-going-on-with-cancer-focused-replimune-stock-today",
+    "ozet": "Aynı gün IGNYTE erken melanom verisi ve 2024 2. yarıda BLA başvurusu planı paylaşıldı.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2023-12-06",
+    "url": "https://news.streetbeat.com/article/36108694",
+    "ozet": "Barclays hedef fiyatı 50 $'dan 13 $'a indirdi, Overweight notunu korudu.",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G",
+   "B"
+  ],
+  "ana": "G",
+  "not": ""
+ },
+ {
+  "no": 18,
+  "s": "ESTC",
+  "sirket": "Elastic N.V.",
+  "haberler": [
+   {
+    "tarih": "2023-01-10",
+    "url": "https://www.tipranks.com/news/the-fly/elastic-price-target-lowered-to-62-from-77-at-barclays",
+    "ozet": "Barclays hedef fiyatı 77 $'dan 62 $'a indirdi, Overweight notunu korudu (makro baskı).",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G"
+  ],
+  "ana": "G",
+  "not": "Tarih sayfanın 'son güncelleme' üstverisinden (2023-01-10); ayrı yayım tarihi yok. 2022-11-30 işten çıkarma duyurusu pencere öncesi."
+ },
+ {
+  "no": 19,
+  "s": "SDGR",
+  "sirket": "Schrödinger, Inc.",
+  "haberler": [
+   {
+    "tarih": "2024-07-08",
+    "url": "https://investor.lilly.com/node/51041",
+    "ozet": "Lilly, Schrödinger'in kurucu ortağı olduğu ve pay sahibi olduğu Morphic'i satın alacağını duyurdu (57 $/pay).",
+    "sinif": "C"
+   }
+  ],
+  "siniflar": [
+   "C"
+  ],
+  "ana": "C",
+  "not": "Schrödinger'in 834.968 Morphic payı bilgisi pencere sonrası 2024-06-30 çeyrek bülteninden teyit edildi: https://www.sec.gov/Archives/edgar/data/1490978/000149097824000071/sdgr-20240630xexx991.htm . Rutin işe alım hibesi duyuruları (06-14, 07-16) sayılmadı."
+ },
+ {
+  "no": 20,
+  "s": "VSAT",
+  "sirket": "Viasat, Inc.",
+  "haberler": [
+   {
+    "tarih": "2024-12-10",
+    "url": "https://investors.viasat.com/node/26276",
+    "ozet": "GSA üzerinden 568 M$ tavanlı beş yıllık ABD savunma sözleşmesi.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2024-12-11",
+    "url": "https://investors.viasat.com/node/26281",
+    "ozet": "BAE'de ilk doğrudan cihaza (D2D) uydu bağlantısı gösterimi.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "2024-11-06 çeyrek sonuçları pencereden önce."
+ }
+]

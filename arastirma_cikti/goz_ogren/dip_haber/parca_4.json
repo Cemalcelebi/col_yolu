@@ -1,0 +1,225 @@
+[
+ {
+  "no": 31,
+  "s": "MPT",
+  "sirket": "Medical Properties Trust",
+  "haberler": [
+   {
+    "tarih": "2024-01-17",
+    "url": "https://www.fool.com/investing/2024/01/17/why-medical-properties-trust-stock-sank-by-more-th",
+    "ozet": "Truist, kiracı Steward'ın ödenmeyen kirası sürerken hedef fiyatı 6 dolardan 4 dolara indirdi.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2024-01-30",
+    "url": "https://www.fool.com/investing/2024/01/30/why-medical-properties-trust-stock-tumbled-on-tues/",
+    "ozet": "Deutsche Bank 'sat' notu ve 2 dolar hedefle izlemeye başladı; yazı KeyBanc'ın da not indirdiğini belirtiyor.",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G"
+  ],
+  "ana": "G",
+  "not": "Steward kira sorununun şirket açıklaması (2024-01-04) pencereden önce. 2023 4Ç sonuç açıklaması (URL tarihi 2024-02-20) pencereden sonra."
+ },
+ {
+  "no": 32,
+  "s": "LASR",
+  "sirket": "nLIGHT",
+  "haberler": [
+   {
+    "tarih": "2025-04-03",
+    "url": "https://www.axios.com/2025/04/03/stock-market-tariffs-trump-trade-war",
+    "ozet": "ABD gümrük tarifesi duyurusu sonrası borsa beş yılın en kötü gününü yaşadı (piyasa haberi).",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2025-04-14",
+    "url": "https://www.businesswire.com/news/home/20250414837361/en/nLIGHT-to-Announce-First-Quarter-2025-Financial-Results-on-May-8th",
+    "ozet": "Şirket 1. çeyrek sonuçlarını 8 Mayıs'ta açıklayacağını duyurdu (rutin takvim duyurusu).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "Aramalarda pencere içinde şirkete özgü önemli haber bulunmadı; yalnız takvim duyurusu."
+ },
+ {
+  "no": 33,
+  "s": "PUMP",
+  "sirket": "ProPetro Holding",
+  "haberler": [
+   {
+    "tarih": "2022-09-29",
+    "url": "https://www.businesswire.com/news/home/20220929005892/en",
+    "ozet": "Şirket 3. çeyrek sonuç açıklaması ve konferans tarihini duyurdu (rutin; tarih URL'den).",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2022-10-06",
+    "url": "https://ca.finance.yahoo.com/news/oil-climbs-opecs-big-supply-140002180.html",
+    "ozet": "OPEC+ günlük 2 milyon varil kesinti kararı aldı; enerji ve petrol hizmet hisseleri yükseldi (sektör haberi).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "Silvertip satın alması ve 3Ç sonuçları (2022-11-01) pencereden sonra."
+ },
+ {
+  "no": 34,
+  "s": "EYPT",
+  "sirket": "EyePoint Pharmaceuticals",
+  "haberler": [
+   {
+    "tarih": "2025-03-31",
+    "url": "https://www.fool.com/investing/2025/03/31/why-biotech-stocks-plunged-today",
+    "ozet": "FDA'nın aşı ve biyolojikler sorumlusu Peter Marks'ın ayrılmasıyla biyoteknoloji hisseleri sert düştü (sektör haberi).",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2025-04-16",
+    "url": "https://investors.eyepoint.bio/node/19101",
+    "ozet": "Dört yeni çalışana işe giriş opsiyonu verildiği duyuruldu (rutin).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "1Ç sonuçları (2025-05-07) pencereden sonra. Şirkete özgü önemli haber bulunmadı."
+ },
+ {
+  "no": 35,
+  "s": "COGT",
+  "sirket": "Cogent Biosciences",
+  "haberler": [
+   {
+    "tarih": "2025-04-25",
+    "url": "https://www.biopharmawatch.com/news/COGT/cogent-biosciences-presents-four-posters-at-the-american-association-for-cancer-research-a-cogt-20250425",
+    "ozet": "AACR toplantısında dört klinik öncesi programdan poster sunumu yapıldı (tarih URL'den).",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2025-05-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/1622229/000095017025063987/cogt-ex99_1.htm",
+    "ozet": "1Ç 2025: net zarar 72,0 milyon dolar, nakit 245,7 milyon dolar (2026 sonuna yeter); SUMMIT sonucu Temmuz 2025'te bekleniyor.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B",
+   "F"
+  ],
+  "ana": "B",
+  "not": "Haberler rutin nitelikte; büyük klinik sonuç pencere içinde yok."
+ },
+ {
+  "no": 36,
+  "s": "LNC",
+  "sirket": "Lincoln National",
+  "haberler": [
+   {
+    "tarih": "2023-05-09",
+    "url": "https://www.businesswire.com/news/home/20230509006220/en",
+    "ozet": "1Ç 2023: 909 milyon dolar net zarar; düzeltilmiş faaliyet kârı hisse başına 1,52 dolar (tarih URL'den).",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2023-05-09",
+    "url": "https://www.investing.com/news/lincoln-national-earnings-missed-by-011-revenue-fell-short-of-estimates-3077667",
+    "ozet": "Hisse başı kâr (1,52 dolar) 1,63 dolarlık beklentinin, gelir de beklentinin altında kaldı.",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G"
+  ],
+  "ana": "G",
+  "not": "Fortitude Re reasürans anlaşması (2023-05-02) pencereden önce. Sonuç sonrası Mayıs 2023 analist notlarının tarihi doğrulanamadı, alınmadı."
+ },
+ {
+  "no": 37,
+  "s": "RGNX",
+  "sirket": "REGENXBIO",
+  "haberler": [
+   {
+    "tarih": "2024-08-01",
+    "url": "https://ir.regenxbio.com/news-releases/news-release-details/regenxbio-reports-second-quarter-2024-financial-results-and",
+    "ozet": "2Ç 2024 ile birlikte RGX-202 için yeni olumlu Faz II verisi ve hızlandırılmış onay yolu, RGX-121 için aşamalı BLA başvurusu planı açıklandı; nakit 327,3 milyon dolar.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "Temmuz 2024 içinde başka tarihli şirket haberi bulunamadı."
+ },
+ {
+  "no": 38,
+  "s": "DLO",
+  "sirket": "DLocal",
+  "haberler": [
+   {
+    "tarih": "2024-08-14",
+    "url": "https://investing.com/news/stock-market-news/dlocal-shares-down-5-after-posting-mixed-q2-results-93CH-3572245",
+    "ozet": "2Ç 2024: gelir 171 milyon dolarla beklentinin (203 milyon) altında, hisse kârı beklenti üstünde; 2024 görünümü revize edildi.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2024-08-21",
+    "url": "https://ng.investing.com/news/company-news/citi-trims-dlocal-stock-price-target-on-profitability-concerns-93CH-1503041",
+    "ozet": "Citi hedefi 10,50'den 10 dolara, Susquehanna 21'den 14 dolara indirdi; BofA hedefini 8 dolara yükseltti.",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G"
+  ],
+  "ana": "G",
+  "not": ""
+ },
+ {
+  "no": 39,
+  "s": "QMCO",
+  "sirket": "Quantum Corporation",
+  "haberler": [
+   {
+    "tarih": "2023-04-03",
+    "url": "https://investors.quantum.com/news-events/press-releases/detail/164/quantum-introduces-myriad-software-defined-all-flash/",
+    "ozet": "Yeni yazılım tanımlı all-flash depolama platformu Myriad tanıtıldı.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "Pencere içinde finansman ya da sonuç haberi aramalarda bulunamadı."
+ },
+ {
+  "no": 40,
+  "s": "AVTX",
+  "sirket": "Avalo Therapeutics",
+  "haberler": [
+   {
+    "tarih": "2022-05-18",
+    "url": "https://ir.avalotx.com/press-releases/detail/152",
+    "ozet": "AVTX-002 için eozinofilik olmayan astımda Faz 2 PEAK çalışmasında ilk hasta doz aldı; ana sonuç 2022 4Ç'de bekleniyor.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "1Ç sonuçları (2022-05-05) pencereden bir gün önce; ters bölünme duyurusu (2022-07-06) pencereden sonra."
+ }
+]

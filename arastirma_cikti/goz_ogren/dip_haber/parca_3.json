@@ -1,0 +1,259 @@
+[
+ {
+  "no": 21,
+  "s": "GTLB",
+  "sirket": "GitLab Inc.",
+  "haberler": [
+   {
+    "tarih": "2023-05-02",
+    "url": "https://about.gitlab.com/press/releases/2023-05-02-gitlab-and-google-cloud-partner-to-expand-ai-assisted-capabilities/",
+    "ozet": "GitLab, yapay zeka destekli özellikler için Google Cloud ile iş ortaklığını genişlettiğini duyurdu.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2023-05-22",
+    "url": "https://www.nasdaq.com/press-release/gitlab-announces-ai-powered-devsecops-platform-with-gitlab-16-2023-05-22",
+    "ozet": "GitLab 16 ile yapay zeka destekli DevSecOps platformunu duyurdu.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "1Ç FY24 bilançosu 2023-06-05 (pencere sonu 2023-06-02'den sonra), sayılmadı."
+ },
+ {
+  "no": 22,
+  "s": "NVDA",
+  "sirket": "NVIDIA Corporation",
+  "haberler": [
+   {
+    "tarih": "2022-10-07",
+    "url": "https://democrats-science.house.gov/download/20221007_bis-press-release_advanced-computing-and-semiconductor-manufacturing-controls_final&download=1",
+    "ozet": "ABD Ticaret Bakanlığı (BIS) Çin'e gelişmiş işlemci ve çip üretim ekipmanı ihracatına yeni kontroller getirdi (sektör geneli, NVIDIA ürünlerini kapsıyor).",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2022-10-21",
+    "url": "https://www.fool.com/investing/2022/10/21/why-nvidia-stock-rallied-this-week",
+    "ozet": "Oracle'ın bulut altyapısına on binlerce NVIDIA GPU ekleyeceği anlaşma ve çip değerlemelerine ilişkin BofA analist yorumu haberi.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2022-11-08",
+    "url": "https://www.euronews.com/next/2022/11/08/usa-china-chips-nvidia",
+    "ozet": "NVIDIA, ABD ihracat kurallarına uyan yeni A800 çipini Çin'e sunduğunu açıkladı.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "G",
+   "B"
+  ],
+  "ana": "G",
+  "not": "Sektör haberi (F) de var: 7 Ekim kontrolleri sektör genelidir."
+ },
+ {
+  "no": 23,
+  "s": "ARRY",
+  "sirket": "Array Technologies, Inc.",
+  "haberler": [
+   {
+    "tarih": "2022-02-09",
+    "url": "https://www.pv-tech.org/auxin-solar-calls-for-us-investigation-into-tariff-circumvention-by-southeast-asia-based-companies",
+    "ozet": "Auxin Solar, Güneydoğu Asya kaynaklı güneş paneli ithalatında tarife dolanması soruşturması istedi (güneş sektörü haberi).",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2022-03-02",
+    "url": "https://www.sec.gov/Archives/edgar/data/1820721/000119312522062352/d248132dnt10k.htm",
+    "ozet": "Array, gelir muhasebesi (sınıflama ve zamanlama) incelemesi nedeniyle 2021 10-K'sını zamanında veremeyeceğini NT 10-K ile bildirdi; yeniden düzenleme olasılığı belirtildi.",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "F",
+   "G"
+  ],
+  "ana": "G",
+  "not": "4Ç 2021 sonuçları 2022-04-05'te açıklandı (pencere dışı)."
+ },
+ {
+  "no": 24,
+  "s": "LCID",
+  "sirket": "Lucid Group, Inc.",
+  "haberler": [
+   {
+    "tarih": "2024-02-15",
+    "url": "https://techcrunch.com/2024/02/15/lucid-motors-price-cuts-air-pure/",
+    "ozet": "Lucid, satışları artırmak için Air modellerinde fiyat indirimi yaptı.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2024-02-21",
+    "url": "https://ir.lucidmotors.com/news-releases/news-release-details/lucid-announces-fourth-quarter-and-full-year-2023-financial",
+    "ozet": "4Ç 2023 sonuçları: gelir 157,2 milyon $, net zarar yaklaşık 654 milyon $, 2024 üretim hedefi yaklaşık 9.000 araç.",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G"
+  ],
+  "ana": "G",
+  "not": "Ocak 11 teslimat açıklaması pencereden önce, sayılmadı. Fiyat indiriminin G sayılması sınıflandırma tercihidir."
+ },
+ {
+  "no": 25,
+  "s": "APLD",
+  "sirket": "Applied Digital Corporation",
+  "haberler": [
+   {
+    "tarih": "2024-04-12",
+    "url": "https://www.benzinga.com/news/earnings/24/04/38218593/why-are-applied-digital-shares-falling-today",
+    "ozet": "Benzinga: 3Ç FY24 geliri beklentinin altında, zarar beklentiden büyük; neden olarak veri merkezindeki elektrik kesintileri. Yayım günü sayfada yazmıyor; 'Cuma' ifadesinden 12 Nisan çıkarıldı (tarih doğrulanamadı).",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2024-04-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487924000088/apld-20240427.htm",
+    "ozet": "8-K: Ellendale veri merkezinde kapasite yeni trafolarla geri getiriliyor (yaklaşık 80 MW çalışıyor); gelir etkisinin trafolar değişene kadar önemli kalacağı belirtildi.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2024-05-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487924000125/apld-20240513.htm",
+    "ozet": "8-K: bulut hizmetleri işi için Applied Digital Cloud Corporation adlı bağlı şirket kuruldu.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2024-05-16",
+    "url": "https://ir.applieddigital.com/sec-filings/all-sec-filings/content/0001144879-24-000133/apld-20240516.htm",
+    "ozet": "2 milyon adede kadar Series E itfa edilebilir imtiyazlı pay satışı başlatıldı; AI Bridge senedi 8.421.146 adi pay verilerek kapatıldı.",
+    "sinif": "D"
+   }
+  ],
+  "siniflar": [
+   "G",
+   "B",
+   "D"
+  ],
+  "ana": "G",
+  "not": "3Ç FY24 basın bülteni 2024-04-11 (pencere başından bir gün önce). 2024-05-24 dönüştürülebilir borç pencere sonundan sonra, sayılmadı."
+ },
+ {
+  "no": 26,
+  "s": "CXM",
+  "sirket": "Sprinklr, Inc.",
+  "haberler": [
+   {
+    "tarih": "2024-06-21",
+    "url": "https://www.businesswire.com/news/home/20240621857549/en/Sprinklr-Named-a-Leader-in-Digital-Customer-Interaction-Solutions-Report",
+    "ozet": "Sprinklr, dijital müşteri etkileşimi çözümleri raporunda lider gösterildiğini duyurdu (küçük ürün haberi).",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "Yalnız küçük bir şirket bülteni bulundu (tarih URL'den). Önemli beklenti düşürme 2024-06-05'te, pencereden önce."
+ },
+ {
+  "no": 27,
+  "s": "GROY",
+  "sirket": "Gold Royalty Corp.",
+  "haberler": [
+   {
+    "tarih": "2022-11-04",
+    "url": "https://gold.org/goldhub/research/gold-market-commentary-october-2022",
+    "ozet": "Dünya Altın Konseyi: altın Ekim 2022'de yaklaşık %2 geriledi, üst üste yedinci aylık düşüş (sektör haberi).",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2022-11-08",
+    "url": "https://www.fool.com/investing/2022/11/08/these-down-and-out-stocks-are-shining-bright-today",
+    "ozet": "Altın 41 $ yükselip 1.717 $ oldu, altın madencisi hisseleri topluca sert yükseldi (sektör haberi).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "Pencerede şirkete özgü duyuru bulunamadı; portföy güncellemesi (21 Kasım) ve temettü (22 Kasım) pencereden sonra."
+ },
+ {
+  "no": 28,
+  "s": "EOLS",
+  "sirket": "Evolus, Inc.",
+  "haberler": [
+   {
+    "tarih": "2022-01-26",
+    "url": "https://www.businesswire.com/news/home/20220126005387/en/",
+    "ozet": "Ön 2021 sonuçları (yıllık net gelir yaklaşık 99,7 milyon $, %76 artış) ve 2022 gelir hedefi 143-150 milyon $. Tarih URL kimliğinden.",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2022-02-08",
+    "url": "https://www.businesswire.com/news/home/20220208005491/en/Evolus-Receives-Acceptance-of-Submission-in-Australia-a-Pivotal-Step-in-Approval-Process-for-Nuceiva%C2%AE",
+    "ozet": "Avustralya, Nuceiva onay başvurusunu incelemeye kabul etti. Tarih URL kimliğinden.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2022-02-14",
+    "url": "https://www.ocbj.com/news/weekly-news/evolus-stock-rises-after-beating-street/",
+    "ozet": "Orange County Business Journal: Truist analisti 20 Ocak'ta hisseyi 'al'a yükseltmişti; 26 Ocak'ta beklenti üstü sonuç açıklandı.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A",
+   "B"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 29,
+  "s": "UNIT",
+  "sirket": "Uniti Group Inc.",
+  "haberler": [],
+  "siniflar": [
+   "H"
+  ],
+  "ana": "H",
+  "not": "HABER YOK: 2024-06-07..07-12 arasında tarihi doğrulanan şirkete özgü haber bulunamadı. Windstream birleşmesi (05-03), tahvil arzı ve Raymond James not indirimi (05-06), REITweek sunumu (06-05) pencereden önce."
+ },
+ {
+  "no": 30,
+  "s": "CALY",
+  "sirket": "Topgolf Callaway Brands Corp. (o tarihte sembol MODG)",
+  "haberler": [
+   {
+    "tarih": "2023-11-08",
+    "url": "https://callawaygolf.gcs-web.com/news-releases/news-release-details/topgolf-callaway-brands-announces-third-quarter-2023-results",
+    "ozet": "3Ç 2023 sonuçlarıyla 2023 gelir, FAVÖK ve hisse başı kâr beklentileri düşürüldü; Topgolf aynı mağaza satışında gerileme öngörüldü.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2023-11-15",
+    "url": "https://benzinga.com/news/23/11/35806338/topgolf-callaway-brands-recent-insider-activity",
+    "ozet": "14 Kasım tarihli Form 4: içeriden 35.000 pay alımı (yaklaşık 349 bin $); sayfada kişi adı bozuk, CEO atfı kesin değil.",
+    "sinif": "E"
+   },
+   {
+    "tarih": "2023-11-27",
+    "url": "https://www.quantisnow.com/insight/brewer-oliver-g-iii-bought-128480-worth-of-shares-11000-5104561",
+    "ozet": "CEO Oliver Brewer 22 Kasım'da 11.000 pay (yaklaşık 128 bin $) satın aldı.",
+    "sinif": "E"
+   }
+  ],
+  "siniflar": [
+   "G",
+   "E"
+  ],
+  "ana": "G",
+  "not": ""
+ }
+]
