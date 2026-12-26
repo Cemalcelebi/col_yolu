@@ -319,3 +319,12 @@ OKUMA (ana modelin): ana şema NET ve iki pazarda aynı: büyük yükseliş deri
 - İki grupta da en sık durum: dipte OLUMSUZ haber (7 ve 8) ya da iş haberi (6 ve 5). 2 kata ulaşanların 7'sinde dip haftalarının ana haberi kötüydü (NVDA ihracat kısıtı, MPT not indirimi, ESTC, ARRY, APLD, REPL, DJT).
 - OKUMA (hüküm değil): dipteki ilk 4 haftanın haberi, türüyle, 2 kata ulaşanı ayırmıyor. Yükselişi başlatan haber varsa ya daha sonra geliyor ya da tür etiketi onu yakalamıyor (haberin büyüklüğü / beklentiye göre sürprizi ölçülmedi).
 - SINIRLAR: n 40; yaşayan hisseler; web'de bulunabilen haber; sınıflama tek okuyucu; pencere yalnız dip çevresi.
+
+## EK 27 (26 Aralık 2026): DİP + HABER 2, en hızlı haftanın haberi (aynı 40 dip; kör okuma)
+Ön kayıt DIP_HABER2_ON_KAYIT_2026-12-26.md (60bee55); etiketler anahtardan önce (faf9dda). 67 haber; 2'si pencere kenarında (SVC haftalık sektör özeti pencereden 3 gün sonra yayımlanmış; SDGR tarihi doğrulanamadı; ikisi de ana sınıf F).
+- BİRİNCİL (ana sınıf hisseye özgü olumlu haber): 2 kata ulaşan 15 / 20, ulaşmayan 12 / 20. Fark 3 (eşik 8): AYRIM GÖRÜNMÜYOR.
+- İki grup birlikte: en hızlı haftada hisseye özgü olumlu haber 27 / 40; dip çevresinde 16 / 40 idi. Sektör / piyasa haberi 8 / 40; haber bulunamayan 2 / 40.
+- Ana sınıf (ulaşan / ulaşmayan): bilanço A 5 / 8; iş haberi B 8 / 4; C 1 / 0; D 1 / 0; E 1 / 0; sektör F 3 / 5; olumsuz G 0 / 2; yok H 1 / 1.
+- Büyük / küçük şirket (günlük işlem değeri ortancası 19 M$): büyükte hisseye özgü olumlu haber 15 / 20, küçükte 12 / 20; küçükte sektör haberi daha çok (5 / 3). Cemal'in beklentisi (küçükte tek habere bağlanır, devde bağlanmaz) bu örnekte GÖRÜLMEDİ. Küçük şirketlerde: ulaşan 9 / 11, ulaşmayan 3 / 9 (çok küçük sayı; bilgi).
+- Haftanın büyüklüğü: hisseye özgü haberli haftaların ortancası +%29, ötekilerin +%24.
+- OKUMA (hüküm değil): hızlı hafta çoğunlukla bir şirket haberiyle geliyor, ama aynı tür haber 2 kata ulaşmayan hissede de en iyi haftayı yapıyor. Ayıran haberin varlığı değil; belki devamı (art arda gelen haberler) ya da türü (iş haberi 8 / 4).
