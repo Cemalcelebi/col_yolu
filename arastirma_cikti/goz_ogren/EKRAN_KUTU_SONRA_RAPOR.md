@@ -280,3 +280,19 @@ OKUMA (ana modelin; hüküm değil): bu resim 1 yıllık ekranda 'yılın kaybed
 Cemal çoğu ekrana ✓ yerine hangi şablona benzediğini el yazısıyla yazdı (B / B2). Şablona benzeyen 40 ekran: kabul (B, B2 ya da ✓) 34, ✗ 5, belirsiz 1 (%85); rastgele 6 ekran: 0 kabul.
 Kola göre: 'B geniş' 20 ekran: B 13, B2 2, ✓ 1, ✗ 3, belirsiz 1. 'B2'ye en yakın' 20 ekran: B2 4, B 12, ✓ 2, ✗ 2: kodun B2 diye bulduğu ekranların çoğuna Cemal 'B' dedi; adı konan kusur (uzaklığı düşüş belirliyor, dönüş az giriyor) Cemal'in gözüyle de doğrulandı.
 Sonrası (bilgi; çok küçük): Cemal'in 'B' dediği 25 ekran: 15 hafta ortanca -%1,5, ortalama -%1,9; 7'si +%20 üstü, 8'i -%20 altı. 'B2' dediği 6 ekran: ortanca -%1,4, ortalama +%9,7 (+%77, +%39, +%9, -%12, -%15, -%40). 46 ekranın 25'i 2022'den.
+
+## EK 23: ŞEKLİ GERÇEK GRAFİKLERDEN ÖĞREN (ön kayıt SEKIL_OGREN_ON_KAYIT_2026-12-26.md; mühür 1cd3a74; kod sekil_hazir.py, sekil_kesif.py, sekil_sinama.py)
+30 mumluk pencereler (kendi aralığına oranlı kapanış yolu + mum boyu), 40 şekil kümesi; keşif ABD <= 2021 (günlük 332 bin, haftalık 317 bin pencere); sınama ABD 2022-01 .. 2026-06 ve Avrupa. Sonraki 15 mum; p = aynı gün / aynı oynaklık üçte biri içindeki sıra.
+KEŞİF: en iyi kümelerin üstünlüğü küçük (günlük +0,012 .. +0,014; haftalık +0,018 .. +0,019); en kötü haftalık kümeler daha uzak (-0,035 .. -0,082).
+SINAMA, sıra - 0,50 [%90]:
+| periyot | küme | şekil | ABD | AVRUPA | etiket |
+|---|---|---|---|---|---|
+| haftalık | en başarılı 1 | düşüş sonrası V dönüş, eski tepeyi aşmış | +0,001 [-0,011; +0,013] | +0,011 [-0,001; +0,023] | TUTMADI |
+| haftalık | en başarılı 2 | düzgün, hızlanan yükseliş | +0,014 [+0,000; +0,029] | +0,016 [+0,005; +0,027] | sınırda iki pazar (ADAY; çok küçük: 1,5 sıra puanı) |
+| haftalık | en başarılı 3 | düşüş + taban + yukarı basamak | -0,016 [-0,028; -0,004] | +0,005 [-0,012; +0,021] | TUTMADI (ABD'de ters) |
+| haftalık | Cemal'in şekli | düşüş + taban + yavaş yukarı | -0,015 [-0,027; -0,001] | -0,007 [-0,023; +0,008] | TUTMADI (ABD'de ters) |
+| haftalık | en başarısız 1 - 3 | düşüp dipte yatan / düz çizgi | -0,050; -0,017; -0,018 (üçü de anlamlı eksi) | +0,012; -0,012; -0,022 | ABD'de kalıcı; Avrupa'da biri |
+| günlük | en başarılı 1 - 3 | - | -0,004; -0,007; +0,005 | 0,000; +0,001; +0,018 | TUTMADI |
+| günlük | Cemal'in şekli | taban + basamak + tutunma | -0,003 [-0,011; +0,005] | -0,004 [-0,011; +0,003] | TUTMADI |
+Cemal'in hedefleri (bilgi): haftalıkta Cemal'in şekli, 15 haftada önce +%20 / önce -%20: ABD %32 / %26, Avrupa %21 / %13 (aynı dönem bütün pencerelerde benzer düzeyler); günlükte önce +%10 / önce -%10: ABD %24 / %22, Avrupa %11 / %9.
+OKUMA (ana modelin): gerçek grafiklerden öğrenilen 'en başarılı şekil' yeni dönemde ve Avrupa'da tutmuyor; tutan tek şey düzgün yükseliş (momentum), o da çok küçük. Kalıcı olan yine kötü taraf: haftalıkta düşüp dipte yatan şekiller ABD'de iki dönemde de benzerlerinin gerisinde. Şekil tek başına yükselişi ayırmıyor.
