@@ -310,3 +310,12 @@ A) BETİMLEME (geriye bakış). ABD 6.549 dip: %22'si 52 hafta içinde 2 kata ul
 2 kata ulaşma süresi ortanca 22 hafta (Avrupa 35). Avrupa aynı şema: +%25 / +%34 / +%44 / +%71; geri çekilme -%12; %77; hacim 1,16; öncesi -%46.
 B) İLERİYE (karar anı: dipten 8 hafta sonra). 'TREND BAŞLAMIŞ' (8 haftada >= +%25, 10 haftalık ortalamanın üstünde, hacim artmış): ABD n 1.654: sıra - 0,50 = -0,009 [-0,028; +0,006]; Avrupa n 451: +0,008 [-0,017; +0,024]: BİRİNCİL TUTMADI. Ham sayılar: sonraki 15 haftada önce +%20 / önce -%20: ABD %43 / %25 (öteki durumlar %29 / %25), Avrupa %34 / %14 (%19 / %13); ortanca +%3,9 (eş +%4,3) ve +%5,1 (eş +%3,9); uçan %3,0 ve %7,5. ABD iki dönem: <= 2021 önce +%20 %54 / -%20 %16; 2022+ %35 / %31. Doz (8. hafta kazancı): +%40 - 70 diliminde sıra +0,009 (ABD), +0,004 (Avrupa); öteki dilimler eksi ya da sıfır.
 OKUMA (ana modelin): ana şema NET ve iki pazarda aynı: büyük yükseliş derin düşüşten (-%50) sonra gelir, ilk 4 haftada hızlı çıkar (+%25 - 30), geri çekilmesi sığ kalır (-%12 - 14), haftaların dörtte üçünde 10 haftalık ortalamanın üstünde kapanır, hacmi artar. Ama 8. haftada şemaya uyan hisse, aynı oynaklıktaki benzerlerinden iyi gitmiyor: şemanın en ayırıcı kısmı (ilk 4 - 8 haftanın hızı) zaten geçmiş oluyor ve aynı haftalarda benzer oynak hisseler de yükseliyor.
+
+## EK 26 (26 Aralık 2026): DİP + HABER, küçük el örneği (40 dip; kör okuma)
+Ön kayıt DIP_HABER_ON_KAYIT_2026-12-26.md (8296607); etiketler anahtardan önce commit (aeda9ed). Okuma: dört alt model, hangi dibin 2 kata ulaştığını bilmeden; 79 haber, hepsi pencere içinde tarihli.
+- BİRİNCİL (ana sınıf hisseye özgü olumlu haber A / B / C / E): 2 kata ulaşan 20 dibin 8'i, ulaşmayan 20 dibin 8'i. Fark 0 (eşik 8): AYRIM GÖRÜNMÜYOR.
+- Ana sınıf dağılımı (ulaşan / ulaşmayan): A 2 / 1; B 6 / 5; C 0 / 2; F 4 / 3; G 7 / 8; H 1 / 1.
+- Herhangi bir sırada geçen sınıf (bilgi; ön kayıtlı değil): iş haberi B 11 / 6; sektör-piyasa F 7 / 4; olumsuz G 7 / 9.
+- İki grupta da en sık durum: dipte OLUMSUZ haber (7 ve 8) ya da iş haberi (6 ve 5). 2 kata ulaşanların 7'sinde dip haftalarının ana haberi kötüydü (NVDA ihracat kısıtı, MPT not indirimi, ESTC, ARRY, APLD, REPL, DJT).
+- OKUMA (hüküm değil): dipteki ilk 4 haftanın haberi, türüyle, 2 kata ulaşanı ayırmıyor. Yükselişi başlatan haber varsa ya daha sonra geliyor ya da tür etiketi onu yakalamıyor (haberin büyüklüğü / beklentiye göre sürprizi ölçülmedi).
+- SINIRLAR: n 40; yaşayan hisseler; web'de bulunabilen haber; sınıflama tek okuyucu; pencere yalnız dip çevresi.
