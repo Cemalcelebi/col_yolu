@@ -1,0 +1,234 @@
+[
+ {
+  "no": 1,
+  "s": "IOVA",
+  "sirket": "Iovance Biotherapeutics",
+  "haberler": [
+   {
+    "tarih": "2023-01-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/1425205/000110465923005596/tm234166d1_ex99-1.htm",
+    "ozet": "Proleukin haklarının Clinigen'den satın alınması, FDA ile TILVANCE-301 Faz 3 tasarımında uzlaşma, akciğer kanserinde 17 hastanın 8'inde yanıt verisi ve BLA'nın 2023 1. çeyreğinde tamamlanacağı duyuruldu.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2023-01-23",
+    "url": "https://www.fool.com/investing/2023/01/23/why-iovance-biotherapeutics-stock-soared-12-higher",
+    "ozet": "Basın, hissedeki günlük yükselişi satın alma ve düzenleyici ilerleme duyurusuna bağladı.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": ""
+ },
+ {
+  "no": 2,
+  "s": "AESI",
+  "sirket": "Atlas Energy Solutions",
+  "haberler": [
+   {
+    "tarih": "2026-04-16",
+    "url": "https://www.trefis.com/stock/aesi/articles/596690/atlas-energy-aesi-9-8-citigroup-upgrade-to-buy-drives-stock-higher/2026-04-16",
+    "ozet": "Citigroup'un notu Nötr'den Al'a yükselttiği (hedef 16 $; Permian piyasasında iyileşme ve köprü güç anlaşması) aktarıldı; yükseltmenin hisse tepkisi 15 Nisan'da.",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2026-04-17",
+    "url": "https://boereport.com/2026/04/17/us-drillers-cut-oil-and-gas-rigs-for-second-straight-week-baker-hughes-says/amp/",
+    "ozet": "Baker Hughes verisine göre ABD petrol ve gaz sondaj kulesi sayısı ikinci hafta da düşerek 543'e indi (sektör haberi).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "A",
+   "F"
+  ],
+  "ana": "A",
+  "not": "Pencereden hemen önce şirket haberleri: 1 Nisan 120 MW güç anlaşması (https://www.businesswire.com/news/home/20260401410899/en/) ve 7 Nisan 390 M$ dönüştürülebilir tahvil fiyatlaması (https://www.businesswire.com/news/home/20260407782296/en). Citi notu 15 Nisan tarihli olabilir; pencere içi yayım 16 Nisan. Pencere içinde şirket duyurusu bulunamadı (arama sınırlı)."
+ },
+ {
+  "no": 3,
+  "s": "PVH",
+  "sirket": "PVH Corp.",
+  "haberler": [
+   {
+    "tarih": "2022-11-10",
+    "url": "https://ca.finance.yahoo.com/news/ralph-lauren-rl-stock-rises-161204510.html",
+    "ozet": "Aynı sektörden Ralph Lauren beklenti üstü çeyrek sonuçları açıkladı.",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2022-11-10",
+    "url": "https://fortune.com/2022/11/10/stock-market-best-day-in-two-years-sp-dow-jones-nasdaq/",
+    "ozet": "Ekim enflasyonu beklentinin altında gelince ABD borsaları iki yılı aşkın sürenin en iyi gününü yaşadı (S&P 500 +%5,5).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "Pencere içinde PVH'ye özgü haber bulunamadı. Temettü duyurusu 2 Kasım (pencere dışı)."
+ },
+ {
+  "no": 4,
+  "s": "ABCL",
+  "sirket": "AbCellera Biologics",
+  "haberler": [
+   {
+    "tarih": "2025-06-10",
+    "url": "https://www.timothysykes.com/news/abcellera-biologics-inc-abcl-news-2025_06_10/",
+    "ozet": "Hissedeki yükseliş, Health Canada klinik deney izinleri (ABCL635, ABCL575) ve Bruker'e karşı patent kararına bağlandı; bu olaylar Mayıs 2025 tarihli, hedef fiyatın 28 $'dan 10 $'a indirildiği de yazıldı (indirim tarihi doğrulanamadı).",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2025-06-11",
+    "url": "https://stockstotrade.com/news/abcellera-biologics-inc-abcl-news-2025_06_11/",
+    "ozet": "Aynı patent ve klinik izin haberleri yinelendi; bir tedarik anlaşmasından da söz edildi ama ayrıntısı yok (doğrulanamadı).",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "Pencere içinde yeni bir şirket duyurusu bulunamadı; iki haber de eski (Mayıs) olayları anlatan ikincil kaynak, güvenilirliği düşük."
+ },
+ {
+  "no": 5,
+  "s": "SNDX",
+  "sirket": "Syndax Pharmaceuticals",
+  "haberler": [
+   {
+    "tarih": "2023-12-14",
+    "url": "https://syndaxpharmaceuticalsinc.gcs-web.com/node/12151",
+    "ozet": "10.810.810 adet hisse 18,50 $'dan halka arz edildi; brüt yaklaşık 200 M$.",
+    "sinif": "D"
+   },
+   {
+    "tarih": "2023-12-12",
+    "url": "https://www.tipranks.com/news/the-fly/syndax-says-augment-101-trial-of-revumenib-met-primary-endpoint",
+    "ozet": "ASH 2023'te (9-12 Aralık) revumenib pivotal AUGMENT-101 çalışmasının birincil sonlanım noktasını karşıladığı sunuldu (CR/CRh %23).",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "D",
+   "B"
+  ],
+  "ana": "D",
+  "not": "Sayfa tarihi 12 Aralık (güncelleme damgası)."
+ },
+ {
+  "no": 6,
+  "s": "PGNY",
+  "sirket": "Progyny",
+  "haberler": [
+   {
+    "tarih": "2025-11-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/1551306/000155130625000186/exhibit991q32025.htm",
+    "ozet": "3Ç 2025 geliri 313,3 M$ (+%9,3), 2025 beklentisi yükseltildi ve 200 M$'a kadar geri alım programı onaylandı.",
+    "sinif": "A,E"
+   },
+   {
+    "tarih": "2025-11-07",
+    "url": "https://www.fool.com/investing/2025/11/07/why-progyny-stock-is-soaring-today",
+    "ozet": "Beklenti üstü sonuç, 2026 için müşteri ve kapsanan kişi artışı beklentisiyle hissenin sert yükseldiği yazıldı.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A",
+   "E"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 7,
+  "s": "SMTC",
+  "sirket": "Semtech",
+  "haberler": [
+   {
+    "tarih": "2024-03-28",
+    "url": "https://investors.semtech.com/news/semtech-announces-fourth-quarter-and-fiscal-year-2024-results/b7b21fc4-fb77-4cf4-9a38-f1da8d845b40",
+    "ozet": "4Ç FY24 satışı 192,9 M$ (beklenti orta noktasının üstü); 1Ç FY25 satış beklentisi 200 M$; GAAP zararında şerefiye ve maddi olmayan varlık değer düşüklüğü var.",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2024-03-29",
+    "url": "https://finance.yahoo.com/news/why-semtech-stock-soaring-higher-142056002.html",
+    "ozet": "Baird analisti 26 Mart'ta hisseyi yapay zekâ ve optik bağlantı konumu nedeniyle 'Bullish Fresh Pick' listesine aldı; sonuçlar tahminlere yakındı.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 8,
+  "s": "DJT",
+  "sirket": "Trump Media & Technology Group",
+  "haberler": [
+   {
+    "tarih": "2024-10-03",
+    "url": "https://fortune.com/2024/10/03/trump-media-coo-andrew-northwall-resigns-sec-filings/",
+    "ozet": "COO Andrew Northwall'ın istifası SEC bildirimiyle açıklandı.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2024-10-10",
+    "url": "https://www.fool.com/investing/2024/10/10/why-trump-media-stock-was-soaring-this-week",
+    "ozet": "Haftalık yükseliş, Elon Musk'ın Trump mitingine katılmasına ve Truth+ yayın uygulamasının Android'de açılmasına bağlandı.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "G",
+   "B"
+  ],
+  "ana": "B",
+  "not": "Musk'ın miting katılımı (5 Ekim) siyasi/piyasa haberi. Aynı günlerde erken yatırımcıya hisse devri haberleri de vardı (https://www.nbcnews.com/business/markets/trump-media-stock-soars-rcna174581; sayfada tam tarih yok)."
+ },
+ {
+  "no": 9,
+  "s": "GXO",
+  "sirket": "GXO Logistics",
+  "haberler": [
+   {
+    "tarih": "2025-06-20",
+    "url": "https://finviz.com/news/85028/why-gxo-logistics-gxo-stock-is-up-today",
+    "ozet": "2025 beklentisi yükseltildi, İngiltere rekabet kurumu Wincanton alımını onayladı ve Patrick Kelleher yeni CEO olarak atandı.",
+    "sinif": "A,B"
+   },
+   {
+    "tarih": "2025-06-20",
+    "url": "https://finviz.com/news/84429/gxo-announces-patrick-kelleher-as-chief-executive-officer",
+    "ozet": "Patrick Kelleher'ın 19 Ağustos 2025'ten itibaren CEO olacağı duyuruldu.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "A",
+   "B"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 10,
+  "s": "IMTX",
+  "sirket": "Immatics",
+  "haberler": [],
+  "siniflar": [
+   "H"
+  ],
+  "ana": "H",
+  "not": "Pencere içinde yayımlanmış haber bulunamadı. 2Ç sonuçları Ağustos başında, CFO ataması 1 Ekim'de (ikisi de pencere dışı). Arama sınırlı; 'yok' kesin değildir."
+ }
+]

@@ -1,0 +1,37 @@
+[
+{"no":21,"s":"GTLB","sirket":"GitLab Inc.","haberler":[
+{"tarih":"2023-06-05","url":"https://about.gitlab.com/press/releases/2023-06-05-gitlab-reports-first-quarter-fiscal-year-2024-financial-results/","ozet":"1Ç FY2024 sonuçları açıklandı: gelir 126,9 M$, yıllık %45 artış.","sinif":"A"},
+{"tarih":"2023-06-06","url":"https://www.cnbc.com/2023/06/06/gitlab-gtlb-q1-earnings-report-2024.html","ozet":"Beklentiden küçük düzeltilmiş zarar, yükseltilen yıllık öngörü, premium paket fiyat artışı ve yapay zeka eklentisi planı sonrası hisse sert yükseldi (tarih URL'den).","sinif":"A"}
+],"siniflar":["A","B"],"ana":"A","not":"Ürün/fiyat haberi (B) aynı bilanço duyurusunun parçası."},
+{"no":22,"s":"NVDA","sirket":"NVIDIA Corporation","haberler":[
+{"tarih":"2022-11-08","url":"https://www.euronews.com/next/2022/11/08/usa-china-chips-nvidia","ozet":"Nvidia, ABD ihracat kurallarına uyduğunu belirttiği A800 çipini Çin'de sunduğunu doğruladı (Reuters).","sinif":"B"},
+{"tarih":"2022-11-10","url":"https://www.fool.com/investing/2022/11/10/why-nvidia-shopify-and-snowflake-stocks-all-surged","ozet":"Beklentinin altında gelen Ekim TÜFE verisiyle Nvidia dahil teknoloji hisseleri yükseldi.","sinif":"F"}
+],"siniflar":["B","F"],"ana":"B","not":"Pencerenin en geniş fiyat etkili haberi piyasa geneli (TÜFE, F); hisseye özgü olan A800 (B)."},
+{"no":23,"s":"ARRY","sirket":"Array Technologies, Inc.","haberler":[
+{"tarih":"2022-07-28","url":"https://www.benzinga.com/news/earnings/22/07/28249440/why-sunrun-first-solar-and-array-technologies-shares-are-surging-today","ozet":"Senatör Manchin'in Inflation Reduction Act'i desteklemesi üzerine ARRY diğer güneş enerjisi hisseleriyle birlikte yükseldi.","sinif":"F"}
+],"siniflar":["F"],"ana":"F","not":"Pencerede şirkete özgü duyuru bulunamadı; 2Ç sonuçları pencere sonrası."},
+{"no":24,"s":"LCID","sirket":"Lucid Group, Inc.","haberler":[
+{"tarih":"2024-07-08","url":"https://techcrunch.com/2024/07/08/lucid-motors-q2-deliveries-shipped-air-sedan","ozet":"2Ç'de rekor 2.394 araç teslimatı ve 2.110 üretim açıklandı.","sinif":"B"}
+],"siniflar":["B"],"ana":"B","not":""},
+{"no":25,"s":"APLD","sirket":"Applied Digital Corporation","haberler":[
+{"tarih":"2024-05-14","url":"https://www.sec.gov/Archives/edgar/data/1144879/000114487924000125/0001144879-24-000125-index.html","ozet":"8-K: bulut hizmetleri işi için Applied Digital Cloud Corporation adlı tam sahipli bağlı ortaklığın kurulduğu (13 Mayıs) bildirildi.","sinif":"B"},
+{"tarih":"2024-05-13","url":"https://www.sec.gov/Archives/edgar/data/1144879/000114487924000117/0001144879-24-000117-index.html","ozet":"8-K (7.01): Needham konferansı yatırımcı sunumu yayımlandı.","sinif":"B"},
+{"tarih":"2024-05-17","url":"https://siliconangle.com/2024/05/17/ai-cloud-infrastructure-startup-coreweave-raises-7-5-billion-debt-financing/","ozet":"Sektör: yapay zeka bulut şirketi CoreWeave 7,5 milyar $ borç finansmanı aldı.","sinif":"F"}
+],"siniflar":["B","F"],"ana":"B","not":"Hisseye özgü haberler idari nitelikte (zayıf B); önemli bir sözleşme/finansman haberi bulunamadı."},
+{"no":26,"s":"CXM","sirket":"Sprinklr, Inc.","haberler":[
+{"tarih":"2024-06-21","url":"https://d1io3yog0oux5.cloudfront.net/_6dfd4000cd802c5d14b325258e4a970d/sprinklr/news/2024-06-21_Sprinklr_Named_a_Leader_in_Digital_Customer_203.pdf","ozet":"Sprinklr, Forrester Wave Dijital Müşteri Etkileşimi Çözümleri (2Ç 2024) raporunda lider gösterildiğini duyurdu.","sinif":"B"}
+],"siniflar":["B"],"ana":"B","not":"Zayıf iş haberi (analist kuruluşu derecesi). Bilanço sonrası düşüş ve not indirimleri pencereden önce (Haziran başı)."},
+{"no":27,"s":"GROY","sirket":"Gold Royalty Corp.","haberler":[
+{"tarih":"2022-10-19","url":"https://www.cnbc.com/2022/10/19/gold-markets-prices-steady-dollar-federal-reserve-interest-rate-hikes.html","ozet":"Sektör: dolar ve tahvil faizleri yükselirken spot altın %1,5 düşerek 28 Eylül'den beri en düşük düzeyine indi (tarih URL'den).","sinif":"F"}
+],"siniflar":["F"],"ana":"F","not":"Pencerede şirkete özgü haber bulunamadı. Sektör haberi olumsuz yönde (altın düşüşü)."},
+{"no":28,"s":"EOLS","sirket":"Evolus, Inc.","haberler":[
+{"tarih":"2022-01-26","url":"https://www.businesswire.com/news/home/20220126005387/en/Evolus-Announces-Preliminary-Unaudited-Fourth-Quarter-and-Full-Year-2021-Net-Revenue-and-Provides-2022-Guidance","ozet":"Ön 4Ç 2021 geliri ~34,7 M$ (+%68) ve 2022 gelir öngörüsü 143-150 M$ açıklandı (tarih URL'deki kimlikten).","sinif":"A"}
+],"siniflar":["A"],"ana":"A","not":""},
+{"no":29,"s":"UNIT","sirket":"Uniti Group Inc.","haberler":[
+{"tarih":"2024-07-09","url":"https://www.sec.gov/Archives/edgar/data/1620280/000095010324010119/dp214631_425.htm","ozet":"Little Rock'ta vali ve yetkililerle Windstream birleşmesini tanıtan basın toplantısı yapıldı (425 dosyasının yayımlanma tarihi 17 Temmuz; olay 9 Temmuz).","sinif":"E"}
+],"siniflar":["E"],"ana":"E","not":"Yeni bilgi değil: birleşme 3 Mayıs 2024'te duyurulmuştu. Pencerede başka şirkete özgü haber bulunamadı."},
+{"no":30,"s":"CALY","sirket":"Topgolf Callaway Brands Corp. (o tarihte MODG)","haberler":[
+{"tarih":"2023-11-09","url":"https://www.fool.com/investing/2023/11/09/why-topgolf-callaways-stock-plunged-188-today","ozet":"3Ç sonrası zayıf 4Ç öngörüsü, Topgolf aynı mağaza satış beklentisinin düşmesi ve 2023 düzeltilmiş FAVÖK öngörüsünün indirilmesiyle hisse sert düştü.","sinif":"G"},
+{"tarih":"2023-11-15","url":"https://www.benzinga.com/news/23/11/35806338/topgolf-callaway-brands-recent-insider-activity","ozet":"CEO Oliver Brewer'ın 14 Kasım'da 35.000 pay (~349 bin $) satın aldığı Form 4 ile bildirildi.","sinif":"E"}
+],"siniflar":["G","E"],"ana":"G","not":"3Ç sonuç bülteni 8 Kasım (pencereden bir gün önce)."}
+]

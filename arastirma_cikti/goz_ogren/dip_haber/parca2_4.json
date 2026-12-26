@@ -1,0 +1,213 @@
+[
+ {
+  "no": 31,
+  "s": "MPT",
+  "sirket": "Medical Properties Trust",
+  "haberler": [
+   {
+    "tarih": "2024-09-11",
+    "url": "https://www.businesswire.com/news/home/20240911823985/en/Medical-Properties-Trust-Takes-Control-of-Its-Real-Estate-From-Steward-Health-Care",
+    "ozet": "Kiracı Steward ile global uzlaşma: şirket gayrimenkullerinin kontrolünü geri aldı, 15 hastanenin işletmesi dört yeni işletmeciye geçti, üç Florida hastanesinin satışına onay verildi.",
+    "sinif": "C"
+   },
+   {
+    "tarih": "2024-09-13",
+    "url": "https://www.fool.com/investing/2024/09/13/why-medical-properties-stock-rocketed-nearly-14-hi",
+    "ozet": "Uzlaşma sonrası Colliers hisseyi 'al'a yükseltti (hedef 6,50 $), Truist hedefini 5 $'dan 6 $'a çıkardı.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "C",
+   "B"
+  ],
+  "ana": "C",
+  "not": "O tarihte sembol MPW. İkinci haberin tarihi URL'den; içerik aynı yazının Nasdaq kopyasından okundu (https://www.nasdaq.com/articles/why-medical-properties-stock-rocketed-nearly-14-higher-today)."
+ },
+ {
+  "no": 32,
+  "s": "LASR",
+  "sirket": "nLIGHT",
+  "haberler": [
+   {
+    "tarih": "2025-05-08",
+    "url": "https://www.businesswire.com/news/home/20250508699923/en",
+    "ozet": "2025 1. çeyrek sonuçları açıklandı; basın haberlerine göre gelir ve marj beklentiyi aştı (savunma / havacılık).",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2025-05-09",
+    "url": "https://ng.investing.com/news/analyst-ratings/raymond-james-maintains-strong-buy-on-nlight-shares-target-at-20-93CH-1912559",
+    "ozet": "Raymond James 'güçlü al' notunu ve 20 $ hedefini yineledi.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 33,
+  "s": "PUMP",
+  "sirket": "ProPetro Holding",
+  "haberler": [
+   {
+    "tarih": "2022-10-03",
+    "url": "https://www.fool.com/investing/2022/10/03/why-oil-stocks-were-on-fire-monday",
+    "ozet": "OPEC+'ın günde 1 milyon varilden fazla kesinti yapabileceği haberiyle petrol hisseleri yükseldi (ProPetro adı geçmiyor).",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2022-10-06",
+    "url": "https://ca.finance.yahoo.com/news/oil-climbs-opecs-big-supply-140002180.html",
+    "ozet": "OPEC+ günde 2 milyon varil kesinti kararı aldı; petrol ve enerji hisseleri yükseldi (ProPetro adı geçmiyor).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "Pencerede şirketin tek bulunan duyurusu olağan 3. çeyrek toplantı tarihi bildirimi (2022-09-29, https://www.businesswire.com/news/home/20220929005892/en); sınıflanmadı. Silvertip satın alması pencereden sonra."
+ },
+ {
+  "no": 34,
+  "s": "EYPT",
+  "sirket": "EyePoint Pharmaceuticals",
+  "haberler": [
+   {
+    "tarih": "2025-05-27",
+    "url": "https://www.biopharmawatch.com/news/EYPT/eyepoint-completes-enrollment-in-pivotal-phase-3-lugano-trial-of-duravyu-for-treatment-of--eypt-20250527",
+    "ozet": "DURAVYU'nun yaş tip AMD Faz 3 LUGANO çalışmasında 400'den fazla hastanın kaydı tamamlandı; 56 haftalık veri 2026 ortasında bekleniyor.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": ""
+ },
+ {
+  "no": 35,
+  "s": "COGT",
+  "sirket": "Cogent Biosciences",
+  "haberler": [
+   {
+    "tarih": "2025-07-07",
+    "url": "https://investors.cogentbio.com/news-releases/news-release-details/cogent-biosciences-announces-positive-top-line-results-achieving",
+    "ozet": "Bezuclastinib SUMMIT çalışması (ileri olmayan sistemik mastositoz) birincil ve tüm ana ikincil sonlanım noktalarında olumlu sonuç verdi.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2025-07-08",
+    "url": "https://www.biospace.com/press-releases/cogent-biosciences-announces-pricing-of-upsized-public-offering-of-shares-of-common-stock",
+    "ozet": "Büyütülmüş halka arz fiyatlandı: 22,2 milyon hisse, hisse başı 9,00 $, brüt yaklaşık 200 M$.",
+    "sinif": "D"
+   }
+  ],
+  "siniflar": [
+   "B",
+   "D"
+  ],
+  "ana": "B",
+  "not": ""
+ },
+ {
+  "no": 36,
+  "s": "LNC",
+  "sirket": "Lincoln National",
+  "haberler": [
+   {
+    "tarih": "2023-11-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/59558/000005955823000056/lnc-20231101xex99_1.htm",
+    "ozet": "3. çeyrek: net kâr 819 M$, düzeltilmiş faaliyet kârı yalnız 39 M$ (hisse başı 0,23 $); RBC %375-385; Fortitude Re reasürans işlemi kapanışa ilerliyor.",
+    "sinif": "G"
+   },
+   {
+    "tarih": "2023-11-03",
+    "url": "https://insurancenewsnet.com/innarticle/lincoln-falls-short-in-q3-but-sees-path-to-recovery",
+    "ozet": "Sektör basını: 3. çeyrek beklentinin altında kaldı, yönetim 'toparlanma yolu'nda ilerlendiğini söylüyor.",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "G"
+  ],
+  "ana": "G",
+  "not": "Aynı bilançoda net kâra dönüş ve reasürans işlemi (bilanço yükü) olumlu yanlar; ana sınıf beklenti altı düzeltilmiş kâr."
+ },
+ {
+  "no": 37,
+  "s": "RGNX",
+  "sirket": "REGENXBIO",
+  "haberler": [
+   {
+    "tarih": "2025-04-21",
+    "url": "https://ng.investing.com/news/stock-market-news/biotech-stocks-jump-as-makary-outlines-fda-vision-rbc-comments-1873704",
+    "ozet": "FDA Komiseri Makary'nin hızlı onay yaklaşımı açıklamaları sonrası gen tedavisi / biyoteknoloji hisseleri yükseldi; RGNX +%12,5 olarak anılıyor.",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "Pencerede şirkete özgü duyuru bulunamadı."
+ },
+ {
+  "no": 38,
+  "s": "DLO",
+  "sirket": "dLocal",
+  "haberler": [
+   {
+    "tarih": "2025-05-14",
+    "url": "https://seekingalpha.com/pr/20104604-dlocal-reports-2025-first-quarter-financial-results",
+    "ozet": "2025 1. çeyrek: ödeme hacmi +%53 (8,1 milyar $), gelir +%18, net kâr +%163 (46,7 M$).",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2025-05-14",
+    "url": "https://ng.investing.com/news/earnings/dlocal-shares-soar-15-on-impressive-q1-print-93CH-1921050",
+    "ozet": "Sonuçlar beklentiyi aştı (düzeltilmiş HBK 0,15 $ / beklenti 0,12 $); kapanış sonrası hisse %15 yükseldi.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 39,
+  "s": "QMCO",
+  "sirket": "Quantum Corporation",
+  "haberler": [],
+  "siniflar": [
+   "H"
+  ],
+  "ana": "H",
+  "not": "2024-03-07..15 için şirket duyurusu, 8-K ya da haber bulunamadı (arama kapsamıyla sınırlı; basın bülteni arşivinin o dönem sayfası açılamadı). Nasdaq 1 $ altı mektubu 2024-03-19 tarihli, pencere dışında."
+ },
+ {
+  "no": 40,
+  "s": "AVTX",
+  "sirket": "Avalo Therapeutics",
+  "haberler": [
+   {
+    "tarih": "2022-05-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1534120/000162828022015258/avtx-20220518.htm",
+    "ozet": "AVTX-002'nin eozinofilik olmayan astım Faz 2 PEAK çalışmasında ilk hastaya doz verildi (8-K).",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": "1. çeyrek bilançosu (2022-05-05; nakit 38,5 M$, personelde üçte bir kesinti) pencereden önce."
+ }
+]

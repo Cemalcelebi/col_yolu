@@ -1,0 +1,239 @@
+[
+ {
+  "no": 11,
+  "s": "SVC",
+  "sirket": "Service Properties Trust",
+  "haberler": [
+   {
+    "tarih": "2025-07-28",
+    "url": "https://www.spglobal.com/market-intelligence/en/news-insights/articles/2025/7/reit-replay-us-reit-indexes-grow-in-week-ended-july-25-91715500",
+    "ozet": "25 Temmuz'da biten haftada ABD REIT endekslerinin neredeyse tamamı yükseldi (yayım pencereden sonra, olay pencere içinde).",
+    "sinif": "F"
+   }
+  ],
+  "siniflar": [
+   "F"
+  ],
+  "ana": "F",
+  "not": "Pencere içinde hisseye özgü tarihli haber/duyuru bulunamadı (yalnız önceden ilan edilen dağıtımın 21 Temmuz kayıt tarihi). EDGAR 8-K listesi açılamadı."
+ },
+ {
+  "no": 12,
+  "s": "BGS",
+  "sirket": "B&G Foods",
+  "haberler": [
+   {
+    "tarih": "2024-02-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/1278027/000155837024001833/bgs-20240227xex99d1.htm",
+    "ozet": "2023 4. çeyrek: net satış %7,2 düşüşle 578,1 M$, düzeltilmiş HBK 0,30$ (önceki yıl 0,40$); 2024 için satış 1,975-2,020 milyar$, düzeltilmiş HBK 0,80-1,00$ beklentisi.",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2024-02-28",
+    "url": "https://au.finance.yahoo.com/news/b-g-foods-bgs-q4-104700789.html",
+    "ozet": "Düzeltilmiş HBK ve satış Zacks beklentisini aştı, ikisi de yıllık bazda geriledi.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A",
+   "G"
+  ],
+  "ana": "A",
+  "not": "Beklenti üstü sonuç, fakat yıllık satış ve kâr düşüşü (G)."
+ },
+ {
+  "no": 13,
+  "s": "LWLG",
+  "sirket": "Lightwave Logic",
+  "haberler": [
+   {
+    "tarih": "2023-05-11",
+    "url": "https://www.streetinsider.com/PRNewswire/Lightwave+Logic+Provides+First+Quarter+2023+Corporate+Update/21648738.html",
+    "ozet": "1. çeyrek 2023 güncellemesi: yaklaşık 26 M$ nakit (Temmuz 2024'e kadar yeterli), 1310 nm'de polimer performans hedeflerine ulaşıldığı bildirildi.",
+    "sinif": "B"
+   },
+   {
+    "tarih": "2023-05-18",
+    "url": "https://prnewswire.com/news-releases/lightwave-logic-secures-us-patent-issuance-for-innovative-design-technique-to-enable-foundry-level-manufacture-of-polymer-modulators-301827123.html",
+    "ozet": "Polimer modülatörlerin dökümhane ölçeğinde üretimini sağlayan tasarım tekniği için ABD patenti alındığı duyuruldu.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": ""
+ },
+ {
+  "no": 14,
+  "s": "OLLI",
+  "sirket": "Ollie's Bargain Outlet",
+  "haberler": [
+   {
+    "tarih": "2022-04-04",
+    "url": "https://benzinga.com/z/26449515",
+    "ozet": "Wells Fargo (Edward Kelly) notu Equal Weight'ten Overweight'e yükseltti, hedefi 45$'dan 65$'a çıkardı.",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2022-04-04",
+    "url": "https://www.fool.com/investing/2022/04/04/why-ollies-bargain-outlet-stock-jumped-higher-toda",
+    "ozet": "Hisse Wells Fargo analist notuyla yükseldi (hedef 65$).",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A"
+  ],
+  "ana": "A",
+  "not": "Analist notu; Fool yazısı yalnız hedef artışından söz ediyor, Benzinga not yükseltmesi diyor."
+ },
+ {
+  "no": 15,
+  "s": "PCOR",
+  "sirket": "Procore Technologies",
+  "haberler": [
+   {
+    "tarih": "2022-08-03",
+    "url": "https://www.businesswire.com/news/home/20220803005768/en/Procore-Announces-Second-Quarter-2022-Financial-Results/",
+    "ozet": "2022 2. çeyrek geliri yıllık %40 artışla 172 M$; yıl geliri beklentisi 690-694 M$.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 16,
+  "s": "TTD",
+  "sirket": "The Trade Desk",
+  "haberler": [
+   {
+    "tarih": "2025-05-08",
+    "url": "https://www.sec.gov/Archives/edgar/data/1671933/000167193325000061/ttd-20250508x8kexx991.htm",
+    "ozet": "2025 1. çeyrek geliri %25 artışla 616 M$; 2. çeyrek için en az 682 M$ gelir beklentisi.",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2025-05-08",
+    "url": "https://ng.investing.com/news/earnings/the-trade-desk-soars-10-on-q1-earnings-beat-strong-guidance-1910079",
+    "ozet": "HBK 0,33$ (beklenti 0,25$) ve gelir beklentiyi aştı, hisse sert yükseldi.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 17,
+  "s": "REPL",
+  "sirket": "Replimune Group",
+  "haberler": [
+   {
+    "tarih": "2024-06-06",
+    "url": "https://ir.replimune.com/news-releases/news-release-details/replimune-announces-positive-topline-primary-analysis-data",
+    "ozet": "IGNYTE çalışmasında RP1+nivolumab için olumlu ana analiz: yanıt oranı %33,6; 2024 2. yarıda BLA başvurusu planı.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "B"
+  ],
+  "ana": "B",
+  "not": ""
+ },
+ {
+  "no": 18,
+  "s": "ESTC",
+  "sirket": "Elastic N.V.",
+  "haberler": [
+   {
+    "tarih": "2023-11-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1707753/000170775323000055/a24q2erex991.htm",
+    "ozet": "FY2024 2. çeyrek geliri %17 artışla 311 M$; bulut geliri %31 arttı.",
+    "sinif": "A"
+   },
+   {
+    "tarih": "2023-11-30",
+    "url": "https://finance.yahoo.com/news/elastics-nyse-estc-q2-sales-213630003.html",
+    "ozet": "Gelir ve HBK beklentiyi aştı, hisse yaklaşık %15 yükseldi.",
+    "sinif": "A"
+   }
+  ],
+  "siniflar": [
+   "A"
+  ],
+  "ana": "A",
+  "not": ""
+ },
+ {
+  "no": 19,
+  "s": "SDGR",
+  "sirket": "Schrödinger",
+  "haberler": [
+   {
+    "tarih": "2025-04-10",
+    "url": "https://www.fda.gov/news-events/press-announcements/fda-announces-plan-phase-out-animal-testing-requirement-monoclonal-antibodies-and-other-drugs",
+    "ozet": "FDA, monoklonal antikor ve diğer ilaçlarda hayvan testi şartını yapay zekâ/hesaplamalı yöntemlerle aşamalı kaldırma planını açıkladı.",
+    "sinif": "F"
+   },
+   {
+    "tarih": "tarih doğrulanamadı",
+    "url": "https://benzinga.com/government/regulations/25/04/44752313/health-care-technology-stocks-surge-after-fda-announces-plans-to-phase-out-animal-testing-requirements",
+    "ozet": "FDA duyurusunun ardından SDGR dahil sağlık teknolojisi hisseleri mesai sonrası yaklaşık %15-25 yükseldi (sayfada takvim tarihi yok; 'perşembe').",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2025-04-11",
+    "url": "https://www.sec.gov/Archives/edgar/data/1490978/000149097825000034/sdgr-20250411.htm",
+    "ozet": "8-K: yönetici dışı yönetim kurulu ücretlerine ilişkin hissedar davasında uzlaşma (390 bin$ avukat ücreti, yönetişim reformları).",
+    "sinif": "G"
+   }
+  ],
+  "siniflar": [
+   "F",
+   "G"
+  ],
+  "ana": "F",
+  "not": "Şirketin FDA planına destek açıklaması 2025-04-14 tarihli, pencere dışı."
+ },
+ {
+  "no": 20,
+  "s": "VSAT",
+  "sirket": "Viasat",
+  "haberler": [
+   {
+    "tarih": "2025-06-05",
+    "url": "https://www.fool.com/investing/2025/06/05/why-viasat-stock-floated-higher-today/",
+    "ozet": "Trump-Musk tartışması sonrası Starlink rakibi olarak Viasat hissesi yükseldi.",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2025-06-10",
+    "url": "https://finviz.com/news/77857/musk-trump-dispute-sparks-double-digit-gains-for-viasat-vsat",
+    "ozet": "9 Haziran'da hisse %15,2 yükseldi; uydu hisselerine Musk-Trump tartışması kaynaklı ilgiye bağlandı.",
+    "sinif": "F"
+   },
+   {
+    "tarih": "2025-06-13",
+    "url": "https://stockstotrade.com/news/viasat-inc-vsat-news-2025_06_13/",
+    "ozet": "Blue Origin telemetri işbirliği, Mitsui O.S.K. filo bağlantı anlaşması ve analist hedef değişiklikleri derlendi.",
+    "sinif": "B"
+   }
+  ],
+  "siniflar": [
+   "F",
+   "B"
+  ],
+  "ana": "F",
+  "not": "Blue Origin işbirliğinin asıl duyurusu 2025-05-14 (pencere dışı); Mitsui anlaşmasının duyuru tarihi doğrulanamadı."
+ }
+]
