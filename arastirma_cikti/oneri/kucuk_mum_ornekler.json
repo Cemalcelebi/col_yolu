@@ -2248,5 +2248,94 @@
     "not": "okuma ana modelin; Cemal itiraz ederse değişir"
    }
   ]
+ },
+ "cemal_gct_2026_12_26": {
+  "kaynak": "Cemal'in GCT 1 yıllık, haftalık mumlu ekran görüntüsü (üç daire; 26 Aralık 2026) ve GCT + YEOTK ekranları. Görseller repoda yok; bölge uçları ana modelin ekrandan okuması, Cemal'in onayını bekler. Kayıt: arastirma_cikti/oneri/gct_bolge/GCT_BOLGE_KAYIT_2026-12-27.md",
+  "sozler": [
+   {
+    "tarih": "2026-12-26",
+    "soz": "Sırada bir hisede bile seçili bölgelerdeki dip savunması ve küçük mumlar var ama bütün testlerde bir üstünlük u k diyor acaba bu bölge benim göz ölçeğim M vsrn koda yapıştır bakayım haftalikda bu bölgelerden sonra ne nolmus"
+   },
+   {
+    "tarih": "2026-12-26",
+    "soz": "Bence fiyat versi yap ana mumların oluşturduğu şekile yoğunlaş"
+   },
+   {
+    "tarih": "2026-12-26",
+    "soz": "O zaman bu bölgelerin ortak farklı bölümleri kural yap"
+   },
+   {
+    "tarih": "2026-12-26",
+    "soz": "Bekleme Sana büyük bir görev vereyim aşağdaki hisselerden hsngisilerinde bunlara benziyen bir dip var"
+   }
+  ],
+  "not": "ONAY SETİ DEĞİLDİR: tek hisse; ad ve sonrası görünürken, geriye bakışla çizildi (GERİYE BAKIŞLI etiket). YEOTK ekranları yalnız gözle okundu, tarihli bölge yazılmadı.",
+  "isaretler": [
+   {
+    "kod": "GCT_B1_2026",
+    "pazar": "ABD",
+    "sembol": "GCT",
+    "periyot": "haftalık",
+    "tur": "cemal_bolgesi",
+    "ana_model_turu": "RAF (sıçrama sonrası düz raf)",
+    "bolge_ilk": "2026-03-06",
+    "bolge_son": "2026-04-10",
+    "hafta": 6,
+    "govde_ortanca_yuzde": 2.03,
+    "boy_ortanca_yuzde": 13.96,
+    "dip_orani": 1.021,
+    "govde_kutusu_yuzde": 11.6,
+    "sonrasi": "1 hafta +%16,3; 4 hafta -%9,8; 8 hafta -%29,2; 15 Mayıs 2026 haftasında bölge dibinin altına indi"
+   },
+   {
+    "kod": "GCT_B2_2026",
+    "pazar": "ABD",
+    "sembol": "GCT",
+    "periyot": "haftalık",
+    "tur": "cemal_bolgesi",
+    "ana_model_turu": "DİP (%40 düşüş sonrası çanak)",
+    "bolge_ilk": "2026-05-15",
+    "bolge_son": "2026-07-24",
+    "hafta": 11,
+    "govde_ortanca_yuzde": 5.94,
+    "boy_ortanca_yuzde": 10.86,
+    "dip_orani": 1.002,
+    "govde_kutusu_yuzde": 23.7,
+    "sonrasi": "1 hafta +%21,2; 4 hafta +%37,6; 8 hafta +%46,5; bölge dibinin altına inmedi"
+   },
+   {
+    "kod": "GCT_B3_2026",
+    "pazar": "ABD",
+    "sembol": "GCT",
+    "periyot": "haftalık",
+    "tur": "cemal_bolgesi",
+    "ana_model_turu": "RAF (sıçrama sonrası yükselen basamak)",
+    "bolge_ilk": "2026-08-14",
+    "bolge_son": "2026-11-06",
+    "hafta": 13,
+    "govde_ortanca_yuzde": 1.09,
+    "boy_ortanca_yuzde": 8.86,
+    "dip_orani": 1.072,
+    "govde_kutusu_yuzde": 18.0,
+    "sonrasi": "1 hafta +%14,2; 4 hafta +%22,9; 24 Aralık 2026'ya dek bölge dibinin altına inmedi"
+   }
+  ],
+  "alti_hisse_2026_12_27": {
+   "soru": "GCT 2. bölgeye (düşüş sonrası dip) benzeyen taban var mı; Cemal'in verdiği adlar",
+   "okuma_ana_modelin": {
+    "FCX": "VAR, kısa (6 hafta)",
+    "SU": "VAR (10 hafta)",
+    "ABBN": "VAR (10 hafta)",
+    "ENR": "YOK (mumlar büyük; veri 11 Aralık'ta bitiyor)",
+    "DUE": "YOK (8 Aralık boşluklu düşüş; taban yok)",
+    "Lead Intelligent": "ÖLÇÜLEMEDİ (güncel veri yok)"
+   },
+   "cemal_isareti": "yok (Cemal ✓ / ✗ yazmadı)",
+   "baslangic": {
+    "FCX": "51,18 USD (2026-12-24)",
+    "SU": "234,95 EUR (2026-12-23; Viyana hattı)",
+    "ABBN": "70,10 CHF (2026-12-23)"
+   }
+  }
  }
 }
