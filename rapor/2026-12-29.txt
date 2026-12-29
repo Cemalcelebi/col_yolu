@@ -1,0 +1,38 @@
+COL GUNLUK RAPOR — 2026-12-29 03:47 (TR)
+Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
+Onbellek: sarildi (587 hisse)
+Veri: 587 hisse | son bar 2026-12-28
+Ozet: aday 15 | pozisyon 7 | kapanan 24 | sure 40 sn
+UYARI: bugunun bari yok (son bar 2026-12-28). Yahoo gecikmis olabilir.
+============================================================
+
+== 2026-12-28  CDS 0.84 -> 1.5x
+aday 15 | poz 7 | kapanan 24
+
+AL  (hisse  pozisyon%  borc  doji  fitil  dar)
+  SELEC  %nan  0.84 OZ-  1  0.15  0.109  serbest
+  ALTNY  %nan  0.84 OZ-  1  0.139  0.133  serbest
+
+TUT  (hisse  kar%  durum  tabana%)
+  ANGEN   +33%  TRAIL sat:-34%  taban -50%  stop=maliyet
+  EFOR     +3%  115g  taban -39%
+  ALCAR    +2%  111g  taban -25%
+  SELEC    +0%  120g  taban -55%
+  ALTNY    +0%  120g  taban -18%
+  IMASM    -3%  120g  taban -23%
+  HKTM     -6%  96g  taban -26%
+
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 15]
+  ASELS    -0%   %8.2   0.125  0.188     ?  
+  DMRGD    -1%   %7.6   0.12  0.153    +3  
+  BIMAS    -1%   %5.0   0.105  0.154    +5  
+  ONCSM    -2%   %12.0   0.078  0.102    +9  (serbest)
+  EYGYO    -5%   %12.0   0.15  0.076    +8  (serbest)
+  ULUFA    -5%   %5.0   0.08  0.372    +8  
+  ATATP    -6%   %12.0   0.0  0.135    -6  
+  LOGO     -7%   %9.4   0.188  0.153    -6  (serbest)
+
+KAPANAN 24: kazanan %4  ort -16.2% | acilis->acilis ort -16.7% (n=24) | endeks ort +2.7%
+
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-25.3
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XFINK %-14, XKMYA %-16, XVARLIK %-17
