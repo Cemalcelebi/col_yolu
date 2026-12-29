@@ -1,10 +1,13 @@
 {
  "kaynak": "Cemal, 29 Aralık 2026, rastgele 100 PDF'i; sözle",
  "isaret": {
-  "5": "✗"
+  "5": "✗",
+  "6": "bölge işaretli (grafiğin bütünü için ✓ / ✗ yazmadı)"
  },
  "neden": {
-  "5": "gün içinde oluşmuş ve bitmiş; W şekli; bilinen formasyon; aradığım bu değil"
+  "5": "gün içinde oluşmuş ve bitmiş; W şekli; bilinen formasyon; aradığım bu değil",
+  "6": "1 numaralı bölge (13:00 - 13:45 mumları): 'birincisinde iğne var, en derinde; sonra en derine inmemiş; oradaki alıcı emri gerçekleşmiş; sonraki her mumda alıcı artmış; mumlar her seferinde daha yukarıda; iğneleri dahi önceki mumun iğnesinden aşağı değil, kademeli; alıcıların güçlü olduğunu gösteren en büyük gözlemim bu; 2 ve 3'te de aynı izlenim olsa tam birebir istediğim şablon olurdu; 2 ve 3'te 1'deki şablon yok'"
  },
- "genel": "paylaştığının %80'inde aradığım özellik yok"
+ "genel": "paylaştığının %80'inde aradığım özellik yok",
+ "ilk_cizim": "YUKSELEN_DIP_ilk_cizim_2026-12-29.png (depoya girmez): en basit yazım = alt fitili gövdesinden uzun mum + sonraki en az 3 mumun dibi bir öncekinden yüksek; 6 numarada 11:30, 13:30 ve 15:30'da, şablon gününde 11:30, 14:15 ve 15:15'te ateşledi; Cemal'in 'yok' dediği 2 - 3 bölgesinde de ateşliyor (kusur adayı); Cemal'e gösterildi"
 }
