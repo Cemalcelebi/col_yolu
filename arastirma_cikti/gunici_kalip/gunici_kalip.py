@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """GÜN İÇİ KALIP (YEOTK 2026-12-25 şablonu), 1. AŞAMA: veri, tespit, sentetik test, kesme testi, göz levhası.
 
-Ön kayıt: GUNICI_KALIP_ON_KAYIT_2026-12-29.md (commit 93cfd6e). Bu dosya ertesi güne ait HİÇBİR sayı hesaplamaz.
+Ön kayıt: GUNICI_KALIP_ON_KAYIT_2026-12-29.md (commit 93cfd6e); tespit tanımı EK 1 (33e3b6c,
+2. yazım: YOL2 + BOY2 + YER sıra toplamı). Bu dosya ertesi güne ait HİÇBİR sayı hesaplamaz.
 Kullanım: python gunici_kalip.py indir | test | tespit | kesme | levha | sonra
 Ham veri ve ara çıktılar GK_SCR klasörüne yazılır (depoya girmez).
 """
@@ -27,6 +28,7 @@ IZGARA = np.arange(600, 1080, 15)            # 10:00 .. 17:45, dakika (32 nokta)
 NOKTA = len(IZGARA)
 EN_AZ_MUM, EN_AZ_DEGER, EN_AZ_ARALIK, EN_AZ_ACIK_MUM = 28, 5e6, 0.005, 20
 OLCU_GUN, EN_YAKIN = 20, 10
+EN_AZ_G = 0.01           # EK 1: gün aralığı / önceki kapanış
 BIRIM_TOLERANS = 0.12    # veri kapısı: günlük ve 15 dk kapanış birimi / açılış boşluğu (BIST sınırı %10)
 TOHUM = 20261229
 
@@ -109,19 +111,29 @@ def ham():
 
 
 # ------------------------------------------------------------------ tespit
-def diziler(dk, o, h, l, c, onceki, olcu):
-    """Bir hisse-günün YOL ve BOY dizileri; eksik mum doğrusal doldurulur (uçta en yakın değer)."""
-    yol = np.interp(IZGARA, dk, (c / onceki - 1) / olcu)
-    boy = np.interp(IZGARA, dk, (h - l) / c / olcu)
-    return yol, boy
+def diziler(dk, h, l, c, onceki):
+    """EK 1 dizileri (YOL2, BOY2, YER), günün kendi aralığına göre; eksik mum doğrusal doldurulur (uçta en yakın değer)."""
+    alt, G = l.min(), h.max() - l.min()
+    return np.interp(IZGARA, dk, (c - alt) / G), np.interp(IZGARA, dk, (h - l) / G), float((onceki - alt) / G)
 
 
-def uzaklik(yol, boy, sab):
-    return float(np.sqrt(np.mean((yol - sab[0]) ** 2)) + np.sqrt(np.mean((boy - sab[1]) ** 2)))
+def uzakliklar(z, sab):
+    """(u1, u2, u3); z ve sab = (YOL2, BOY2, YER). z tek gün ya da (n, 32) yığını olabilir."""
+    return (np.sqrt(np.mean((z[0] - sab[0]) ** 2, axis=-1)), np.sqrt(np.mean((z[1] - sab[1]) ** 2, axis=-1)),
+            np.abs(z[2] - sab[2]))
+
+
+def gun_sirasi(u1, u2, u3):
+    """Bir günün hisseleri: üç ayrı sıranın toplamı ve son sıra (eşitlikte küçük u1 önce; o da eşitse veri sırası)."""
+    u1 = np.asarray(u1, float)
+    top = sum(pd.Series(np.asarray(u, float)).rank(method='min').to_numpy() for u in (u1, u2, u3))
+    sira = np.empty(len(u1), int)
+    sira[np.lexsort((u1, top))] = np.arange(1, len(u1) + 1)
+    return top, sira
 
 
 def hisse_gunleri(ic, gn, gunler=None):
-    """Tek hissenin bütün (ya da verilen) günleri: [(gun, neden, olcu, deger, onceki, yol, boy)]; neden '' = geçerli."""
+    """Tek hissenin bütün (ya da verilen) günleri: [(gun, neden, olcu, deger, onceki, z)]; neden '' = geçerli."""
     cik = []
     if ic is None or gn is None or not len(ic) or not len(gn):
         return cik
@@ -144,7 +156,7 @@ def hisse_gunleri(ic, gn, gunler=None):
         onc = np.flatnonzero(dolu[:kes])[-OLCU_GUN:]
         _, h, l, c, v = A[a:b].T
         deger = float((c * v).sum())
-        neden, olcu, onceki, yol, boy = '', np.nan, np.nan, None, None
+        neden, olcu, onceki, z = '', np.nan, np.nan, None
         if len(onc) < OLCU_GUN:
             neden = 'olcu_yok'
         elif b - a < EN_AZ_MUM:
@@ -162,9 +174,11 @@ def hisse_gunleri(ic, gn, gunler=None):
                 neden = 'birim'
             elif abs(A[a, 0] / onceki - 1) > BIRIM_TOLERANS:
                 neden = 'bosluk'                              # düzeltilmemiş sermaye işlemi
+            elif (h.max() - l.min()) / onceki < EN_AZ_G:
+                neden = 'hareketsiz'
             else:
-                yol, boy = diziler(dkA[a:b], A[a:b, 0], h, l, c, onceki, olcu)
-        cik.append((pd.Timestamp(g), neden, olcu, deger, onceki, yol, boy))
+                z = diziler(dkA[a:b], h, l, c, onceki)
+        cik.append((pd.Timestamp(g), neden, olcu, deger, onceki, z))
     return cik
 
 
@@ -172,112 +186,129 @@ def sablon(v):
     r = hisse_gunleri(v['ic'][SABLON_SEMBOL], v['gunluk'][SABLON_SEMBOL], {pd.Timestamp(SABLON_GUN)})
     if len(r) != 1 or r[0][1]:
         raise SystemExit('Şablon hisse-günü geçersiz: %s' % (r[0][1] if r else 'yok'))
-    return r[0][5], r[0][6], r[0][2], r[0][4]
+    return r[0][5], r[0][4]
 
 
 def tablo(ic, gn, sab, gunler=None):
     sat = []
     for k in sorted(set(ic) & set(gn)):
-        for g, neden, olcu, deger, onceki, yol, boy in hisse_gunleri(ic[k], gn[k], gunler):
+        for g, neden, olcu, deger, onceki, z in hisse_gunleri(ic[k], gn[k], gunler):
             if k == SABLON_SEMBOL and g == pd.Timestamp(SABLON_GUN):
                 neden = 'sablon'
-            u = uzaklik(yol, boy, sab) if not neden else np.nan
-            sat.append((g, k, neden, olcu, deger, onceki, u))
-    t = pd.DataFrame(sat, columns=['gun', 'sembol', 'neden', 'olcu', 'deger', 'onceki', 'uzaklik'])
-    return sirala(t)
-
-
-def sirala(t):
-    t = t.sort_values(['gun', 'uzaklik', 'sembol']).reset_index(drop=True)
-    t['sira'] = np.where(t.neden == '', t[t.neden == ''].groupby('gun').cumcount().reindex(t.index) + 1, np.nan)
+            u = uzakliklar(z, sab) if not neden else (np.nan,) * 3
+            r = np.corrcoef(z[0], sab[0])[0, 1] if not neden else np.nan
+            sat.append((g, k, neden, olcu, deger, onceki, *u, r))
+    t = pd.DataFrame(sat, columns=['gun', 'sembol', 'neden', 'olcu', 'deger', 'onceki', 'u1', 'u2', 'u3', 'kor'])
+    t = t.sort_values(['gun', 'sembol']).reset_index(drop=True)
+    t['toplam'], t['sira'] = np.nan, np.nan
+    for _, x in t[t.neden == ''].groupby('gun'):
+        top, sira = gun_sirasi(x.u1, x.u2, x.u3)
+        t.loc[x.index, 'toplam'], t.loc[x.index, 'sira'] = top, sira
     t['kalip'] = t.sira <= EN_YAKIN
     return t
 
 
 def tespit():
+    test_kapisi()                                             # EK 1 sırası: test -> tespit
     v = ham()
-    sab = sablon(v)
+    sab, _ = sablon(v)
     t = tablo(v['ic'], v['gunluk'], sab)
     t.to_pickle(os.path.join(SCR, 'uzaklik_tablosu.pkl'))
-    k = t[t.kalip][['gun', 'sembol', 'uzaklik', 'sira']].copy()
+    k = t[t.kalip][['gun', 'sembol', 'u1', 'u2', 'u3', 'toplam', 'sira']].copy()
     k['sira'] = k.sira.astype(int)
     k['gun'] = k.gun.dt.strftime('%Y-%m-%d')
-    gecti = test_gecti()
-    if not gecti:
-        print('UYARI: sentetik test tutmadı; liste depoya YAZILMAZ, yalnız teşhis için', SCR)
-    k.to_csv(CIKTI if gecti else os.path.join(SCR, 'teshis_' + os.path.basename(CIKTI)), index=False, float_format='%.6f', compression={'method': 'gzip', 'mtime': 0})
+    k.to_csv(CIKTI, index=False, float_format='%.6f', compression={'method': 'gzip', 'mtime': 0})
     g = t[t.neden == '']
     n = g.groupby('gun').size()
     print('neden sayımı:', t.neden.replace('', 'GECERLI').value_counts().to_dict())
     print('gün aralığı %s .. %s, geçerli gün %d, günde geçerli hisse en az/ortanca/en çok %d/%d/%d' % (
         g.gun.min().date(), g.gun.max().date(), len(n), n.min(), n.median(), n.max()))
     print('geçerli hisse-gün %d, kalıp günü %d, ayrı hisse %d' % (len(g), len(k), k.sembol.nunique()))
-    print('uzaklık ortanca: kalıp %.4f, bütün %.4f; kalıp en az/en çok %.4f/%.4f; bütün %%5/%%25/%%75 %s' % (
-        k.uzaklik.median(), g.uzaklik.median(), k.uzaklik.min(), k.uzaklik.max(),
-        g.uzaklik.quantile([.05, .25, .75]).round(4).tolist()))
-    print('şablon: ölçü %.4f, YOL rms %.4f, BOY rms %.4f' % (
-        sab[2], np.sqrt(np.mean(sab[0] ** 2)), np.sqrt(np.mean(sab[1] ** 2))))
+    a = t[t.kalip]
+    print('ortanca u1/u2/u3: kalıp %s, bütün %s; sıra toplamı kalıp %.0f, bütün %.0f' % (
+        a[['u1', 'u2', 'u3']].median().round(3).tolist(), g[['u1', 'u2', 'u3']].median().round(3).tolist(),
+        a.toplam.median(), g.toplam.median()))
+    for ad, x in (('kalıp', a), ('bütün', g)):
+        print('%s: YOL2 korelasyonu ortanca %.2f, çeyrekler %s, eksi pay %%%.1f, > 0,5 pay %%%.1f' % (
+            ad, x.kor.median(), x.kor.quantile([.25, .75]).round(2).tolist(), 100 * (x.kor < 0).mean(),
+            100 * (x.kor > .5).mean()))
 
 
 # ------------------------------------------------------------------ sentetik test
-BEKLENTI = """BEKLENTİ (koşudan önce elle yazıldı). Tarayıcı düzeyi: 450 rastgele yürüyüşlük gün havuzuna TEK nesne konur,
-'yakalandı' = en yakın 10'a girdi; 200 tekrar.
- B0 düz elle hesap: şablon 0, dizi YOL=0.3 BOY=0.4 sabit -> uzaklık 0.7000; şablonun kendisi -> 0.
- B1 gürültülü kopya (YOL + N(0; 0.03), BOY x exp(N(0; 0.2))): >= %95 yakalanır.
- B2 ters çevrilmiş (YOL -> -YOL, BOY aynı; uzaklık = 2 x rms(YOL)): <= %10 yakalanır.
- B3 yolu aynı, mumu 3 kat büyük (uzaklık = 2 x rms(BOY)): <= %10 yakalanır.
- B4 rastgele yürüyüş (aynı günlük aralık): şans payı 10/451 = %2.2; <= %10 yakalanır.
- B5 eksik mum: 4 mumu silinmiş düz çizgi doğrusal doldurmayla aynı diziyi verir."""
+BEKLENTI = """BEKLENTİ (EK 1; koşudan önce yazıldı). 450 rastgele yürüyüşlük gün havuzuna TEK nesne konur, 'yakalandı' = gün içi
+sıra toplamıyla ilk 10; 200 tekrar.
+ B0 elle hesap: YOL2 farkı 0.3, BOY2 farkı 0.4, YER farkı 0.5 sabit -> u = (0.3, 0.4, 0.5); 3 hisselik sıra örneği.
+ B1 gürültülü kopya (YOL2 + N(0; 0.043), BOY2 x exp(N(0; 0.2)), YER + N(0; 0.043)): >= %95
+ B2 ters çevrilmiş (1 - YOL2; BOY2 aynı; 1 - YER): <= %10
+ B3 dümdüz yol (YOL2 = YER: fiyat hep önceki kapanışta) + şablonun mum boyları, YER aynı: <= %10
+ B4 dümdüz yol + sabit mum boyu (şablon ortalaması), YER aynı: <= %10
+ B5 aynı yol, mum boyları ters sıralı (en büyük mumun yerine en küçük): <= %10
+ B6 rastgele yürüyüş: <= %10 (şans 10/451)
+ B7 eksik mum doğrusal doldurma aynı diziyi verir.
+ Bilgi (beklenti yok): sabah yok; mum boyları zamanda ters; düz yol başka düzeylerde."""
 
 
 def rastgele_yuruyus(rng, n):
-    """Aralığının beklenen değeri 1 ölçü olan (E[aralık] = 1,596 x sigma x kök T) sürüklenmesiz 15 dk'lık mumlar."""
+    """Sürüklenmesiz 15 dk'lık mumlar (15 alt adım), önceki kapanış = başlangıç; EK 1 dizileri olarak."""
     alt = 15
-    z = rng.normal(0, 1 / 1.596 / np.sqrt(NOKTA * alt), (n, NOKTA * alt)).cumsum(1)
-    p = np.concatenate([np.zeros((n, 1)), z], 1)
-    c = z[:, alt - 1::alt]
+    p = np.concatenate([np.zeros((n, 1)), rng.normal(0, 1, (n, NOKTA * alt)).cumsum(1)], 1)
     m = np.stack([p[:, i * alt:(i + 1) * alt + 1] for i in range(NOKTA)], 1)
-    return c, m.max(2) - m.min(2)
+    h, l, c = m.max(2), m.min(2), m[:, :, -1]
+    dip, G = l.min(1), h.max(1) - l.min(1)
+    return (c - dip[:, None]) / G[:, None], (h - l) / G[:, None], -dip / G
 
 
 def test():
     print(BEKLENTI)
-    v = ham()
-    sab = sablon(v)
-    yol, boy = sab[0], sab[1]
+    yol_sonuc = os.path.join(SCR, 'test_sonuc.json')
+    if os.path.exists(yol_sonuc):
+        os.remove(yol_sonuc)
+    sab, _ = sablon(ham())
+    yol, boy, yer = sab
     rng = np.random.default_rng(TOHUM)
     ok = {}
-    sifir = (np.zeros(NOKTA), np.zeros(NOKTA))
-    ok['B0'] = abs(uzaklik(np.full(NOKTA, .3), np.full(NOKTA, .4), sifir) - .7) < 1e-12 and uzaklik(yol, boy, sab) == 0
+    a = uzakliklar((np.full(NOKTA, .3), np.full(NOKTA, .4), .5), (np.zeros(NOKTA), np.zeros(NOKTA), 0.))
+    top, sr = gun_sirasi([.1, .2, .3], [.3, .1, .2], [.2, .3, .1])      # elle: 1+3+2, 2+1+3, 3+2+1 = 6,6,6
+    ok['B0'] = np.allclose(a, (.3, .4, .5)) and top.tolist() == [6, 6, 6] and sr.tolist() == [1, 2, 3]
+    ters = boy.copy()
+    ters[np.argsort(boy, kind='stable')] = np.sort(boy)[::-1]
+    sbh_y, sbh_b = yol.copy(), boy.copy()
+    sbh_y[:6], sbh_b[:6] = np.median(yol[6:20]), np.median(boy[6:20])
+    duz = lambda x: np.full(NOKTA, float(x))
     nes = {
-        'B1': lambda: (yol + rng.normal(0, .03, NOKTA), boy * np.exp(rng.normal(0, .2, NOKTA))),
-        'B2': lambda: (-yol, boy),
-        'B3': lambda: (yol, 3 * boy),
-        'B4': lambda: tuple(x[0] for x in rastgele_yuruyus(rng, 1))}
-    say, uz = {k: 0 for k in nes}, {k: [] for k in nes}
-    esik = []
+        'B1 gürültülü kopya': lambda: (yol + rng.normal(0, .043, NOKTA), boy * np.exp(rng.normal(0, .2, NOKTA)),
+                                       yer + rng.normal(0, .043)),
+        'B2 ters çevrilmiş': lambda: (1 - yol, boy, 1 - yer),
+        'B3 düz yol + şablon boy': lambda: (duz(yer), boy, yer),
+        'B4 düz yol + sabit boy': lambda: (duz(yer), duz(boy.mean()), yer),
+        'B5 boy ters sıralı': lambda: (yol, ters, yer),
+        'B6 rastgele yürüyüş': lambda: tuple(x[0] for x in rastgele_yuruyus(rng, 1)),
+        'bilgi: sabah yok': lambda: (sbh_y, sbh_b, yer),
+        'bilgi: boy zamanda ters': lambda: (yol, boy[::-1], yer),
+        'bilgi: düz yol 0,5 + YER 0,5': lambda: (duz(.5), boy, .5)}
+    say, us = {k: 0 for k in nes}, {k: [] for k in nes}
     for _ in range(200):
-        Y, B = rastgele_yuruyus(rng, 450)
-        d = np.sqrt(((Y - yol) ** 2).mean(1)) + np.sqrt(((B - boy) ** 2).mean(1))
-        e = np.sort(d)[EN_YAKIN - 1]
-        esik.append(e)
+        hv = uzakliklar(rastgele_yuruyus(rng, 450), sab)
         for k, f in nes.items():
-            u = uzaklik(*f(), sab)
-            uz[k].append(u)
-            say[k] += u < e
-    print('havuzun 10. uzaklığı ortanca %.4f (en az %.4f, en çok %.4f)' % (np.median(esik), min(esik), max(esik)))
+            u = uzakliklar(f(), sab)
+            _, s = gun_sirasi(*(np.append(x, y) for x, y in zip(hv, u)))
+            say[k] += s[-1] <= EN_YAKIN
+            us[k].append([*u, *(1 + (x < y).sum() for x, y in zip(hv, u))])
+    print('şablon YER %.3f' % yer)
     for k in nes:
         p = say[k] / 200
-        ok[k] = p >= .95 if k == 'B1' else p <= .10
-        print('%s yakalanan %%%.1f, uzaklık ortanca %.4f' % (k, 100 * p, np.median(uz[k])))
+        m = np.median(us[k], 0)
+        if k[0] == 'B':
+            ok[k[:2]] = p >= .95 if k[:2] == 'B1' else p <= .10
+        print('%-30s yakalanan %%%5.1f  u1/u2/u3 %.3f %.3f %.3f  tek tek sıra %d %d %d  %s' % (
+            k, 100 * p, *m, ('TUTTU' if ok[k[:2]] else 'TUTMADI') if k[0] == 'B' else '-'))
     tam = np.linspace(100, 131, NOKTA)
     sil = np.setdiff1d(np.arange(NOKTA), [3, 4, 15, 28])
-    y1, _ = diziler(IZGARA, tam, tam, tam, tam, 100., .05)
-    y2, _ = diziler(IZGARA[sil], tam[sil], tam[sil], tam[sil], tam[sil], 100., .05)
-    ok['B5'] = np.allclose(y1, y2, atol=1e-12)
-    for k in sorted(ok):
-        print(k, 'TUTTU' if ok[k] else 'TUTMADI')
-    json.dump({k: bool(x) for k, x in ok.items()}, open(os.path.join(SCR, 'test_sonuc.json'), 'w'))
+    ok['B7'] = np.allclose(diziler(IZGARA, tam, tam, tam, 100.)[0],
+                           diziler(IZGARA[sil], tam[sil], tam[sil], tam[sil], 100.)[0], atol=1e-12)
+    print('B0', ok['B0'], 'B7', ok['B7'])
+    with open(yol_sonuc, 'w') as f:
+        json.dump({k: bool(x) for k, x in ok.items()}, f)
     if not all(ok.values()):
         raise SystemExit('TEST KALDI')
 
@@ -296,7 +327,7 @@ def test_kapisi():
 def kesme():
     test_kapisi()
     v = ham()
-    sab = sablon(v)
+    sab, sab_onceki = sablon(v)
     t = pd.read_pickle(os.path.join(SCR, 'uzaklik_tablosu.pkl'))
     orn = t[t.neden == ''].sample(200, random_state=TOHUM)
     fark = fark_gun = sizinti = 0
@@ -309,18 +340,17 @@ def kesme():
         a = y.set_index('sembol')
         for _, s in o.iterrows():
             r = a.loc[s.sembol]
-            d = abs(r.uzaklik - s.uzaklik) if r.neden == '' else np.inf
+            d = max(abs(r[q] - s[q]) for q in ('u1', 'u2', 'u3', 'toplam', 'olcu')) if r.neden == '' else np.inf
             enb = max(enb, d)
             fark += not (d == 0 and r.sira == s.sira)
         b = t[t.gun == g]
         fark_gun += set(b[b.kalip].sembol) != set(y[y.kalip].sembol) or (b.neden == '').sum() != (y.neden == '').sum()
-        # güç denetimi: bilerek sızıntılı ölçü (20 günlük pencere bir gün ileri) fark vermeli
+        # güç denetimi: bilerek sızıntılı YER (önceki yerine günün kendi günlük kapanışı) fark vermeli
         for _, s in o.iterrows():
             x = v['gunluk'][s.sembol]
-            x = x[(x.index <= g) & (x.High > x.Low)].tail(OLCU_GUN)
-            sizinti += abs(float((x.High / x.Low - 1).median()) - s.olcu) > 1e-12
-    print('200 hisse-gün: uzaklık ya da sıra farkı %d (en büyük %.3g); %d günün en yakın 10 listesi / geçerli sayısı farkı %d; '
-          'bilerek sızıntılı ölçüde fark %d / 200' % (fark, enb, orn.gun.nunique(), fark_gun, sizinti))
+            sizinti += g not in x.index or x.Close[g] != s.onceki
+    print('200 hisse-gün: uzaklık / ölçü / sıra farkı %d (en büyük %.3g); %d günün en yakın 10 listesi / geçerli sayısı farkı %d; '
+          'bilerek sızıntılı önceki kapanışta fark %d / 200' % (fark, enb, orn.gun.nunique(), fark_gun, sizinti))
     if fark or fark_gun:
         raise SystemExit('KESME KALDI')
 
@@ -379,7 +409,7 @@ def _gun_mumlari(v, k, g):
 def levha():
     test_kapisi()
     v = ham()
-    sab = sablon(v)
+    sab, sab_onceki = sablon(v)
     t = pd.read_pickle(os.path.join(SCR, 'uzaklik_tablosu.pkl'))
     t = t[t.neden == ''].sort_values(['gun', 'sembol'])
     a = t[t.kalip].sample(16, random_state=TOHUM).assign(kol='KALIP')
@@ -388,7 +418,7 @@ def levha():
     huc = [(i + 1, _gun_mumlari(v, r.sembol, r.gun), r.onceki) for i, r in s.iterrows()]
     for p in range(4):
         _sayfa(huc[p * 6:p * 6 + 6], os.path.join(SCR, 'levha_%d.png' % (p + 1)), 3, 2, (13, 14))
-    _sayfa([('ŞABLON', _gun_mumlari(v, SABLON_SEMBOL, pd.Timestamp(SABLON_GUN)), sab[3])],
+    _sayfa([('ŞABLON', _gun_mumlari(v, SABLON_SEMBOL, pd.Timestamp(SABLON_GUN)), sab_onceki)],
            os.path.join(SCR, 'sablon.png'), 1, 1, (7, 5))
     with open(os.path.join(SCR, 'levha_anahtar.json'), 'w') as f:
         json.dump({str(i + 1): {'sembol': r.sembol, 'gun': str(r.gun.date()), 'kol': r.kol} for i, r in s.iterrows()}, f)
