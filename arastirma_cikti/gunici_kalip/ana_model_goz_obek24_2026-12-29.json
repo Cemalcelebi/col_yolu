@@ -1,0 +1,130 @@
+{
+ "yazan": "ana model; Cemal işaretlemeden önce",
+ "olcut": "Cemal: 'altta bir duvar, bir destek var; daha fazla inişe müsaade etmeyen güçlü piyasa izlenimi'; düşüş, dipte iğneler, sonra küçük gövdeli mumlar hizalı ve aşağı inmiyor",
+ "secim": "öbek ölçüsü (>= 10 mum, küçük gövde, hizalı, eğim > 0, günün alt yarısı, öncesinde düşüş >= gün aralığının 0,4'ü); 21 - 25 Aralık 160 hisse-gün; gün başına en uzun 5; aday kaynağıdır, kural değil",
+ "yargi": {
+  "1": "YAKIN",
+  "2": "YAKIN",
+  "3": "UYMUYOR",
+  "4": "YAKIN",
+  "5": "UYUYOR",
+  "6": "YAKIN",
+  "7": "UYMUYOR",
+  "8": "UYUYOR",
+  "9": "UYUYOR",
+  "10": "YAKIN",
+  "11": "UYUYOR",
+  "12": "UYUYOR",
+  "13": "UYMUYOR",
+  "14": "YAKIN",
+  "15": "UYUYOR",
+  "16": "UYMUYOR",
+  "17": "UYMUYOR",
+  "18": "YAKIN",
+  "19": "UYMUYOR",
+  "20": "UYUYOR",
+  "21": "UYMUYOR",
+  "22": "UYMUYOR",
+  "23": "YAKIN",
+  "24": "UYMUYOR"
+ },
+ "sayim": "UYUYOR 7, YAKIN 8, UYMUYOR 9",
+ "hucre": {
+  "1": [
+   "KFEIN",
+   "2026-12-21"
+  ],
+  "2": [
+   "BEYAZ",
+   "2026-12-24"
+  ],
+  "3": [
+   "IZENR",
+   "2026-12-21"
+  ],
+  "4": [
+   "POLTK",
+   "2026-12-23"
+  ],
+  "5": [
+   "AKSUE",
+   "2026-12-25"
+  ],
+  "6": [
+   "CLEBI",
+   "2026-12-24"
+  ],
+  "7": [
+   "KTSKR",
+   "2026-12-21"
+  ],
+  "8": [
+   "HEDEF",
+   "2026-12-23"
+  ],
+  "9": [
+   "ASTOR",
+   "2026-12-25"
+  ],
+  "10": [
+   "OZYSR",
+   "2026-12-23"
+  ],
+  "11": [
+   "CATES",
+   "2026-12-25"
+  ],
+  "12": [
+   "KIMMR",
+   "2026-12-25"
+  ],
+  "13": [
+   "YATAS",
+   "2026-12-24"
+  ],
+  "14": [
+   "GMTAS",
+   "2026-12-22"
+  ],
+  "15": [
+   "HKTM",
+   "2026-12-25"
+  ],
+  "16": [
+   "GMTAS",
+   "2026-12-24"
+  ],
+  "17": [
+   "MERIT",
+   "2026-12-22"
+  ],
+  "18": [
+   "MPARK",
+   "2026-12-22"
+  ],
+  "19": [
+   "MIATK",
+   "2026-12-21"
+  ],
+  "20": [
+   "KRGYO",
+   "2026-12-23"
+  ],
+  "21": [
+   "QUAGR",
+   "2026-12-21"
+  ],
+  "22": [
+   "TKNSA",
+   "2026-12-23"
+  ],
+  "23": [
+   "ANSGR",
+   "2026-12-22"
+  ],
+  "24": [
+   "KRTEK",
+   "2026-12-24"
+  ]
+ }
+}
