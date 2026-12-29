@@ -4,7 +4,7 @@
 Ön kayıt: GUNICI_KALIP_ON_KAYIT_2026-12-29.md (commit 93cfd6e); tespit tanımı EK 2 (9f50935,
 3. yazım: YOL2 Pearson + BOY2 Spearman + YER sıra toplamı); EK 3 (c02479c): kapı yok,
 bütün hisse-günler S = k1 + k2 - u3 ile sıralanır, sınır Cemal'in işaretlerinden okunur. Bu dosya ertesi güne ait HİÇBİR sayı hesaplamaz.
-Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | sonra
+Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | sonra | gunluk [--gun YYYY-AA-GG]
 Ham veri ve ara çıktılar GK_SCR klasörüne yazılır (depoya girmez).
 """
 import json
@@ -80,9 +80,15 @@ def _hepsi_indir(kodlar, ad, paket=40, tur=5, **kw):
     return veri
 
 
-def indir():
+def bitmemis_gun():
+    """Bu tarih ve sonrası verilere girmez: seans 18:30'dan önce bitmiş sayılmaz."""
+    an = pd.Timestamp.now(tz=TZ).tz_localize(None)
+    return an.normalize() + pd.Timedelta(days=int(an.hour * 60 + an.minute >= 18 * 60 + 30))
+
+
+def indir(onbellek=None):
     kod = semboller()
-    bugun = pd.Timestamp.now(tz=TZ).normalize().tz_localize(None)
+    bugun = bitmemis_gun()
     ic = _hepsi_indir(kod, '15dk', period='60d', interval='15m')
     gn = _hepsi_indir(kod, 'gunluk', period='1y', interval='1d')
     for v, icmi in ((ic, True), (gn, False)):
@@ -99,17 +105,17 @@ def indir():
            'yok': [k for k in kod if k not in ic or k not in gn or not len(ic[k]) or not len(gn[k])]}
     pay['basari'] = pay['ikisi'] / len(kod)
     os.makedirs(SCR, exist_ok=True)
-    with open(ONBELLEK, 'wb') as f:
+    with open(onbellek or ONBELLEK, 'wb') as f:
         pickle.dump({'ic': ic, 'gunluk': gn, 'pay': pay, 'an': str(pd.Timestamp.now(tz=TZ))}, f)
     print(json.dumps(pay, ensure_ascii=False))
     if pay['basari'] < 0.80:
         raise SystemExit('DUR: indirme başarısı < %80')
 
 
-def ham():
-    if not os.path.exists(ONBELLEK):
+def ham(onbellek=None):
+    if not os.path.exists(onbellek or ONBELLEK):
         raise SystemExit('Önce: indir')
-    with open(ONBELLEK, 'rb') as f:
+    with open(onbellek or ONBELLEK, 'rb') as f:
         return pickle.load(f)
 
 
@@ -534,16 +540,88 @@ def sonra():
     print('aşama 2 kapalı')
 
 
-KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, sonra=sonra)
+# ------------------------------------------------------------------ günlük liste (EK 4, B kolu; PUANLAMA YOK)
+ILERI = os.path.join(BURASI, 'ileri')
+SABLON_DOSYA = os.path.join(BURASI, 'sablon_dizileri.json')
+HAM_GUNLUK = os.path.join(SCR, 'ham_gunluk.pkl')
+
+
+def donmus_sablon():
+    """Şablon dizileri dosyada dondurulur: Yahoo'nun 60 günlük penceresi 25 Aralık'ı düşürünce de aynı kalır."""
+    if not os.path.exists(SABLON_DOSYA):
+        (y, b, r), _ = sablon(ham())
+        with open(SABLON_DOSYA, 'w') as f:
+            json.dump({'sembol': SABLON_SEMBOL, 'gun': SABLON_GUN, 'YOL2': y.tolist(), 'BOY2': b.tolist(), 'YER': r}, f)
+    with open(SABLON_DOSYA) as f:
+        d = json.load(f)
+    return np.array(d['YOL2']), np.array(d['BOY2']), d['YER']
+
+
+def gunluk_tamamla(ic, gn, once):
+    """Yahoo günlük satırı eksik günler ('once'den önce) 15 dk'lık mumlardan kurulur; dönüş (gn, {sembol: eklenen son gün})."""
+    yeni, ek = {}, {}
+    for k, y in gn.items():
+        yeni[k], x = y, ic.get(k)
+        if x is None or not len(x) or not len(y):
+            continue
+        x = x[(x.index < once) & np.isin(x.index.hour * 60 + x.index.minute, IZGARA)]
+        a = x.groupby(x.index.normalize()).agg(
+            {'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last', 'Volume': 'sum'})
+        a = a[~a.index.isin(y.index)]
+        if len(a):
+            yeni[k], ek[k] = pd.concat([y, a]).sort_index(), a.index.max()
+    return yeni, ek
+
+
+def gunluk(gun=None):
+    """Biten günün en benzer 10 hissesini yazar. Yazılmış liste kayıttır, ezilmez. Ertesi gün hesaplanmaz."""
+    if gun and pd.Timestamp(gun) >= bitmemis_gun():
+        raise SystemExit('DUR: %s seansı bitmedi (18:30 İstanbul)' % gun)
+    sab = donmus_sablon()
+    indir(HAM_GUNLUK)
+    v = ham(HAM_GUNLUK)
+    n = pd.concat([pd.Series(1, index=x.index.normalize().unique()) for x in v['ic'].values() if len(x)]).groupby(level=0).sum()
+    seans = n[n >= .5 * n.max()].index.sort_values()
+    g = pd.Timestamp(gun) if gun else seans.max()
+    if g not in seans:
+        raise SystemExit('DUR: %s verilerde seans günü değil (son seans %s)' % (g.date(), seans.max().date()))
+    ic = {k: x[x.index < g + pd.Timedelta(days=1)] for k, x in v['ic'].items()}      # istenen günden sonrası okunmaz
+    gn, ek = gunluk_tamamla(ic, v['gunluk'], g)
+    t = tablo(ic, gn, sab, {g})
+    t = t[t.neden == ''].copy()
+    if not len(t):
+        raise SystemExit('DUR: %s için geçerli hisse yok (yarım seans ya da eksik veri)' % g.date())
+    t['S'] = t.k1 + t.k2 - t.u3
+    dun = seans[seans < g].max()
+    t['onceki_kaynak'] = ['15dk_son_mum' if ek.get(k) == dun else 'gunluk' for k in t.sembol]
+    print('%s: geçerli hisse %d; önceki kapanışı 15 dk mumdan alınan %d' % (
+        g.date(), len(t), (t.onceki_kaynak != 'gunluk').sum()))
+    L = t.sort_values(['S', 'k1'], ascending=False).head(EN_YAKIN).reset_index(drop=True)
+    L['sira'] = L.index + 1
+    L['kapanis'] = [float(_gun_mumlari({'ic': ic}, k, g).Close.iloc[-1]) for k in L.sembol]
+    L['yazildi'] = pd.Timestamp.now(tz=TZ).strftime('%Y-%m-%d %H:%M')
+    print(L[['sira', 'sembol', 'k1', 'k2', 'u3', 'S', 'kapanis', 'onceki_kaynak']].round(3).to_string(index=False))
+    os.makedirs(ILERI, exist_ok=True)
+    yol = os.path.join(ILERI, 'LISTE_%s.csv' % g.date())
+    if os.path.exists(yol):
+        print('LİSTE zaten var, ezilmedi; yeniden hesapla aynı:', pd.read_csv(yol).sembol.tolist() == L.sembol.tolist())
+        return
+    L[['sembol', 'sira', 'k1', 'k2', 'u3', 'S', 'kapanis', 'onceki_kaynak', 'yazildi']].to_csv(yol, index=False, float_format='%.6f')
+    print('yazıldı:', yol)
+
+
+KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, sonra=sonra, gunluk=gunluk)
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
     logging.getLogger('yfinance').setLevel(logging.CRITICAL)
     logging.getLogger('fontTools').setLevel(logging.ERROR)
-    if len(sys.argv) != 2 or sys.argv[1] not in KOMUT:
+    arg = sys.argv[2:]
+    if len(sys.argv) < 2 or sys.argv[1] not in KOMUT or not (
+            not arg or (sys.argv[1] == 'gunluk' and len(arg) == 2 and arg[0] == '--gun')):
         raise SystemExit('kullanım: gunici_kalip.py ' + ' | '.join(KOMUT))
     try:
-        KOMUT[sys.argv[1]]()
+        KOMUT[sys.argv[1]](*arg[1:])
     except SystemExit:
         raise
     except Exception:
