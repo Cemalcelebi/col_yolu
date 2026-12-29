@@ -1,0 +1,27 @@
+{
+ "kaynak": "Cemal, 30 Aralık 2026; günlük levha (18 hücre; makinenin günlükte bulduğu 12 + rastgele 6, karışık, adsız) üzerine çizim",
+ "tik": [
+  3,
+  5,
+  7,
+  8,
+  13,
+  17
+ ],
+ "soz": "Diğerleri olmuyor",
+ "carpi": [
+  1,
+  2,
+  4,
+  6,
+  9,
+  10,
+  11,
+  12,
+  14,
+  15,
+  16,
+  18
+ ],
+ "not": "kol bilinmeden okundu; anahtar bu commit'ten sonra açılır; ana modelin önceki göz sayımı: yaklaşık 3 (8, 3, 5)"
+}
