@@ -2,8 +2,9 @@
 """GÜN İÇİ KALIP (YEOTK 2026-12-25 şablonu), 1. AŞAMA: veri, tespit, sentetik test, kesme testi, göz levhası.
 
 Ön kayıt: GUNICI_KALIP_ON_KAYIT_2026-12-29.md (commit 93cfd6e); tespit tanımı EK 2 (9f50935,
-3. yazım: YOL2 Pearson + BOY2 Spearman + YER sıra toplamı). Bu dosya ertesi güne ait HİÇBİR sayı hesaplamaz.
-Kullanım: python gunici_kalip.py indir | test | tespit | kesme | levha | sonra
+3. yazım: YOL2 Pearson + BOY2 Spearman + YER sıra toplamı); EK 3 (c02479c): kapı yok,
+bütün hisse-günler S = k1 + k2 - u3 ile sıralanır, sınır Cemal'in işaretlerinden okunur. Bu dosya ertesi güne ait HİÇBİR sayı hesaplamaz.
+Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | sonra
 Ham veri ve ara çıktılar GK_SCR klasörüne yazılır (depoya girmez).
 """
 import json
@@ -21,6 +22,8 @@ KOK = os.path.dirname(os.path.dirname(BURASI))
 SCR = os.environ.get('GK_SCR', '/tmp/claude-0/s/528186383366/scratchpad/gunici')
 ONBELLEK = os.path.join(SCR, 'ham.pkl')
 CIKTI = os.path.join(BURASI, 'gunici_kalip_gunleri.csv.gz')
+CIKTI_SIRA = os.path.join(BURASI, 'gunici_kalip_sira.csv.gz')
+PDF = os.path.join(BURASI, 'GUNICI_KALIP_ILK24_2026-12-29.pdf')
 TZ = 'Europe/Istanbul'
 
 SABLON_SEMBOL, SABLON_GUN = 'YEOTK', '2026-12-25'
@@ -346,35 +349,58 @@ def test_kapisi():
         raise SystemExit('DUR: sentetik test tutmadan bu adım koşmaz')
 
 
+# ------------------------------------------------------------------ benzerlik sırası (EK 3)
+def sirala():
+    v = ham()
+    sab, _ = sablon(v)
+    t = tablo(v['ic'], v['gunluk'], sab)
+    print('neden sayımı:', t.neden.replace('', 'GECERLI').value_counts().to_dict())
+    g = t[t.neden == ''].drop(columns=['neden', 'toplam', 'sira', 'kalip'])
+    g['S'] = g.k1 + g.k2 - g.u3
+    g = g.sort_values(['S', 'gun', 'sembol'], ascending=[False, True, True]).reset_index(drop=True)
+    g['sira'] = g.index + 1
+    g.to_pickle(os.path.join(SCR, 'sira_tablosu.pkl'))
+    c = g[['gun', 'sembol', 'k1', 'k2', 'u3', 'S', 'sira']].copy()
+    c['gun'] = c.gun.dt.strftime('%Y-%m-%d')
+    c.to_csv(CIKTI_SIRA, index=False, float_format='%.6f', compression={'method': 'gzip', 'mtime': 0})
+    print('geçerli hisse-gün %d, gün %d (%s .. %s), hisse %d' % (
+        len(g), g.gun.nunique(), g.gun.min().date(), g.gun.max().date(), g.sembol.nunique()))
+    print('ortanca k1 %.3f k2 %.3f u3 %.3f S %.3f' % tuple(g[['k1', 'k2', 'u3', 'S']].median()))
+    for e in (.9, .8, .7, .6, .5):
+        x = g[g.k1 >= e]
+        print('k1 >= %.1f: %d hisse-gün, %d ayrı gün, %d hisse' % (e, len(x), x.gun.nunique(), x.sembol.nunique()))
+    x = g.head(24)
+    print('ilk 24: %d ayrı gün, %d hisse' % (x.gun.nunique(), x.sembol.nunique()))
+    print(x[['k1', 'k2', 'u3', 'S']].agg(['min', 'median', 'max']).round(3).to_string())
+
+
+def sira_tablosu():
+    y = os.path.join(SCR, 'sira_tablosu.pkl')
+    if not os.path.exists(y):
+        raise SystemExit('Önce: sirala')
+    return pd.read_pickle(y)
+
+
 # ------------------------------------------------------------------ kesme
 def kesme():
-    test_kapisi()
     v = ham()
-    sab, sab_onceki = sablon(v)
-    t = pd.read_pickle(os.path.join(SCR, 'uzaklik_tablosu.pkl'))
-    orn = t[t.neden == ''].sample(200, random_state=TOHUM)
-    fark = fark_gun = sizinti = 0
-    enb = 0.
-    for g, o in orn.groupby('gun'):
-        son = g + pd.Timedelta(hours=17, minutes=45)
-        ic = {k: x[x.index <= son].copy() for k, x in v['ic'].items()}
-        gn = {k: x[x.index < g].copy() for k, x in v['gunluk'].items()}      # günün kendi günlük satırı da yok
-        y = tablo(ic, gn, sab, {g})
-        a = y.set_index('sembol')
-        for _, s in o.iterrows():
-            r = a.loc[s.sembol]
-            d = max(abs(r[q] - s[q]) for q in ('k1', 'k2', 'u3', 'toplam', 'olcu')) if r.neden == '' else np.inf
-            enb = max(enb, d)
-            fark += not (d == 0 and r.sira == s.sira)
-        b = t[t.gun == g]
-        fark_gun += set(b[b.kalip].sembol) != set(y[y.kalip].sembol) or (b.neden == '').sum() != (y.neden == '').sum()
-        # güç denetimi: bilerek sızıntılı YER (önceki yerine günün kendi günlük kapanışı) fark vermeli
-        for _, s in o.iterrows():
-            x = v['gunluk'][s.sembol]
-            sizinti += g not in x.index or x.Close[g] != s.onceki
-    print('200 hisse-gün: uzaklık / ölçü / sıra farkı %d (en büyük %.3g); %d günün en yakın 10 listesi / geçerli sayısı farkı %d; '
-          'bilerek sızıntılı önceki kapanışta fark %d / 200' % (fark, enb, orn.gun.nunique(), fark_gun, sizinti))
-    if fark or fark_gun:
+    sab, _ = sablon(v)
+    orn = sira_tablosu().sample(200, random_state=TOHUM)
+    fark, enb, sizinti = 0, 0., 0
+    for _, s in orn.iterrows():
+        x, y = v['ic'][s.sembol], v['gunluk'][s.sembol]
+        # 15 dk'lık veri günün son mumunda, günlük veri bir önceki günde fiziksel kesilir
+        r = hisse_gunleri(x[x.index <= s.gun + pd.Timedelta(hours=17, minutes=45)].copy(), y[y.index < s.gun].copy(), {s.gun})
+        _, neden, olcu, _, onceki, z = r[0]
+        yeni = [float(q[0]) for q in benzerlik(z, sab)] + [olcu, onceki] if not neden else [np.inf] * 5
+        f = max(abs(a - s[b]) for a, b in zip(yeni, ('k1', 'k2', 'u3', 'olcu', 'onceki')))
+        enb, fark = max(enb, f), fark + (f != 0)
+        # güç denetimi: bilerek sızıntılı (önceki yerine günün kendi günlük kapanışıyla) u3 fark vermeli
+        kap = y.Close.get(s.gun, np.nan)
+        m = _gun_mumlari(v, s.sembol, s.gun)
+        sizinti += abs(abs((kap - m.Low.min()) / (m.High.max() - m.Low.min()) - sab[2]) - s.u3) > 1e-9
+    print('kesme: 200 hisse-günde fark %d (en büyük %.3g); bilerek sızıntılı kopyada fark %d / 200' % (fark, enb, sizinti))
+    if fark:
         raise SystemExit('KESME KALDI')
 
 
@@ -429,34 +455,91 @@ def _gun_mumlari(v, k, g):
     return x[np.isin(x.index.hour * 60 + x.index.minute, IZGARA)]
 
 
+def _hucreler(v, s):
+    return [(i + 1, _gun_mumlari(v, r.sembol, r.gun), r.onceki) for i, r in s.reset_index(drop=True).iterrows()]
+
+
+def _anahtar(s, ad):
+    with open(os.path.join(SCR, ad), 'w') as f:
+        json.dump({str(i + 1): {'sembol': r.sembol, 'gun': str(r.gun.date()), 'sira': int(r.sira), 'kol': r.kol}
+                   for i, r in s.reset_index(drop=True).iterrows()}, f)
+
+
 def levha():
-    test_kapisi()
     v = ham()
-    sab, sab_onceki = sablon(v)
-    t = pd.read_pickle(os.path.join(SCR, 'uzaklik_tablosu.pkl'))
-    t = t[t.neden == ''].sort_values(['gun', 'sembol'])
-    a = t[t.kalip].sample(16, random_state=TOHUM).assign(kol='KALIP')
-    b = t[~t.kalip].sample(8, random_state=TOHUM).assign(kol='RASTGELE')
-    s = pd.concat([a, b]).sample(frac=1, random_state=TOHUM + 1).reset_index(drop=True)
-    huc = [(i + 1, _gun_mumlari(v, r.sembol, r.gun), r.onceki) for i, r in s.iterrows()]
+    _, sab_onceki = sablon(v)
+    t = sira_tablosu()
+    a = t.iloc[:12].assign(kol='ILK12')
+    b = t.iloc[12:200].sample(6, random_state=TOHUM).assign(kol='13-200')
+    c = t.drop(a.index.union(b.index)).sample(6, random_state=TOHUM).assign(kol='RASTGELE')
+    s = pd.concat([a, b, c]).sample(frac=1, random_state=TOHUM + 1)
+    huc = _hucreler(v, s)
     for p in range(4):
-        _sayfa(huc[p * 6:p * 6 + 6], os.path.join(SCR, 'levha_%d.png' % (p + 1)), 3, 2, (13, 14))
+        _sayfa(huc[p * 6:p * 6 + 6], os.path.join(SCR, 'levhaA_%d.png' % (p + 1)), 3, 2, (13, 14))
     _sayfa([('ŞABLON', _gun_mumlari(v, SABLON_SEMBOL, pd.Timestamp(SABLON_GUN)), sab_onceki)],
            os.path.join(SCR, 'sablon.png'), 1, 1, (7, 5))
-    with open(os.path.join(SCR, 'levha_anahtar.json'), 'w') as f:
-        json.dump({str(i + 1): {'sembol': r.sembol, 'gun': str(r.gun.date()), 'kol': r.kol} for i, r in s.iterrows()}, f)
+    _anahtar(s, 'levhaA_anahtar.json')
     print('24 hücre, 4 sayfa, şablon ve anahtar yazıldı:', SCR)      # kol bilgisi ekrana basılmaz
+
+
+def pdf():
+    import matplotlib
+    matplotlib.use('Agg')
+    matplotlib.rcParams.update({'font.family': 'DejaVu Sans', 'pdf.fonttype': 42})
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.patches import Rectangle
+    v = ham()
+    _, sab_onceki = sablon(v)
+    s = sira_tablosu().head(24).assign(kol='ILK24')
+    huc = _hucreler(v, s)
+
+    def grafik(f, sol, alt, en, boy, h):
+        no, x, onceki = h
+        _ciz(f.add_axes([sol, alt + boy * .24, en, boy * .76]), f.add_axes([sol, alt, en, boy * .2]), x, onceki, no)
+
+    def kutu(f, y, isaret):
+        f.text(.865, y, isaret, fontsize=24, va='center', ha='center')
+        f.add_artist(Rectangle((.895, y - .0185), .052, .037, transform=f.transFigure, fill=False, lw=1.4))
+
+    with PdfPages(PDF, metadata={'Title': 'Gün içi kalıp: ilk 24'}) as p:
+        f = plt.figure(figsize=(8.27, 11.69))
+        f.text(.08, .945, 'Gün içi kalıp: en çok benzeyen 24 gün', fontsize=18, fontweight='bold')
+        f.text(.08, .915, (
+            "Kodun, 25 Aralık YEOTK grafiğine en çok benzettiği 24 gün (BIST, son 58 işlem günü).\n\n"
+            "✓ = birebir benziyor      ✗ = benzemiyor\n\n"
+            "•  Her grafiğin sağındaki kutulardan birini işaretle.\n"
+            "•  Hisse adı, tarih ve sonrası yok; grafik gün sonunda biter.\n"
+            "•  1 numara kodun en çok benzettiği, 24 numara bu 24 içinde en az benzettiğidir.\n"
+            "•  15 dakikalık mumlar. Kesikli çizgi önceki kapanıştır; sol eksen ona göre yüzdedir.\n"
+            "•  Alttaki çubuklar hacimdir."), fontsize=10.5, va='top', linespacing=1.5)
+        f.text(.08, .625, 'KALIP (YEOTK, 25 Aralık 2026):', fontsize=12, fontweight='bold')
+        grafik(f, .11, .22, .82, .37, ('', _gun_mumlari(v, SABLON_SEMBOL, pd.Timestamp(SABLON_GUN)), sab_onceki))
+        p.savefig(f)
+        plt.close(f)
+        for i in range(0, 24, 2):
+            f = plt.figure(figsize=(8.27, 11.69))
+            for q, h in enumerate(huc[i:i + 2]):
+                alt = (.545, .06)[q]
+                grafik(f, .1, alt, .72, .40, h)
+                kutu(f, alt + .26, '✓')
+                kutu(f, alt + .19, '✗')
+            p.savefig(f)
+            plt.close(f)
+    _anahtar(s, 'ilk24_anahtar.json')
+    print('PDF:', PDF, os.path.getsize(PDF), 'bayt, 13 sayfa')
 
 
 def sonra():
     print('aşama 2 kapalı')
 
 
-KOMUT = dict(indir=indir, test=test, tespit=tespit, kesme=kesme, levha=levha, sonra=sonra)
+KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, sonra=sonra)
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
     logging.getLogger('yfinance').setLevel(logging.CRITICAL)
+    logging.getLogger('fontTools').setLevel(logging.ERROR)
     if len(sys.argv) != 2 or sys.argv[1] not in KOMUT:
         raise SystemExit('kullanım: gunici_kalip.py ' + ' | '.join(KOMUT))
     try:
