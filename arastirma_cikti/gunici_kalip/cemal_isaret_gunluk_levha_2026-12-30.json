@@ -1,6 +1,7 @@
 {
  "kaynak": "Cemal, 30 Aralık 2026; günlük levha (18 hücre; makinenin günlükte bulduğu 12 + rastgele 6, karışık, adsız) üzerine çizim",
  "tik": [
+  1,
   3,
   5,
   7,
@@ -10,7 +11,6 @@
  ],
  "soz": "Diğerleri olmuyor",
  "carpi": [
-  1,
   2,
   4,
   6,
@@ -23,5 +23,6 @@
   16,
   18
  ],
- "not": "kol bilinmeden okundu; anahtar bu commit'ten sonra açılır; ana modelin önceki göz sayımı: yaklaşık 3 (8, 3, 5)"
+ "not": "kol bilinmeden okundu; anahtar bu commit'ten sonra açılır; ana modelin önceki göz sayımı: yaklaşık 3 (8, 3, 5)",
+ "ek": "Cemal sonradan: 'Bir de 1, unuttum onu' (anahtar açıldıktan sonra geldi; 1 makinenin seçtiklerinden). Sonuç: makinenin günlükte seçtiği 12'nin 7'si ✓ (ilk okuma 6); rastgele 6'nın 0'ı."
 }
