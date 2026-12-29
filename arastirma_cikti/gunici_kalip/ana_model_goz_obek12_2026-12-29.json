@@ -1,0 +1,27 @@
+{
+ "gun": "2026-12-28",
+ "yazan": "ana model; Cemal işaretlemeden önce",
+ "cemalin_sozu": "dip tek mumla olmaz; en az 3 - 5 mumla bir dip; şablonda en az 10 mum o düzende; gövdeler küçük ve hizalı, gövdeler de çizgiyi takip ediyor; bir düzen olduğunu görmelisin; bütün mumların gövdeleriyle oluşturduğu şekli şablon olarak gör; sence hangisi birebir",
+ "secim": "en uzun öbek: art arda en az 10 mum, gövdeler küçük (gün aralığının 0,12'sinden; 1 istisna), gövde ortaları tek doğruya 0,07 gün aralığı içinde, eğim >= 0; öbek günün alt yarısında ve günün dibi öbekten önce / içinde; şablonda 11 mum (10:45 - 13:15); 28 Aralık'ta 259 hissenin 28'i; en uzun 12",
+ "yargi": {
+  "4": "EN YAKIN",
+  "8": "YAKIN",
+  "9": "YAKIN",
+  "2": "YAKIN"
+ },
+ "digerleri": "UYMUYOR (1 ve 12 büyük kırmızı mumdan sonra düz çizgi; 5, 6, 7, 10, 11 düz yükseliş, git-gel yok; 3 tepe öbeği)",
+ "hucre": {
+  "1": "ZRGYO",
+  "2": "NUHCM",
+  "3": "BASGZ",
+  "4": "SMART",
+  "5": "AKSEN",
+  "6": "AKMGY",
+  "7": "KLSYN",
+  "8": "ISGYO",
+  "9": "DZGYO",
+  "10": "GWIND",
+  "11": "DCTTR",
+  "12": "YGGYO"
+ }
+}
