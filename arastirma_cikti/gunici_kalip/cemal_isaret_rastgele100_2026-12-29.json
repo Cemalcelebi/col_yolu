@@ -17,5 +17,34 @@
  "not_ust_cizgi": "Şablon gününde (YEOTK 25 Aralık) sabah tepesi 24,28 (10:15); dipten sonraki en yüksek 23,86 (16:00); kapanış 23,76: şablon sabah tepesini GEÇMEDİ. Geçilen ve sonra üstünde kalınan tek çizgi öğle bandının tavanı (yaklaşık 23,64 - 23,76; 14:45 - 16:00'da aşıldı, sonra dipler 23,54 - 23,62). 'Üst çizgi' hangisi: Cemal'e soruldu; yanıt gelmeden kapı yazılmaz.",
  "soz_yesil_mum": "Cemal, 29 Aralık 2026 (şablon gününün altına çizgi çizip 'yeşil' yazarak): 'yeşil yükseliş mumu çok büyük: büyük alıcı var; sonra satıcılar gelmiş ama o yeşil mumun dibinde gövde oluşmamış; düşüş o yeşil mumun dibinde oluşmamış; bütün yapı alıcılı; büyük yeşilin dibinde birkaç küçük iğne, yeşil mumun iğnesinin dibini görmüş olabilir (oradaki büyük alıcı emirlerini toplamaya gitmiş); gövde olarak hepsi o yeşil mumun eğim çizgisinin üstünde; öyle dibe gidiyorsa haberdir, spektir, onu istemiyorum'",
  "yesil_taban_sayim": "en basit yazım: ilk iki mumdan biri yeşil ve günün en büyük 3 mumundan biri; sonraki bütün gövdeler o mumun en düşüğünün üstünde; en az 1 iğne altında. Şablon: yeşil mum dibi 23,40; en düşük gövde 23,42; altına inen 2 iğne (23,30; 23,20): TUTUYOR. 31.040 hisse-günün 928'i (%3). Getiri yok.",
- "yesil_taban_goz": "Ana modelin gözü (adsız, 12'şer hücre): yalnız yeşil taban şartını tutan 928 günden kurayla 12: şablona benzeyen 0. Yeşil taban + dip çizgisi birlikte 272 gün (şablon 21. sırada); en üstteki 12: benzeyen yaklaşık 1. Cemal'in levha A'da işaretlediği 18 günün hiçbiri (✓ 7 dahil) yeşil taban şartını tutmuyor. Cemal'e gönderilmedi; getiri yok."
+ "yesil_taban_goz": "Ana modelin gözü (adsız, 12'şer hücre): yalnız yeşil taban şartını tutan 928 günden kurayla 12: şablona benzeyen 0. Yeşil taban + dip çizgisi birlikte 272 gün (şablon 21. sırada); en üstteki 12: benzeyen yaklaşık 1. Cemal'in levha A'da işaretlediği 18 günün hiçbiri (✓ 7 dahil) yeşil taban şartını tutmuyor. Cemal'e gönderilmedi; getiri yok.",
+ "tam_isaret": {
+  "kaynak": "Cemal'in işaretli PDF'i (29a2ee30-GUNICI_KALIP_RASTGELE100_2026-12-29.pdf); 25 el çizimi nesnesi: 20'si 9. - 51. sayfalarda grafik üstüne ✓, 5'i 2. - 4. sayfalarda daha önce konuşulan çizimler (3, 5, 6 numara: olumsuz)",
+  "soz": "Seçtim sana çok örnek",
+  "tik": [
+   16,
+   22,
+   27,
+   28,
+   32,
+   40,
+   44,
+   46,
+   50,
+   59,
+   62,
+   72,
+   74,
+   75,
+   86,
+   87,
+   90,
+   92,
+   98,
+   99
+  ],
+  "sayim": "✓ 20 / 100",
+  "okuma": "✓ kutuya değil grafiğin üstüne çizilmiş; her biri tek grafiğin içinde; ✗ işareti yok: işaretsiz 80 'seçilmedi' sayılır (Cemal ✗ yazmadı)",
+  "anahtar": "işaretler bu commit'ten sonra açılır"
+ }
 }
