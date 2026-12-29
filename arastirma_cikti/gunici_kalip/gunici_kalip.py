@@ -3,8 +3,10 @@
 
 Ön kayıt: GUNICI_KALIP_ON_KAYIT_2026-12-29.md (commit 93cfd6e); tespit tanımı EK 2 (9f50935,
 3. yazım: YOL2 Pearson + BOY2 Spearman + YER sıra toplamı); EK 3 (c02479c): kapı yok,
-bütün hisse-günler S = k1 + k2 - u3 ile sıralanır, sınır Cemal'in işaretlerinden okunur. Bu dosya ertesi güne ait HİÇBİR sayı hesaplamaz.
-Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | sonra | gunluk [--gun YYYY-AA-GG]
+bütün hisse-günler S = k1 + k2 - u3 ile sıralanır, sınır Cemal'in işaretlerinden okunur.
+EK 4 + EK 5 (c6ba52f, f9a0f1d): her gün S en büyük 10 hisse = LİSTE. Ertesi işlem gününü yalnız `sonra` (geçmiş) ve `gunluk`
+(ileri puanlama) hesaplar; ikisi de önce IZ_KARNE.ik_kontrol_kapisi'ni çağırır.
+Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | sonra | denetle | gunluk [--gun YYYY-AA-GG]
 Ham veri ve ara çıktılar GK_SCR klasörüne yazılır (depoya girmez).
 """
 import json
@@ -536,11 +538,325 @@ def pdf():
     print('PDF:', PDF, os.path.getsize(PDF), 'bayt, 13 sayfa')
 
 
+# ------------------------------------------------------------------ AŞAMA 2 (EK 4 + EK 5): ertesi işlem günü
+KURALLAR = {'s2h6': (.02, .06), 's1h6': (.01, .06), 's1h8': (.01, .08), 's2h8': (.02, .08), 'stopsuz': (None, None)}
+KURAL_AD = {'s2h6': 'BİRİNCİL: stop -%2, kâr al +%6', 's1h6': 'stop -%1, kâr al +%6', 's1h8': 'stop -%1, kâr al +%8',
+            's2h8': 'stop -%2, kâr al +%8', 'stopsuz': 'stopsuz, açılış -> kapanış'}
+MALIYET, TAVAN = .002, .095
+GECMIS_SON = '2026-12-24'
+TURLER = ('hedef', 'stop', 'kapanis')
+
+
+def kontrol_kapisi():
+    """Projenin resmî kapısı; EK 5'teki dört sütunlu tablo eksikse RuntimeError ile durur."""
+    if KOK not in sys.path:
+        sys.path.insert(0, KOK)
+    import IZ_KARNE
+    IZ_KARNE.ik_kontrol_kapisi(os.path.join(BURASI, 'GUNICI_KALIP_EK5_2026-12-29.md'))
+
+
+def cikis(o, h, l, c, stop, hedef):
+    """(ham getiri, tür). Giriş ilk mumun açılışı; aynı mumda stop önce; mum seviyenin ötesinde açıldıysa o açılıştan."""
+    e, n = o[0], len(o)
+    if stop is not None:
+        s, t = e * (1 - stop), e * (1 + hedef)
+        a, b = l <= s + 1e-9, h >= t - 1e-9
+        i_s, i_h = (int(a.argmax()) if a.any() else n), (int(b.argmax()) if b.any() else n)
+        if i_s < n and i_s <= i_h:
+            return min(o[i_s], s) / e - 1, 'stop'
+        if i_h < n:
+            return max(o[i_h], t) / e - 1, 'hedef'
+    return c[-1] / e - 1, 'kapanis'
+
+
+def seanslar(ic):
+    n = pd.concat([pd.Series(1, index=x.index.normalize().unique()) for x in ic.values() if len(x)]).groupby(level=0).sum()
+    return n[n >= .5 * n.max()].index.sort_values()
+
+
+def ertesi_tablo(t, ic, gn, gomu=()):
+    """t'nin (gun, sembol) satırları için ertesi piyasa seansının bütün çıkışları (maliyet düşülmüş)."""
+    ss, gunluk, sat = seanslar(ic), {}, []
+    for r in t.itertuples():
+        j = ss.searchsorted(r.gun, side='right')
+        z = {'durum': 'seans_yok', 'sonuc_gunu': pd.NaT}
+        if j < len(ss):
+            if r.sembol not in gunluk:
+                x = ic[r.sembol]
+                x = x[np.isin(x.index.hour * 60 + x.index.minute, IZGARA)]
+                gunluk[r.sembol] = dict(tuple(x.groupby(x.index.normalize())))
+            m = gunluk[r.sembol].get(ss[j])
+            z = {'durum': 'islem_yok', 'sonuc_gunu': ss[j]}
+            if m is not None:
+                o, h, l, c = m[['Open', 'High', 'Low', 'Close']].to_numpy(float).T
+                kap = gn[r.sembol].Close.get(r.gun, gunluk[r.sembol][r.gun].Close.iloc[-1])
+                kilit = h[0] == l[0] and h[0] / kap - 1 >= TAVAN
+                z.update(durum='tavan_kilit' if kilit else 'islem', giris=o[0])
+                for k, (st, hd) in KURALLAR.items():
+                    g, z['tur_' + k] = cikis(o, h, l, c, st, hd)
+                    z['g_' + k] = g - MALIYET
+                for e in gomu:                              # kalibrasyon: gün boyunca doğrusal birikerek +e
+                    q = 1 + e * np.arange(1, len(o) + 1) / len(o)
+                    z['gomu_%g' % e] = cikis(np.r_[o[0], (o * q)[1:]], h * q, l * q, c * q, *KURALLAR['s2h6'])[0] - MALIYET
+        sat.append(z)
+    return pd.concat([t.reset_index(drop=True), pd.DataFrame(sat)], axis=1)
+
+
+def dilimle(t):
+    """Aynı günün geçerli hisseleri içinde 20 günlük aralık ortancasının beşte biri (1 = en sakin)."""
+    return np.ceil(t.groupby('gun').olcu.rank(method='first', pct=True) * 5).clip(1, 5).astype(int)
+
+
+def es_ekle(t):
+    """Eş ortalamaları: aynı gün, aynı dilim, listede olmayan, işlem gören hisseler (satırın kendisi hariç)."""
+    t = t.copy()
+    es = (t.durum == 'islem') & ~t.liste
+    for k in KURALLAR:
+        x = t['g_' + k].where(es)
+        top, n = (x.groupby([t.gun, t.dilim]).transform(q) for q in ('sum', 'count'))
+        t['es_' + k] = (top - x.fillna(0)) / (n - es)
+        for q in TURLER:
+            y = (t['tur_' + k] == q).astype(float).where(es)
+            t['es_%s_%s' % (q, k)] = y.groupby([t.gun, t.dilim]).transform('mean')
+    return t
+
+
+def gun_boot(fark, gun, n=10000):
+    """Gün kümeli bootstrap: (ortalama, alt, üst)."""
+    x = pd.DataFrame({'f': np.asarray(fark, float), 'g': np.asarray(gun)}).dropna().groupby('g').f.agg(['sum', 'count'])
+    ort = x['sum'].sum() / x['count'].sum() if len(x) else np.nan
+    if len(x) < 2:
+        return ort, np.nan, np.nan
+    W = np.random.default_rng(TOHUM).multinomial(len(x), np.full(len(x), 1 / len(x)), n)
+    return (ort, *np.quantile((W @ x['sum'].to_numpy()) / (W @ x['count'].to_numpy()), [.025, .975]))
+
+
+def agir_yuzdelik(x, w, q):
+    i = np.argsort(x)
+    x, w = np.asarray(x)[i], np.asarray(w)[i]
+    return float(x[np.searchsorted(np.cumsum(w) / w.sum(), q)])
+
+
+def ozet(t, L, k='s2h6'):
+    """Liste (L) ile eşlerinin yan yana özeti; eş dağılımı her liste işlemine eşit ağırlık verir."""
+    es = t[(t.durum == 'islem') & ~t.liste][['gun', 'dilim', 'g_' + k]]
+    es = es.merge(L.groupby(['gun', 'dilim']).size().rename('m').reset_index(), on=['gun', 'dilim'])
+    w = es.m / es.groupby(['gun', 'dilim'])['g_' + k].transform('size')
+    g, e = L['g_' + k], es['g_' + k].to_numpy()
+    f = gun_boot(g - L['es_' + k], L.gun)
+    z = dict(n=len(L), gun=int(L.gun.nunique()), ort=g.mean(), med=g.median(), p5=g.quantile(.05), poz=(g > 0).mean(),
+             e_ort=L['es_' + k].mean(), e_med=agir_yuzdelik(e, w, .5), e_p5=agir_yuzdelik(e, w, .05),
+             e_poz=w[e > 0].sum() / w.sum(), fark=f[0], alt=f[1], ust=f[2])
+    for q in TURLER:
+        z[q], z['e_' + q] = (L['tur_' + k] == q).mean(), L['es_%s_%s' % (q, k)].mean()
+    return z
+
+
+def yz(x, n=2):
+    return '-' if x is None or not np.isfinite(x) else ('%+.*f' % (n, 100 * x)).replace('.', ',')
+
+
+def py(x):
+    return '-' if not np.isfinite(x) else ('%.1f' % (100 * x)).replace('.', ',')
+
+
+def plasebo_kalibrasyon(t, tekrar=500, boot=2000):
+    """Her liste hissesi yerine aynı gün listede olmayan rastgele geçerli hisse. Liste satırlarını okumaz."""
+    h = t[(t.durum == 'islem') & ~t.liste]
+    grup = [np.flatnonzero(h.gun.to_numpy() == g) for g in np.sort(h.gun.unique())]
+    rng = np.random.default_rng(TOHUM)
+    W = rng.multinomial(len(grup), np.full(len(grup), 1 / len(grup)), boot)
+    es = h.es_s2h6.to_numpy()
+    kol = {'0': h.g_s2h6.to_numpy(), '0.005': h['gomu_0.005'].to_numpy(), '0.01': h['gomu_0.01'].to_numpy()}
+    cik = {k: [] for k in kol}
+    for _ in range(tekrar):
+        i = np.array([rng.choice(g, EN_YAKIN, replace=False) for g in grup])
+        for k, x in kol.items():
+            f = x[i] - es[i]
+            alt = np.quantile((W @ f.sum(1)) / (len(grup) * EN_YAKIN), .025)
+            cik[k].append((f.mean(), alt > 0, alt > 0 and x[i].mean() > 0 and np.median(x[i]) >= 0))
+    z = {}
+    for k in kol:
+        a = np.array(cik[k], float)
+        z[k] = dict(ort=a[:, 0].mean(), alt_pay=a[:, 1].mean(), aday_pay=a[:, 2].mean(), net_ek=(kol[k] - kol['0']).mean())
+    return z
+
+
+def etiket(z, pk):
+    if pk['0']['alt_pay'] > .10:
+        return 'ÖLÇÜLEMEDİ (CETVEL KUSURLU)'
+    if z['alt'] > 0 and z['ort'] > 0 and z['med'] >= 0:
+        return 'ADAY'
+    if z['alt'] <= 0 and z['ust'] < .005 and pk['0.005']['alt_pay'] >= .80:
+        return 'TUTMADI'
+    return 'ÖLÇÜLEMEDİ'
+
+
+def hesap(L, kol):
+    """1.000 TL, her gün 10 eşit parça; alınamayan parça o gün nakitte."""
+    return float(1000 * (1 + L.groupby('gun')[kol].sum() / EN_YAKIN).prod())
+
+
 def sonra():
-    print('aşama 2 kapalı')
+    kontrol_kapisi()
+    v = ham()
+    t = sira_tablosu().drop(columns='sira')
+    t = t[t.gun <= pd.Timestamp(GECMIS_SON)].sort_values(['gun', 'S', 'k1'], ascending=[True, False, False]).reset_index(drop=True)
+    t['sira'] = t.groupby('gun').cumcount() + 1
+    t['liste'], t['dilim'] = t.sira <= EN_YAKIN, dilimle(t)
+    t = es_ekle(ertesi_tablo(t, v['ic'], v['gunluk'], gomu=(.005, .01)))
+    pk = plasebo_kalibrasyon(t)
+    print('PLASEBO + KALİBRASYON (liste sonucundan önce):', json.dumps(pk), flush=True)
+    LL = t[t.liste]
+    L = LL[LL.durum == 'islem']
+    z = {k: ozet(t, L, k) for k in KURALLAR}
+    alt = {'k1 >= 0,7': L[L.k1 >= .7], 'k1 >= 0,6': L[L.k1 >= .6], 'listenin 1. sırası': L[L.sira == 1],
+           'hisse başına ilk olay': L.sort_values('gun').drop_duplicates('sembol')}
+    hepsi = LL[LL.durum.isin(['islem', 'tavan_kilit'])]
+    c = LL.assign(gun=LL.gun.dt.strftime('%Y-%m-%d'), sonuc_gunu=LL.sonuc_gunu.dt.strftime('%Y-%m-%d'),
+                  cikis=LL.giris * (1 + LL.g_s2h6 + MALIYET)).rename(columns={
+                      'tur_s2h6': 'cikis_turu', 'g_s2h6': 'getiri_birincil', 'g_s1h6': 'getiri_s1_h6', 'g_s1h8': 'getiri_s1_h8',
+                      'g_s2h8': 'getiri_s2_h8', 'g_stopsuz': 'getiri_stopsuz', 'es_s2h6': 'es_ortalama_birincil',
+                      'dilim': 'oynaklik_dilimi'})
+    c[['gun', 'sembol', 'sira', 'k1', 'k2', 'u3', 'S', 'sonuc_gunu', 'durum', 'giris', 'cikis', 'cikis_turu',
+       'getiri_birincil', 'getiri_s1_h6', 'getiri_s1_h8', 'getiri_s2_h8', 'getiri_stopsuz', 'es_ortalama_birincil',
+       'oynaklik_dilimi']].to_csv(os.path.join(BURASI, 'gunici_kalip_islem.csv.gz'), index=False, float_format='%.6f',
+                                  compression={'method': 'gzip', 'mtime': 0})
+    es_n = int(((t.durum == 'islem') & ~t.liste).sum())
+    q = dict(z=z, alt={k: ozet(t, x) for k, x in alt.items() if len(x)}, pk=pk, etiket=etiket(z['s2h6'], pk),
+             hesap={k: (hesap(L, 'g_' + k), hesap(L, 'es_' + k)) for k in KURALLAR}, es_n=es_n,
+             kilit_es=int(((t.durum == 'tavan_kilit') & ~t.liste).sum()),
+             kilit_dahil=gun_boot(hepsi.g_s2h6 - hepsi.es_s2h6, hepsi.gun), durum=LL.durum.value_counts().to_dict(),
+             artigun=float((L.assign(f=L.g_s2h6 - L.es_s2h6).groupby('gun').f.mean() > 0).mean()),
+             ilk=str(LL.gun.min().date()), son=str(LL.gun.max().date()), hisse=int(L.sembol.nunique()))
+    with open(os.path.join(SCR, 'asama2_sonuc.json'), 'w') as f:
+        json.dump(q, f, default=float)
+    t.to_pickle(os.path.join(SCR, 'asama2_tablo.pkl'))
+    if os.path.exists(DENETIM_DOSYA):
+        os.remove(DENETIM_DOSYA)                             # yeni koşu: eski denetim geçersiz
+    rapor()
 
 
-# ------------------------------------------------------------------ günlük liste (EK 4, B kolu; PUANLAMA YOK)
+DENETIM_DOSYA = os.path.join(SCR, 'asama2_denetim.json')
+
+
+def rapor():
+    """Raporu sonuç dosyasından yazar. Denetim satırları YALNIZ `denetle` çıktısından gelir; yoksa 'yapılmadı' yazılır."""
+    with open(os.path.join(SCR, 'asama2_sonuc.json')) as f:
+        q = json.load(f)
+    b, pk = q['z']['s2h6'], q['pk']
+    R = ['# GÜN İÇİ KALIP: geçmiş kolu sonucu (EK 4 + EK 5)', '',
+         'Soru: kodun her gün 25 Aralık YEOTK grafiğine en çok benzettiği 10 hisse, ertesi gün ne yaptı. '
+         'Kalıbın kendisi hakkında hüküm değildir (tespit sentetik testten kaldı). Öneri değildir.', '',
+         '**Etiket (liste için): %s**' % q['etiket'], '',
+         '- Liste günleri %s .. %s: %d gün, %d işlem, %d ayrı hisse. Eş havuzu %d hisse-gün.' % (q['ilk'], q['son'], b['gun'], b['n'], q['hisse'], q['es_n']),
+         '- Dışarıda kalan liste satırı: tavanda kilitli açılış %d, ertesi gün işlem yok %d. Eş havuzunda tavan kilidi %d.' % (
+             q['durum'].get('tavan_kilit', 0), q['durum'].get('islem_yok', 0), q['kilit_es']),
+         '- Getiriler işlem başına yüzde, %0,2 maliyet düşülmüş. Eş = aynı gün, aynı oynaklık beşte biri, listede olmayan geçerli hisseler, aynı çıkış.', '',
+         '## Birincil: stop -%2, kâr al +%6', '', '| | Liste | Eş |', '|---|---|---|']
+    for ad, k, f in (('Kâr al (+%6) gören %', 'hedef', py), ('Stop olan %', 'stop', py), ('Kapanışta çıkan %', 'kapanis', py),
+                     ('Artıda biten %', 'poz', py), ('Ortalama', 'ort', yz), ('Ortanca', 'med', yz), ('En kötü %5 sınırı', 'p5', yz)):
+        R.append('| %s | %s | %s |' % (ad, f(b[k]), f(b['e_' + k])))
+    R += ['', '- Eşe göre fark: %s puan, gün kümeli %%95 aralık [%s; %s]. Farkın artı olduğu gün: %%%s.' % (
+        yz(b['fark']), yz(b['alt']), yz(b['ust']), py(q['artigun'])), '', '## Bütün çıkışlar', '',
+        '| Çıkış | Ort. liste / eş | Ortanca liste / eş | Kâr al / stop / kapanış % (liste) | Fark [%95] | 1.000 TL sonu liste / eş |',
+        '|---|---|---|---|---|---|']
+    for k, x in q['z'].items():
+        R.append('| %s | %s / %s | %s / %s | %s / %s / %s | %s [%s; %s] | %.0f / %.0f |' % (
+            KURAL_AD[k], yz(x['ort']), yz(x['e_ort']), yz(x['med']), yz(x['e_med']), py(x['hedef']), py(x['stop']),
+            py(x['kapanis']), yz(x['fark']), yz(x['alt']), yz(x['ust']), *q['hesap'][k]))
+    R += ['', '1.000 TL hesabı: her gün 10 eşit parça, sonuç ertesi güne aktarılır; eş sütunu her parçaya eş ortalamasını verir.', '',
+          '## Alt kümeler (birincil çıkış; bilgi)', '',
+          '| Alt küme | İşlem | Gün | Ort. liste / eş | Ortanca liste | Kâr al / stop % | Fark [%95] |', '|---|---|---|---|---|---|---|']
+    for k, x in q['alt'].items():
+        R.append('| %s%s | %d | %d | %s / %s | %s | %s / %s | %s [%s; %s] |' % (
+            k, ' (örneklem yetersiz)' if x['n'] < 30 else '', x['n'], x['gun'], yz(x['ort']), yz(x['e_ort']), yz(x['med']),
+            py(x['hedef']), py(x['stop']), yz(x['fark']), yz(x['alt']), yz(x['ust'])))
+    R += ['', '- Tavanda kilitli açılanlar da alınmış sayılsaydı fark: %s [%s; %s].' % tuple(yz(x) for x in q['kilit_dahil']), '',
+          '## Plasebo ve kalibrasyon', '',
+          '- Plasebo (500 tekrar): ortalama fark %s puan; "alt uç > 0" payı %%%s (sınır %%10).' % (yz(pk['0']['ort'], 3), py(pk['0']['alt_pay'])),
+          '- Gün boyuna +%%0,5 gömülünce çıkış kuralından sonra işlem başına %s puan kalıyor; yakalama payı %%%s. +%%1 gömülünce %s puan; %%%s.' % (
+              yz(pk['0.005']['net_ek']), py(pk['0.005']['alt_pay']), yz(pk['0.01']['net_ek']), py(pk['0.01']['alt_pay'])),
+          '- Üç ADAY şartının birlikte tuttuğu pay: +%%0,5 ile %%%s, +%%1 ile %%%s.' % (py(pk['0.005']['aday_pay']), py(pk['0.01']['aday_pay'])), '',
+          '## Karar kuralı (ön kayıttan)', '',
+          'ADAY: farkın alt ucu > 0, liste ortalaması > 0 ve ortancası >= 0. TUTMADI: alt uç <= 0, üst uç < +0,50 ve +%0,5 yakalama payı >= %80. Aksi ÖLÇÜLEMEDİ.', '',
+          '## Sınırlar', '',
+          '- Tek pazar, tek dönem (yaklaşık üç ay), tek şablon; yalnız bugün yaşayan hisseler. Bu kolda en yüksek etiket ADAY olabilirdi; asıl sınav ileri koldur.',
+          '- Stop ve kâr al tam seviyeden doluyor sayıldı (mum ötesinde açıldıysa açılıştan). Giriş, Yahoo ilk 15 dakikalık mumunun açılışı.', '',
+          '## KONTROL LİSTESİ', '', 'Ön kayıttaki resmî liste: GUNICI_KALIP_EK5_2026-12-29.md; koşu başında IZ_KARNE.ik_kontrol_kapisi bu dosyayı okudu ve geçti. Bu koşu için yapılan denetimler:', '']
+    if os.path.exists(DENETIM_DOSYA):
+        with open(DENETIM_DOSYA) as f:
+            R += ['- ' + x for x in json.load(f)]
+    else:
+        R.append('- Bağımsız yeniden hesap: yapılmadı.')
+    ek = os.path.join(BURASI, 'GUNICI_KALIP_RAPOR.md')
+    with open(ek, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(R) + '\n')
+    print('rapor yazıldı:', ek)
+
+
+def denetle():
+    """İşlem dosyasını ham mumlardan, `cikis` / `es_ekle` kullanmadan mum mum yeniden hesaplar; bulduğu sayıları yazar."""
+    v = ham()
+    x = pd.read_csv(os.path.join(BURASI, 'gunici_kalip_islem.csv.gz'))
+    with open(os.path.join(SCR, 'asama2_sonuc.json')) as f:
+        q = json.load(f)
+    gunler = sorted({str(a) for a in v['ic']['THYAO'].index.date})
+    bak = {}
+
+    def tek(k, g):
+        if (k, g) not in bak:
+            m = v['ic'][k].loc[g].between_time('10:00', '17:45')
+            r, tur = None, 'kapanis'
+            e = m.Open.iloc[0] if len(m) else np.nan
+            for _, w in m.iterrows():
+                if w.Low <= e * .98 + 1e-9:
+                    r, tur = min(w.Open, e * .98), 'stop'
+                elif w.High >= e * 1.06 - 1e-9:
+                    r, tur = max(w.Open, e * 1.06), 'hedef'
+                if r is not None:
+                    break
+            r = m.Close.iloc[-1] if r is None and len(m) else r
+            bak[k, g] = (np.nan if r is None else r / e - 1 - .002, tur)
+        return bak[k, g]
+
+    i = x[x.durum == 'islem'].reset_index(drop=True)
+    r = [tek(a.sembol, a.sonuc_gunu) for a in i.itertuples()]
+    en = max(abs(a[0] - b) for a, b in zip(r, i.getiri_birincil))
+    tur = sum(a[1] != b for a, b in zip(r, i.cikis_turu))
+    ert = sum(gunler[gunler.index(a.gun) + 1] != a.sonuc_gunu for a in i.itertuples())
+    t = sira_tablosu()
+    t['g'] = t.gun.dt.strftime('%Y-%m-%d')
+    orn = i.sample(40, random_state=TOHUM)
+    es_fark = 0.
+    for a in orn.itertuples():
+        w = t[t.g == a.gun].sort_values('olcu', kind='stable')
+        w = w.assign(d=np.ceil(np.arange(1, len(w) + 1) / len(w) * 5))
+        d0 = w.d[w.sembol == a.sembol].iloc[0]
+        ad = set(w.sembol[w.d == d0]) - set(x.sembol[x.gun == a.gun])
+        de = []
+        for k in ad:
+            m = v['ic'][k].loc[a.sonuc_gunu:a.sonuc_gunu].between_time('10:00', '17:45')
+            if len(m):
+                kap = v['gunluk'][k].Close.get(pd.Timestamp(a.gun), v['ic'][k].loc[a.gun].Close.iloc[-1])
+                if not (m.High.iloc[0] == m.Low.iloc[0] and m.High.iloc[0] / kap - 1 >= .095):
+                    de.append(tek(k, a.sonuc_gunu)[0])
+        es_fark = max(es_fark, abs(np.mean(de) - a.es_ortalama_birincil))
+    b = q['z']['s2h6']
+    not_ = ['Birincil getiri, listedeki %d işlemin hepsinde ham mumlardan mum mum ayrı bir döngüyle yeniden hesaplandı: en büyük fark %.1e, çıkış türü farkı %d.' % (len(i), en, tur),
+            'Ertesi gün: %d işlemin %d tanesinde sonuç günü, liste gününden sonraki ilk seans değil (THYAO takvimiyle).' % (len(i), ert),
+            'Eş ortalaması, rastgele %d işlemde ham mumlardan yeniden hesaplandı: en büyük fark %.1e.' % (len(orn), es_fark),
+            'İşlem dosyasından yeniden: ortalama %s, ortanca %s, eşe göre fark %s (raporda %s, %s, %s).' % (
+                *(yz(k, 3) for k in (i.getiri_birincil.mean(), i.getiri_birincil.median(), (i.getiri_birincil - i.es_ortalama_birincil).mean())),
+                yz(b['ort'], 3), yz(b['med'], 3), yz(b['fark'], 3)),
+            'Yapılmadı: öteki üç birleşim ve stopsuz kol ayrıca yeniden hesaplanmadı; başka bir kişi ya da model bu koşuyu denetlemedi.']
+    with open(DENETIM_DOSYA, 'w') as f:
+        json.dump(not_, f, ensure_ascii=False)
+    print('\n'.join(not_))
+    rapor()
+
+
+# ------------------------------------------------------------------ günlük liste ve ileri puanlama (EK 4, B kolu)
 ILERI = os.path.join(BURASI, 'ileri')
 SABLON_DOSYA = os.path.join(BURASI, 'sablon_dizileri.json')
 HAM_GUNLUK = os.path.join(SCR, 'ham_gunluk.pkl')
@@ -573,44 +889,117 @@ def gunluk_tamamla(ic, gn, once):
     return yeni, ek
 
 
-def gunluk(gun=None):
-    """Biten günün en benzer 10 hissesini yazar. Yazılmış liste kayıttır, ezilmez. Ertesi gün hesaplanmaz."""
-    if gun and pd.Timestamp(gun) >= bitmemis_gun():
-        raise SystemExit('DUR: %s seansı bitmedi (18:30 İstanbul)' % gun)
-    sab = donmus_sablon()
-    indir(HAM_GUNLUK)
-    v = ham(HAM_GUNLUK)
-    n = pd.concat([pd.Series(1, index=x.index.normalize().unique()) for x in v['ic'].values() if len(x)]).groupby(level=0).sum()
-    seans = n[n >= .5 * n.max()].index.sort_values()
-    g = pd.Timestamp(gun) if gun else seans.max()
-    if g not in seans:
-        raise SystemExit('DUR: %s verilerde seans günü değil (son seans %s)' % (g.date(), seans.max().date()))
-    ic = {k: x[x.index < g + pd.Timedelta(days=1)] for k, x in v['ic'].items()}      # istenen günden sonrası okunmaz
+def gun_tablosu(v, sab, g):
+    """g gününün geçerli hisseleri, S sırasıyla; yalnız g ve öncesinin verisi okunur."""
+    ic = {k: x[x.index < g + pd.Timedelta(days=1)] for k, x in v['ic'].items()}
     gn, ek = gunluk_tamamla(ic, v['gunluk'], g)
     t = tablo(ic, gn, sab, {g})
-    t = t[t.neden == ''].copy()
-    if not len(t):
-        raise SystemExit('DUR: %s için geçerli hisse yok (yarım seans ya da eksik veri)' % g.date())
+    t = t[t.neden == ''].drop(columns=['neden', 'toplam', 'sira', 'kalip'])
     t['S'] = t.k1 + t.k2 - t.u3
-    dun = seans[seans < g].max()
+    ss = seanslar(ic)
+    dun = ss[ss < g].max()
     t['onceki_kaynak'] = ['15dk_son_mum' if ek.get(k) == dun else 'gunluk' for k in t.sembol]
+    t = t.sort_values(['S', 'k1'], ascending=False).reset_index(drop=True)
+    t['sira'] = t.index + 1
+    return t
+
+
+def liste_yaz(v, sab, g):
+    t = gun_tablosu(v, sab, g)
+    if not len(t):
+        print('%s: geçerli hisse yok (yarım seans ya da eksik veri), liste yazılmadı' % g.date())
+        return
     print('%s: geçerli hisse %d; önceki kapanışı 15 dk mumdan alınan %d' % (
         g.date(), len(t), (t.onceki_kaynak != 'gunluk').sum()))
-    L = t.sort_values(['S', 'k1'], ascending=False).head(EN_YAKIN).reset_index(drop=True)
-    L['sira'] = L.index + 1
-    L['kapanis'] = [float(_gun_mumlari({'ic': ic}, k, g).Close.iloc[-1]) for k in L.sembol]
+    L = t.head(EN_YAKIN).copy()
+    L['kapanis'] = [float(_gun_mumlari(v, k, g).Close.iloc[-1]) for k in L.sembol]
     L['yazildi'] = pd.Timestamp.now(tz=TZ).strftime('%Y-%m-%d %H:%M')
     print(L[['sira', 'sembol', 'k1', 'k2', 'u3', 'S', 'kapanis', 'onceki_kaynak']].round(3).to_string(index=False))
-    os.makedirs(ILERI, exist_ok=True)
     yol = os.path.join(ILERI, 'LISTE_%s.csv' % g.date())
-    if os.path.exists(yol):
+    if os.path.exists(yol):                                  # yazılmış liste kayıttır, ezilmez
         print('LİSTE zaten var, ezilmedi; yeniden hesapla aynı:', pd.read_csv(yol).sembol.tolist() == L.sembol.tolist())
         return
     L[['sembol', 'sira', 'k1', 'k2', 'u3', 'S', 'kapanis', 'onceki_kaynak', 'yazildi']].to_csv(yol, index=False, float_format='%.6f')
     print('yazıldı:', yol)
 
 
-KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, sonra=sonra, gunluk=gunluk)
+def liste_puanla(v, sab, g, son):
+    """LISTE_<g>.csv'yi ertesi seansla puanlar (seans <= son ise). Liste dosyadan okunur, yeniden seçilmez."""
+    ss = seanslar(v['ic'])
+    ert = ss[ss > g]
+    if not len(ert) or ert[0] > son:
+        return
+    L = pd.read_csv(os.path.join(ILERI, 'LISTE_%s.csv' % g.date()))
+    t = gun_tablosu(v, sab, g)
+    eksik = sorted(set(L.sembol) - set(t.sembol))
+    if eksik:
+        print('UYARI %s: %s yeni veride geçerli değil, puanlanmadı' % (g.date(), eksik))
+    t['liste'], t['dilim'] = t.sembol.isin(L.sembol), dilimle(t)
+    t = es_ekle(ertesi_tablo(t, v['ic'], v['gunluk']))
+    s = L[['sembol', 'sira', 'yazildi']].merge(t[t.liste].drop(columns='sira'), on='sembol', how='left')
+    s['durum'] = s.durum.fillna('gecersiz')
+    s['acilistan_sonra_yazildi'] = pd.to_datetime(s.yazildi) >= ert[0] + pd.Timedelta(hours=9, minutes=55)
+    s['gun'], s['sonuc_gunu'] = g.date(), ert[0].date()
+    kol = ['gun', 'sonuc_gunu', 'sembol', 'sira', 'k1', 'S', 'dilim', 'durum', 'giris'] + [
+        c for k in KURALLAR for c in ('g_' + k, 'tur_' + k, 'es_' + k)] + ['es_%s_s2h6' % q for q in TURLER]
+    s[kol + ['acilistan_sonra_yazildi']].to_csv(os.path.join(ILERI, 'SONUC_%s.csv' % g.date()), index=False, float_format='%.6f')
+    print('puanlandı: %s listesi, sonuç günü %s' % (g.date(), ert[0].date()))
+
+
+def karne():
+    ad = sorted(os.listdir(ILERI))
+    d = [pd.read_csv(os.path.join(ILERI, x)) for x in ad if x.startswith('SONUC_')]
+    A = pd.concat(d, ignore_index=True) if d else pd.DataFrame(columns=['gun'])
+    R = ['# GÜN İÇİ KALIP: ileri takip karnesi (EK 4 + EK 5)', '',
+         'Kodun her gün şablona en çok benzettiği 10 hisse, ertesi gün. İzlemedir, öneri değildir. Toplu okuma 20 işlem günü dolunca.', '',
+         'Birincil çıkış: stop -%2, kâr al +%6; %0,2 maliyet düşülmüş, yüzde.', '',
+         '| Liste günü | Sonuç günü | İşlem | Liste ort. | Eş ort. | Fark | Kâr al / stop / kapanış | Not |', '|---|---|---|---|---|---|---|---|']
+    for g in [x[6:16] for x in ad if x.startswith('LISTE_')]:
+        x = A[A.gun == g]
+        if not len(x):
+            R.append('| %s | bekliyor | | | | | | |' % g)
+            continue
+        i = x[x.durum == 'islem']
+        nt = (['açılıştan sonra yazıldı'] if x.acilistan_sonra_yazildi.any() else []) + (
+            ['%d hisse dışarıda' % (len(x) - len(i))] if len(x) > len(i) else [])
+        R.append('| %s | %s | %d | %s | %s | %s | %d / %d / %d | %s |' % (
+            g, x.sonuc_gunu.iloc[0], len(i), yz(i.g_s2h6.mean()), yz(i.es_s2h6.mean()), yz((i.g_s2h6 - i.es_s2h6).mean()),
+            *((i.tur_s2h6 == q).sum() for q in TURLER), '; '.join(nt)))
+    if len(A):
+        i = A[A.durum == 'islem']
+        gec = i.acilistan_sonra_yazildi.astype(bool)
+        R += ['', '## Birikimli', '', '| Küme | Gün | İşlem | Liste ort. | Eş ort. | Liste ortanca | Fark [%95] | 1.000 TL sonu liste / eş |', '|---|---|---|---|---|---|---|---|']
+        for a, x in (('açılıştan önce yazılan listeler', i[~gec]), ('açılıştan sonra yazılan listeler', i[gec])):
+            if len(x):
+                R.append('| %s | %d | %d | %s | %s | %s | %s [%s; %s] | %.0f / %.0f |' % (
+                    a, x.gun.nunique(), len(x), yz(x.g_s2h6.mean()), yz(x.es_s2h6.mean()), yz(x.g_s2h6.median()),
+                    *(yz(q) for q in gun_boot(x.g_s2h6 - x.es_s2h6, x.gun)), hesap(x, 'g_s2h6'), hesap(x, 'es_s2h6')))
+    with open(os.path.join(ILERI, 'KARNE.md'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(R) + '\n')
+
+
+def gunluk(gun=None):
+    """Veriyi yeniler, biten günün listesini yazar, sonucu gelmiş önceki listeleri puanlar, karneyi günceller."""
+    kontrol_kapisi()
+    if gun and pd.Timestamp(gun) >= bitmemis_gun():
+        raise SystemExit('DUR: %s seansı bitmedi (18:30 İstanbul)' % gun)
+    sab = donmus_sablon()
+    indir(HAM_GUNLUK)
+    v = ham(HAM_GUNLUK)
+    ss = seanslar(v['ic'])
+    g = pd.Timestamp(gun) if gun else ss.max()
+    if g not in ss:
+        raise SystemExit('DUR: %s verilerde seans günü değil (son seans %s)' % (g.date(), ss.max().date()))
+    os.makedirs(ILERI, exist_ok=True)
+    liste_yaz(v, sab, g)
+    for x in sorted(os.listdir(ILERI)):
+        q = x[6:16]
+        if x.startswith('LISTE_') and pd.Timestamp(q) < g and not os.path.exists(os.path.join(ILERI, 'SONUC_%s.csv' % q)):
+            liste_puanla(v, sab, pd.Timestamp(q), g)
+    karne()
+
+
+KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, sonra=sonra, denetle=denetle, gunluk=gunluk)
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
