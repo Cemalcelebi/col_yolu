@@ -6,7 +6,7 @@
 bütün hisse-günler S = k1 + k2 - u3 ile sıralanır, sınır Cemal'in işaretlerinden okunur.
 EK 4 + EK 5 (c6ba52f, f9a0f1d): her gün S en büyük 10 hisse = LİSTE. Ertesi işlem gününü yalnız `sonra` (geçmiş) ve `gunluk`
 (ileri puanlama) hesaplar; ikisi de önce IZ_KARNE.ik_kontrol_kapisi'ni çağırır.
-Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | rastgele100 | sonra | denetle | gunluk [--gun YYYY-AA-GG]
+Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | rastgele100 | tarif | tarif_levha | sonra | denetle | gunluk [--gun YYYY-AA-GG]
 Ham veri ve ara çıktılar GK_SCR klasörüne yazılır (depoya girmez).
 """
 import json
@@ -444,7 +444,7 @@ def _ciz(ax, ah, x, onceki, no):
     ah.set_xticklabels(['%02d:00' % (10 + j) for j in range(NOKTA // 4)])
 
 
-def _sayfa(hucre, yol, satir, sutun, boy):
+def _sayfa(hucre, yol, satir, sutun, boy, dpi=130):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -453,7 +453,7 @@ def _sayfa(hucre, yol, satir, sutun, boy):
     for n, (no, x, onceki) in enumerate(hucre):
         g = dis[n // sutun, n % sutun].subgridspec(2, 1, height_ratios=[4, 1], hspace=.05)
         _ciz(f.add_subplot(g[0]), f.add_subplot(g[1]), x, onceki, no)
-    f.savefig(yol, dpi=130)
+    f.savefig(yol, dpi=dpi)
     plt.close(f)
 
 
@@ -1061,7 +1061,136 @@ def gunluk(gun=None):
     karne()
 
 
-KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, rastgele100=rastgele100, sonra=sonra, denetle=denetle, gunluk=gunluk)
+# ------------------------------------------------------------------ TARİF (EK 6): parça ölçüleri ve KALIP PUANI (sonrası yok)
+BANT, SONRA_MUM, FARKLI_FIYAT = .25, 12, 8
+OLCULER = ['dusus', 'i0', 'i1', 'bant_mum', 'igne', 'sonra_mum', 'sonra_dip', 'egim', 'kanal', 'mum_orani', 'son_yer',
+           'yukselis_dusus', 'farkli_fiyat']
+YON = {'dusus': -1, 'igne': -1, 'kanal': 1, 'mum_orani': 1, 'egim': 1, 'son_yer': 1, 'yukselis_dusus': 1}    # -1: büyük iyi
+PARCA = {'P1': ['dusus'], 'P2': ['igne'], 'P4': ['kanal', 'mum_orani', 'egim'], 'P5': ['son_yer', 'yukselis_dusus']}
+
+
+def tarif_olc(m, onceki):
+    """Bir günün 15 dk'lık mumlarından EK 6 ölçüleri. i0 / i1 = 0..31 ızgara yeri; fiyat farkları G'ye bölünür."""
+    x = ((m.index.hour * 60 + m.index.minute).to_numpy() - IZGARA[0]) // 15
+    o, h, l, c = m[['Open', 'High', 'Low', 'Close']].to_numpy(float).T
+    dip, G = l.min(), h.max() - l.min()
+    a = int(l.argmin())                                          # i0: en düşük mum (eşitse ilki)
+    bant = l <= dip + BANT * G + 1e-9
+    b = int(np.flatnonzero(bant)[-1])                            # i1: banda son değen mum
+    dusus = h[:a + 1].max() - dip
+    z = dict(dusus=dusus / onceki, i0=int(x[a]), i1=int(x[b]), bant_mum=int(bant.sum()),
+             igne=int((bant & (np.minimum(o, c) - l > np.abs(c - o) + 1e-9)).sum()), sonra_mum=len(m) - 1 - b,
+             farkli_fiyat=len(np.unique(c.round(4))), son_yer=(c[-1] - dip) / G,
+             sonra_dip=np.nan, egim=np.nan, kanal=np.nan, mum_orani=np.nan, yukselis_dusus=np.nan)
+    if z['sonra_mum'] >= 3:
+        xs, cs, once = x[b + 1:], c[b + 1:], np.median((h - l)[:b + 1])
+        e, k = np.polyfit(xs, cs, 1)
+        art = cs - (e * xs + k)
+        z.update(sonra_dip=(l[b + 1:].min() - dip) / (BANT * G), egim=e / G, kanal=(art.max() - art.min()) / G,
+                 mum_orani=np.median((h - l)[b + 1:]) / once if once > 0 else np.nan,
+                 yukselis_dusus=(h[b + 1:].max() - c[b]) / dusus)
+    return z
+
+
+def tarif_kapi(t):
+    return (t.sonra_mum >= SONRA_MUM) & (t.farkli_fiyat >= FARKLI_FIYAT)
+
+
+def tarif_puanla(t):
+    """Kapıdan geçenler: her ölçünün sırası (1 = tarife en uygun), parça = ölçü sıralarının ortalaması, puan = parça toplamı."""
+    t = t.copy()
+    r = pd.DataFrame({k: (y * t[k]).rank(method='average', na_option='bottom') for k, y in YON.items()})
+    r.loc[~(t.egim > 0), 'egim'] = len(t)                        # eğim <= 0: en kötü sıra
+    r.loc[t.i0 >= NOKTA // 2, 'dusus'] = len(t)                  # en düşük günün ikinci yarısında: P1 en kötü sıra
+    for p, k in PARCA.items():
+        t[p] = r[k].mean(axis=1)
+    t['puan'] = t[list(PARCA)].sum(axis=1)
+    t = t.sort_values(['puan', 'gun', 'sembol'], kind='stable')
+    t['sira'] = np.arange(1, len(t) + 1)
+    return t, r
+
+
+def tarif():
+    v = ham()
+    t = sira_tablosu()[['gun', 'sembol', 'onceki']].copy()
+    gunler = {k: dict(tuple(x.groupby(x.index.normalize()))) for k, x in (
+        (k, v['ic'][k]) for k in t.sembol.unique())}
+
+    def mum(k, g):
+        x = gunler[k][g]
+        return x[np.isin(x.index.hour * 60 + x.index.minute, IZGARA)]
+
+    t = pd.concat([t.reset_index(drop=True), pd.DataFrame([tarif_olc(mum(r.sembol, r.gun), r.onceki) for r in t.itertuples()])], axis=1)
+    t['kapi'] = tarif_kapi(t)
+    P, _ = tarif_puanla(t[t.kapi])
+    t = t.merge(P[['gun', 'sembol', *PARCA, 'puan', 'sira']], on=['gun', 'sembol'], how='left').sort_values(
+        ['sira', 'gun', 'sembol']).reset_index(drop=True)
+    t.to_pickle(os.path.join(SCR, 'tarif_tablosu.pkl'))
+    c = t.drop(columns='onceki').assign(gun=t.gun.dt.strftime('%Y-%m-%d'), kapi=t.kapi.astype(int))
+    c['sira'] = c.sira.astype('Int64')
+    c.to_csv(os.path.join(BURASI, 'gunici_kalip_tarif.csv.gz'), index=False, float_format='%.6f',
+             compression={'method': 'gzip', 'mtime': 0})
+    n = P.groupby('gun').size()
+    print('geçerli %d; kapıdan geçen %d (%%%.1f), %d gün, %d hisse, günde ortanca %d (en az %d, en çok %d)' % (
+        len(t), len(P), 100 * len(P) / len(t), len(n), P.sembol.nunique(), n.median(), n.min(), n.max()))
+    print('kalan nedeni: i1 sonrası < 12 mum %d; farklı fiyat < 8 %d' % ((t.sonra_mum < SONRA_MUM).sum(), (t.farkli_fiyat < FARKLI_FIYAT).sum()))
+    print('günün ikinci yarısında dip %d; eğim <= 0 %d (kapıdan geçenlerde)' % ((P.i0 >= NOKTA // 2).sum(), (~(P.egim > 0)).sum()))
+
+    # şablon: nüfusta yok; tek satır eklenip aynı puanlamadan geçirilir
+    _, onc = sablon(v)
+    z = tarif_olc(mum(SABLON_SEMBOL, pd.Timestamp(SABLON_GUN)), onc)
+    print('ŞABLON ölçüleri:', {k: round(float(x), 4) for k, x in z.items()})
+    s = pd.DataFrame([dict(gun=pd.Timestamp(SABLON_GUN), sembol=SABLON_SEMBOL, onceki=onc, **z)])
+    print('ŞABLON kapı:', bool(tarif_kapi(s)[0]))
+    y, r = tarif_puanla(pd.concat([P[['gun', 'sembol', 'onceki', *OLCULER]], s], ignore_index=True))
+    q = y[(y.sembol == SABLON_SEMBOL) & (y.gun == pd.Timestamp(SABLON_GUN))].iloc[0]
+    print('ŞABLON üstten yüzdelik:', {k: round(100 * r.loc[q.name, k] / len(y), 1) for k in YON},
+          {k: round(100 * float((y[k] <= q[k]).mean()), 1) for k in PARCA}, 'PUAN sıra %d / %d = üst %%%.1f' % (
+              q.sira, len(y), 100 * q.sira / len(y)))
+
+    ix = t.set_index(['sembol', 'gun'])
+    with open(os.path.join(SCR, 'levhaA_anahtar.json')) as f:
+        an = json.load(f)
+    with open(os.path.join(BURASI, 'cemal_isaret_levhaA_2026-12-29.json')) as f:
+        isaret = json.load(f)['isaret']
+    for i in ('✓', '✗'):
+        a = ix.loc[[(an[k]['sembol'], pd.Timestamp(an[k]['gun'])) for k, w in isaret.items() if w == i]]
+        g = a[a.kapi]
+        print('Cemal %s: %d hücre, kapıdan geçen %d, sıra ortancası %s, sıralar %s (üst %% %s)' % (
+            i, len(a), len(g), g.sira.median(), sorted(g.sira.astype(int)), sorted((100 * g.sira / len(P)).round(1))))
+    with open(os.path.join(SCR, 'rastgele100_anahtar.json')) as f:
+        b = json.load(f)['5']
+    a = ix.loc[(b['sembol'], pd.Timestamp(b['gun']))]
+    print("rastgele 100'ün 5. grafiği: kapı %s, sıra %s (üst %% %s); son_yer %.2f, i1 sonrası %d mum" % (
+        a.kapi, a.sira, round(100 * a.sira / len(P), 1), a.son_yer, a.sonra_mum))
+
+    # kesme: ham veri günün son mumunda / bir önceki günde fiziksel kesilir
+    fark = 0
+    for r in t.sample(200, random_state=TOHUM).itertuples():
+        x, y = v['ic'][r.sembol], v['gunluk'][r.sembol]
+        x, y = x[x.index <= r.gun + pd.Timedelta(hours=17, minutes=45)].copy(), y[y.index < r.gun].copy()
+        z = tarif_olc(_gun_mumlari({'ic': {r.sembol: x}}, r.sembol, r.gun), float(y.Close.iloc[-1]))
+        fark += not all(z[k] == getattr(r, k) or (z[k] != z[k] and getattr(r, k) != getattr(r, k)) for k in OLCULER)
+    print('kesme: 200 hisse-günde farklı çıkan %d' % fark)
+    if fark:
+        raise SystemExit('KESME KALDI')
+
+
+def tarif_levha():
+    v = ham()
+    t = pd.read_pickle(os.path.join(SCR, 'tarif_tablosu.pkl'))
+    a = t[t.sira <= 24].assign(kol='ILK24')
+    b = t[t.kapi & (t.sira > 24)].sample(6, random_state=TOHUM).assign(kol='KAPI')
+    c = t.drop(a.index.union(b.index)).sample(6, random_state=TOHUM).assign(kol='RASTGELE')
+    s = pd.concat([a, b, c]).sample(frac=1, random_state=TOHUM + 2)
+    huc = _hucreler(v, s)
+    for p in range(6):
+        _sayfa(huc[p * 6:p * 6 + 6], os.path.join(SCR, 'tarifA_%d.png' % (p + 1)), 3, 2, (13, 14), dpi=120)
+    _anahtar(s.assign(sira=s.sira.fillna(-1)), 'tarifA_anahtar.json')
+    print('36 hücre, 6 sayfa ve anahtar yazıldı:', SCR)          # kol bilgisi ekrana basılmaz
+
+
+KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, rastgele100=rastgele100, tarif=tarif, tarif_levha=tarif_levha, sonra=sonra, denetle=denetle, gunluk=gunluk)
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
