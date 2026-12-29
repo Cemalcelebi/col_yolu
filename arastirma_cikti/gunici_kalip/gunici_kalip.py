@@ -6,7 +6,7 @@
 bütün hisse-günler S = k1 + k2 - u3 ile sıralanır, sınır Cemal'in işaretlerinden okunur.
 EK 4 + EK 5 (c6ba52f, f9a0f1d): her gün S en büyük 10 hisse = LİSTE. Ertesi işlem gününü yalnız `sonra` (geçmiş) ve `gunluk`
 (ileri puanlama) hesaplar; ikisi de önce IZ_KARNE.ik_kontrol_kapisi'ni çağırır.
-Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | sonra | denetle | gunluk [--gun YYYY-AA-GG]
+Kullanım: python gunici_kalip.py indir | test | tespit | sirala | kesme | levha | pdf | rastgele100 | sonra | denetle | gunluk [--gun YYYY-AA-GG]
 Ham veri ve ara çıktılar GK_SCR klasörüne yazılır (depoya girmez).
 """
 import json
@@ -697,6 +697,68 @@ def hesap(L, kol):
     return float(1000 * (1 + L.groupby('gun')[kol].sum() / EN_YAKIN).prod())
 
 
+def rastgele100():
+    """Gösterim (ölçüm yok): 560 liste satırından kurayla 100; sıra da kuradan. Ad, tarih, puan ve ertesi gün basılmaz."""
+    import matplotlib
+    matplotlib.use('Agg')
+    matplotlib.rcParams.update({'font.family': 'DejaVu Sans', 'pdf.fonttype': 42})
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.patches import Rectangle
+    v = ham()
+    _, sab_onceki = sablon(v)
+    sm = _gun_mumlari(v, SABLON_SEMBOL, pd.Timestamp(SABLON_GUN))
+    x = pd.read_csv(os.path.join(BURASI, 'gunici_kalip_islem.csv.gz'),
+                    usecols=['gun', 'sembol', 'sira', 'k1', 'S'], parse_dates=['gun'])     # sonuç sütunları okunmaz
+    x = x.merge(sira_tablosu()[['gun', 'sembol', 'onceki']], on=['gun', 'sembol'], how='left', validate='1:1')
+    x['mum'] = [_gun_mumlari(v, r.sembol, r.gun) for r in x.itertuples()]
+    x['kaba'] = [m.Close.round(4).nunique() <= 6 for m in x.mum]
+    s = x.sample(100, random_state=TOHUM).reset_index(drop=True)          # sample karışık sırada döndürür
+    yol = os.path.join(BURASI, 'GUNICI_KALIP_RASTGELE100_2026-12-29.pdf')
+
+    def grafik(f, sol, alt, en, boy, no, m, onceki, kucuk=False):
+        ax, ah = f.add_axes([sol, alt + boy * .24, en, boy * .76]), f.add_axes([sol, alt, en, boy * .2])
+        _ciz(ax, ah, m, onceki, no)
+        if kucuk:
+            for q in (ax, ah):
+                q.set_xticks([])
+                q.set_yticks([])
+
+    with PdfPages(yol, metadata={'Title': 'Kodun seçtiği günlerden rastgele 100'}) as p:
+        f = plt.figure(figsize=(8.27, 11.69))
+        f.text(.08, .94, 'Kodun seçtiği günlerden rastgele 100', fontsize=19, fontweight='bold')
+        f.text(.08, .905, (
+            'Her gün şablona en benzer bulduğu 10 hisseyi kod seçti (%d günde %d seçim).\n'
+            'Bunlar o seçimlerden kurayla çekilen 100 tanesi.\n\n'
+            '✓ = şablona birebir uyuyor      ✗ = uymuyor\n\n'
+            'Ad, tarih ve ertesi gün yok. Numaralar kurayla verildi, benzerlik sırası değildir.\n'
+            'Kesikli çizgi önceki kapanış; sol eksen ona göre yüzde; alttaki çubuklar hacim.') % (x.gun.nunique(), len(x)),
+            fontsize=11, va='top', linespacing=1.5)
+        f.text(.08, .70, 'ŞABLON (YEOTK, 25 Aralık 2026, 15 dakikalık mumlar)', fontsize=12, fontweight='bold')
+        grafik(f, .11, .2, .82, .47, '', sm, sab_onceki)
+        p.savefig(f)
+        plt.close(f)
+        for i in range(0, 100, 2):
+            f = plt.figure(figsize=(8.27, 11.69))
+            f.text(.1, .93, 'ŞABLON', fontsize=10, fontweight='bold', va='center')
+            grafik(f, .22, .88, .6, .095, '', sm, sab_onceki, kucuk=True)
+            f.add_artist(plt.Line2D([.06, .95], [.868, .868], color='#999', lw=.8, transform=f.transFigure))
+            for q in (0, 1):
+                r, alt = s.iloc[i + q], (.475, .05)[q]
+                grafik(f, .1, alt, .72, .36, i + q + 1, r.mum, r.onceki)
+                for y, isaret in ((alt + .24, '✓'), (alt + .17, '✗')):
+                    f.text(.865, y, isaret, fontsize=24, va='center', ha='center')
+                    f.add_artist(Rectangle((.895, y - .0185), .052, .037, transform=f.transFigure, fill=False, lw=1.4))
+            p.savefig(f)
+            plt.close(f)
+    with open(os.path.join(SCR, 'rastgele100_anahtar.json'), 'w') as f:
+        json.dump({str(i + 1): {'sembol': r.sembol, 'gun': str(r.gun.date()), 'sira': int(r.sira), 'k1': r.k1, 'S': r.S}
+                   for i, r in s.iterrows()}, f)
+    print('PDF: %s, %d bayt' % (yol, os.path.getsize(yol)))
+    print('kaba fiyat adımı (en çok 6 farklı kapanış): %d / %d seçim, %d / 100 örnek; ayrı hisse-gün %d, önceki kapanışı eksik %d' % (
+        x.kaba.sum(), len(x), s.kaba.sum(), len(s.drop_duplicates(['gun', 'sembol'])), x.onceki.isna().sum()))
+
+
 def sonra():
     kontrol_kapisi()
     v = ham()
@@ -999,7 +1061,7 @@ def gunluk(gun=None):
     karne()
 
 
-KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, sonra=sonra, denetle=denetle, gunluk=gunluk)
+KOMUT = dict(indir=indir, test=test, tespit=tespit, sirala=sirala, kesme=kesme, levha=levha, pdf=pdf, rastgele100=rastgele100, sonra=sonra, denetle=denetle, gunluk=gunluk)
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
