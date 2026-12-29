@@ -1,0 +1,69 @@
+{
+ "yazan": "ana model; Cemal işaretlemeden önce",
+ "secim": "öbek ölçüsü + açılışta (ilk iki mumdan biri) büyük yeşil mum + sonraki bütün gövdeler o mumun dibinin üstünde; 58 günde 743 hisse-gün (gün başına ortanca yaklaşık 10); 14 - 28 Aralık'tan en uzun öbekli 12; Cemal'in TAM dediği KFEIN 21 Aralık ve şablon bu kümede (çıkarıldı); dün ✓ dediği NUHCM ve SMART kümede değil (açılışta yeşil mum yok)",
+ "yargi": {
+  "1": "UYUYOR",
+  "2": "UYUYOR",
+  "3": "UYUYOR",
+  "4": "UYMUYOR",
+  "5": "UYMUYOR",
+  "6": "UYMUYOR",
+  "7": "YAKIN",
+  "8": "UYUYOR",
+  "9": "UYMUYOR",
+  "10": "YAKIN",
+  "11": "UYMUYOR",
+  "12": "UYMUYOR"
+ },
+ "sayim": "UYUYOR 4, YAKIN 2, UYMUYOR 6",
+ "hucre": {
+  "1": [
+   "TURGG",
+   "2026-12-14"
+  ],
+  "2": [
+   "ANELE",
+   "2026-12-24"
+  ],
+  "3": [
+   "MIATK",
+   "2026-12-23"
+  ],
+  "4": [
+   "GRTHO",
+   "2026-12-24"
+  ],
+  "5": [
+   "LIDER",
+   "2026-12-24"
+  ],
+  "6": [
+   "DMRGD",
+   "2026-12-24"
+  ],
+  "7": [
+   "ADGYO",
+   "2026-12-15"
+  ],
+  "8": [
+   "EFOR",
+   "2026-12-25"
+  ],
+  "9": [
+   "EKSUN",
+   "2026-12-18"
+  ],
+  "10": [
+   "AVGYO",
+   "2026-12-18"
+  ],
+  "11": [
+   "BASGZ",
+   "2026-12-28"
+  ],
+  "12": [
+   "ISDMR",
+   "2026-12-21"
+  ]
+ }
+}
