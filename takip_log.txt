@@ -131,3 +131,6 @@
 2026-12-24 21:29 INFO gun 2026-12-23 aday 15 poz 4 kapanan 24 cds_pct 0.84
 2026-12-25 21:33 INFO AL IMASM @1.55 poz%12.0 carpan={'cds': 1.5, 'borc': 1.0, 'doji': 1.5, 'fitil': 1.0, 'dar': 1.3, 'kural': 1.0, 'likit': 1.0}
 2026-12-25 21:33 INFO gun 2026-12-25 aday 16 poz 5 kapanan 24 cds_pct 0.84
+2026-12-29 00:48 INFO AL SELEC @125.00 poz%12.0 carpan={'cds': 1.5, 'borc': 1.5, 'doji': 1.0, 'fitil': 2.5, 'dar': 1.3, 'kural': 1.0, 'likit': 1.0}
+2026-12-29 00:48 INFO AL ALTNY @11.70 poz%8.2 carpan={'cds': 1.5, 'borc': 0.7, 'doji': 1.0, 'fitil': 1.0, 'dar': 1.3, 'kural': 1.0, 'likit': 1.0}
+2026-12-29 00:48 INFO gun 2026-12-28 aday 15 poz 7 kapanan 24 cds_pct 0.84
