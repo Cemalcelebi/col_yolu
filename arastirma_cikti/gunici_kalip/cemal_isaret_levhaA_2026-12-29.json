@@ -1,0 +1,5 @@
+{"kaynak": "Cemal'in işaretli levha A görüntüleri (29 Aralık 2026; 1., 2. ve 4. sayfa; 3. sayfa = 13 - 18. hücreler gelmedi). Söz yazmadı.",
+ "not": "Çalışma etiketi: anahtar ana modelce daha önce açılmıştı; Cemal hangi hücrenin hangi koldan geldiğini bilmiyordu; ad, tarih, sonrası yoktu. Belirsiz okunanlar 'kesinlik' alanında.",
+ "isaret": {"1":"✓","2":"✓","3":"✗","4":"✗","5":"✓","6":"✗","7":"✗","8":"✓","9":"✗","10":"✓","11":"✗","12":"✓","19":"✗","20":"✗","21":"✗","22":"✗","23":"✓","24":"✗"},
+ "kesinlik": {"12":"orta: ✓ hücrenin sağ alt köşesinde, grafiğin dışına taşmış","23":"orta: ✓ hücrenin altında, hacim bölümünün üstünde","20":"orta: çarpı yerine ilmek biçimli karalama; ✗ okundu"},
+ "eksik": ["13","14","15","16","17","18"]}
