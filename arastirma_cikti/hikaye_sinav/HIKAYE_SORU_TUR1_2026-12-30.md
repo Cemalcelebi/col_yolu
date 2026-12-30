@@ -10,3 +10,5 @@ EK KURAL (Cemal, 30 Aralık 2026: "hisse alırken hep senin fikrini soruyorum; b
 - Cemal seçmeden önce soru sorabilir. Ana model her yanıtı karar gününden (28 Aralık 2018) ÖNCE yayımlanmış bir kaynağa dayandırır (adres + yayın tarihi); o tarihli kaynak bulunamazsa "o günün kaynağında bulamadım" der, hafızadan doldurmaz.
 - 'Hangisini alırdın / yükselir mi' sorusu yanıtlanmaz (ana model sonrasını biliyor).
 - Yanıtlar harfle verilir; kaynak adresi şirket adını ele verdiği için adresler tur bitene kadar dosyada tutulur, Cemal'e tur sonunda gösterilir.
+
+HİKÂYE KARTLARI (Cemal: "en geri git; hikâye ne, sektör ne"): kartlar yalnız kaynak yazının kendisinden (Kiplinger, yayın 28 Aralık 2018 13:07 UTC; veri 27 Aralık 2018; adres hikaye_listeler.csv liste 3) çıkarıldı; yazı doğrudan indirildi, metni scratchpad'de. Hafızadan bilgi eklenmedi. Şirket ve ürün adları gizlendi. Sayılar (piyasa değeri, analist hedefi, analist sayısı) yazıdaki sayılardır.
