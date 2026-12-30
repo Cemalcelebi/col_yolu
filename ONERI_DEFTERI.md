@@ -130,3 +130,8 @@ Beklenti (ölçülmüş): bu tür kırılımların yarısı 20 günde bozuluyor;
 - Öteki kurallar aynen: teslim kayarsa / kötü bilanço beklemeden sat; ekleme yalnız olayla.
 - YOĞUNLAŞMA NOTU: tek isim hesabın %88'i; kredi kapanışı (hedef ay sonu / Ocak başı) ve teslim haberleri bütün hesabı birlikte etkiler. Cemal'e yazıldı; karar onun.
 
+
+## 30 Aralık 2026 — DGXX: yarı satış (Cemal'in kararı ve bildirimi; öneri değil)
+- Cemal: "sattım 190 lotunu" (satış fiyatı henüz bildirilmedi; seans içi fiyat 1,79 $ dolayındaydı; fiyat gelince bu satıra eklenir). Kalan yaklaşık 196 adet (386,35 - 190); ortalama maliyet 2,27 $ değişmez.
+- Bağlam: teslim (Faz 1) Şubat 2027'ye, 200 M$ kredi kapanışı 2027 1. çeyreğe kaymıştı (yazılı çıkış kuralının koşulu: 'teslim kayarsa sat'); 29 - 30 Aralık'ta fiyat 2,14 $'dan 1,79 $'a indi. Ana model sat / tut demedi; üç yol (hepsini tut / yarısını sat / hepsini sat) ve üç kural örneği yazıldı; Cemal yarısını sattı, 'tarihli kural (3) daha mantıklıydı' dedi.
+- KALAN İÇİN KURAL: henüz yazılmadı (Cemal'e soruldu). Adaylar: kredi kapanış duyurusu gelirse geri alım (yalnız o haberle; 'ucuzladı' diye ekleme yok); tarihli çıkış (ör. 31 Mart 2027'ye kadar kredi kapanmazsa sat). 2 kat kuralı (4,54 $) kalan adet için yeniden hesaplanacak.
