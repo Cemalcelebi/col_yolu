@@ -5,3 +5,8 @@ Kaynak: hikaye_listeler.csv liste 3 (Kiplinger, 28 Aralık 2018; 'analistlerin g
 Harf anahtarı: A = AMZN, B = AVGO, C = INGN, D = LITE, E = MRVL, F = MCD, G = SPLK, H = SIVB, I = VRTX, J = V, K = WIX.
 Kural: Cemal en çok 3 harf seçer. Sonuç: 28 Aralık 2018 sonrası ilk açılıştan 6 ay ve 1 yıl; yanında endeks ve 11'in ortalaması. Ana model seçim yapmaz (sonrasını biliyor); onun yerine 'hepsini eşit al' satırı yazılır.
 Sonuç Cemal yanıtlamadan HESAPLANMAZ.
+
+EK KURAL (Cemal, 30 Aralık 2026: "hisse alırken hep senin fikrini soruyorum; bana vereceğin cevap o günün web'de bir yerlerde olmalı; bugünün bilgisiyle cevap verme"):
+- Cemal seçmeden önce soru sorabilir. Ana model her yanıtı karar gününden (28 Aralık 2018) ÖNCE yayımlanmış bir kaynağa dayandırır (adres + yayın tarihi); o tarihli kaynak bulunamazsa "o günün kaynağında bulamadım" der, hafızadan doldurmaz.
+- 'Hangisini alırdın / yükselir mi' sorusu yanıtlanmaz (ana model sonrasını biliyor).
+- Yanıtlar harfle verilir; kaynak adresi şirket adını ele verdiği için adresler tur bitene kadar dosyada tutulur, Cemal'e tur sonunda gösterilir.
