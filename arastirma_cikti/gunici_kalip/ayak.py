@@ -32,3 +32,20 @@ if __name__ == '__main__':
         x = pen(r.sembol, r.t); m = np.arange(len(x)); col = np.where(x.Close >= x.Open, '#1a9850', '#d73027')
         ax.vlines(m, x.Low, x.High, color=col, lw=1); ax.bar(m, (x.Close - x.Open).abs().clip(lower=x.Close.mean() * 0.0004), bottom=np.minimum(x.Open, x.Close), color=col, width=0.7); ax.set_xticks([]); ax.set_yticks([]); ax.set_title(str(i + 1), loc='left', fontweight='bold', fontsize=13)
     fig.tight_layout(); fig.savefig(PNG); print(T[['kol', 'puan']].groupby('kol').puan.agg(['min', 'max']))
+
+# 2. yazım (Cemal, 30 Aralık 2026: 'genelde yuvarlak, bazen çanak; önemli olan diplere basıyor olmalı'):
+# ayak = yerel dip (çevresindeki +-3 mumun en düşüğü; solunda inilmiş olmalı) ve o dibin 1,2 x normal mum yukarısına kadar dipleri kalan komşu mumlar (en az 4; 1 boşluk)
+def ayak2(x, k=3, tol=1.2, enaz=4):
+    H, L = x.High.values.astype(float), x.Low.values.astype(float); N = np.median(H - L); n = len(L); out = []; son = -1
+    for i in range(k, n - 1):
+        if i <= son or L[i] > L[max(0, i - k):min(n, i + k + 1)].min() or L[max(0, i - 6):i].max() - L[i] < 0.8 * N: continue
+        a = i; bos = 0
+        while a - 1 >= 0 and (L[a - 1] <= L[i] + tol * N or bos < 1):
+            if L[a - 1] > L[i] + tol * N: bos += 1
+            a -= 1
+        b = i; bos = 0
+        while b + 1 < n and L[b + 1] >= L[i] - 0.3 * N and (L[b + 1] <= L[i] + tol * N or bos < 1):
+            if L[b + 1] > L[i] + tol * N: bos += 1
+            b += 1
+        if b - a + 1 >= enaz: out.append((a, b, L[i])); son = b
+    return out
