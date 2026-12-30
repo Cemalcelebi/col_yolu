@@ -1,0 +1,48 @@
+{
+ "kaynak": "Cemal, 30 Aralık 2026; işaretli ABD_AYAK_LEVHA1",
+ "soz": "Çok net olmamakla birlikte tek ayaktan ziyade birkaç ayak dipte olmalı daha net; çoğunda tek ayak var",
+ "okuma": {
+  "carpi_benzeri_isaret": [
+   2,
+   3,
+   7,
+   9,
+   13,
+   14,
+   20
+  ],
+  "ayak_cizimi": [
+   2,
+   3,
+   7,
+   9,
+   15,
+   20
+  ],
+  "capraz_cizgi": [
+   8,
+   19
+  ],
+  "egik_cizgi": "15 ile 16 arasında",
+  "nokta": [
+   1
+  ],
+  "isaretsiz": [
+   4,
+   5,
+   6,
+   10,
+   11,
+   12,
+   16,
+   17,
+   18,
+   21,
+   22,
+   23,
+   24
+  ]
+ },
+ "belirsiz": "çarpı benzeri işaretin ✓ mi ✗ mi olduğu ve 8 / 19'daki çapraz çizginin anlamı Cemal'e soruldu; anahtar AÇILMADI",
+ "kural_sozu": "şablonda dipte TEK ayak yetmez; birkaç ayak olmalı"
+}
