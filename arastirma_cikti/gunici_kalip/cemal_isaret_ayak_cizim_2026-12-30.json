@@ -1,0 +1,17 @@
+{
+ "kaynak": "Cemal, 30 Aralık 2026; günlük levha kesiti (hücre 5, 6, 11, 12, 17, 18, 23, 24; ana modelin eşleştirmesi: GUNLUK_SINAV1), diplerin altına turuncu ayak çizimleri",
+ "soz": "Aynen; bir dönüm, daha doğrusu denge anı; o nereye kırıldığı görülmeli ki sert kıran mum çok açık ve geri test de son iz. Ama biz diplerde; yani ayak aşağı basmalı; son örnek tepeyi basmış, o ters; ama ne olursa olsun o izi kıranı görmeliyiz; zaten bizim şablonda da var onlar",
+ "ayak_cizimi": {
+  "5": "iki ayak (ikincisi sonda yukarı kıvrılıyor)",
+  "6": "iki ayak",
+  "11": "bir ayak (çanak)",
+  "18": "bir uzun ayak, sonda yukarı kıvrılıyor"
+ },
+ "cizim_yok": [
+  12,
+  17,
+  23,
+  24
+ ],
+ "okuma_ana_model": "Ana modelin okuması Cemal'ce doğrulandı ('aynen'): ayak = denge anı; kırıldığı yön sert kıran mumla görülür; geri test son izdir. Şablonda ayak DİPTE (aşağı basar); tepedeki ters. Her durumda izi kıran mum görülmeli. 12 ve 17 (sınavda ✓ almıştı) üstüne ayak çizilmedi: nedeni sorulmadan çıkarım yapılmaz."
+}
