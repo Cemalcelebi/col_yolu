@@ -2,5 +2,10 @@
  "kaynak": "Cemal, 30 Aralık 2026; 'Kıran' ekranını ve MTG Şubat - Mart 2024 çizimini açıklarken",
  "soz": "Gösterdiğim normalde aşağı dönmeli ama sadece bir desen, tek ayak ve ayağın nasıl kırıldığı; biz şablon olarak üç, son gösterdiğim ayağın ters izi ve yükselen üç ayak. Bu, bir ağır kütle yukarı taşınıyorsa aşağı basar, taşıyormuş gibi düşün",
  "okuma_ana_model": "'Kıran' ekranı ayrı bir desen olarak aranmayacak: TEK AYAK'ın ne olduğunu ve nasıl kırıldığını gösteren örnekti (tepede olduğu için normalde aşağı döner). ŞABLON = YÜKSELEN ÜÇ AYAK: her ayak, dipleri aynı zemine basan küçük mumlu öbek; her ayak öncekinin üstünde; ağır yükü yukarı taşıyan biri gibi her basamakta aşağı basar (MTG Şubat - Mart 2024). Ayak sayısı (üç) Cemal'in sözü; kesin eşik mi örnek mi sorulmadı (14 Aralık kuralı: sayı çoğu zaman örnek).",
- "duzeltme": "Ana modelin 'denge - kıran - iğne' taraması ayrı desen diye sürdürülmez; ayak tanımının parçası olarak kalır."
+ "duzeltme": "Ana modelin 'denge - kıran - iğne' taraması ayrı desen diye sürdürülmez; ayak tanımının parçası olarak kalır.",
+ "duzeltme_cemal": {
+  "soz": "Ben hâlâ senin beni anladığını sanmıyorum; benim bu gösterdiğim örnek normalde fiyatın aşağı itilmesi ama 3 ayak olunca aşağı dönüyor. Bu tek ayakla kırılmış ve geri test edilmiş. Yani orada bir dönüm noktası olduğu, o pençenin boş olmadığını öğrenmen için gösterdim.",
+  "okuma_ana_model": "MTG Nisan 2023 öbeği TERS ayaktır (tepede; satıcı tavanı): normalde fiyatı aşağı iter; üç ters ayak olursa fiyat aşağı döner. Burada tek ters ayak vardı, sert mumla kırıldı ve iğneyle geri test edildi. Ders: ayak / pençe izi gerçek bir dönüm seviyesidir (boş değil). Örnek 'yükselen üç ayak' şablonunun olumlu örneği DEĞİLDİR; ana modelin 'ikinci olumlu örnek' sözü yanlıştı.",
+  "simetri": "dipte üç ayak (yukarı basan taban) -> yukarı; tepede üç ters ayak -> aşağı; tek ayak kırılırsa seviye yön değiştirir ve test edilir"
+ }
 }
