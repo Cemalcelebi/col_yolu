@@ -1,0 +1,15 @@
+{
+ "kaynak": "Cemal, 30 Aralık 2026; MTG günlük ekranı Şubat - Mart 2024; mumların DİPLERİNİN altına üç turuncu işaret",
+ "hisse": "MTG",
+ "isaret": "OLUMLU ÖRNEK (dip tarafı)",
+ "soz": "Dipleri bu şekilde aşağı basan",
+ "okuma_ana_model": "Üç basamak: Şubat başı dip öbeği (dipler aynı zeminde), Şubat ikinci yarısı daha yüksekte ikinci zemin, Mart başı üçüncü zemin; her zeminde mumların dipleri yan yana aynı hizaya basıyor; sonra sıçrama (11 Mart 2024). Uçlar ana modelin ekrandan okuması.",
+ "makine_puani": {
+  "2024-02-13": 0.17,
+  "2024-02-21": 0.22,
+  "2024-02-28": 0.48,
+  "2024-03-06": 0.41,
+  "2024-03-13": 0.5
+ },
+ "not": "Makine bu örneği seçmiyor (hep 0,80 altı); Cemal'in ✗ dediği MTG 2025-12-19'a 0,81 veriyor."
+}
