@@ -5,13 +5,14 @@
   "5": "iki ayak (ikincisi sonda yukarı kıvrılıyor)",
   "6": "iki ayak",
   "11": "bir ayak (çanak)",
-  "18": "bir uzun ayak, sonda yukarı kıvrılıyor"
+  "18": "bir uzun ayak, sonda yukarı kıvrılıyor",
+  "12": "bir küçük ayak (yükselişin ortasında çanak); Cemal sonradan çizdi"
  },
  "cizim_yok": [
-  12,
   17,
   23,
   24
  ],
- "okuma_ana_model": "Ana modelin okuması Cemal'ce doğrulandı ('aynen'): ayak = denge anı; kırıldığı yön sert kıran mumla görülür; geri test son izdir. Şablonda ayak DİPTE (aşağı basar); tepedeki ters. Her durumda izi kıran mum görülmeli. 12 ve 17 (sınavda ✓ almıştı) üstüne ayak çizilmedi: nedeni sorulmadan çıkarım yapılmaz."
+ "okuma_ana_model": "Ana modelin okuması Cemal'ce doğrulandı ('aynen'): ayak = denge anı; kırıldığı yön sert kıran mumla görülür; geri test son izdir. Şablonda ayak DİPTE (aşağı basar); tepedeki ters. Her durumda izi kıran mum görülmeli. 12 ve 17 (sınavda ✓ almıştı) üstüne ayak çizilmedi: nedeni sorulmadan çıkarım yapılmaz.",
+ "soz2": "Var işte; her şablon fabrika çıkışı gibi temiz olmuyor ama o izi göz aşina olunca tam benzemeyeni de seçiyor"
 }

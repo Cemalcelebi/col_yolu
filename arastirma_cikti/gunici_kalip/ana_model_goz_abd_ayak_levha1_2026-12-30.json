@@ -1,0 +1,14 @@
+{
+ "tarih": "2026-12-30",
+ "levha": "ABD_AYAK_LEVHA1_2026-12-30.png (ABD günlük; 24 hücre; hepsi eski makinenin p >= 0,70 verdiği, sonu yükselen pencereler; 12'si ayak ölçüsü taslağının en yüksek, 12'si en düşük puanlıları; karışık, adsız; anahtar scratchpad abd_ayak_levha_anahtar.csv, Cemal'in işaretleri commit edilmeden AÇILMAZ)",
+ "amac": "zor olumsuz örnek toplamak (sonu yükselen ama şablon olmayan); onay seti DEĞİL",
+ "ana_model_on_yargi_evet": [
+  8,
+  9,
+  13,
+  14,
+  18,
+  23
+ ],
+ "not": "ana model kol bilmeden baktı; ayak ölçüsü taslağı MTG'de: olumlu 2024-03-06 ve 03-13'te dip ayağı mumu - tepe ayağı mumu +3 ve +3, olumsuz 2025-12-19'da -4 (üç örnek; kanıt değil)"
+}
