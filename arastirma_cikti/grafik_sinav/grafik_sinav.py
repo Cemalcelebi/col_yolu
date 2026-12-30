@@ -5,6 +5,8 @@ Komutlar (python -I grafik_sinav.py ...):
   kur   aday satırları, sonrası, 20 YÜKSELEN + 20 DÜŞEN seçimi, anahtar (anahtar YALNIZ scratchpad'e)
   test  kesme testi: 20 rastgele satırda veri karar gününde fiziksel kesilir, özellikler yeniden hesaplanır
   pdf   kapak + 40 sayfa (ad, tarih, sektör yok; karar gününde kesik)
+  --set 1 (varsayılan) | --set 2 (EK 4: tohum 20261231; set 1 şirketleri ve bilançosuna 10 işlem günü kalanlar çıkar).
+  Set 2, set 1 `kur` komutunun aday tablosundan (aday.pkl) seçer; set 1 dosyalarına yazmaz.
 Ekrana / loga sayfa bazında sınıf, sembol, getiri YAZILMAZ.
 
 TEMEL ölçüsü: diskte gelir ve faaliyet kârı yok (secfs yalnız nakit, işletme nakit akışı, pay sayısı). En yakın yazım:
@@ -37,6 +39,8 @@ GS_TESTJ = os.path.join(GS_SCR, "test_ozet.json")
 GS_PDF = os.path.join(GS_DIZIN, "GRAFIK_SINAV_SET1_2026-12-30.pdf")
 
 GS_TOHUM = 20261230
+GS_TOHUM2 = 20261231
+GS_BILANCO_GUN = 10          # EK 4: karar gününden sonraki işlem günü
 GS_KESIK = pd.Timestamp("2026-08-31")
 GS_BAS, GS_SON = pd.Timestamp("2018-01-01"), pd.Timestamp("2026-02-28")
 GS_MIN_BAR = 530             # 104 hafta grafik + pay
@@ -292,8 +296,41 @@ def gs_es(D):
     return D
 
 
-def gs_sec40(D):
-    rng = np.random.default_rng(GS_TOHUM)
+def gs_yol(n):
+    """Set numarasına göre (anahtar, kur özeti, test özeti, pdf) yolları; set 1 yolları değişmez."""
+    if n == 1:
+        return GS_ANAHTAR, GS_OZETJ, GS_TESTJ, GS_PDF
+    return (os.path.join(GS_SCR, f"set{n}_anahtar.csv"), os.path.join(GS_SCR, f"kur_ozet_set{n}.json"),
+            os.path.join(GS_SCR, f"test_ozet_set{n}.json"), os.path.join(GS_DIZIN, f"GRAFIK_SINAV_SET{n}_2026-12-30.pdf"))
+
+
+def gs_bilanco_gunleri(cikler):
+    """cik -> sıralı bilanço günleri (8-K madde 2.02, 10-Q, 10-K dosyalama günü)."""
+    ozet = json.load(open(GS_OZET))
+    out = {}
+    for c in cikler:
+        o = ozet.get(str(c)) or {}
+        g = [d for f, d, i in zip(o.get("form", []), o.get("date", []), o.get("items", []))
+             if f in ("10-Q", "10-K") or (f == "8-K" and "2.02" in [x.strip() for x in str(i).split(",")])]
+        out[c] = np.unique(np.array(g, "datetime64[D]"))
+    return out
+
+
+def gs_bilanco_uzaklik(D, tarih):
+    """Karar gününden (dahil) sonraki ilk bilanço gününe kaç işlem günü var (0 = karar gününün kendisi; dosyalama saati
+    bilinmediği için kapanıştan sonra olabilir). Takvimde sonrası yoksa NaN."""
+    B = gs_bilanco_gunleri(set(D.cik))
+    tk = pd.DatetimeIndex(tarih).to_numpy("datetime64[D]")
+    out = np.full(len(D), np.nan)
+    for i, (c, t) in enumerate(zip(D.cik, D.t.to_numpy("datetime64[D]"))):
+        k = np.searchsorted(B[c], t, side="left")
+        if k < len(B[c]):
+            out[i] = np.searchsorted(tk, B[c][k], side="left") - np.searchsorted(tk, t, side="left")
+    return out
+
+
+def gs_sec40(D, tohum=GS_TOHUM):
+    rng = np.random.default_rng(tohum)
     A = D[(D.ileri_sicrama <= GS_SICRAMA) & D.sinif.isin(["YUKSELEN", "DUSEN"])].reset_index(drop=True)
     A = A.iloc[rng.permutation(len(A))]
     sec, cik, yil = {"YUKSELEN": [], "DUSEN": []}, set(), {}
@@ -350,6 +387,37 @@ def gs_kur():
     print(json.dumps(oz, ensure_ascii=False, indent=1))
 
 
+def gs_kur2():
+    A = pickle.load(open(GS_ADAY, "rb"))
+    D = A["D"].reset_index(drop=True)
+    if not np.array_equal(D.sembol.to_numpy(), A["H"].sembol[A["gecen"]].to_numpy()):
+        raise GSHata("aday tablosu sırası bozuk")
+    tarih = pd.DatetimeIndex(sorted(set().union(*[d.index for d in gs_fiyat().values()])))
+    u = gs_bilanco_uzaklik(D, tarih)
+    D["bilanco_uzaklik"] = u
+    s1 = set(pd.read_csv(GS_ANAHTAR, usecols=["cik"]).cik)
+    yakin = u <= GS_BILANCO_GUN
+    say = {"aday": len(D), "bilanco_yakin_elenen": int(yakin.sum()), "bunun_karar_gunu_dosyalanan": int((u == 0).sum()),
+           "bilanco_gunu_bilinmeyen_elenen": int(np.isnan(u).sum()),
+           "yakin_elenen_sinif_payi": {k: float((D.sinif[yakin] == k).mean()) for k in ("YUKSELEN", "DUSEN", "HICBIRI")}}
+    ok = u > GS_BILANCO_GUN
+    N = gs_es(D[ok].drop(columns=[c for c in D if c.startswith("es_")]).copy())
+    set1 = N.cik.isin(s1)
+    K = gs_sec40(N[~set1], GS_TOHUM2)
+    an, oz_y, _, _ = gs_yol(2)
+    K.drop(columns=["r", "j"]).to_csv(an, index=False)
+    pay = lambda x: {**{k: round(float((x.sinif == k).mean()), 4) for k in ("YUKSELEN", "DUSEN", "HICBIRI")}, "n": len(x)}
+    M = N[~set1]
+    say.update(kalan=len(N), kalan_sirket=int(N.cik.nunique()), set1_sirketi_elenen=int(set1.sum()), secim_havuzu=len(M),
+               secim_havuzu_sirket=int(M.cik.nunique()), pay=pay(N), pay_yil={int(y): pay(g) for y, g in N.groupby(N.t.dt.year)},
+               elenen_yil={int(y): int(v) for y, v in D.t[yakin].dt.year.value_counts().sort_index().items()},
+               ortanca={k: float(N[k].median()) for k in ("r15", "r60", "r120")},
+               uygun={k: int(((M.sinif == k) & (M.ileri_sicrama <= GS_SICRAMA)).sum()) for k in ("YUKSELEN", "DUSEN")},
+               secilen=len(K), aday_satir=np.nonzero(A["gecen"])[0][np.nonzero(ok)[0][~set1.to_numpy()]].tolist())
+    json.dump(say, open(oz_y, "w"), ensure_ascii=False, indent=1)
+    print(json.dumps({k: v for k, v in say.items() if k != "aday_satir"}, ensure_ascii=False, indent=1))
+
+
 def gs_seri(V, s, t):
     """Grafik serileri; yalnız t ve öncesi. (günlük, haftalık) + ortalamalar + Bollinger."""
     d = V[s]; d = d[(d.index <= t) & (d.Volume > 0) & d.Close.notna() & d.Open.notna()]
@@ -368,11 +436,12 @@ def gs_seri(V, s, t):
     return out
 
 
-def gs_test():
+def gs_test(n=1):
     A = pickle.load(open(GS_ADAY, "rb"))
     H, m, E, B = A["H"], A["gecen"], A["E"], A["B"]
-    rng = np.random.default_rng(GS_TOHUM + 1)
-    sec = np.r_[rng.choice(np.nonzero(m)[0], 10, replace=False), rng.choice(np.nonzero(~m & (H.t.dt.year >= 2020))[0], 10, replace=False)]
+    rng = np.random.default_rng(GS_TOHUM + n)
+    havuz = np.nonzero(m)[0] if n == 1 else np.array(json.load(open(gs_yol(n)[1]))["aday_satir"])
+    sec = np.r_[rng.choice(havuz, 10, replace=False), rng.choice(np.nonzero(~m & (H.t.dt.year >= 2020))[0], 10, replace=False)]
     V = gs_fiyat()
     _, _, nt, sic, cik_h = pickle.load(open(GS_SECP, "rb"))
     fark_satir = fark_tam = fark_grafik = satir_tam = 0
@@ -402,7 +471,7 @@ def gs_test():
             fark_grafik += int(not np.allclose(a.to_numpy(), b.to_numpy(), equal_nan=True) or a.index.max() > t + pd.Timedelta(days=6))
     oz = {"satir": len(sec), "satir_fark": fark_satir, "ayni_gun_butun_satir": satir_tam, "butun_satir_fark": fark_tam,
           "grafik_fark": fark_grafik, "sutun_fark": ayr}
-    json.dump(oz, open(GS_TESTJ, "w"), ensure_ascii=False, indent=1)
+    json.dump(oz, open(gs_yol(n)[2], "w"), ensure_ascii=False, indent=1)
     print(json.dumps(oz, ensure_ascii=False))
     if fark_satir or fark_tam or fark_grafik:
         raise GSHata("kesme testi KALDI")
@@ -435,19 +504,20 @@ def gs_mum(ax, av, x, a1, a2):
     av.set_xlim(-1.5, len(x) + 1.5); av.set_xticks([]); av.set_yticks([]); av.set_ylabel("hacim", fontsize=7)
 
 
-def gs_pdf():
+def gs_pdf(n=1, cikti=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.patches import Rectangle
     plt.rcParams.update({"font.family": "DejaVu Sans", "pdf.fonttype": 42})
-    K = pd.read_csv(GS_ANAHTAR, parse_dates=["t"], keep_default_na=False, na_values=[""])
+    K = pd.read_csv(gs_yol(n)[0], parse_dates=["t"], keep_default_na=False, na_values=[""])
     V = gs_fiyat()
     boy = (13.0, 9.2)
-    with PdfPages(GS_PDF, metadata={"Title": "Grafik sınavı - Set 1", "CreationDate": None}) as pdf:
+    pdf_yol = cikti or gs_yol(n)[3]
+    with PdfPages(pdf_yol, metadata={"Title": f"Grafik sınavı - Set {n}", "CreationDate": None}) as pdf:
         fg = plt.figure(figsize=boy)
-        fg.text(0.08, 0.90, "GRAFİK SINAVI — SET 1", fontsize=24, weight="bold")
+        fg.text(0.08, 0.90, f"GRAFİK SINAVI — SET {n}", fontsize=24, weight="bold")
         fg.text(0.08, 0.865, "40 Amerikan hissesi, adsız ve tarihsiz", fontsize=14, color="#444")
         par = ["Soru: Temeli iyi ve sektör rüzgârı olumlu hisselerde, grafiğe bakıp sonrasını ayırabiliyor musun?",
                "Nasıl işaretlenir: Her sayfada sağ üstteki iki kutudan birini işaretle. "
@@ -464,6 +534,10 @@ def gs_pdf():
                "sektörlerin en iyi üçte birinde. Haber metni okunmadı.",
                "Yalnız bugün hâlâ işlem gören hisseler var. Yarı yarıya seçim gerçek hayattaki oran değildir. Bu bir sınavdır; "
                "öneri değildir."]
+        if n == 2:
+            par[1] = "Nasıl işaretlenir: Her sayfada sağ üstteki iki kutudan birini işaretle. ✓ yükselir, ✗ düşer; emin olmadığını boş bırak."
+            par[2] += " Bilançosuna 10 işlem gününden az kalmış hisseler bu sette yok."
+            par[3] = "Bir hisseyi tanırsan o sayfayı işaretleme, kenarına 'tanıdım' yaz. İlk setteki şirketler bu sette yok."
         y = 0.79
         for p in par:
             s = textwrap.wrap(p, 118)
@@ -487,13 +561,16 @@ def gs_pdf():
                 fg.text(0.03, u + 0.012, ad, fontsize=11, weight="bold", va="center")
                 ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.995), ncol=2, fontsize=9, frameon=False, borderaxespad=0.1)
             pdf.savefig(fg); plt.close(fg)
-    log.info("PDF %s, %.2f MB, %d sayfa", GS_PDF, os.path.getsize(GS_PDF) / 1e6, len(K) + 1)
+    log.info("PDF %s, %.2f MB, %d sayfa", pdf_yol, os.path.getsize(pdf_yol) / 1e6, len(K) + 1)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("komut", choices=["kur", "test", "pdf"])
+    ap.add_argument("--set", type=int, choices=[1, 2], default=1); ap.add_argument("--cikti", help="pdf için başka yol")
+    a_ = ap.parse_args()
     try:
-        {"kur": gs_kur, "test": gs_test, "pdf": gs_pdf}[ap.parse_args().komut]()
+        {"kur": gs_kur if a_.set == 1 else gs_kur2, "test": lambda: gs_test(a_.set),
+         "pdf": lambda: gs_pdf(a_.set, a_.cikti)}[a_.komut]()
     except GSHata as e:
         log.error("DURDU: %s", e); sys.exit(2)
     except Exception:
