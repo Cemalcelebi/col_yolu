@@ -1,0 +1,55 @@
+# Gunluk sosyal sayac: Reddit (ApeWisdom) ve Stocktwits'te en cok anilan hisseleri
+# arastirma_cikti/sosyal/gunluk/YYYY-MM-DD.json (UTC) dosyasina kaydeder. Arsivdir; SINYAL / ONERI DEGILDIR.
+# Var olan gun dosyasi ezilmez. all-stocks < 50 satirsa dosya yazilmaz, kosu kirmizi biter.
+# Elle calistirmak: GitHub > col_yolu > Actions > "Sosyal Sayac" > Run workflow.
+# Yerelde: python -I arastirma_cikti/sosyal/sosyal_sayac.py topla   (ozet: ... ozet --gun 7)
+name: Sosyal Sayac
+
+on:
+  schedule:
+    - cron: "17 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sosyal-sayac
+  cancel-in-progress: false
+
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testler
+        run: python test_sosyal_sayac.py
+
+      - name: Topla
+        run: python -I arastirma_cikti/sosyal/sosyal_sayac.py topla
+
+      - name: Sonucu repoya kaydet
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arastirma_cikti/sosyal/gunluk
+          if git diff --cached --quiet; then echo "Degisiklik yok"; exit 0; fi
+          GUN=$(basename "$(git diff --cached --name-only | tail -n 1)" .json)
+          git commit -m "Sosyal sayac ${GUN}"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "Push basarisiz"; exit 1
