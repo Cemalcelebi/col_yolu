@@ -1,0 +1,42 @@
+COL GUNLUK RAPOR — 2027-01-01 01:09 (TR)
+Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
+Onbellek: sarildi (587 hisse)
+Veri: 587 hisse | son bar 2026-12-31
+Ozet: aday 20 | pozisyon 11 | kapanan 24 | sure 48 sn
+UYARI: bugunun bari yok (son bar 2026-12-31). Yahoo gecikmis olabilir.
+============================================================
+
+== 2026-12-31  CDS 0.84 -> 1.5x
+aday 20 | poz 11 | kapanan 24
+
+TUT  (hisse  kar%  durum  tabana%)
+  ANGEN   +48%  TRAIL sat:-34%  taban -55%  stop=maliyet
+  ALTNY   +16%  118g  taban -30%  stop=maliyet
+  EFOR    +13%  112g  taban -45%  stop=maliyet
+  ONCSM   +10%  120g  taban -36%
+  IMASM    +4%  117g  taban -28%
+  ALCAR    +1%  108g  taban -24%
+  BIMAS    -0%  120g  taban -15%
+  ANSGR    -0%  120g  taban -14%
+  ASELS    -1%  120g  taban -21%
+  SELEC    -5%  118g  taban -53%
+  HKTM     -5%  93g  taban -26%
+
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 20]
+  AGESA    +0%   %9.0   0.208  0.278    -1  
+  KMPUR    -0%   %5.7   0.125  0.177   +10  
+  GLRMK    -1%   %8.2   0.071  0.132    -2  
+  ATATP    -1%   %12.0   0.0  0.135    -4  
+  EREGL    -2%   %8.2   0.08  0.131    -3  
+  EYGYO    -3%   %12.0   0.15  0.076    +9  (serbest)
+  CMENT    -3%   %9.4   0.089  0.289    +5  
+  ULUFA    -4%   %5.0   0.08  0.372    +9  
+  LOGO     -6%   %9.4   0.188  0.153    -4  (serbest)
+  DMRGD    -6%   %7.6   0.12  0.153    +1  
+  YYLGD    -6%   %4.4   0.19  0.136    +1  (serbest)
+  ARSAN    -7%   %12.0   0.188  0.155    -6  
+
+KAPANAN 24: kazanan %4  ort -16.2% | acilis->acilis ort -16.7% (n=24) | endeks ort +2.7%
+
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-23.2
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XFINK %-12, XKMYA %-13, XGMYO %-14, XVARLIK %-17
