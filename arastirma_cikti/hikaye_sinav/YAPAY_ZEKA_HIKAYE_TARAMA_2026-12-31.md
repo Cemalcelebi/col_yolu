@@ -22,3 +22,13 @@ Zaten zıplamış: MRNA, HNGE, RLAY, siber güvenlik grubu, PLTR, SNDK, DELL, MU
 - Listedeki adların çoğu 'henüz yükselmemiş' değil, DÜŞMEKTE olan hissedir. Ölçülmüş sinyal yok; taban oran: 6 ayda +%50 gören 100 hissede 9, -%30 gören 10.
 - DOSYA kapısı (birincil kaynak) hiçbir ad için yapılmadı; liste izleme adayı değildir.
 - Ana model Anthropic ürünüdür: ANT ve ona ortak şirketler (ZM, SKM) için görüş yazılmaz.
+
+## EK (31 Aralık 2026): yapay zekâyla KEŞİF yapan şirketler ve sosyal medya sayacı
+Cemal: 'yapay zekâyı kullanıp keşif yapan (ilaç, alet, sağlık ürünü) şirketleri araştır; keyif veren maddeler yapay zekâyla yapılıyor diye duydum; Reddit'siz olmaz'.
+- KEYİF / RUH HÂLİ MADDESİ: yapay zekâyla çalışan en yakın örnekler ÖZEL şirket (Mindstate Design Labs: platform yapay zekâ, ilk maddesi bilinen bir molekülün formülü, Faz 1; DEA Eylül 2026'da maddeyi yasak listeye almayı önerdi. Psilera: klinik öncesi). NYSE / Nasdaq'ta yapay zekâ tasarımı ruh hâli maddesi geliştiren şirket bulunamadı; borsadan dolaylı erişim bulunamadı. Borsadaki psikiyatri adları (HELP, ANRO, CMPS, DFTX, XENE) klasik kimya; ANRO yapay zekâyı hasta seçiminde kullanıyor.
+- YAPAY ZEKÂ TASARIMI İLAÇ, ONAYA EN YAKIN: Takeda zasocitinib (FDA kararı 2027 1. çeyrek; 'yapay zekâ ilacı' etiketi tartışmalı; dev şirket), Insilico rentosertib (Faz 3; Hong Kong), GENB GB-0895 (Faz 3 astım; 11,12 $; arz fiyatı 16 $), IAM (kanser hapı; Ekim 2026 arzı).
+- CİHAZ / MALZEME: CBLL (yapay zekâlı beyin dalgası cihazı; satışta; zirveye yakın), BFLY (el ultrasonu), IRTC (yama EKG; nakit üretiyor), DXCM (kârlı; glikoz sensörü), SES (yapay zekâyla bulunan pil elektroliti; 29 Aralık'ta 1'e 20 ters bölünme: kaçınma kapısı). Beyin-bilgisayar arayüzü ve akıllı yüzük (Oura) şirketleri özel.
+- PLATFORM / ARAÇ: TWST (yapay zekâ tasarımlarını sınayan DNA / protein verisi; yıl içinde +%279), TXG (+%341), DNA, CERT (kârlı), QSI, SEER.
+- KAÇINMA KAPISINDAN KALANLAR: EVAX, LTRN, ENVB, CMND, NMRA, SILO, SES, HSCS, BEAT, WLDS.
+- SOSYAL MEDYA: Reddit otomatik okumayı engelliyor (403); ücretsiz anılma sayacı (apewisdom) ve Stocktwits açık. 31 Aralık, 24 saat: NVDA 170, MU 148, PLTR 56, SPCX 55, SNDK 23, AMD 21, MRNA 13; 'zıplamamış' adayların neredeyse hiçbiri listede yok ya da günde 1 - 3 anılma: 'çok konuşulan' ile 'zıplamamış' aynı hissede buluşmuyor (tek gün; tatil haftası). Cemal'e, Reddit / X okuyabilen araca yapıştıracağı sorgu metni verildi; gelen yanıt 'iddia' sayılır, kaynaktan sınanır.
+- Fiyat denetimi: ana model 8 adın fiyatını ayrı sorguladı.
