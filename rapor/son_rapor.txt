@@ -1,42 +1,54 @@
-COL GUNLUK RAPOR — 2027-01-01 01:09 (TR)
+COL GUNLUK RAPOR — 2027-01-02 01:26 (TR)
 Calistirici: GH_GUNLUK v1 (2026-10-19) | GitHub Actions
 Onbellek: sarildi (587 hisse)
-Veri: 587 hisse | son bar 2026-12-31
-Ozet: aday 20 | pozisyon 11 | kapanan 24 | sure 48 sn
-UYARI: bugunun bari yok (son bar 2026-12-31). Yahoo gecikmis olabilir.
+Veri: 588 hisse | son bar 2026-12-31
+Ozet: aday 22 | pozisyon 13 | kapanan 25 | sure 34 sn
 ============================================================
 
 == 2026-12-31  CDS 0.84 -> 1.5x
-aday 20 | poz 11 | kapanan 24
+aday 22 | poz 13 | kapanan 25
+
+AL  (hisse  pozisyon%  borc  doji  fitil  dar)
+  CMENT  %nan  0.84 OZ-  1  0.089  0.289  serbest
+  ATATP  %nan  0.84 OZ-  1  0.0  0.135  serbest
+  DMRGD  %nan  0.84 OZ-  1  0.12  0.153  serbest
+
+SAT  (hisse  kar%  endeks%)
+  IMASM  +0%  ?  maliyet
 
 TUT  (hisse  kar%  durum  tabana%)
-  ANGEN   +48%  TRAIL sat:-34%  taban -55%  stop=maliyet
-  ALTNY   +16%  118g  taban -30%  stop=maliyet
-  EFOR    +13%  112g  taban -45%  stop=maliyet
-  ONCSM   +10%  120g  taban -36%
-  IMASM    +4%  117g  taban -28%
-  ALCAR    +1%  108g  taban -24%
-  BIMAS    -0%  120g  taban -15%
-  ANSGR    -0%  120g  taban -14%
-  ASELS    -1%  120g  taban -21%
-  SELEC    -5%  118g  taban -53%
-  HKTM     -5%  93g  taban -26%
+  ANGEN   +63%  TRAIL sat:-38%  taban -59%  stop=maliyet
+  EFOR    +23%  TRAIL sat:-22%  taban -50%  stop=maliyet
+  ONCSM   +21%  TRAIL sat:-27%  taban -42%
+  ALTNY   +16%  117g  taban -29%  stop=maliyet
+  ASELS    +2%  119g  taban -24%
+  BIMAS    +2%  119g  taban -17%
+  ALCAR    +1%  107g  taban -25%
+  CMENT    +0%  120g  taban -16%
+  ATATP    +0%  120g  taban -13%
+  DMRGD    +0%  120g  taban -43%
+  ANSGR    -0%  119g  taban -14%
+  HKTM     -5%  92g  taban -27%
+  SELEC   -11%  117g  taban -49%
 
-BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 20]
-  AGESA    +0%   %9.0   0.208  0.278    -1  
-  KMPUR    -0%   %5.7   0.125  0.177   +10  
-  GLRMK    -1%   %8.2   0.071  0.132    -2  
-  ATATP    -1%   %12.0   0.0  0.135    -4  
-  EREGL    -2%   %8.2   0.08  0.131    -3  
-  EYGYO    -3%   %12.0   0.15  0.076    +9  (serbest)
-  CMENT    -3%   %9.4   0.089  0.289    +5  
-  ULUFA    -4%   %5.0   0.08  0.372    +9  
-  LOGO     -6%   %9.4   0.188  0.153    -4  (serbest)
-  DMRGD    -6%   %7.6   0.12  0.153    +1  
-  YYLGD    -6%   %4.4   0.19  0.136    +1  (serbest)
-  ARSAN    -7%   %12.0   0.188  0.155    -6  
+BEKLE  (hisse  tavana%  girilecek%  doji  fitil  ruz%)   [tavana -8% icindekiler, toplam aday 22]
+  KMPUR    +3%   %5.7   0.125  0.177   +10  
+  AGESA    +2%   %9.0   0.208  0.278    -1  
+  BORSK    -0%   %6.3   0.159  0.278    +1  (serbest)
+  AGYO     -0%   %12.0   0.08  0.064   +10  (serbest)
+  EREGL    -0%   %8.2   0.08  0.131    -3  
+  EYGYO    -1%   %12.0   0.15  0.076   +10  (serbest)
+  MTRKS    -1%   %8.2   0.12  0.187    -2  
+  GLRMK    -3%   %8.2   0.071  0.132    -1  
+  LOGO     -4%   %9.4   0.188  0.153    -3  (serbest)
+  ARSAN    -4%   %12.0   0.188  0.155    -7  
+  ULUFA    -4%   %5.0   0.08  0.372   +11  
+  AKSEN    -4%   %3.1   0.091  0.141    -0  (serbest)
+  YYLGD    -5%   %4.4   0.19  0.136    +1  (serbest)
+  BRLSM    -6%   %5.7   0.095  0.154    +0  
+  ONRYT    -7%   %8.2   0.209  0.191     ?  (serbest)
 
-KAPANAN 24: kazanan %4  ort -16.2% | acilis->acilis ort -16.7% (n=24) | endeks ort +2.7%
+KAPANAN 25: kazanan %4  ort -15.6% | acilis->acilis ort -16.7% (n=24) | endeks ort +2.7%
 
-=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-23.2
-  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XFINK %-12, XKMYA %-13, XGMYO %-14, XVARLIK %-17
+=== SEKTOR RUZGARI — sektor sepeti 60g > %0 ve piyasadan >= %10 iyi: 0 sektor | piyasa medyani %-19.9
+  AZ DUSEN (ruzgar degil — sepet eksi, piyasa daha cok dustu): XFINK %-7, XKMYA %-10, XGMYO %-10, XVARLIK %-15
