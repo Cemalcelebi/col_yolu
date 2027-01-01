@@ -17,8 +17,9 @@ Her konu sayfası üç darboğaz satırıyla başlar: darboğaz ne; şirket sahi
 | 1 Oca 2027 | Siber güvenlik ("sorun büyüyorsa primlerine prim katar") | geriye dönük okuma | sayfa var; fiyatı koşmamış ad aranmadı | SIBER_GUVENLIK_GERIYE_OKUMA_2027-01-01.md |
 | 1 Oca 2027 | Elektrikli araç ("daha uzun menzil gerekiyor; devamlı konu"); robot | Alan 6 | sayfa var; Tesla bekleyen tarafta | ALAN_6_ROBOT_ARAC_2027-01-01.md |
 | 1 Oca 2027 | "Alanı çok konuşulanlardan seçelim" | sayaçtan konu sırası: çip, büyük teknoloji, Tesla, veri merkezi, uzay | uzay YAPILMADI (sıradaki) | arastirma_cikti/sosyal/ |
-| 1 Oca 2027 | Robotlara takılan FARKLI bir çip; yapan ASML'den farklı bir şirket; "Shin-Etsu olabilir" | ilk arama (Substrate, Canon, Tesla çipi); Shin-Etsu haberi ARANIYOR | açık | (bu dosya, aşağıda) |
-| 1 Oca 2027 | Kuru batarya yönündeki gelişmeler "çok büyük bir devrim olacak" | ARANIYOR (kuru batarya = katı hal pil mi, kuru elektrot mu: haberle netleşecek) | açık | (bu dosya, aşağıda) |
+| 1 Oca 2027 | Robotlara takılan FARKLI bir çip; yapan ASML'den farklı bir şirket; "Shin-Etsu olabilir" | iki arama: Substrate, Canon, Tesla çipi; Shin-Etsu (lazerli paketleme ekipmanı; robot bağı bulunamadı) | KISMEN uyuyor; Cemal'in "evet buydu" demesi bekleniyor | ALAN_7_KURU_BATARYA_VE_SHINETSU_2027-01-01.md (B) |
+| 1 Oca 2027 | Kuru batarya yönündeki gelişmeler "çok büyük bir devrim olacak" | Alan 7: katı hal pil + kuru elektrot; darboğaz teknolojinin kendisi; bugün satan az, geliştiriciler bekleyen | sayfa var; tarihli olaylar izlenecek (Nisan ve Haziran 2027; 2027 ikinci yarı Samsung SDI) | ALAN_7_KURU_BATARYA_VE_SHINETSU_2027-01-01.md (A) |
+| 1 Oca 2027 | Koşmuş hisseler: "uzak durduklarımız katlanarak büyüyenler de oluyor" | sayım B1 + 26 dalga okuması | B1: koşmuş benzerinden kötü değil (21 / 19 ikiye katladı; 17 / 20 yarıya indi); B2 / B3 koşuyor | kosmus/KOSMUS_RAPOR.md, kosmus/DALGA_OKUMA_2027-01-01.md |
 | 1 Oca 2027 | Yapay zekâyla ilaç keşfi | — | YAPILMADI | — |
 
 ## Cemal'in ilkeleri (konu seçerken)
