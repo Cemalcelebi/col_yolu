@@ -7,6 +7,9 @@ Komutlar (sıra bağlayıcı):
   python kosmus_olc.py test     sentetik veri, elle hesaplanmış beklentiler
   python kosmus_olc.py kesme    gerçek veride fiziksel kesme: olay bayrağı, hücre ve S1-S5 aynı mı (+ sızıntılı kopya)
   python kosmus_olc.py kos      plasebo -> ön kayıttaki bütün tablolar (kesme farkı 0 ve aynı kod sha'sı olmadan çalışmaz)
+EK 1 (KOSMUS_EK1_2027-01-01.md; commit 538b5e6) için iki hazırlık komutu:
+  python kosmus_olc.py indir    SEC companyfacts ham dosyaları (KOSMUS_CF; repoya girmez)
+  python kosmus_olc.py olgu     ham dosyalardan gelir / faaliyet kârı satırları -> KOSMUS_EK_OLGU csv'si
 Ortam: KOSMUS_CIKTI (satır dosyaları; repoya girmez), KOSMUS_VABD, KOSMUS_SECFS, KOSMUS_SIC,
        KOSMUS_EK_OLGU (isteğe bağlı: secfs biçiminde [adsh,tag,ddate,qtrs,uom,value,cik,form,period,filed] ek olgu csv'si;
        gelir ve faaliyet kârı etiketleri gelirse S1 / S2 / B2 / B3 kendiliğinden ölçülür).
@@ -18,6 +21,7 @@ from __future__ import annotations
 _CK_ONCE_KS = {k: id(v) for k, v in globals().items()}
 
 import glob
+import gzip
 import hashlib
 import json
 import logging
@@ -25,6 +29,8 @@ import os
 import pickle
 import sys
 import time
+import urllib.error
+import urllib.request
 from multiprocessing import get_context
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -40,6 +46,9 @@ KS_VABD = os.environ.get("KOSMUS_VABD", "/tmp/veri/V_ABD.pkl")
 KS_SECFS = os.environ.get("KOSMUS_SECFS", "/tmp/iv/secfs")
 KS_SIC = os.environ.get("KOSMUS_SIC", "/tmp/iv/k35/k35_sic.csv")
 KS_EK_OLGU = os.environ.get("KOSMUS_EK_OLGU", "")
+KS_EK1 = os.path.join(KS_DIZIN, "KOSMUS_EK1_2027-01-01.md")
+KS_CF = os.environ.get("KOSMUS_CF", "/tmp/claude-0/s/528186383366/scratchpad/kosmus/cf")
+KS_CF_LISTE = os.environ.get("KOSMUS_CF_LISTE", "/tmp/claude-0/s/528186383366/scratchpad/kosmus_eski")
 
 # ---- ön kayıt sabitleri
 KS_KESIK = pd.Timestamp("2026-08-31")
@@ -64,6 +73,8 @@ KS_OCF = ("NetCashProvidedByUsedInOperatingActivities",)
 KS_PAY = ("CommonStockSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic",
           "EntityCommonStockSharesOutstanding")
 KS_ISARET = ("S1", "S2", "S3", "S4", "S5")
+# EK 1: CHRD 20.11.2020 bozuk fiyat. Koşu (126), oynaklık (250) ya da sonuç (252) penceresi o günü içeren hisse-aylar çıkar.
+KS_AYIKLA = (("CHRD", pd.Timestamp("2020-11-20"), pd.Timestamp("2019-11-29"), pd.Timestamp("2021-10-29")),) if KS_EK_OLGU else ()
 
 KS_AYRINTI = """- U1 Karar günü: panel takviminde ayın son işlem günü. Uygun: o gün geçerli bar (hacim > 0, en yüksek > en düşük) ve son 60 takvim gününün ortanca (kapanış x hacim) değeri >= 1 M$ (listelenme sonrası boş gün 0 sayılır).
 - U2 126 günlük getiri: kapanış / 126 işlem günü önceki kapanış - 1 (boş gün son kapanışla doldurulur; 126 gün önce listelenmemiş hissenin koşmuş / koşmamış durumu tanımsızdır; ölçüme girmez).
@@ -76,7 +87,11 @@ KS_AYRINTI = """- U1 Karar günü: panel takviminde ayın son işlem günü. Uyg
 - U9 Pay sayısı: bilanço (CommonStockSharesOutstanding), yoksa çeyreklik ağırlıklı ortalama, yoksa kapak (fi_k31_finansal sırası); yıl öncesi değer AYNI etiketten, 365 +-90 gün. Bölünme tablosu pakette yok: yıl öncesi değerin, son dönemin ilk açıklandığı günde bilinen EN SON (bölünmeyle yeniden yazılmış) sürümü alınır; oran ya da tersi yine bir tamsayıya (>= 2) +-%3 yakınsa bölünme sayılıp bölünür (K57 F4 kuralı).
 - U10 S5: aynı karar gününde, aynı SIC ilk iki hanesinde, başka şirketten (CIK) koşmuş uygun hisse sayısı >= 3 (tekilleştirmeden önceki durum). SIC bugünkü koddur.
 - U11 Güven aralığı: karar ayı kümeli bootstrap (2.000); iki grup farkında aynı ay ağırlığı iki gruba birlikte uygulanır.
-- U12 'En güçlü iki yıl' ve 'en çok katkı veren 20 şirket': tek tek çıkarılınca farkı (bulunduğu yönde) en çok küçültenler; sonra birlikte çıkarılır."""
+- U12 'En güçlü iki yıl' ve 'en çok katkı veren 20 şirket': tek tek çıkarılınca farkı (bulunduğu yönde) en çok küçültenler; sonra birlikte çıkarılır.
+- U13 (EK 1) Ek olgu: SEC companyfacts, us-gaap, USD; çeyrek sayısı = gün / 91,3125 (en yakın tamsayıya uzaklık <= 0,30; değilse satır atılır); dönem sonu en yakın ay sonuna yuvarlanır (secfs gösterimi). Yalnız gelir ve faaliyet kârı eklenir; işletme nakdi ve pay sayısı secfs'ten (2021 sonrası) kalır.
+- U14 (EK 1) Gelir kavramı ÇEYREK başına seçilir: son çeyrek = üç etiketin herhangi birinde bilinen en geç çeyrek; her çeyreğin yıllık büyümesi, sırayla (Revenues, RevenueFromContract..., SalesRevenueNet) çeyreğin ve bir yıl öncesinin AYNI etikette bulunduğu ilk etiketten. Etiketler bir oranın içinde karıştırılmaz.
+- U15 (EK 1) CHRD: penceresi 20.11.2020'yi içeren hisse-aylar (29.11.2019 .. 29.10.2021) olaydan, eş havuzundan ve dalga sayımından çıkar; öteki hisselerin dilimleri değişmez.
+- U16 'Oynaklık beşte biri içinde' (B2 / B3): beşte bir başına işaretli - işaretsiz farkı, işaretli olay sayısıyla ağırlıklı."""
 
 ks_log = logging.getLogger("kosmus")
 if not ks_log.handlers:
@@ -134,6 +149,100 @@ def ks_olgu_hazirla(N: pd.DataFrame) -> pd.DataFrame:
     N = N.sort_values(["cik", "tag", "ddate", "qtrs", "filed", "adsh", "_m"])
     N = N.drop_duplicates(["cik", "tag", "ddate", "qtrs", "adsh"], keep="last")
     return N[["cik", "tag", "ddate", "qtrs", "filed", "adsh", "value"]].reset_index(drop=True)
+
+
+def ks_cf_liste() -> List[int]:
+    c = set()
+    for a in ("kosmus_olay.csv.gz", "kosmus_kosmamis.csv.gz"):
+        c |= set(pd.read_csv(os.path.join(KS_CF_LISTE, a), usecols=["cik"])["cik"].dropna().astype(int))
+    return sorted(c)
+
+
+def ks_indir(aralik: float = 0.25) -> None:
+    """EK 1: companyfacts; saniyede en çok 4 istek; 403 / 429'da 60 sn bekle; üç denemede açılmayan 'veri yok'."""
+    os.makedirs(KS_CF, exist_ok=True)
+    yok: Dict[int, str] = {}
+    liste = ks_cf_liste()
+    for n, c in enumerate(liste):
+        yol = os.path.join(KS_CF, f"{c}.json.gz")
+        if os.path.exists(yol):
+            continue
+        son = ""
+        for _ in range(3):
+            t = time.time()
+            try:
+                q = urllib.request.Request(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c:010d}.json",
+                                           headers={"User-Agent": "research-client/1.0", "Accept-Encoding": "gzip"})
+                with urllib.request.urlopen(q, timeout=60) as y:
+                    b = y.read()
+                    if y.headers.get("Content-Encoding") != "gzip":
+                        b = gzip.compress(b)
+                json.loads(gzip.decompress(b))
+                with open(yol + ".tmp", "wb") as f:
+                    f.write(b)
+                os.replace(yol + ".tmp", yol)
+                son = ""
+            except urllib.error.HTTPError as h:
+                son = f"HTTP {h.code}"
+                if h.code in (403, 429):
+                    time.sleep(60)
+            except (OSError, ValueError) as h:
+                son = type(h).__name__
+                time.sleep(5)
+            time.sleep(max(0.0, aralik - (time.time() - t)))
+            if not son or son == "HTTP 404":
+                break
+        if son:
+            yok[c] = son
+            ks_log.warning("açılmadı %s: %s", c, son)
+        if n % 100 == 0:
+            ks_log.info("indirme %d / %d", n, len(liste))
+    with open(os.path.join(KS_CF, "indirme.json"), "w", encoding="utf-8") as f:
+        json.dump({"liste": len(liste), "acilan": len(liste) - len(yok), "acilmayan": yok}, f, indent=1)
+    print("liste", len(liste), "açılmayan", len(yok), yok)
+
+
+def ks_cf_satir(c: int, J: Dict[str, Any]) -> List[Tuple]:
+    """U13: bir companyfacts dosyasından secfs biçiminde satırlar."""
+    out = []
+    for et in KS_GELIR + KS_FK:
+        for x in J.get("facts", {}).get("us-gaap", {}).get(et, {}).get("units", {}).get("USD", []):
+            if "start" not in x or x.get("val") is None:
+                continue
+            a, b = np.datetime64(x["start"], "D"), np.datetime64(x["end"], "D")
+            o = ((b - a).astype(int) + 1) / 91.3125
+            q = int(round(o))
+            if not 1 <= q <= 4 or abs(o - q) > .30:
+                continue
+            m = b.astype("datetime64[M]")                    # en yakın ay sonu
+            sonlar = [(m + np.timedelta64(k, "M")).astype("datetime64[D]") - np.timedelta64(1, "D") for k in (0, 1)]
+            e = min(sonlar, key=lambda u: abs((u - b).astype(int)))
+            out.append((x["accn"], et, int(str(e).replace("-", "")), q, "USD", float(x["val"]), c, x["form"],
+                        int(x["end"].replace("-", "")), int(x["filed"].replace("-", ""))))
+    return out
+
+
+def ks_olgu() -> None:
+    if not KS_EK_OLGU:
+        raise KSHata("KOSMUS_EK_OLGU yolu verilmedi")
+    L, bos = [], []
+    for c in ks_cf_liste():
+        yol = os.path.join(KS_CF, f"{c}.json.gz")
+        if not os.path.exists(yol):
+            continue
+        with gzip.open(yol, "rb") as f:
+            s = ks_cf_satir(c, json.load(f))
+        L += s
+        if not s:
+            bos.append(c)
+    N = pd.DataFrame(L, columns=["adsh", "tag", "ddate", "qtrs", "uom", "value", "cik", "form", "period", "filed"])
+    N.to_csv(KS_EK_OLGU, index=False)
+    R = {"satir": len(N), "sirket": int(N["cik"].nunique()), "satiri_olmayan_sirket": len(bos),
+         "etiket_satir": N["tag"].value_counts().to_dict(), "etiket_sirket": N.groupby("tag")["cik"].nunique().to_dict(),
+         "filed": [int(N["filed"].min()), int(N["filed"].max())]}
+    with open(os.path.join(KS_CF, "olgu.json"), "w", encoding="utf-8") as f:
+        json.dump(R, f, indent=1)
+    print(json.dumps(R))
 
 
 # ------------------------------------------------------------------ PANEL
@@ -195,6 +304,10 @@ def ks_durum(P: Dict[str, Any], K: pd.DataFrame, ek_son: bool = False) -> pd.Dat
             q5[j_hep] = ks_dilim(P["oyn"][r, j_hep], 5)
             q3[j_hep] = ks_dilim(P["dv60"][r, j_hep], 3)
         d["oyn5"], d["lik3"] = q5[j], q3[j]
+        for s_, _, a_, b_ in KS_AYIKLA:
+            if a_ <= P["t"][r] <= b_:
+                d = d[d["sembol"] != s_].reset_index(drop=True)
+        j = d["j"].to_numpy()
         kj = j[d["kosmus"].to_numpy()]
         yeni = r - sonki[kj] > KS_TEKIL
         sonki[kj[yeni]] = r
@@ -319,16 +432,14 @@ def ks_temel_an(G: pd.DataFrame, t: int) -> Dict[str, float]:
 
     def sonlar(A):
         return sorted({k[0] for k in A if k[0] >= t - KS_TAZE}, reverse=True)
-    for A in ks_akis(G, KS_GELIR):
-        for e in sonlar(A):
-            q = [ks_ceyrek(A, e - round(91.3 * k)) for k in (0, 4, 1, 5)]
-            if q[0] is None:
-                continue
-            if None not in q and q[1] > 0 and q[3] > 0:
-                o["gelir_b"], o["gelir_b_once"] = q[0] / q[1] - 1, q[2] / q[3] - 1
-            break
-        if np.isfinite(o["gelir_b"]):
-            break
+    As = ks_akis(G, KS_GELIR)
+    ilk = [next((e for e in sonlar(A) if ks_ceyrek(A, e) is not None), None) for A in As]
+    if any(e is not None for e in ilk):                     # U14
+        e = max(x for x in ilk if x is not None)
+        b = [next((a / y - 1 for a, y in ((ks_ceyrek(A, x), ks_ceyrek(A, x - 365)) for A in As)
+                   if a is not None and y is not None and y > 0), None) for x in (e, e - 91)]
+        if None not in b:
+            o["gelir_b"], o["gelir_b_once"] = b
     for ad, et, fn in (("fk_q", KS_FK, ks_ceyrek), ("ocf_ttm", KS_OCF, ks_ttm)):
         for A in ks_akis(G, et):
             s = sonlar(A)
@@ -395,11 +506,11 @@ def ks_toplam(y: np.ndarray, kid: np.ndarray, K: int) -> Tuple[np.ndarray, np.nd
 def ks_fark(gr: List[Tuple[float, np.ndarray, np.ndarray]], aylar: np.ndarray) -> Dict[str, float]:
     """gr = [(işaret, y, ay kimliği)]: Σ işaret x ortalama(y); ay kümeli bootstrap (aynı ağırlıklar)."""
     K = len(aylar)
+    if not K or any(len(y) == 0 for _, y, _ in gr):
+        return {"fark": np.nan, "alt": np.nan, "ust": np.nan, "alt98": np.nan, "ust98": np.nan}
     W = ks_agirlik(K)
     nokta, boot = 0.0, np.zeros(KS_B)
     for s, y, ay in gr:
-        if len(y) == 0:
-            return {"fark": np.nan, "alt": np.nan, "ust": np.nan, "alt98": np.nan, "ust98": np.nan}
         S, N = ks_toplam(y, np.searchsorted(aylar, ay), K)
         nokta += s * y.mean()
         with np.errstate(invalid="ignore", divide="ignore"):
@@ -417,6 +528,23 @@ def ks_grup(E: pd.DataFrame, y: str, s: str) -> Dict[str, float]:
     a, b = E[E[s] == 1], E[E[s] == 0]
     f = ks_fark([(1, a[y].to_numpy(), a["ay"].to_numpy()), (-1, b[y].to_numpy(), b["ay"].to_numpy())], np.unique(pd.concat([a, b])["ay"]))
     return {"n": len(a), "n0": len(b), "pay": a[y].mean(), "kars": b[y].mean(), **f}
+
+
+def ks_grup_oyn(E: pd.DataFrame, y: str, s: str) -> Dict[str, float]:
+    """U16: oynaklık beşte biri içinde işaretli - işaretsiz; ağırlık = işaretli olay payı (sabit)."""
+    Z = E[(E["oyn5"] >= 0) & E[s].notna()]
+    q = [k for k in range(5) if ((Z["oyn5"] == k) & (Z[s] == 1)).any() and ((Z["oyn5"] == k) & (Z[s] == 0)).any()]
+    Z = Z[Z["oyn5"].isin(q)]
+    a = Z[Z[s] == 1]
+    gr, kars = [], 0.0
+    for k in q:
+        w = float((a["oyn5"] == k).mean())
+        for v, yon in ((1, w), (0, -w)):
+            g = Z[(Z["oyn5"] == k) & (Z[s] == v)]
+            gr.append((yon, g[y].to_numpy(), g["ay"].to_numpy()))
+        kars += w * g[y].mean()
+    f = ks_fark(gr, np.unique(Z["ay"]))
+    return {"n": len(a), "n0": int((Z[s] == 0).sum()), "pay": a[y].mean(), "kars": kars, **f}
 
 
 def ks_etiket(tum: Dict, hucre: List[Dict]) -> str:
@@ -565,6 +693,24 @@ def ks_test() -> None:
     esit(u["gelir_b"], .15, "dosya gününden önce 2Ç bilinir"); esit(u["fk_q"], np.nan, "faaliyet kârı henüz yok")
     u = ks_temel_an(F, gun("2022-03-15"))
     esit(u["gelir_b"], .50, "4Ç = yıllık - 9 ay"); esit(u["fk_q"], 8, "4Ç faaliyet kârı türetme"); esit(u["pay_12ay"], 0.0, "2'ye 1 bölünme (210 / 105)")
+    # U14: etiket geçişi (SalesRevenueNet -> RevenueFromContract) ve bayat Revenues; U13: companyfacts satırı
+    R2, R3 = KS_GELIR[1], KS_GELIR[2]
+    S = [g_(R3, 20161231, 1, 100, 20170301), g_(R3, 20171231, 1, 110, 20180301),                       # 4Ç büyümesi +%10 (eski etiket)
+         g_(R2, 20180331, 1, 130, 20180510), g_(R2, 20170331, 1, 100, 20180510),                       # 1Ç büyümesi +%30 (yeni etiket)
+         g_(R3, 20170331, 1, 65, 20170510), g_(R, 20171231, 1, 500, 20180301), g_(R, 20161231, 1, 100, 20180301),
+         g_(R, 20170930, 1, 500, 20180301), g_(R, 20160930, 1, 100, 20180301)]
+    u = ks_temel_an(ks_olgu_hazirla(pd.DataFrame(S)), gun("2018-05-31"))
+    esit(u["gelir_b"], .30, "etiket geçişi: son çeyrek yeni etiketten, aynı etiketin yıl öncesiyle")
+    esit(u["gelir_b_once"], 4.0, "önceki çeyrek: sırada ilk etiket (Revenues)")
+    S = [x for x in S if x["tag"] != R]
+    esit(ks_temel_an(ks_olgu_hazirla(pd.DataFrame(S)), gun("2018-05-31"))["gelir_b_once"], .10, "önceki çeyrek: eski etiketten")
+    J = {"facts": {"us-gaap": {R: {"units": {"USD": [
+        {"start": "2018-02-04", "end": "2018-05-05", "val": 7, "accn": "a", "form": "10-Q", "filed": "2018-06-01"},
+        {"start": "2017-01-29", "end": "2018-02-03", "val": 9, "accn": "a", "form": "10-K", "filed": "2018-04-01"},
+        {"start": "2018-01-01", "end": "2018-05-15", "val": 9, "accn": "a", "form": "10-Q", "filed": "2018-06-01"}]}}}}}
+    k_ = ks_cf_satir(1, J)
+    esit(len(k_), 2, "companyfacts: 1,5 çeyreklik satır atılır"); esit(k_[0][2], 20180430, "ay sonuna yuvarlama")
+    esit(k_[1][2], 20180131, "ay sonuna yuvarlama (53 hafta)"); esit(k_[1][3], 4, "53 haftalık yıl = 4 çeyrek")
     Y = pd.DataFrame({"gelir_b": [.3, .3, .1, np.nan], "gelir_b_once": [.15, .4, 0, 0], "fk_q": [1, 1, -1, -1.], "ocf_ttm": [1, -1, 0, np.nan], "pay_12ay": [.05, .0, .21, .5]})
     Y = ks_isaret(Y)
     for k, v in enumerate((1, 0, 0, np.nan)):
@@ -574,6 +720,10 @@ def ks_test() -> None:
     # istatistik: bilinen fark
     E = pd.DataFrame({"ay": np.repeat(np.arange(50), 40), "S": np.tile([1, 0], 1000)}); E["y"] = np.where(E["S"] == 1, np.tile([1, 0, 0, 0], 500)[:2000], 0).astype(float)
     f = ks_grup(E, "y", "S"); esit(f["fark"], E[E.S == 1].y.mean(), "grup farkı"); esit(f["alt"] > 0, 1, "aralık sıfırı dışlıyor")
+    E["oyn5"] = np.tile([0, 0, 1, 1], 500)
+    h = ks_grup_oyn(E, "y", "S")
+    b_ = sum((E[(E.oyn5 == q) & (E.S == 1)].y.mean() - E[(E.oyn5 == q) & (E.S == 0)].y.mean()) * .5 for q in (0, 1))
+    esit(h["fark"], b_, "oynaklık içinde grup farkı")
     print("TEST GEÇTİ")
 
 
@@ -584,7 +734,8 @@ def ks_kesme(gun_sayisi: int = 30, tohum: int = 20270101) -> None:
     ust = P["t"].get_loc(tam["t"].max())
     gunler = np.sort(np.random.default_rng(tohum).choice(tam["t"].unique(), gun_sayisi, replace=False))
     sut = ["kosmus", "olay", "oyn5", "lik3", *KS_ISARET, "SAYIYLA", "UMUTLA", "gelir_b", "fk_q", "ocf_ttm", "pay_12ay", "g126"]
-    top, farkli, sizik, olay_n, dolu = 0, 0, 0, 0, {s: 0 for s in KS_ISARET}
+    top, farkli, olay_n, dolu = 0, 0, 0, {s: 0 for s in (*KS_ISARET, "SAYIYLA", "UMUTLA")}
+    sizik = {"ocf_ttm": 0, **({"gelir_b": 0, "fk_q": 0} if KS_EK_OLGU else {})}
     for g in gunler:
         g = pd.Timestamp(g); gi = int(np.datetime64(g, "D").astype(np.int64))
         Vk = {s: d.loc[:g].copy() for s, d in V.items()}; Vk = {s: d for s, d in Vk.items() if len(d)}
@@ -594,17 +745,19 @@ def ks_kesme(gun_sayisi: int = 30, tohum: int = 20270101) -> None:
             raise KSHata(f"kesme: {g.date()} hisse listesi farklı")
         ay = ~((a == b) | (a.isna() & b.isna()) | ((a - b).abs() < 1e-12))
         top += len(a); farkli += int(ay.any(axis=1).sum()); olay_n += int(a["olay"].sum())
-        for s in KS_ISARET:
+        for s in dolu:
             dolu[s] += int(a[s].notna().sum())
         sz = ks_temel(kes[["t", "cik", "sembol"]].copy(), F, sizinti=True).set_index("sembol")      # bilerek sızıntılı
-        sizik += int((~((a["ocf_ttm"] == sz["ocf_ttm"]) | (a["ocf_ttm"].isna() & sz["ocf_ttm"].isna()))).sum())
+        for s in sizik:
+            sizik[s] += int((~((a[s] == sz[s]) | (a[s].isna() & sz[s].isna()))).sum())
     R = {"karar_gunu": len(gunler), "satir": top, "olay": olay_n, "dolu": dolu, "fark": farkli, "sizintili_kopya_fark": sizik,
-         "kod_sha": ks_sha(os.path.abspath(__file__)), "onkayit_sha": ks_sha(KS_ONKAYIT)}
+         "kod_sha": ks_sha(os.path.abspath(__file__)), "onkayit_sha": ks_sha(KS_ONKAYIT),
+         "ek1_sha": ks_sha(KS_EK1), "ek_olgu_sha": ks_sha(KS_EK_OLGU) if KS_EK_OLGU else ""}
     os.makedirs(KS_CIKTI, exist_ok=True)
     with open(os.path.join(KS_CIKTI, "kesme.json"), "w", encoding="utf-8") as f:
         json.dump(R, f, ensure_ascii=False, indent=1)
     print(json.dumps(R, ensure_ascii=False))
-    if farkli or top < 300 or not sizik:
+    if farkli or top < 300 or not all(sizik.values()) or (KS_EK_OLGU and not (dolu["S1"] and dolu["S2"])):
         raise KSHata("KESME KALDI")
     print("KESME GEÇTİ")
 
@@ -644,7 +797,7 @@ def ks_sinama(E: pd.DataFrame, fn, L: List[str], tek_ad: str, kars_ad: str, n0: 
         et = ks_etiket(tum, hc); out[y] = {"tum": tum, "donem": dict(zip([d[0] for d in KS_DONEM], hc)), "etiket": et}
         L += [f"\n**{ad}** — etiket: **{et}**" + ("" if et.startswith("UYG") else f"; Bonferroni (3 sınama) aralığı [{_f(tum['alt98'])}; {_f(tum['ust98'])}]"), "",
               KS_BAS.format(tek_ad, kars_ad), _sat("birleşik", tum, n0)]
-        L += [_sat(d[0] + (" (n < 30, karar dışı)" if h["n"] < 30 else ""), h, n0) for d, h in zip(KS_DONEM, hc)]
+        L += [_sat(d[0] + (" (n < 30, karar dışı)" if min(h["n"], h.get("n0", 30)) < 30 else ""), h, n0) for d, h in zip(KS_DONEM, hc)]
         if not ekler or not np.isfinite(tum["fark"]):
             continue
         ek = {"şirket başına tek satır (ilk olay)": E.sort_values("t").drop_duplicates("sirket")}
@@ -672,12 +825,17 @@ def ks_kos() -> None:
         raise KSHata("önce kesme")
     with open(yol, encoding="utf-8") as f:
         kesme = json.load(f)
-    if kesme["fark"] != 0 or kesme["kod_sha"] != ks_sha(os.path.abspath(__file__)) or kesme["onkayit_sha"] != ks_sha(KS_ONKAYIT):
+    if kesme["fark"] != 0 or kesme["kod_sha"] != ks_sha(os.path.abspath(__file__)) or kesme["onkayit_sha"] != ks_sha(KS_ONKAYIT) \
+            or kesme.get("ek1_sha") != ks_sha(KS_EK1) or kesme.get("ek_olgu_sha") != (ks_sha(KS_EK_OLGU) if KS_EK_OLGU else ""):
         raise KSHata("kesme testi bu kod / ön kayıtla geçmemiş")
     t0 = time.time()
     V = ks_fiyat_oku(); K = ks_kimlik(V); F = ks_olgu_oku(set(K["cik"].dropna().astype(int)))
     etiket_var = {t: int((F["tag"] == t).sum()) for t in KS_GELIR + KS_FK + KS_OCF + KS_PAY}
     D, P = ks_kur(V, F, K)
+    for s_, g_, a_, b_ in KS_AYIKLA:
+        rg = P["t"].get_loc(g_); ic = [P["t"][r] for r in ks_ay_sonlari(P["t"]) if r - KS_OYN_GUN < rg <= r + KS_UFUK]
+        if (ic[0], ic[-1]) != (a_, b_):
+            raise KSHata(f"ayıklama aralığı takvimle uyuşmuyor: {s_} {ic[0]} {ic[-1]}")
     D["sirket"] = np.where(D["cik"].notna(), D["cik"].fillna(0).astype(int).astype(str), D["sembol"])
     O_ = D[D["olay"]]; E = O_[O_["olculur"]].copy()
     say = {"hisse": len(V), "karar_gunu": [str(D["t"].min().date()), str(D["t"].max().date()), int(D["r"].nunique())],
@@ -723,7 +881,12 @@ def ks_kos() -> None:
         def g2(Z, y, s=s):
             return ks_grup(Z, y, s)
         g2.nokta = lambda Z, y, s=s: float(Z.loc[Z[s] == 1, y].mean() - Z.loc[Z[s] == 0, y].mean())
-        S[kod] = ks_sinama(E[E[s].notna()], g2, L, ad, "öteki koşmuş", True)
+        S[kod] = ks_sinama(E[E[s].notna()], g2, L, ad, "öteki koşmuş", True, lambda Z, y, s=s: ks_grup_oyn(Z, y, s))
+        L += ["\n**Grup dağılımı** (252. gün; getiri %)", "", "| grup | n | ikiye katladı | yarıya indi | 252. günde iki katta | 252. günde yarıda | ortalama | ortanca | en kötü %5 |", "|---|---|---|---|---|---|---|---|---|"]
+        L += [ks_grup_satir(a, Z) for a, Z in ((ad, E[E[s] == 1]), ("öteki koşmuş", E[E[s] == 0]), ("veri yok", E[E[s].isna()])) if len(Z)]
+        L += ["", f"Örnek liste (bilgi; seçim yok): {ad} en son 15 ölçülen olay", "", "| hisse | karar günü | koşu (126 gün) % | sonraki 12 ay (252. gün) % |", "|---|---|---|---|"]
+        L += [f"| {x.sembol} | {x.t.date()} | {_f(x.g126)} | {_f(x.r252)} |" for x in E[E[s] == 1].sort_values(["t", "sembol"], ascending=[False, True]).head(15).itertuples()]
+        L += ["", "İşaret plasebosu (aynı işaret koşmamış hisse-aylarda):"]
         ks_ozgu(E, N, (s,), L, S)
     L += ["\n## 5. İşaretler tek tek (bilgi; karar değil) ve koşmamışlardaki aynı işaret", "",
           "n = işaretli / işaretsiz olay. 'Koşmuşa özgü' = koşmuş içi fark - koşmamış içi fark. Koşmamış satırları hisse-aydır (aynı hisse her ay yeniden girer)."]
@@ -792,6 +955,6 @@ _cakisma_kontrol_ks()
 
 if __name__ == "__main__":
     k = sys.argv[1] if len(sys.argv) > 1 else ""
-    if k not in ("test", "kesme", "kos"):
-        sys.exit("kullanım: kosmus_olc.py test | kesme | kos")
-    {"test": ks_test, "kesme": ks_kesme, "kos": ks_kos}[k]()
+    if k not in ("test", "kesme", "kos", "indir", "olgu"):
+        sys.exit("kullanım: kosmus_olc.py test | kesme | kos (EK 1 hazırlığı: indir | olgu)")
+    {"indir": ks_indir, "olgu": ks_olgu, "test": ks_test, "kesme": ks_kesme, "kos": ks_kos}[k]()
