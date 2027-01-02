@@ -11,6 +11,7 @@ EK 1 (KOSMUS_EK1_2027-01-01.md; commit 538b5e6) için iki hazırlık komutu:
   python kosmus_olc.py indir    SEC companyfacts ham dosyaları (KOSMUS_CF; repoya girmez)
   python kosmus_olc.py olgu     ham dosyalardan gelir / faaliyet kârı satırları -> KOSMUS_EK_OLGU csv'si
 Ortam: KOSMUS_CIKTI (satır dosyaları; repoya girmez), KOSMUS_VABD, KOSMUS_SECFS, KOSMUS_SIC,
+       KOSMUS_EK2 (EK 2, KOSMUS_EK2_2027-01-02.md: çalışma klasörü; sıra: tiingo | kunye | cikliste | indir | olgu | test | kesme | kos),
        KOSMUS_EK_OLGU (isteğe bağlı: secfs biçiminde [adsh,tag,ddate,qtrs,uom,value,cik,form,period,filed] ek olgu csv'si;
        gelir ve faaliyet kârı etiketleri gelirse S1 / S2 / B2 / B3 kendiliğinden ölçülür).
 
@@ -50,6 +51,20 @@ KS_EK1 = os.path.join(KS_DIZIN, "KOSMUS_EK1_2027-01-01.md")
 KS_CF = os.environ.get("KOSMUS_CF", "/tmp/claude-0/s/528186383366/scratchpad/kosmus/cf")
 KS_CF_LISTE = os.environ.get("KOSMUS_CF_LISTE", "/tmp/claude-0/s/528186383366/scratchpad/kosmus_eski")
 
+# ---- EK 2 (KOSMUS_EK2_2027-01-02.md): KOSMUS_EK2=<çalışma klasörü> verilirse açılır
+KS_EK2 = os.environ.get("KOSMUS_EK2", "")
+KS_EK2_MD = os.path.join(KS_DIZIN, "KOSMUS_EK2_2027-01-02.md")
+KS_TI = os.path.join(KS_EK2 or "/nonexistent", "tiingo")
+KS_K34_FIYAT = os.environ.get("KOSMUS_K34", "/tmp/veri2/k34_yahoo.pkl")
+KS_K34_DIZIN = os.environ.get("KOSMUS_K34_DIZIN", "/tmp/iv/k34")
+KS_K34_EVREN = os.path.join(KS_REPO, "arastirma_cikti", "col_yolu_abd", "k34_evren.csv")
+KS_TI_TOHUM, KS_TI_EN_COK, KS_TI_SAAT = 20270102, 400, 48
+KS_TI_BAS, KS_TI_SON = "2016-06-01", "2026-08-31"
+KS_SATIN, KS_SATIN_GUN = 1.20, 20                          # 'satın alma olabilir' (EK 2 madde 4)
+KS_IKIZ_GUN, KS_IKIZ_ORTAK, KS_IKIZ_KOR = 120, 60, 0.98    # iz_ara5 batan kolundaki İKİZ kuralı
+KS_KIMLIK_GUN = 7                                          # aynı kolun KİMLİK KAPISI
+KS_KOL = (("yasayan", "yalnız yaşayanlar"), ("silinmis", "yaşayan + silinmiş"), ("genis", "geniş okuma (+ K34'ün V_ABD'de olmayan hisseleri)"))
+
 # ---- ön kayıt sabitleri
 KS_KESIK = pd.Timestamp("2026-08-31")
 KS_KARAR_BAS, KS_KARAR_SON = pd.Timestamp("2014-01-01"), pd.Timestamp("2025-08-31")
@@ -72,6 +87,11 @@ KS_FK = ("OperatingIncomeLoss",)
 KS_OCF = ("NetCashProvidedByUsedInOperatingActivities",)
 KS_PAY = ("CommonStockSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic",
           "EntityCommonStockSharesOutstanding")
+KS_PAY_ORT = "WeightedAverageNumberOfSharesOutstandingBasic"
+KS_PAY2 = ("EntityCommonStockSharesOutstanding", "CommonStockSharesOutstanding", KS_PAY_ORT)      # EK 2 madde 1 sırası
+if KS_EK2:
+    KS_DONEM = (("2016-20", 2014, 2020), ("2021-25", 2021, 2025))                                 # EK 2 madde 3
+KS_DONEM_ESKI = (("2014-19", 2014, 2019), ("2020-22", 2020, 2022), ("2023-25", 2023, 2025))
 KS_ISARET = ("S1", "S2", "S3", "S4", "S5")
 # EK 1: CHRD 20.11.2020 bozuk fiyat. Koşu (126), oynaklık (250) ya da sonuç (252) penceresi o günü içeren hisse-aylar çıkar.
 KS_AYIKLA = (("CHRD", pd.Timestamp("2020-11-20"), pd.Timestamp("2019-11-29"), pd.Timestamp("2021-10-29")),) if KS_EK_OLGU else ()
@@ -91,7 +111,17 @@ KS_AYRINTI = """- U1 Karar günü: panel takviminde ayın son işlem günü. Uyg
 - U13 (EK 1) Ek olgu: SEC companyfacts, us-gaap, USD; çeyrek sayısı = gün / 91,3125 (en yakın tamsayıya uzaklık <= 0,30; değilse satır atılır); dönem sonu en yakın ay sonuna yuvarlanır (secfs gösterimi). Yalnız gelir ve faaliyet kârı eklenir; işletme nakdi ve pay sayısı secfs'ten (2021 sonrası) kalır.
 - U14 (EK 1) Gelir kavramı ÇEYREK başına seçilir: son çeyrek = üç etiketin herhangi birinde bilinen en geç çeyrek; her çeyreğin yıllık büyümesi, sırayla (Revenues, RevenueFromContract..., SalesRevenueNet) çeyreğin ve bir yıl öncesinin AYNI etikette bulunduğu ilk etiketten. Etiketler bir oranın içinde karıştırılmaz.
 - U15 (EK 1) CHRD: penceresi 20.11.2020'yi içeren hisse-aylar (29.11.2019 .. 29.10.2021) olaydan, eş havuzundan ve dalga sayımından çıkar; öteki hisselerin dilimleri değişmez.
-- U16 'Oynaklık beşte biri içinde' (B2 / B3): beşte bir başına işaretli - işaretsiz farkı, işaretli olay sayısıyla ağırlıklı."""
+- U16 'Oynaklık beşte biri içinde' (B2 / B3): beşte bir başına işaretli - işaretsiz farkı, işaretli olay sayısıyla ağırlıklı.
+- U17 (EK 2) Silinmiş aday listesi: Tiingo supported_tickers; Stock, USD, borsa NYSE ya da NASDAQ, son tarih 2016-06-01 .. 2026-08-31, kod yalnız harf ve en çok 4 harf (varant / birim / imtiyazlı hisse dışarıda), kod listede tek satır, kod V_ABD ve K34 paketinde yok. Sıra: kod sırasından tohum 20270102 permütasyonu. Aralık batan kolunun eski örneklemi BAŞA KONMADI (yalnız 2021 sonrası silinenler; 2016-20 payını boşaltırdı). Fiyat = adjOpen .. adjClose, adjVolume (V_ABD gibi bölünme + temettü düzeltmeli); V_ABD takvimine oturtulur.
+- U18 (EK 2) Silinmiş seriden elenen: KİMLİK (inen serinin ilk / son tarihi listedekinden 7 günden çok farklı), İKİZ (son 120 günlük getirisi yaşayan bir hisseyle en az 60 ortak günde >= 0,98 ilişkili ve günlük getiri farkının ortancası < %0,05: aynı şirketin eski kodu). İkisi de sonuçtan önce, sonuca bakmadan.
+- U19 (EK 2) Silinen hissede pencere 252. günden önce biterse: SON FİYAT = son kapanış taşınır; KÖTÜ DURUM = bitişten sonraki gün -%100 (yarıya indi = evet; ikiye katlama yalnız bitişe kadarki kapanıştan). Son kapanış >= 1,20 x önceki 20 kapanışın ortancası ise 'satın alma olabilir': KÖTÜ DURUM'da da son fiyat. Giriş günü seri bitmişse olay ölçülmez.
+- U20 (EK 2) Pay sayısı: kapak (dei), yoksa bilanço, yoksa çeyreklik ağırlıklı ortalama; bir oranda iki etiket karışmaz. Bugünkü = karar gününde bilinen en geç dönemin en erken bildirilen değeri (en çok 270 gün eski). Yıl öncesi = karar gününden 365 gün önce bilinen en geç dönem (o güne göre en çok 270 gün eski); U9'daki gibi bu dönemin, son dönemin ilk açıklandığı günde bilinen en son sürümü alınır ve oran (ya da tersi) tamsayıya +-%3 yakınsa bölünme sayılır. Yalnız companyfacts. Anlık değerlerde gerçek tarih kullanılır (ay sonuna yuvarlama yok).
+- U21 (EK 2) İşletme nakdi: secfs + companyfacts birlikte; (dönem, çeyrek) başına en erken bildirilen.
+- U22 (EK 2) UMUTLA: S2 ve pay değişimi bilinen olaylarda; S1 aranmaz. UMUTLA_ESKI = EK 1 kod kuralı (S1 de bilinmeli), yalnız bilgi.
+- U23 (EK 2) Kollar: her kolda hücreler, eşler ve dalga sayımı o kolun evreniyle yeniden kurulur. 'yaşayan + silinmiş' = V_ABD + silinmişler. K34 paketinde serisi erken biten gerçek şirket çıkmadı; V_ABD'de olmayan K34 hisseleri bugün YAŞIYOR (serileri Ekim 2020'den başlar), bu yüzden ayrı 'geniş okuma' kolundadır, silinmiş diye sayılmaz.
+- U24 (EK 2) '20 şirket hariç' (Cemal'in 4. kontrolü): ikiye katlama farkına en çok ARTI katkı veren 20 şirket; aynı 20 şirket yarıya inme satırından da çıkar. U12'deki 'bulunan yönde' satırı da yazılır.
+- U25 (EK 2) 2016-20 hücresi verinin ilk karar günlerini (Kasım - Aralık 2015) de taşır; birleşik = iki hücrenin toplamı. 2015 olayları B1'e girmez (oynaklık geçmişi yok).
+- U26 (EK 2) Silinmişlerin CIK'i: K34 örneklemi / eski kod listesi (seri 2021 sonrasına uzanıyorsa), yoksa Tiingo künyesindeki ad ile SEC frames adlarının (2014-2025 yıl sonu) sadeleştirilmiş eşitliği, tek CIK'e düşüyorsa."""
 
 ks_log = logging.getLogger("kosmus")
 if not ks_log.handlers:
@@ -129,13 +159,160 @@ def ks_kimlik(semboller) -> pd.DataFrame:
     return K.set_index("sembol")
 
 
+def ks_satin_alma(c: np.ndarray) -> bool:
+    """EK 2 madde 4: son kapanış, önceki 20 kapanışın ortancasının en az %20 üstünde."""
+    return len(c) > KS_SATIN_GUN and bool(c[-1] >= KS_SATIN * np.median(c[-1 - KS_SATIN_GUN:-1]))
+
+
+def ks_silinmis_oku(Vy: Dict[str, pd.DataFrame]) -> Tuple[Dict[str, pd.DataFrame], Dict[str, bool], Dict[str, Any]]:
+    """U17 - U19: inen Tiingo serileri (ham dosya yalnız çalışma klasöründe). Vy = yaşayan fiyatlar (takvim ve İKİZ için)."""
+    A = pd.read_csv(os.path.join(KS_TI, "sira.csv"), dtype=str, keep_default_na=False).set_index("kod")
+    with open(os.path.join(KS_TI, "durum.json"), encoding="utf-8") as f:
+        durum = json.load(f)
+    tak = pd.DatetimeIndex(sorted(set().union(*[set(d.index) for d in Vy.values()])))
+    LR = np.log(pd.DataFrame({s: d["Close"] for s, d in Vy.items()}).reindex(tak)).diff()
+    LRv, adlar = LR.to_numpy(), np.array(LR.columns)
+    V, Sil, R = {}, {}, {"istenen": len(durum), "bos": [], "kimlik": [], "ikiz": {}, "giren": 0}
+    for k, d in durum.items():
+        if not d["satir"]:
+            R["bos"].append(k); continue
+        bas = max(pd.Timestamp(A.loc[k, "startDate"]), pd.Timestamp("2015-06-01"))
+        if abs((pd.Timestamp(d["ilk"]) - bas).days) > KS_KIMLIK_GUN or abs((pd.Timestamp(d["son"]) - pd.Timestamp(A.loc[k, "endDate"])).days) > KS_KIMLIK_GUN:
+            R["kimlik"].append(k); continue
+        with gzip.open(os.path.join(KS_TI, "ham", f"{k}.json.gz"), "rb") as f:
+            x = pd.DataFrame(json.load(f))
+        x.index = pd.to_datetime(x["date"].str[:10])
+        x = x[["adjOpen", "adjHigh", "adjLow", "adjClose", "adjVolume"]].astype(float).set_axis(["Open", "High", "Low", "Close", "Volume"], axis=1)
+        x = x[~x.index.duplicated(keep="last") & x.index.isin(tak)].sort_index().loc[:KS_KESIK]
+        if len(x) < 2:
+            R["kimlik"].append(k); continue
+        lr = np.log(x["Close"]).diff().iloc[-KS_IKIZ_GUN:]
+        M = LRv[tak.get_indexer(lr.index)]; a = lr.to_numpy()[:, None]
+        v = np.isfinite(M) & np.isfinite(a); n = v.sum(0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            am, mm = np.where(v, a, 0), np.where(v, M, 0)
+            ca, cm = am - v * am.sum(0) / n, mm - v * mm.sum(0) / n
+            kor = np.where(n >= KS_IKIZ_ORTAK, (ca * cm).sum(0) / np.sqrt((ca ** 2).sum(0) * (cm ** 2).sum(0)), np.nan)
+        if np.isfinite(kor).any() and np.nanmax(kor) >= KS_IKIZ_KOR:
+            j = int(np.nanargmax(kor)); fark = float(np.median(np.abs(am[v[:, j], j] - mm[v[:, j], j])))
+            R.setdefault("yuksek_iliski", {})[k] = [str(adlar[j]), round(float(kor[j]), 4), fark]
+            if fark < 5e-4:
+                R["ikiz"][k] = str(adlar[j]); continue
+        V[k] = x; Sil[k] = ks_satin_alma(x["Close"].to_numpy())
+    R["giren"] = len(V); R["satin_alma_olabilir"] = sorted(k for k, v in Sil.items() if v)
+    son = {k: x["Close"].to_numpy()[-10:] for k, x in V.items()}
+    R["son_10_gun_duz"] = int(sum((c.max() - c.min()) / c.mean() < .02 for c in son.values()))       # tanı: teklif fiyatına yapışmış bitiş
+    return V, Sil, R
+
+
+def ks_evren() -> Tuple[Dict[str, pd.DataFrame], Dict[str, bool], Dict[str, str], pd.DataFrame, Dict[str, Any]]:
+    """EK 2 evreni (geniş). Dönüş: fiyatlar, silinmiş -> satın alma işareti, hisse -> kaynak, kimlik, sayım."""
+    V = ks_fiyat_oku(); K = ks_kimlik(V); kay = {s: "V_ABD" for s in V}
+    with open(KS_K34_FIYAT, "rb") as f:
+        Y = pickle.load(f)
+    Y = {s: d[~d.index.duplicated(keep="last")].sort_index() for s, d in Y.items() if d is not None and len(d)}
+    tak = pd.DatetimeIndex(sorted(set().union(*[set(d.index) for d in V.values()])))
+    R: Dict[str, Any] = {"V_ABD": len(V), "k34_seri": len(Y), "k34_vabd_disi": sum(s not in V for s in Y),
+                         "k34_erken_biten": sorted(s for s, d in Y.items() if d.index[-1] < KS_KESIK and s not in V)}
+    R["k34_erken_biten_satir"] = {s: len(Y[s]) for s in R["k34_erken_biten"]}
+    Yk = {s: d[d.index.isin(tak)].loc[:KS_KESIK] for s, d in Y.items() if s not in V and s not in KS_FON and s.isalpha() and len(s) <= 4 and s not in R["k34_erken_biten"]}
+    Yk = {s: d for s, d in Yk.items() if len(d)}
+    R["k34_geniş_koluna_giren"] = len(Yk)
+    T, Sil, R["tiingo"] = ks_silinmis_oku({**V, **Yk})
+    S = pd.read_csv(KS_SIC); sic = dict(zip(S["cik"].astype(int), S["sic"]))
+    kc = pd.read_csv(KS_K34_EVREN); kc = dict(zip(kc["sembol"], kc["cik"]))
+    yol = os.path.join(KS_EK2, "silinmis_cik.json")
+    tc = json.load(open(yol, encoding="utf-8")) if os.path.exists(yol) else {}
+    sic.update({int(v["cik"]): v["sic"] for v in tc.values() if v.get("sic")})
+    E = pd.DataFrame([(s, kc.get(s, np.nan)) for s in Yk] + [(s, tc.get(s, {}).get("cik", np.nan)) for s in T], columns=["sembol", "cik"])
+    E["sic2"] = pd.to_numeric(E["cik"].map(sic), errors="coerce") // 100
+    kay.update({s: "K34" for s in Yk}); kay.update({s: "Tiingo" for s in T})
+    R["silinmis_cik"] = int(E["sembol"].isin(list(T)).mul(E["cik"].notna()).sum())
+    return {**V, **Yk, **T}, Sil, kay, pd.concat([K, E.set_index("sembol")]), R
+
+
+def ks_kol_sec(V, kay, kol: str) -> Dict[str, pd.DataFrame]:
+    al = {"yasayan": ("V_ABD",), "silinmis": ("V_ABD", "Tiingo"), "genis": ("V_ABD", "Tiingo", "K34")}[kol]
+    return {s: d for s, d in V.items() if kay[s] in al}
+
+
+def ks_ad_sade(a: str) -> str:
+    a = "".join(c if c.isalnum() or c.isspace() else ("" if c in ".'" else " ") for c in a.upper().split("/")[0])
+    at = {"INC", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "LIMITED", "PLC", "LLC", "LP", "NV", "SA", "AG", "THE", "HOLDINGS", "HOLDING", "HLDGS", "GROUP",
+          "INCORPORATED", "CLASS", "A", "COMMON", "STOCK", "NEW", "DE"}
+    return " ".join(w for w in a.split() if w not in at)
+
+
+def ks_kunye() -> None:
+    """U26: silinmişlerin CIK'i. Tiingo künyesi yalnız en az bir kez uygun (likit) olan ve K34 listesinde bulunmayan kodlar için sorulur."""
+    V, Sil, kay, K, _ = ks_evren()
+    D = ks_durum(ks_panel(ks_kol_sec(V, kay, "silinmis")), K)
+    ko = D[D["kosmus"]]["sembol"].value_counts()
+    uy = [s for s in D["sembol"].value_counts().index if kay[s] == "Tiingo"]
+    uy = sorted(uy, key=lambda s: (0 if ko.get(s, 0) else 1, s))
+    E = pd.read_csv(os.path.join(KS_K34_DIZIN, "k34_eski_kod.csv")); O = pd.read_csv(os.path.join(KS_K34_DIZIN, "k34_orneklem.csv"))
+    k34 = {**{str(a).upper(): int(c) for a, c in zip(E["kod"], E["cik"]) if isinstance(a, str)}, **{str(a).upper(): int(c) for a, c in zip(O["tiingo"], O["cik"]) if isinstance(a, str)}}
+    ad: Dict[str, set] = {}
+    for y in sorted(glob.glob(os.path.join(KS_EK2, "frames", "*.json.gz"))):
+        with gzip.open(y, "rb") as f:
+            for x in json.load(f)["data"]:
+                ad.setdefault(ks_ad_sade(x["entityName"]), set()).add(int(x["cik"]))
+    yk = os.path.join(KS_TI, "kunye.json"); kun = json.load(open(yk, encoding="utf-8")) if os.path.exists(yk) else {}
+    out: Dict[str, Dict] = {}; yok = []
+    for s in uy:
+        if s in k34 and V[s].index[-1] >= pd.Timestamp("2021-01-01"):
+            out[s] = {"cik": k34[s], "yol": "k34"}; continue
+        if s not in kun:
+            try:
+                q = urllib.request.Request(f"https://api.tiingo.com/tiingo/daily/{s}", headers={"User-Agent": "research-client/1.0", "Authorization": "Token dummy", "Content-Type": "application/json"})
+                with urllib.request.urlopen(q, timeout=60) as y:
+                    x = json.loads(y.read())
+                kun[s] = {"ad": x.get("name") or "", "bas": x.get("startDate"), "son": x.get("endDate")}
+                with open(yk, "w", encoding="utf-8") as f:
+                    json.dump(kun, f)
+                time.sleep(1)
+            except urllib.error.HTTPError as h:
+                print("künye durdu", s, h.code)
+                if h.code == 429:
+                    break
+                continue
+        c = ad.get(ks_ad_sade(kun[s]["ad"]), set()) if kun[s]["ad"] else set()
+        if len(c) == 1:
+            out[s] = {"cik": next(iter(c)), "yol": "ad", "ad": kun[s]["ad"]}
+        else:
+            yok.append([s, kun[s]["ad"], len(c)])
+    for s, v in out.items():                                  # SIC ve ad sağlaması
+        try:
+            q = urllib.request.Request(f"https://data.sec.gov/submissions/CIK{v['cik']:010d}.json", headers={"User-Agent": "research-client/1.0"})
+            with urllib.request.urlopen(q, timeout=60) as y:
+                x = json.loads(y.read())
+            v.update(sic=int(x["sic"]) if x.get("sic") else None, sec_ad=x["name"], eski=[z["name"] for z in x.get("formerNames", [])], kodlar=x.get("tickers"),
+                     son_bildirim=max(x["filings"]["recent"]["filingDate"] or [""]))
+        except (urllib.error.HTTPError, OSError, ValueError) as h:
+            print("submissions", s, h)
+        time.sleep(.25)
+    with open(os.path.join(KS_EK2, "silinmis_cik.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1)
+    print("uygun silinmiş", len(uy), "koşmuş durumu olan", int(ko.index.isin(uy).sum()), "eşlenen", len(out), "eşlenmeyen", yok)
+
+
+def ks_cikliste() -> None:
+    """EK 2: companyfacts istenecek CIK'ler = geniş kolda en az bir kez uygun olan şirketler."""
+    V, Sil, kay, K, R = ks_evren()
+    D = ks_durum(ks_panel(V), K)
+    c = sorted(set(D["cik"].dropna().astype(int)))
+    with open(os.path.join(KS_EK2, "cik_liste.json"), "w", encoding="utf-8") as f:
+        json.dump(c, f)
+    print("CIK", len(c), "eldeki dosya", sum(os.path.exists(os.path.join(KS_CF, f"{x}.json.gz")) for x in c)); print(json.dumps(R, ensure_ascii=False))
+
+
 def ks_olgu_oku(cikler) -> pd.DataFrame:
     dosya = sorted(glob.glob(os.path.join(KS_SECFS, "fs_*.csv.gz"))) + ([KS_EK_OLGU] if KS_EK_OLGU else [])
     if not dosya:
         raise KSHata("secfs özütü yok")
     etiket = set(KS_GELIR + KS_FK + KS_OCF + KS_PAY)
-    N = pd.concat([d[d["tag"].isin(etiket) & d["cik"].isin(cikler)] for d in map(pd.read_csv, dosya)],
-                  ignore_index=True)
+    N = pd.concat([d[d["tag"].isin(etiket - set(KS_PAY) if KS_EK2 and y != KS_EK_OLGU else etiket) & d["cik"].isin(cikler)]
+                   for y, d in ((y, pd.read_csv(y)) for y in dosya)], ignore_index=True)
     return ks_olgu_hazirla(N)
 
 
@@ -152,6 +329,9 @@ def ks_olgu_hazirla(N: pd.DataFrame) -> pd.DataFrame:
 
 
 def ks_cf_liste() -> List[int]:
+    if KS_EK2:
+        with open(os.path.join(KS_EK2, "cik_liste.json"), encoding="utf-8") as f:
+            return json.load(f)
     c = set()
     for a in ("kosmus_olay.csv.gz", "kosmus_kosmamis.csv.gz"):
         c |= set(pd.read_csv(os.path.join(KS_CF_LISTE, a), usecols=["cik"])["cik"].dropna().astype(int))
@@ -202,10 +382,90 @@ def ks_indir(aralik: float = 0.25) -> None:
     print("liste", len(liste), "açılmayan", len(yok), yok)
 
 
+def ks_tiingo_liste() -> pd.DataFrame:
+    """U17: silinmiş adi hisse adayları (yalnız liste; fiyat yok) ve tohumlu rastgele sıra. Liste yazıldıysa değişmez."""
+    yol = os.path.join(KS_TI, "sira.csv")
+    if os.path.exists(yol):
+        return pd.read_csv(yol, dtype=str, keep_default_na=False)
+    L = pd.read_csv(os.path.join(KS_TI, "liste", "supported_tickers.csv"), dtype=str, keep_default_na=False)
+    L["kod"] = L["ticker"].str.strip().str.upper()
+    tek = L["kod"].map(L["kod"].value_counts()) == 1
+    with open(KS_VABD, "rb") as f:
+        yas = {s.upper() for s in pickle.load(f)}
+    with open(KS_K34_FIYAT, "rb") as f:
+        yas |= {s.upper() for s in pickle.load(f)}
+    say = {"liste": len(L)}
+    m = (L["assetType"] == "Stock") & (L["priceCurrency"] == "USD") & L["exchange"].isin(["NYSE", "NASDAQ"]); say["nyse_nasdaq_usd_hisse"] = int(m.sum())
+    m &= (L["endDate"] >= KS_TI_BAS) & (L["endDate"] <= KS_TI_SON); say["son_tarih_araligi"] = int(m.sum())
+    m &= L["kod"].str.fullmatch("[A-Z]{1,4}"); say["en_cok_4_harf"] = int(m.sum())
+    m &= tek; say["kod_listede_tek"] = int(m.sum())
+    m &= ~L["kod"].isin(yas); say["yasayan_pakette_yok"] = int(m.sum())
+    A = L[m].sort_values("kod").reset_index(drop=True)
+    A = A.iloc[np.random.default_rng(KS_TI_TOHUM).permutation(len(A))][["kod", "exchange", "startDate", "endDate"]]
+    A.to_csv(yol, index=False)
+    say["son_yil"] = A["endDate"].str[:4].value_counts().sort_index().to_dict()
+    with open(os.path.join(KS_TI, "aday_sayim.json"), "w", encoding="utf-8") as f:
+        json.dump(say, f, indent=1)
+    print(json.dumps(say))
+    return pd.read_csv(yol, dtype=str, keep_default_na=False)
+
+
+def ks_tiingo_indir(saat: float = 3.0) -> None:
+    """Sıra bozulmadan iner; saatte en çok KS_TI_SAAT istek; kota iletisinde ya da süre dolunca durur. Yetki başlığını ağ vekili yazar."""
+    A = ks_tiingo_liste()
+    dur_yol = os.path.join(KS_TI, "durum.json")
+    durum = json.load(open(dur_yol, encoding="utf-8")) if os.path.exists(dur_yol) else {}
+    ist = [d["zaman"] for d in durum.values() if "zaman" in d]
+    son = time.time() + saat * 3600
+    for kod in A["kod"].head(KS_TI_EN_COK):
+        if kod in durum:
+            continue
+        while True:
+            ist = [x for x in ist if time.time() - x < 3600]
+            bek = ist[0] + 3601 - time.time() if len(ist) >= KS_TI_SAAT else 0
+            if time.time() + bek > son:
+                print("süre doldu", len(durum)); return
+            time.sleep(max(bek, 1.0))
+            ist.append(time.time())
+            q = urllib.request.Request(f"https://api.tiingo.com/tiingo/daily/{kod}/prices?startDate=2015-06-01&endDate={KS_TI_SON}&format=json",
+                                       headers={"User-Agent": "research-client/1.0", "Authorization": "Token dummy", "Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(q, timeout=120) as y:
+                    k, g = y.status, y.read()
+            except urllib.error.HTTPError as h:
+                k, g = h.code, h.read()
+            except OSError as h:
+                k, g = -1, type(h).__name__.encode()
+            if k in (-1, 429) or k >= 500:
+                ks_log.warning("%s http %s; 5 dk bekleniyor", kod, k); time.sleep(300); continue
+            break
+        J = json.loads(g) if k == 200 else None
+        if k in (401, 403) or isinstance(J, dict):
+            print("DURDU", kod, k, str(J or g)[:200]); return
+        durum[kod] = {"http": k, "satir": len(J) if J else 0, "zaman": time.time(),
+                      "ilk": J[0]["date"][:10] if J else "", "son": J[-1]["date"][:10] if J else ""}
+        if J:
+            with gzip.open(os.path.join(KS_TI, "ham", f"{kod}.json.gz"), "wb") as f:
+                f.write(g)
+        with open(dur_yol, "w", encoding="utf-8") as f:
+            json.dump(durum, f)
+        ks_log.info("%d %s satır %d", len(durum), kod, durum[kod]["satir"])
+    print("bitti", len(durum))
+
+
 def ks_cf_satir(c: int, J: Dict[str, Any]) -> List[Tuple]:
     """U13: bir companyfacts dosyasından secfs biçiminde satırlar."""
     out = []
-    for et in KS_GELIR + KS_FK:
+    for et in KS_PAY2 if KS_EK2 else ():
+        ad = "dei" if et == KS_PAY2[0] else "us-gaap"
+        for x in J.get("facts", {}).get(ad, {}).get(et, {}).get("units", {}).get("shares", []):
+            if x.get("val") is None or ("start" in x) != (et == KS_PAY_ORT):
+                continue
+            if et == KS_PAY_ORT and abs(((np.datetime64(x["end"]) - np.datetime64(x["start"])).astype(int) + 1) / 91.3125 - 1) > .30:
+                continue
+            e = int(x["end"].replace("-", ""))
+            out.append((x["accn"], et, e, int(et == KS_PAY_ORT), "shares", float(x["val"]), c, x["form"], e, int(x["filed"].replace("-", ""))))
+    for et in KS_GELIR + KS_FK + (KS_OCF if KS_EK2 else ()):
         for x in J.get("facts", {}).get("us-gaap", {}).get(et, {}).get("units", {}).get("USD", []):
             if "start" not in x or x.get("val") is None:
                 continue
@@ -333,10 +593,12 @@ def ks_sonrasi(D: pd.DataFrame, P: Dict[str, Any]) -> pd.DataFrame:
     b[b] = ~P["gec"][r[b] + 1, j[b]]
     neden[b] = "giris_gecersiz"
     b = neden == ""
-    b[b] = P["son"][j[b]] < e[b]
+    sil, satin = P.get("silinen", np.zeros(len(P["sem"]), bool)), P.get("satin", np.zeros(len(P["sem"]), bool))
+    b[b] = (P["son"][j[b]] < e[b]) & ~sil[j[b]]
     neden[b] = "veri_bitti"
     ok = neden == ""
-    R = {a: np.full(n, np.nan) for a in ("giris", "r252", "iki", "yari", "son_iki", "son_yari", "zirve_tum", "zirve_126", "x3")}
+    R = {a: np.full(n, np.nan) for a in ("giris", "r252", "iki", "yari", "son_iki", "son_yari", "zirve_tum", "zirve_126", "x3",
+                                        "iki_k", "yari_k", "son_iki_k", "son_yari_k", "r252_k", "bitti", "satin")}
     cmx = np.fmax.accumulate(P["CF"], axis=0)
     for q in np.nonzero(ok)[0]:
         w = P["CF"][r[q] + 1:e[q] + 1, j[q]]
@@ -344,6 +606,12 @@ def ks_sonrasi(D: pd.DataFrame, P: Dict[str, Any]) -> pd.DataFrame:
         R["giris"][q], R["r252"][q] = a, w[-1] / a - 1
         R["iki"][q], R["yari"][q] = w.max() >= 2 * a, w.min() <= .5 * a
         R["son_iki"][q], R["son_yari"][q] = w[-1] >= 2 * a, w[-1] <= .5 * a
+        R["bitti"][q] = P["son"][j[q]] < e[q]
+        R["satin"][q] = R["bitti"][q] and satin[j[q]]
+        for y in ("iki", "yari", "son_iki", "son_yari", "r252"):
+            R[y + "_k"][q] = R[y][q]
+        if R["bitti"][q] and not satin[j[q]]:                 # U19 KÖTÜ DURUM
+            R["yari_k"][q], R["son_iki_k"][q], R["son_yari_k"][q], R["r252_k"][q] = 1, 0, 1, -1
         R["zirve_tum"][q] = w.max() > cmx[r[q], j[q]]
         R["zirve_126"][q] = w.max() > P["CF"][r[q] - KS_KOSU_GUN:r[q] + 1, j[q]].max()
         R["x3"][q] = np.nanmax(np.abs(P["lr"][r[q] - KS_KOSU_GUN + 1:e[q] + 1, j[q]])) > np.log(3)
@@ -404,8 +672,8 @@ def ks_bolunme_duzelt(oran: float) -> float:
 
 def ks_pay_degisim(G: pd.DataFrame, e_bas: int, e_son: int, hedef: Optional[int] = None) -> float:
     """U9. Son dönem [e_bas, e_son] içinde en geç (hedef verilirse hedefe en yakın) olan; yıl öncesi 365+-90 gün."""
-    for et in KS_PAY:
-        g = G[(G["tag"] == et) & G["qtrs"].isin((0,) if et != KS_PAY[1] else (1,)) & (G["value"] > 0)]
+    for et in KS_PAY2 if KS_EK2 else KS_PAY:
+        g = G[(G["tag"] == et) & G["qtrs"].isin((0,) if et != KS_PAY_ORT else (1,)) & (G["value"] > 0)]
         u = np.unique(g["ddate"].to_numpy())
         a = u[(u >= e_bas) & (u <= e_son)]
         if not len(a):
@@ -423,7 +691,21 @@ def ks_pay_degisim(G: pd.DataFrame, e_bas: int, e_son: int, hedef: Optional[int]
     return np.nan
 
 
-def ks_temel_an(G: pd.DataFrame, t: int) -> Dict[str, float]:
+def ks_pay_degisim2(G: pd.DataFrame, t: int) -> float:
+    """U20 (EK 2): karar gününde bilinen son pay / 365 gün önce bilinen son pay - 1. G: filed <= t."""
+    for et in KS_PAY2:
+        g = G[(G["tag"] == et) & (G["qtrs"] == int(et == KS_PAY_ORT)) & (G["value"] > 0) & (G["ddate"] <= t)]
+        a = g[g["ddate"] >= t - KS_TAZE]
+        b = g[(g["filed"] <= t - 365) & (g["ddate"] <= t - 365) & (g["ddate"] >= t - 365 - KS_TAZE)]
+        if not len(a) or not len(b):
+            continue
+        g1 = a[a["ddate"] == a["ddate"].max()].sort_values(["filed", "adsh"])
+        g0 = g[(g["ddate"] == b["ddate"].max()) & (g["filed"] <= max(g1["filed"].iloc[0], t - 365))].sort_values(["filed", "adsh"])
+        return ks_bolunme_duzelt(float(g1["value"].iloc[0] / g0["value"].iloc[-1])) - 1
+    return np.nan
+
+
+def ks_temel_an(G: pd.DataFrame, t: int, ek2: bool = bool(KS_EK2)) -> Dict[str, float]:
     """Karar günü t (gün sayısı): yalnız filed <= t olgularından S1-S4 ham değerleri."""
     o = {a: np.nan for a in ("gelir_b", "gelir_b_once", "fk_q", "ocf_ttm", "pay_12ay")}
     G = G[(G["filed"] <= t) & (G["ddate"] <= t)]
@@ -446,7 +728,7 @@ def ks_temel_an(G: pd.DataFrame, t: int) -> Dict[str, float]:
             v = fn(A, s[0]) if s else None
             if v is not None:
                 o[ad] = v
-    o["pay_12ay"] = ks_pay_degisim(G, t - KS_TAZE, t)
+    o["pay_12ay"] = ks_pay_degisim2(G, t) if ek2 else ks_pay_degisim(G, t - KS_TAZE, t)
     return o
 
 
@@ -480,7 +762,7 @@ def ks_temel(D: pd.DataFrame, F: pd.DataFrame, sizinti: bool = False) -> pd.Data
     return ks_isaret(D)
 
 
-def ks_isaret(D: pd.DataFrame) -> pd.DataFrame:
+def ks_isaret(D: pd.DataFrame, ek2: bool = bool(KS_EK2)) -> pd.DataFrame:
     def b(m, v):
         return np.where(v, np.asarray(m, bool).astype(float), np.nan)
     with np.errstate(invalid="ignore"):
@@ -490,7 +772,9 @@ def ks_isaret(D: pd.DataFrame) -> pd.DataFrame:
         D["S4"] = b(D["ocf_ttm"] > 0, D["ocf_ttm"].notna())
         v = D[["S1", "S2", "S3"]].notna().all(axis=1)
         D["SAYIYLA"] = b((D["S1"] == 1) & (D["S2"] == 1) & (D["S3"] == 1), v)
-        D["UMUTLA"] = b((D["S2"] == 0) & (D["pay_12ay"] > KS_UMUT), v)
+        D["UMUTLA"] = b((D["S2"] == 0) & (D["pay_12ay"] > KS_UMUT), D[["S2", "S3"]].notna().all(axis=1) if ek2 else v)
+        if ek2:
+            D["UMUTLA_ESKI"] = b((D["S2"] == 0) & (D["pay_12ay"] > KS_UMUT), v)
     return D
 
 
@@ -560,10 +844,10 @@ def ks_etiket(tum: Dict, hucre: List[Dict]) -> str:
     return "AYIRMIYOR" if max(abs(tum["alt"]), abs(tum["ust"])) <= .05 else "ÖLÇÜLEMEDİ"
 
 
-def ks_etkili(E: pd.DataFrame, fn, sutun: str, k: int) -> List:
+def ks_etkili(E: pd.DataFrame, fn, sutun: str, k: int, yon: Optional[float] = None) -> List:
     """U12: tek tek çıkarınca farkı bulunduğu yönde en çok küçülten k birim (yalnız nokta fark)."""
     tam = fn(E)
-    yon = np.sign(tam)
+    yon = np.sign(tam) if yon is None else yon               # EK 2 madde 5: artı katkı (yon = 1)
     d = {u: yon * (tam - fn(E[E[sutun] != u])) for u in E[sutun].unique()}
     return sorted(d, key=lambda u: -d[u])[:k]
 
@@ -571,7 +855,7 @@ def ks_etkili(E: pd.DataFrame, fn, sutun: str, k: int) -> List:
 def ks_es_ekle(D: pd.DataFrame, anahtar=("r", "oyn5", "lik3"), on: str = "es_") -> pd.DataFrame:
     """Koşmamış, ölçülebilir, hücresi tanımlı hisselerin hücre ortalamaları."""
     es = D[~D["kosmus"] & D["olculur"] & (D["oyn5"] >= 0)]
-    yy = ["iki", "yari", "son_iki", "son_yari", "r252"]
+    yy = [y + k for k in ("", "_k") for y in ("iki", "yari", "son_iki", "son_yari", "r252") if y + k in D]
     G = es.groupby(list(anahtar))[yy].mean().add_prefix(on)
     G[on + "n"] = es.groupby(list(anahtar)).size()
     return D.join(G, on=list(anahtar))
@@ -605,12 +889,16 @@ def ks_plasebo(D: pd.DataFrame, E: pd.DataFrame) -> Dict[str, Any]:
 
 # ------------------------------------------------------------------ KURULUŞ
 def ks_kur(V: Dict[str, pd.DataFrame], F: pd.DataFrame, K: pd.DataFrame, ek_son: bool = False,
-           sonuc: bool = True, yalniz_son: bool = False, sizinti: bool = False) -> Tuple[pd.DataFrame, Dict]:
+           sonuc: bool = True, yalniz_son: bool = False, sizinti: bool = False,
+           Sil: Optional[Dict[str, bool]] = None, temel: bool = True) -> Tuple[pd.DataFrame, Dict]:
     P = ks_panel(V)
+    if Sil is not None:
+        P["silinen"] = np.array([s in Sil for s in P["sem"]]); P["satin"] = np.array([Sil.get(s, False) for s in P["sem"]])
     D = ks_durum(P, K, ek_son)
     if yalniz_son:
         D = D[D["r"] == D["r"].max()].reset_index(drop=True)
-    D = ks_temel(D, F, sizinti)
+    if temel:
+        D = ks_temel(D, F, sizinti)
     D["ay"] = (D["t"].dt.year * 100 + D["t"].dt.month).astype(int)
     D["yil"] = D["t"].dt.year
     if sonuc:
@@ -673,7 +961,7 @@ def ks_test() -> None:
     # temel: şirket 1; takvim yılı; gelir çeyrekleri 2020: 100,100,100,100; 2021: 110,115,130,150; 9 ay / yıl birikimli
     def g_(tag, e, q_, v, f, uom="USD", ads="x"):
         return dict(adsh=f"{ads}{f}", tag=tag, ddate=e, qtrs=q_, uom=uom, value=v, cik=1, form="10-Q", period=e, filed=f)
-    R, O, X, S_ = KS_GELIR[0], KS_FK[0], KS_OCF[0], KS_PAY[0]
+    R, O, X, S_ = KS_GELIR[0], KS_FK[0], KS_OCF[0], "CommonStockSharesOutstanding"
     S = [g_(R, 20200331, 1, 100, 20210510), g_(R, 20200630, 1, 100, 20210810), g_(R, 20200930, 1, 100, 20211110),
          g_(R, 20201231, 4, 400, 20210301), g_(R, 20200930, 3, 300, 20211110),
          g_(R, 20210331, 1, 110, 20210510), g_(R, 20210630, 1, 115, 20210810), g_(R, 20210930, 1, 130, 20211110),
@@ -686,12 +974,12 @@ def ks_test() -> None:
          g_(S_, 20201231, 0, 105, 20220301, "shares"), g_(S_, 20211231, 0, 210, 20220301, "shares")]
     F = ks_olgu_hazirla(pd.DataFrame(S))
     gun = lambda x: int(np.datetime64(x, "D").astype(np.int64))
-    u = ks_temel_an(F, gun("2021-11-30"))
+    u = ks_temel_an(F, gun("2021-11-30"), ek2=False)
     esit(u["gelir_b"], .30, "3Ç gelir büyümesi"); esit(u["gelir_b_once"], .15, "2Ç gelir büyümesi"); esit(u["fk_q"], -5, "çeyrek faaliyet kârı")
     esit(u["ocf_ttm"], 5 + 40 - 50, "dört çeyrek nakit"); esit(u["pay_12ay"], .30, "pay değişimi (en büyük sınıf)")
-    u = ks_temel_an(F, gun("2021-11-09"))
+    u = ks_temel_an(F, gun("2021-11-09"), ek2=False)
     esit(u["gelir_b"], .15, "dosya gününden önce 2Ç bilinir"); esit(u["fk_q"], np.nan, "faaliyet kârı henüz yok")
-    u = ks_temel_an(F, gun("2022-03-15"))
+    u = ks_temel_an(F, gun("2022-03-15"), ek2=False)
     esit(u["gelir_b"], .50, "4Ç = yıllık - 9 ay"); esit(u["fk_q"], 8, "4Ç faaliyet kârı türetme"); esit(u["pay_12ay"], 0.0, "2'ye 1 bölünme (210 / 105)")
     # U14: etiket geçişi (SalesRevenueNet -> RevenueFromContract) ve bayat Revenues; U13: companyfacts satırı
     R2, R3 = KS_GELIR[1], KS_GELIR[2]
@@ -712,7 +1000,7 @@ def ks_test() -> None:
     esit(len(k_), 2, "companyfacts: 1,5 çeyreklik satır atılır"); esit(k_[0][2], 20180430, "ay sonuna yuvarlama")
     esit(k_[1][2], 20180131, "ay sonuna yuvarlama (53 hafta)"); esit(k_[1][3], 4, "53 haftalık yıl = 4 çeyrek")
     Y = pd.DataFrame({"gelir_b": [.3, .3, .1, np.nan], "gelir_b_once": [.15, .4, 0, 0], "fk_q": [1, 1, -1, -1.], "ocf_ttm": [1, -1, 0, np.nan], "pay_12ay": [.05, .0, .21, .5]})
-    Y = ks_isaret(Y)
+    Y = ks_isaret(Y, ek2=False)
     for k, v in enumerate((1, 0, 0, np.nan)):
         esit(Y["SAYIYLA"][k], float(v), f"SAYIYLA {k}")
     for k, v in enumerate((0, 0, 1, np.nan)):
@@ -724,18 +1012,77 @@ def ks_test() -> None:
     h = ks_grup_oyn(E, "y", "S")
     b_ = sum((E[(E.oyn5 == q) & (E.S == 1)].y.mean() - E[(E.oyn5 == q) & (E.S == 0)].y.mean()) * .5 for q in (0, 1))
     esit(h["fark"], b_, "oynaklık içinde grup farkı")
+    # ---- EK 2
+    Y2 = ks_isaret(pd.DataFrame({"gelir_b": [np.nan, np.nan, .3], "gelir_b_once": [np.nan, 0, .1], "fk_q": [-1, -1, np.nan], "ocf_ttm": 1., "pay_12ay": [.21, .20, .5]}), ek2=True)
+    for k, v in enumerate((1, 0, np.nan)):
+        esit(Y2["UMUTLA"][k], float(v), f"UMUTLA ön kayıt tanımı {k} (gelir bilinmese de)")
+    esit(Y2["UMUTLA_ESKI"][0], np.nan, "UMUTLA_ESKI gelir ister"); esit(Y2["SAYIYLA"][0], np.nan, "SAYIYLA gelir ister")
+    # pay sayısı: kapak önce; 365 gün önce bilinen; bölünme
+    K_, B_, W_ = KS_PAY2
+    ss = lambda *a: g_(*a, "shares")
+    P1 = [ss(K_, 20190131, 0, 100, 20190205), ss(K_, 20190430, 0, 104, 20190505), ss(K_, 20200131, 0, 130, 20200205),
+          ss(B_, 20181231, 0, 500, 20190205), ss(B_, 20191231, 0, 500, 20200205)]
+    pd2 = lambda S, t: ks_pay_degisim2((lambda f: f[f["filed"] <= gun(t)])(ks_olgu_hazirla(pd.DataFrame(S))), gun(t))
+    esit(pd2(P1, "2020-02-28"), .30, "pay: kapak sayısı; yıl öncesi = 28.02.2019'da bilinen 100 (104 henüz bilinmiyor)")
+    esit(pd2(P1, "2020-05-29"), .25, "pay: 365 gün önce bilinen artık 104 (05.05.2019'da açıklandı)")
+    esit(pd2(P1, "2020-02-04"), np.nan, "pay: kapakta yıl öncesi yok, bilançoda 365 gün önce bilinen yok")
+    P2 = [x for x in P1 if x["tag"] != K_] + [ss(W_, 20181231, 1, 50, 20190205), ss(W_, 20191231, 1, 80, 20200205)]
+    esit(pd2(P2, "2020-02-28"), 0, "pay: kapak yoksa bilanço"); esit(pd2([x for x in P2 if x["tag"] == W_], "2020-02-28"), .60, "pay: ikisi yoksa ağırlıklı ortalama")
+    P3 = [ss(K_, 20190131, 0, 100, 20190205), ss(K_, 20200131, 0, 303, 20200205)]
+    esit(pd2(P3, "2020-02-28"), .01, "pay: 3'e 1 bölünme (303 / 100)"); P3[1]["value"] = 10.1
+    esit(pd2(P3, "2020-02-28"), .01, "pay: 10'a 1 ters bölünme")
+    P4 = [ss(B_, 20181231, 0, 100, 20190205), ss(B_, 20181231, 0, 250, 20200205), ss(B_, 20191231, 0, 275, 20200205)]
+    esit(pd2(P4, "2020-02-28"), .10, "pay: 2,5'e 1 bölünmede yeniden yazılmış yıl öncesi değer")
+    esit(ks_temel_an(ks_olgu_hazirla(pd.DataFrame(P1)), gun("2020-02-28"), ek2=True)["pay_12ay"], .30, "pay: ks_temel_an yolu")
+    if KS_EK2:
+        J = {"facts": {"dei": {K_: {"units": {"shares": [{"end": "2020-01-27", "val": 7, "accn": "a", "form": "10-Q", "filed": "2020-02-01"}]}}},
+                       "us-gaap": {W_: {"units": {"shares": [{"start": "2019-10-01", "end": "2019-12-31", "val": 5, "accn": "a", "form": "10-Q", "filed": "2020-02-01"},
+                                                              {"start": "2019-01-01", "end": "2019-12-31", "val": 6, "accn": "a", "form": "10-K", "filed": "2020-02-01"}]}},
+                                   X: {"units": {"USD": [{"start": "2019-01-01", "end": "2019-12-31", "val": 9, "accn": "a", "form": "10-K", "filed": "2020-02-01"}]}}}}}
+        k_ = ks_cf_satir(1, J)
+        esit(len(k_), 3, "companyfacts: yıllık ortalama pay atılır"); esit(k_[0][2], 20200127, "kapak tarihi yuvarlanmaz"); esit(k_[2][3], 4, "işletme nakdi yıllık")
+    # silinen seri: A gibi koşan, giriş 15; 50. günde biter
+    def bit(uc):
+        c = np.full(n, 10.0); c[r0:] = 15.0; c[r0 + 50] = uc
+        return seri(c).iloc[:r0 + 51]
+    esit(ks_satin_alma(np.r_[np.full(20, 15.), 18.]), 1, "satın alma işareti: tam +%20"); esit(ks_satin_alma(np.r_[np.full(20, 15.), 17.9]), 0, "satın alma işareti yok")
+    V3 = {**V, "X1": bit(12.0), "X2": bit(18.0), "X3": bit(31.0), "X4": seri(a).iloc[:r0 + 1], "X5": bit(12.0)}
+    V3["X3"].iloc[-1, V3["X3"].columns.get_loc("Close")] = 12.0; V3["X3"].iloc[20 + r0, V3["X3"].columns.get_loc("Close")] = 31.0
+    K3 = pd.DataFrame({"cik": {x: i + 1 for i, x in enumerate(sorted(V3))}, "sic2": {x: 10.0 for x in V3}})
+    P3_ = ks_panel(V3); Sl = {x: ks_satin_alma(V3[x]["Close"].to_numpy()) for x in ("X1", "X2", "X3", "X4")}
+    P3_["silinen"] = np.array([x in Sl for x in P3_["sem"]]); P3_["satin"] = np.array([Sl.get(x, False) for x in P3_["sem"]])
+    q = ks_sonrasi(ks_durum(P3_, K3), P3_); q = q[q["r"] == r0].set_index("sembol")
+    for x, y, v in (("X1", "r252", -.2), ("X1", "yari", 0), ("X1", "yari_k", 1), ("X1", "r252_k", -1), ("X1", "iki_k", 0), ("X2", "r252", .2), ("X2", "r252_k", .2), ("X2", "yari_k", 0),
+                    ("X2", "satin", 1), ("X3", "iki", 1), ("X3", "iki_k", 1), ("X3", "son_iki_k", 0), ("X3", "yari_k", 1), ("A", "yari_k", 1), ("A", "r252_k", -.5), ("C", "yari_k", 0), ("C", "bitti", 0)):
+        esit(q.loc[x, y], v, f"silinen seri {x} {y}")
+    esit(q.loc["X4", "neden"] == "giris_gecersiz", 1, "karar günü biten seri ölçülmez"); esit(q.loc["X5", "neden"] == "veri_bitti", 1, "silinmiş diye işaretlenmeyen biten seri ölçülmez (eski kural)")
+    Z = ks_es_ekle(pd.DataFrame({"r": 1, "oyn5": 0, "lik3": 0, "kosmus": [True, False, False], "olculur": True, **{y + k: [0., 1, 0] for y in ("iki", "yari", "son_iki", "son_yari", "r252") for k in ("", "_k")}}))
+    esit(Z["es_yari_k"][0], .5, "silinmiş hisse eş havuzunda (KÖTÜ DURUM sütunu)")
+    esit(ks_ad_sade("Arris International plc.") == ks_ad_sade("ARRIS INTERNATIONAL PLC"), 1, "ad sadeleştirme"); esit(ks_ad_sade("Sonic Corp") == ks_ad_sade("SONIC AUTOMOTIVE INC"), 0, "ad: farklı şirket")
     print("TEST GEÇTİ")
 
 
 # ------------------------------------------------------------------ KESME
+def ks_veri_sha() -> str:
+    """EK 2: silinmiş evrenini belirleyen dosyaların özeti (kesme ile kos arasında değişirse kos durur)."""
+    return hashlib.sha256("".join(ks_sha(os.path.join(KS_EK2, *a)) for a in (("tiingo", "durum.json"), ("silinmis_cik.json",), ("cik_liste.json",))).encode()).hexdigest()
+
+
 def ks_kesme(gun_sayisi: int = 30, tohum: int = 20270101) -> None:
-    V = ks_fiyat_oku(); K = ks_kimlik(V); F = ks_olgu_oku(set(K["cik"].dropna().astype(int)))
+    if KS_EK2:
+        V, Sil, kay, K, _ = ks_evren()
+    else:
+        V = ks_fiyat_oku(); K = ks_kimlik(V)
+    F = ks_olgu_oku(set(K["cik"].dropna().astype(int)))
     tam, P = ks_kur(V, F, K, sonuc=False)
+    dar = {kol: ks_kur(ks_kol_sec(V, kay, kol), F, K, sonuc=False, temel=False)[0] for kol in ("yasayan", "silinmis")} if KS_EK2 else {}
+    dar_sut = ["kosmus", "olay", "oyn5", "lik3", "S5", "g126"]
     ust = P["t"].get_loc(tam["t"].max())
     gunler = np.sort(np.random.default_rng(tohum).choice(tam["t"].unique(), gun_sayisi, replace=False))
-    sut = ["kosmus", "olay", "oyn5", "lik3", *KS_ISARET, "SAYIYLA", "UMUTLA", "gelir_b", "fk_q", "ocf_ttm", "pay_12ay", "g126"]
+    sut = ["kosmus", "olay", "oyn5", "lik3", *KS_ISARET, "SAYIYLA", "UMUTLA", "gelir_b", "fk_q", "ocf_ttm", "pay_12ay", "g126"] + (["UMUTLA_ESKI"] if KS_EK2 else [])
     top, farkli, olay_n, dolu = 0, 0, 0, {s: 0 for s in (*KS_ISARET, "SAYIYLA", "UMUTLA")}
-    sizik = {"ocf_ttm": 0, **({"gelir_b": 0, "fk_q": 0} if KS_EK_OLGU else {})}
+    dar_top, dar_fark = {k: 0 for k in dar}, {k: 0 for k in dar}
+    sizik = {"ocf_ttm": 0, **({"pay_12ay": 0} if KS_EK2 else {}), **({"gelir_b": 0, "fk_q": 0} if KS_EK_OLGU else {})}
     for g in gunler:
         g = pd.Timestamp(g); gi = int(np.datetime64(g, "D").astype(np.int64))
         Vk = {s: d.loc[:g].copy() for s, d in V.items()}; Vk = {s: d for s, d in Vk.items() if len(d)}
@@ -747,12 +1094,21 @@ def ks_kesme(gun_sayisi: int = 30, tohum: int = 20270101) -> None:
         top += len(a); farkli += int(ay.any(axis=1).sum()); olay_n += int(a["olay"].sum())
         for s in dolu:
             dolu[s] += int(a[s].notna().sum())
+        for kol, td in dar.items():
+            kd = ks_kur(ks_kol_sec(Vk, kay, kol), F, K, ek_son=True, sonuc=False, yalniz_son=True, temel=False)[0].set_index("sembol")[dar_sut].astype(float)
+            ad = td[td["t"] == g].set_index("sembol")[dar_sut].astype(float)
+            if list(ad.index) != list(kd.index):
+                raise KSHata(f"kesme {kol}: {g.date()} hisse listesi farklı")
+            dar_top[kol] += len(ad); dar_fark[kol] += int((~((ad == kd) | (ad.isna() & kd.isna()) | ((ad - kd).abs() < 1e-12))).any(axis=1).sum())
         sz = ks_temel(kes[["t", "cik", "sembol"]].copy(), F, sizinti=True).set_index("sembol")      # bilerek sızıntılı
         for s in sizik:
             sizik[s] += int((~((a[s] == sz[s]) | (a[s].isna() & sz[s].isna()))).sum())
     R = {"karar_gunu": len(gunler), "satir": top, "olay": olay_n, "dolu": dolu, "fark": farkli, "sizintili_kopya_fark": sizik,
          "kod_sha": ks_sha(os.path.abspath(__file__)), "onkayit_sha": ks_sha(KS_ONKAYIT),
          "ek1_sha": ks_sha(KS_EK1), "ek_olgu_sha": ks_sha(KS_EK_OLGU) if KS_EK_OLGU else ""}
+    if KS_EK2:
+        R.update(ek2_sha=ks_sha(KS_EK2_MD), veri_sha=ks_veri_sha(), kol_satir=dar_top, kol_fark=dar_fark)
+        farkli += sum(dar_fark.values())
     os.makedirs(KS_CIKTI, exist_ok=True)
     with open(os.path.join(KS_CIKTI, "kesme.json"), "w", encoding="utf-8") as f:
         json.dump(R, f, ensure_ascii=False, indent=1)
@@ -922,10 +1278,190 @@ def ks_kos() -> None:
     print("\n".join(L)); print("plasebo kusurlu:", kusur, "| süre", round(time.time() - t0), "sn |", dosya)
 
 
+# ------------------------------------------------------------------ KOŞU (EK 2)
+def ks_kotu(D: pd.DataFrame) -> pd.DataFrame:
+    """KÖTÜ DURUM görünümü: *_k sütunları asıl adlarla."""
+    return D.assign(**{c[:-2]: D[c] for c in D if c.endswith("_k")})
+
+
+def ks_fn(kod: str):
+    """Sınama işlevi fn(E, y) ve nokta farkı."""
+    if kod == "B1":
+        fn = lambda Z, y: ks_b1(Z, y)
+        fn.nokta = lambda Z, y: float((Z[y] - Z["es_" + y]).mean())
+        fn.vol = lambda Z, y: ks_b1(Z.assign(**{"es_" + y: Z["v_" + y]}), y)
+        return fn
+    s = {"B2": "SAYIYLA", "B3": "UMUTLA", "B3e": "UMUTLA_ESKI"}[kod]
+    fn = lambda Z, y: ks_grup(Z, y, s)
+    fn.nokta = lambda Z, y: float(Z.loc[Z[s] == 1, y].mean() - Z.loc[Z[s] == 0, y].mean())
+    fn.vol = lambda Z, y: ks_grup_oyn(Z, y, s)
+    return fn
+
+
+def ks_nufus(E: pd.DataFrame, kod: str) -> pd.DataFrame:
+    return E[E["es_n"].fillna(0) >= 1] if kod == "B1" else E[E[{"B2": "SAYIYLA", "B3": "UMUTLA", "B3e": "UMUTLA_ESKI"}[kod]].notna()]
+
+
+def ks_donemli(E: pd.DataFrame, fn, y: str, donem=None) -> Tuple[Dict, List[Dict], str]:
+    donem = donem or KS_DONEM
+    tum = fn(E, y); hc = [fn(E[E["yil"].between(a, b)], y) for _, a, b in donem]
+    return tum, hc, ks_etiket(tum, hc)
+
+
+def ks_kos2() -> None:
+    if KS_REPO not in sys.path:
+        sys.path.insert(0, KS_REPO)
+    import IZ_KARNE
+    IZ_KARNE.ik_kontrol_kapisi(KS_ONKAYIT)
+    kuru = os.environ.get("KOSMUS_KURU", "") == "1"          # kod denemesi: sonuçlar hisseler arasında karıştırılır
+    cikti = os.path.join(KS_CIKTI, "kuru") if kuru else KS_CIKTI
+    os.makedirs(cikti, exist_ok=True)
+    if not kuru:
+        with open(os.path.join(KS_CIKTI, "kesme.json"), encoding="utf-8") as f:
+            k = json.load(f)
+        if k["fark"] or any(k["kol_fark"].values()) or (k["kod_sha"], k["onkayit_sha"], k["ek1_sha"], k["ek2_sha"], k["ek_olgu_sha"], k["veri_sha"]) != \
+                (ks_sha(os.path.abspath(__file__)), ks_sha(KS_ONKAYIT), ks_sha(KS_EK1), ks_sha(KS_EK2_MD), ks_sha(KS_EK_OLGU), ks_veri_sha()):
+            raise KSHata("kesme testi bu kod / ön kayıt / veriyle geçmemiş")
+    t0 = time.time()
+    V, Sil, kay, K, ev = ks_evren()
+    F = ks_olgu_oku(set(K["cik"].dropna().astype(int)))
+    Dg, _ = ks_kur(V, F, K, sonuc=False)
+    ts = ["gelir_b", "gelir_b_once", "fk_q", "ocf_ttm", "pay_12ay", "S1", "S2", "S3", "S4", "SAYIYLA", "UMUTLA", "UMUTLA_ESKI"]
+    TM = Dg[["sembol", "r", *ts]]
+    S: Dict[str, Any] = {"evren": ev, "kol": {}}
+    kol_D = {}
+    for kol, _ in KS_KOL:
+        Vk = ks_kol_sec(V, kay, kol)
+        P = ks_panel(Vk)
+        P["silinen"] = np.array([s in Sil for s in P["sem"]]); P["satin"] = np.array([Sil.get(s, False) for s in P["sem"]])
+        D = ks_sonrasi(ks_durum(P, K), P)
+        D["ay"] = (D["t"].dt.year * 100 + D["t"].dt.month).astype(int); D["yil"] = D["t"].dt.year
+        if kuru:
+            c = [x for x in ("iki", "yari", "son_iki", "son_yari", "r252", "iki_k", "yari_k", "son_iki_k", "son_yari_k", "r252_k")]
+            i = np.nonzero(D["olculur"].to_numpy())[0]
+            D.loc[i, c] = D.loc[np.random.default_rng(5).permutation(i), c].to_numpy()
+        D = ks_es_ekle(D).merge(TM, on=["sembol", "r"], how="left", validate="one_to_one")
+        W = ks_es_ekle(D[["r", "oyn5", "kosmus", "olculur"] + [y + k for y in ("iki", "yari", "son_iki", "son_yari", "r252") for k in ("", "_k")]].copy(), ("r", "oyn5"), "v_")
+        for y in ("iki", "yari", "iki_k", "yari_k"):
+            D["v_" + y] = W["v_" + y].to_numpy()
+        D["sirket"] = np.where(D["cik"].notna(), D["cik"].fillna(0).astype(int).astype(str), D["sembol"])
+        D["kaynak"] = D["sembol"].map(kay)
+        kol_D[kol] = D
+        O_ = D[D["olay"]]; E = O_[O_["olculur"]]; sl = D["kaynak"] == "Tiingo"
+        bd = lambda Z, s: {d: int(Z[Z["yil"].between(a, b)][s].isna().sum()) for d, a, b in KS_DONEM}
+        S["kol"][kol] = {"hisse": len(Vk), "uygun_satir": len(D), "uygun_hisse": int(D["sembol"].nunique()), "olay": len(O_), "olculen": len(E), "b1_n": len(ks_nufus(E, "B1")),
+                         "olculmeyen": O_.loc[~O_["olculur"], "neden"].value_counts().to_dict(), "donem_n": {d: int(E["yil"].between(a, b).sum()) for d, a, b in KS_DONEM},
+                         "yil_n": E["yil"].value_counts().sort_index().to_dict(),
+                         "veri_yok_SAYIYLA": bd(E, "SAYIYLA"), "veri_yok_UMUTLA": bd(E, "UMUTLA"), "veri_yok_pay": bd(E, "S3"), "veri_yok_S1": bd(E, "S1"), "veri_yok_S2": bd(E, "S2"), "veri_yok_S4": bd(E, "S4"),
+                         "isaret_n": {s: {d: int((E[E["yil"].between(a, b)][s] == 1).sum()) for d, a, b in KS_DONEM} for s in ("SAYIYLA", "UMUTLA", "UMUTLA_ESKI")},
+                         "silinmis": {"uygun_hisse": int(D.loc[sl, "sembol"].nunique()), "uygun_satir": int(sl.sum()), "olay": int((O_["kaynak"] == "Tiingo").sum()), "olculen": int((E["kaynak"] == "Tiingo").sum()),
+                                      "olculen_donem": {d: int((E[E["yil"].between(a, b)]["kaynak"] == "Tiingo").sum()) for d, a, b in KS_DONEM},
+                                      "olay_penceresinde_biten": int((E["bitti"] == 1).sum()), "satin_isaretli": int((E["satin"] == 1).sum()),
+                                      "es_havuzunda_biten_satir": int(((D["bitti"] == 1) & ~D["kosmus"]).sum()), "cik_var_olay": int(((E["kaynak"] == "Tiingo") & E["cik"].notna()).sum())}}
+        print("SAYIM", kol, json.dumps(S["kol"][kol], ensure_ascii=False), flush=True)
+    for kol, D in kol_D.items():
+        E = D[D["olay"] & D["olculur"]]
+        S["kol"][kol]["plasebo"] = ks_plasebo(D, ks_nufus(E, "B1"))
+        print("PLASEBO (sonuçtan önce)", kol, json.dumps(S["kol"][kol]["plasebo"]), flush=True)
+    T, L = [], []
+    gor = [(kol, d, sf) for kol, d in KS_KOL for sf in (("SON FİYAT",) if kol == "yasayan" else ("SON FİYAT", "KÖTÜ DURUM"))]
+    dg = {}
+    for kol, kad, sf in gor:
+        D = ks_kotu(kol_D[kol]) if sf == "KÖTÜ DURUM" else kol_D[kol]
+        E, N = D[D["olay"] & D["olculur"]].copy(), D[~D["kosmus"] & D["olculur"]].copy()
+        dg[(kol, sf)] = (E, N)
+        for kod in ("B1", "B2", "B3", "B3e"):
+            fn = ks_fn(kod); Q = ks_nufus(E, kod)
+            yirmi = ks_etkili(Q, lambda Z: fn.nokta(Z, "iki"), "sirket", 20, 1.0)
+            for y, yad in KS_Y:
+                def yaz(satir, Z, f=fn, et=""):
+                    T.append({"sinama": kod, "olcu": yad, "kol": kol, "okuma": sf, "satir": satir, "etiket": et, **f(Z, y)})
+                tum, hc, et = ks_donemli(Q, fn, y)
+                T.append({"sinama": kod, "olcu": yad, "kol": kol, "okuma": sf, "satir": "birleşik", "etiket": et, **tum})
+                for (d, a, b), h in zip(KS_DONEM, hc):
+                    T.append({"sinama": kod, "olcu": yad, "kol": kol, "okuma": sf, "satir": d, "etiket": "", **h})
+                for d, a, b in KS_DONEM_ESKI:
+                    yaz("eski hücre " + d, Q[Q["yil"].between(a, b)])
+                Y20 = Q[~Q["sirket"].isin(yirmi)]
+                yaz("20 şirket hariç (ikiye katlamaya en çok artı katkı)", Y20)
+                for d, a, b in KS_DONEM:
+                    yaz(f"20 şirket hariç, {d}", Y20[Y20["yil"].between(a, b)])
+                u12 = ks_etkili(Q, lambda Z: fn.nokta(Z, y), "sirket", 20)
+                yaz("20 şirket hariç (U12: bu ölçüde bulunan yönde)", Q[~Q["sirket"].isin(u12)])
+                yaz("şirket başına tek satır (ilk olay)", Q.sort_values("t").drop_duplicates("sirket"))
+                yl = ks_etkili(Q, lambda Z: fn.nokta(Z, y), "yil", 2)
+                yaz("en güçlü iki yıl hariç (" + ", ".join(map(str, sorted(int(x) for x in yl))) + ")", Q[~Q["yil"].isin(yl)])
+                yaz("oynaklık beşte biri içinde", Q, fn.vol)
+                if kod != "B1":
+                    s = {"B2": "SAYIYLA", "B3": "UMUTLA", "B3e": "UMUTLA_ESKI"}[kod]
+                    M = N[N[s].notna()]; yaz("plasebo: koşmamışlarda aynı işaret", M)
+                    gr = [(g, Z[Z[s] == v]) for g, Z, v in ((1, Q, 1), (-1, Q, 0), (-1, M, 1), (1, M, 0))]
+                    o = ks_fark([(g, Z[y].to_numpy(), Z["ay"].to_numpy()) for g, Z in gr], np.unique(pd.concat([Z["ay"] for _, Z in gr])))
+                    T.append({"sinama": kod, "olcu": yad, "kol": kol, "okuma": sf, "satir": "koşmuşa özgü pay", "etiket": "", "n": len(gr[0][1]), "n0": len(gr[1][1]), "pay": np.nan, "kars": np.nan, **o})
+            S.setdefault("yirmi", {})[f"{kod}|{kol}|{sf}"] = [str(x) for x in yirmi]
+    T = pd.DataFrame(T)
+    T.to_csv(os.path.join(cikti, "ek2_sinamalar.csv"), index=False)
+    kisa = {(k, s): (d if s == "SON FİYAT" and k == "yasayan" else f"{d}, {s}") for k, d, s in gor}
+    ar = lambda x, a, b: f"[{_f(x[a])}; {_f(x[b])}]"
+    n_ = lambda x: f"{int(x['n'])}" + (f" / {int(x['n0'])}" if np.isfinite(x.get("n0", np.nan)) else "")
+    L += ["## ANA TABLO", "", "| sınama | ölçü | kol | dönem | n | koşmuş ya da işaretli | eş ya da öteki | fark | %95 aralık | Bonferroni (3) | etiket |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for x in T[T["satir"].isin(["birleşik"] + [d[0] for d in KS_DONEM]) & (T["sinama"] != "B3e")].to_dict("records"):
+        L.append(f"| {x['sinama']} | {x['olcu']} | {kisa[(x['kol'], x['okuma'])]} | {x['satir']} | {n_(x)} | {_p(x['pay'])} | {_p(x['kars'])} | {_f(x['fark'])} | {ar(x, 'alt', 'ust')} | {ar(x, 'alt98', 'ust98')} | {x['etiket']} |")
+    for kod, ad in (("B1", "B1"), ("B2", "B2"), ("B3", "B3"), ("B3e", "UMUTLA_ESKI (bilgi: EK 1 kod kuralı)")):
+        L += [f"\n## ZORUNLU EK SATIRLAR: {ad}", "", "| ölçü | kol | satır | n | koşmuş ya da işaretli | eş ya da öteki | fark | %95 aralık |", "|---|---|---|---|---|---|---|---|"]
+        for x in T[(T["sinama"] == kod) & ((kod == "B3e") | ~T["satir"].isin(["birleşik"] + [d[0] for d in KS_DONEM]))].to_dict("records"):
+            L.append(f"| {x['olcu']} | {kisa[(x['kol'], x['okuma'])]} | {x['satir']}{' **' + x['etiket'] + '**' if x['etiket'] else ''} | {n_(x)} | {_p(x['pay'])} | {_p(x['kars'])} | {_f(x['fark'])} | {ar(x, 'alt', 'ust')} |")
+    bas = ["", "| grup | n | ikiye katladı | yarıya indi | 252. günde iki katta | 252. günde yarıda | ortalama | ortanca | en kötü %5 |", "|---|---|---|---|---|---|---|---|---|"]
+    for (kol, sf), (E, N) in dg.items():
+        B = ks_nufus(E, "B1"); L += [f"\n## GRUP DAĞILIMI: {kisa[(kol, sf)]}"] + bas + [ks_grup_satir("koşmuş (B1'e giren)", B)]
+        M = B[["r", "oyn5", "lik3", "es_n"]].merge(N[["r", "oyn5", "lik3", "r252", "iki", "yari", "son_iki", "son_yari"]], on=["r", "oyn5", "lik3"])
+        L.append(ks_grup_satir("eş (her olayın eşleri toplam 1 ağırlık)", M, (1 / M["es_n"]).to_numpy()))
+        for s, ad in (("SAYIYLA", "SAYIYLA KOŞAN"), ("UMUTLA", "UMUTLA KOŞAN")):
+            L += [ks_grup_satir(a, Z) for a, Z in ((ad, E[E[s] == 1]), (f"öteki koşmuş ({ad[:-6]} bilinen)", E[E[s] == 0]), (f"veri yok ({ad[:-6]})", E[E[s].isna()])) if len(Z)]
+        if (E["kaynak"] == "Tiingo").any():
+            L += [ks_grup_satir(a, Z) for a, Z in (("koşmuş, silinmiş şirket", E[E["kaynak"] == "Tiingo"]), ("koşmuş, yaşayan şirket", E[E["kaynak"] != "Tiingo"]))]
+        if sf == "SON FİYAT":
+            for s in KS_ISARET:
+                L += [ks_grup_satir(f"{s} {a}", E[E[s] == v]) for v, a in ((1, "VAR"), (0, "YOK")) if (E[s] == v).any()]
+            for a, b, ad in ((.5, 1, "koşu +%50 - 100"), (1, 2, "koşu +%100 - 200"), (2, np.inf, "koşu +%200 üstü")):
+                L.append(ks_grup_satir(ad, E[(E["g126"] >= a) & (E["g126"] < b)]))
+    L += ["\n## EK BİLGİ TABLOSU (karar değil): sonraki 12 ayda ikiye katlayan ile katlamayanın karar günündeki işaret payları", "",
+          "Hücre: 100 satırda işareti taşıyan (işareti bilinen satır sayısı). Koşmamış satırları hisse-aydır.", "",
+          "| kol | nüfus | dönem | sonuç | n | " + " | ".join(KS_ISARET) + " |", "|---|---|---|---|---|" + "---|" * 5]
+    for kol, kad in KS_KOL[:2]:
+        for nad, Z0 in zip(("koşmuş", "koşmamış"), dg[(kol, "SON FİYAT")]):
+            for d, a, b in (("birleşik", 2014, 2025), *KS_DONEM):
+                for v, sad in ((1, "ikiye katladı"), (0, "katlamadı")):
+                    Z = Z0[Z0["yil"].between(a, b) & (Z0["iki"] == v)]
+                    L.append(f"| {kad} | {nad} | {d} | {sad} | {len(Z)} | " + " | ".join(f"{_p(Z[s].mean())} ({int(Z[s].notna().sum())})" for s in KS_ISARET) + " |")
+    for kol, kad in KS_KOL[:2]:
+        E, N = dg[(kol, "SON FİYAT")]
+        L.append(f"\n## İŞARETLER TEK TEK (bilgi): {kad}"); ks_ozgu(E, N, KS_ISARET, L, {})
+    Fg = {c: g for c, g in F.groupby("cik")}
+    for kol, kad in KS_KOL[:2]:
+        E, _ = dg[(kol, "SON FİYAT")]; tg = E["t"].to_numpy().astype("datetime64[D]").astype(np.int64)
+        E["pay_sonraki_12ay"] = [ks_pay_degisim(Fg[c], t + 290, t + 440, t + 365) if c in Fg else np.nan for c, t in zip(E["cik"], tg)]
+        L.append(f"\n## BİLGİ: {kad}\n\n- Koşunun 126 günlük zirvesini aşan: 100'de {_p(E['zirve_126'].mean())}; paketteki bütün geçmişin zirvesini aşan {_p(E['zirve_tum'].mean())} (n {len(E)}). Tek günde 3 kat kapanış değişimi olan olay (x3): {int(E['x3'].sum())}.")
+        for ad, Z in (("yarıya inenler", E[E["yari"] == 1]), ("yarıya inmeyenler", E[E["yari"] == 0])):
+            z = Z["pay_sonraki_12ay"].dropna(); L.append(f"- Olaydan sonraki 12 ayda payı %20'den çok artan: {ad} içinde 100'de {_p((z > KS_UMUT).mean())} (pay verisi olan {len(z)} / {len(Z)}).")
+    S["dosya"] = {}
+    for kol, D in kol_D.items():
+        o, k_ = (os.path.join(cikti, f"kosmus_{a}_{kol}.csv.gz") for a in ("olay", "kosmamis"))
+        D[D["olay"]].drop(columns=["j"]).to_csv(o, index=False)
+        D[~D["kosmus"] & D["olculur"]].drop(columns=["j", "neden", "olay", "bitti", "satin", "x3"]).to_csv(k_, index=False)
+        S["dosya"][kol] = [o, k_]
+    S["sutun"] = [c for c in D.columns if c != "j"]
+    with open(os.path.join(cikti, "ek2_sonuc.json"), "w", encoding="utf-8") as f:
+        json.dump(S, f, ensure_ascii=False, indent=1, default=lambda v: v.item() if hasattr(v, "item") else str(v))
+    with open(os.path.join(cikti, "ek2_tablolar.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+    print("bitti", round(time.time() - t0), "sn", cikti)
+
+
 def ks_ozgu(E: pd.DataFrame, N: pd.DataFrame, isaretler, L: List[str], S: Dict[str, Any]) -> None:
     """İşaretin koşmuş içi farkı, koşmamış içi farkı ve ikisinin farkı (aynı ay ağırlığıyla)."""
     for y, ad in KS_Y:
-        L += [f"\n**{ad}**", "", "| işaret | n | işaretli | işaretsiz | koşmuş içi fark | dönemler (2014-19 / 2020-22 / 2023-25) | koşmamışlarda fark | koşmuşa özgü pay |", "|---|---|---|---|---|---|---|---|"]
+        L += [f"\n**{ad}**", "", "| işaret | n | işaretli | işaretsiz | koşmuş içi fark | dönemler (" + " / ".join(d[0] for d in KS_DONEM) + ") | koşmamışlarda fark | koşmuşa özgü pay |", "|---|---|---|---|---|---|---|---|"]
         for s in isaretler:
             a, b = E[E[s] == 1], E[E[s] == 0]
             if not len(a) or not len(b):
@@ -955,6 +1491,6 @@ _cakisma_kontrol_ks()
 
 if __name__ == "__main__":
     k = sys.argv[1] if len(sys.argv) > 1 else ""
-    if k not in ("test", "kesme", "kos", "indir", "olgu"):
+    if k not in ("test", "kesme", "kos", "indir", "olgu", "tiingo", "cikliste", "kunye"):
         sys.exit("kullanım: kosmus_olc.py test | kesme | kos (EK 1 hazırlığı: indir | olgu)")
-    {"indir": ks_indir, "olgu": ks_olgu, "test": ks_test, "kesme": ks_kesme, "kos": ks_kos}[k]()
+    {"tiingo": ks_tiingo_indir, "cikliste": ks_cikliste, "kunye": ks_kunye, "indir": ks_indir, "olgu": ks_olgu, "test": ks_test, "kesme": ks_kesme, "kos": ks_kos2 if KS_EK2 else ks_kos}[k]()
